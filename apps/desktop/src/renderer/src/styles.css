@@ -26,3 +26,12 @@ section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .library .meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .badge.ideal { background: #2e7d3233; } .badge.warn { background: #f9a82533; } .badge.hard { background: #c6282833; }
 .job { margin: 6px 0; } .note { opacity: .8; cursor: pointer; }
+.vocab { display: flex; flex-direction: column; height: calc(100vh - 48px); }
+.vocab .tabs button.active { font-weight: 700; border-bottom: 2px solid currentColor; }
+.vt { flex: 1; overflow-y: auto; min-height: 200px; border-top: 1px solid #8884; }
+.vt-row, .vt-head { gap: 8px; flex-wrap: nowrap; padding: 0 6px; }
+.vt-head { font-weight: 600; opacity: .8; }
+.c-lemma { flex: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-reading, .c-pos { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; opacity: .8; }
+.c-state { width: 100px; } .c-num { width: 70px; text-align: right; }
+.state-unknown .c-lemma { color: #c62828; } .state-learning .c-lemma { color: #ef6c00; } .state-ignored { opacity: .5; }

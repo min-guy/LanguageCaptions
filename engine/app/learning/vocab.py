@@ -211,7 +211,7 @@ def list_vocab(db: Database, q: VocabQuery) -> VocabResponse:
     cond = " AND ".join(where)
     frm = "FROM user_word u JOIN lexeme l ON l.id=u.lexeme_id"
     total = db.query_one(f"SELECT COUNT(*) AS n {frm} WHERE {cond}", tuple(args))
-    limit = min(q.limit or 100, 1000)
+    limit = min(q.limit or 100, 100_000)
     rows = db.query(
         f"SELECT l.id, l.lang, l.lemma, l.reading, l.pos, u.state, u.seen_count, u.lookup_count, "
         f"u.first_seen_at, u.updated_at {frm} WHERE {cond} ORDER BY {_SORTS[q.sort or 'seen']} "

@@ -84,3 +84,21 @@ def add_override(body: OverrideRequest, request: Request) -> OverrideItem:
 def delete_override(override_id: int, request: Request) -> None:
     if not vocab.delete_override(get_ctx(request).db, override_id):
         raise ApiError(404, "unknown_override", "override not found")
+
+
+class BulkStateRequest(BaseModel):
+    lemmaIds: list[int]
+    state: Literal["unknown", "learning", "known", "ignored"]
+
+
+class BulkStateResponse(BaseModel):
+    changed: list[int]
+
+
+@router.post("/words/bulk", response_model=BulkStateResponse, responses=ERRORS)
+def bulk_state(body: BulkStateRequest, request: Request) -> BulkStateResponse:
+    """Set many words to one state (Vocabulary screen bulk edit); one `vocab.changed` event."""
+    if len(body.lemmaIds) > 100_000:
+        raise ApiError(413, "too_many", "at most 100k words per call")
+    applied = vocab.set_states(get_ctx(request), {i: body.state for i in body.lemmaIds})
+    return BulkStateResponse(changed=sorted(applied))
