@@ -72,6 +72,9 @@ class FasterWhisperBackend(BaseModelBackend):
         self._model: Any = None
 
     def _load(self, spec: ModelRegistryEntry, placement: Placement) -> None:
+        from app.ai.cuda_libs import preload
+
+        preload()
         from faster_whisper import WhisperModel
 
         from app.ai.registry import get_item

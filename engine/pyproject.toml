@@ -35,6 +35,8 @@ dependencies = [
   "sentencepiece>=0.2.3",
   "genanki>=0.13.1",
   "rapidocr-onnxruntime>=1.4.4",
+  "nvidia-cublas-cu12>=12.9.3.13 ; sys_platform == 'linux'",
+  "nvidia-cudnn-cu12>=9,<10 ; sys_platform == 'linux'",
 ]
 
 [project.optional-dependencies]
@@ -72,7 +74,7 @@ line-length = 100
 extend-exclude = ["app/contracts/generated"]
 
 [[tool.mypy.overrides]]
-module = ["genanki", "ctranslate2", "ctranslate2.*", "sentencepiece", "faster_whisper", "faster_whisper.*", "rapidocr", "rapidocr.*", "rapidocr_onnxruntime", "yt_dlp", "yt_dlp.*"]
+module = ["nvidia", "genanki", "ctranslate2", "ctranslate2.*", "sentencepiece", "faster_whisper", "faster_whisper.*", "rapidocr", "rapidocr.*", "rapidocr_onnxruntime", "yt_dlp", "yt_dlp.*"]
 ignore_missing_imports = true
 
 [tool.mypy]

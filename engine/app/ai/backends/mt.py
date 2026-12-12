@@ -26,6 +26,9 @@ class NllbBackend(BaseModelBackend):
         self._sp: Any = None
 
     def _load(self, spec: ModelRegistryEntry, placement: Placement) -> None:
+        from app.ai.cuda_libs import preload
+
+        preload()
         import ctranslate2
         import sentencepiece as spm
 
