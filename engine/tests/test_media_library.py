@@ -145,3 +145,31 @@ def test_import_folder_of_ten_and_watch(tmp_path: Path, mkv: Path) -> None:
         shutil.copy(mkv, folder / "Show.S01E11.mkv")
         client.put("/api/v1/settings", json={"user": {"library": {"watchFolders": [str(folder)]}}})
         assert app.state.engine.extras["folder_watcher"].scan_once() == 1
+
+
+def test_phase3_offline_study_loop(tmp_path: Path, mkv: Path) -> None:
+    """Phase 3 exit (engine side): watch → look up → mine → review a local file, Offline mode on."""
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        client.put("/api/v1/settings", json={"offlineMode": True, "helpLang": "en", "targetLangs": ["ja"]})
+        assert client.get("/api/v1/health").json()["offlineMode"] is True
+        r = client.post("/api/v1/media/import", json={"path": str(mkv)}).json()
+        assert _wait_job(client, r["jobId"])["status"] == "done"
+        detail = client.get(f"/api/v1/media/{r['mediaId']}").json()
+        cue = detail["tracks"][0]["cues"][0]
+        idx = next(i for i, t in enumerate(cue["tokens"]) if t["isWord"])
+        look = client.post("/api/v1/lookup", json={"lang": "ja", "cueText": cue["text"], "tokenIndex": idx,
+                                                   "helpLang": "en"})
+        assert look.status_code == 200, look.text
+        lemma_id = look.json()["token"]["lemmaId"]
+        card = client.post("/api/v1/cards", json={
+            "template": "sentence", "sentence": cue["text"], "translation": cue.get("translation"),
+            "media": detail["media"], "startMs": cue["startMs"], "endMs": cue["endMs"], "lemmaId": lemma_id})
+        assert card.status_code == 200, card.text
+        assert card.json()["card"]["audioPath"]
+        nxt = client.get("/api/v1/review/next?lang=ja").json()
+        assert nxt["card"]["id"] == card.json()["card"]["id"]
+        ans = client.post(f"/api/v1/review/{nxt['card']['id']}", json={"rating": "good"})
+        assert ans.status_code == 200, ans.text
+        vocab = client.get("/api/v1/vocab?lang=ja&state=learning").json()
+        assert any(v["lemmaId"] == lemma_id for v in vocab["items"])
