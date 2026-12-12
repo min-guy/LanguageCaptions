@@ -8,12 +8,14 @@ export interface ControlsBarProps {
   playing: boolean;
   rate: number;
   autoPause: boolean;
+  loop?: boolean;
   offsetMs: number;
   track: SubtitleTrack | null;
   onPrev(): void;
   onNext(): void;
   onPlayPause(): void;
   onAutoPause(): void;
+  onLoop?(): void;
   onRate(r: number): void;
   onOffset(deltaMs: number): void;
 }
@@ -27,6 +29,7 @@ export function ControlsBar(p: ControlsBarProps) {
       <Button variant="ghost" size="sm" onClick={p.onPlayPause} aria-label={p.playing ? "Pause" : "Play"}>{p.playing ? "❚❚" : "▶"}</Button>
       <Button variant="ghost" size="sm" onClick={p.onNext} aria-label="Next line">▶▶</Button>
       <Button size="sm" pressed={p.autoPause} onClick={p.onAutoPause} aria-label="Auto-pause">⏸auto</Button>
+      {p.onLoop && <Button size="sm" pressed={!!p.loop} onClick={p.onLoop} aria-label="Loop line">⟲loop</Button>}
       <select className="lla-rate" aria-label="Playback rate" value={p.rate} onChange={(e) => p.onRate(Number(e.target.value))}>
         {rates.map((r) => <option key={r} value={r}>{r}×</option>)}
       </select>

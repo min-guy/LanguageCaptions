@@ -175,6 +175,9 @@ describe("safety (C5) and modes", () => {
     await mountLang("ko");
     for (const n of ["Words", "Saved", "Ask"]) fireEvent.click(screen.getByRole("tab", { name: new RegExp(n) }));
     expect(screen.getByTestId("tab-ask")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Words/ }));
+    expect(screen.getByTestId("tab-words")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /Ask/ }));
     const input = screen.getByLabelText("Question") as HTMLInputElement;
     if (!input.disabled) {
       fireEvent.change(input, { target: { value: "Why?" } });

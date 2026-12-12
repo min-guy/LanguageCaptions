@@ -1,3 +1,4 @@
+import { SeedWords } from "../../../components/SeedWords";
 import type { Lang } from "@lla/shared-types";
 import { useSettings } from "../../../lib/settings";
 
@@ -34,6 +35,7 @@ export default function Languages() {
                 </select>
               </label>
             )}
+            {targets.includes(l) && <SeedWords lang={l} />}
           </div>
         ))}
       </fieldset>

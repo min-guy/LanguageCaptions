@@ -18,6 +18,8 @@ export interface PanelSettings {
   /** Active listening mode id (src/modes/<id>; hotkey H cycles). */
   mode: string;
   autoPause: boolean;
+  /** 7C: repeat the current line (A-B loop over the line) */
+  loop?: boolean;
   pauseOnHover: boolean;
   /** How upcoming lines are shown. */
   upcoming: "show" | "hide";
@@ -67,6 +69,8 @@ export interface ModeDefinition {
   hidden?: boolean;
   /** Hovering/focusing the translation reveals it (blur). */
   revealOnHover?: boolean;
+  /** 7C listening: the target text of the line being played is hidden until the line has ended. */
+  listen?: boolean;
 }
 
 export interface PanelStats {

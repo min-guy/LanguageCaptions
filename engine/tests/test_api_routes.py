@@ -59,10 +59,7 @@ def test_health() -> None:
     assert r.json()["contractVersion"] == CONTRACT_VERSION == 2
 
 
-def test_stub_501() -> None:
+def test_auth_required() -> None:
     h = {"Authorization": "Bearer test-token"}
-    r = client.get("/api/v1/stats", headers=h)
-    assert r.status_code == 501
-    assert r.json() == {"code": "not_implemented", "message": "not implemented"}
     assert client.get("/api/v1/vocab?lang=ja&limit=5", headers=h).status_code == 200  # 3C implemented
     assert client.get("/api/v1/stats").status_code == 401

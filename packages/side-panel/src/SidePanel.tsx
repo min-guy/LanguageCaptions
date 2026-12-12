@@ -179,6 +179,22 @@ export function SidePanel(props: SidePanelProps) {
   const playPause = useCallback(() => { if (playing) controls.pause(); else controls.play(); }, [playing, controls]);
   const setOffset = useCallback((d: number) => session.setOffset(session.offsetMs + d), [session]);
 
+  // ---- loop the current line (7C)
+  const loopCue = useRef<number>(-1);
+  useEffect(() => {
+    if (!settings.loop) { loopCue.current = -1; return; }
+    const id = setInterval(() => {
+      const pb = session.getSnapshot().playback;
+      if (!pb || pb.paused) return;
+      const t = session.currentTimeMs();
+      const i = findActiveCueIndex(cues, t);
+      if (loopCue.current < 0 && i >= 0) loopCue.current = i;
+      const c = cues[loopCue.current];
+      if (c && t >= c.endMs - 40) seekToCue(c);
+    }, 40);
+    return () => clearInterval(id);
+  }, [settings.loop, session, cues, seekToCue]);
+
   // ---- auto-pause at the end of a line
   useEffect(() => {
     if (!settings.autoPause) return;
@@ -301,6 +317,8 @@ export function SidePanel(props: SidePanelProps) {
         onNext={next}
         onPlayPause={playPause}
         onAutoPause={() => updateSettings({ autoPause: !settings.autoPause })}
+        loop={!!settings.loop}
+        onLoop={() => updateSettings({ loop: !settings.loop })}
         onRate={(r) => controls.setRate(r)}
         onOffset={setOffset}
       />

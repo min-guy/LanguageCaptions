@@ -37,3 +37,8 @@ section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .state-unknown .c-lemma { color: #c62828; } .state-learning .c-lemma { color: #ef6c00; } .state-ignored { opacity: .5; }
 .player-ai { display: flex; gap: 8px; align-items: center; padding: 6px 0; flex-wrap: wrap; }
 .player-ai .progress { flex: 1; min-width: 160px; }
+.stats .totals { display: flex; gap: 24px; flex-wrap: wrap; }
+.stats .totals dd { font-size: 1.6em; margin: 0; }
+.stats .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-top: 12px; }
+.chart svg { width: 100%; height: auto; color: var(--accent, #4a8cff); }
+.chart figcaption { font-weight: 600; margin-bottom: 4px; }

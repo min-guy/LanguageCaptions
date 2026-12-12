@@ -57,6 +57,18 @@ def migrate(path: str | Path, migrations_dir: Path = MIGRATIONS_DIR) -> list[str
 
 
 def _split(sql: str) -> list[str]:
-    """Split a script into statements (no triggers/semicolons-in-strings supported)."""
+    """Split a script into complete statements (triggers and `;` inside strings are handled)."""
+    import sqlite3
+
     lines = [ln for ln in sql.splitlines() if not ln.strip().startswith("--")]
-    return [s.strip() for s in "\n".join(lines).split(";") if s.strip()]
+    out: list[str] = []
+    cur = ""
+    for part in "\n".join(lines).split(";"):
+        cur += part + ";"
+        if sqlite3.complete_statement(cur):
+            if cur.strip(" \n;"):
+                out.append(cur.strip().rstrip(";").strip())
+            cur = ""
+    if cur.strip(" \n;"):
+        out.append(cur.strip().rstrip(";").strip())
+    return out

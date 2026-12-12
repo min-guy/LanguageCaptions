@@ -180,6 +180,9 @@ def record_lookup(ctx: EngineContext, lemma_id: int) -> None:
         "ON CONFLICT(lexeme_id) DO UPDATE SET lookup_count=lookup_count+1",
         (lemma_id,),
     )
+    from app.learning.activity import bump
+
+    bump(ctx.db, "lookups")
 
 
 def seen_count(db: Database, lemma_id: int) -> int:

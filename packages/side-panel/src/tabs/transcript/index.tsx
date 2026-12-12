@@ -62,13 +62,17 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
     <div ref={ref} className="lla-current" data-cue-id={cue.id} aria-current="true" style={{ transform: `translateY(${top}px)` }}>
       <div className="lla-current-main">
         <span className="lla-row-time">{fmtTime(cue.startMs)}</span>
-        <CueText
-          cue={cue}
-          lang={lang}
-          wordState={ctx.wordState}
-          onTokenClick={(i) => ctx.openLookup(cue, i)}
-          selectedIndex={ctx.selected?.cueId === cue.id ? ctx.selected.tokenIndex : null}
-        />
+        {mode.listen && ctx.cues[ctx.activeIndex]?.id === cue.id && !isRevealed ? (
+          <button className="lla-listen-hidden" aria-label="Reveal line" onClick={() => setRevealed(cue.id)}>listen…</button>
+        ) : (
+          <CueText
+            cue={cue}
+            lang={lang}
+            wordState={ctx.wordState}
+            onTokenClick={(i) => ctx.openLookup(cue, i)}
+            selectedIndex={ctx.selected?.cueId === cue.id ? ctx.selected.tokenIndex : null}
+          />
+        )}
       </div>
       {tr !== undefined && (
         mode.hidden && !isRevealed ? (
