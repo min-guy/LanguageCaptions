@@ -55,6 +55,8 @@ export interface LlaBridge {
   getSystemInfo(): Promise<SystemInfo>;
   /** Relaunch the whole app (to apply launch flags). */
   relaunch(): Promise<void>;
+  /** Native open dialog: media files, or a folder when `directory` is set. Empty if cancelled. */
+  openPaths(opts: { directory?: boolean; multiple?: boolean; subtitles?: boolean }): Promise<string[]>;
 }
 
 export const IPC = {
@@ -66,4 +68,5 @@ export const IPC = {
   setLaunch: "lla:launch-set",
   system: "lla:system",
   relaunch: "lla:relaunch",
+  openPaths: "lla:open-paths",
 } as const;

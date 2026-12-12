@@ -29,6 +29,12 @@ importers:
       '@lla/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
+      '@lla/side-panel':
+        specifier: workspace:*
+        version: link:../../packages/side-panel
+      '@lla/ui-kit':
+        specifier: workspace:*
+        version: link:../../packages/ui-kit
       react:
         specifier: ^19.0.0
         version: 19.3.1

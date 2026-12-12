@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, shell, Tray } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell, Tray } from "electron";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_LAUNCH_SETTINGS, IPC, type EngineMode, type LaunchSettings, type SystemInfo } from "../shared/ipc.js";
@@ -50,6 +50,16 @@ async function boot(): Promise<void> {
   ipcMain.handle(IPC.setLaunch, (_e, s: Partial<LaunchSettings>) => store.save({ ...DEFAULT_LAUNCH_SETTINGS, ...s }));
   ipcMain.handle(IPC.system, systemInfo);
   ipcMain.handle(IPC.relaunch, () => { app.relaunch(); app.exit(0); });
+  ipcMain.handle(IPC.openPaths, async (e, o: { directory?: boolean; multiple?: boolean; subtitles?: boolean } = {}) => {
+    const win = BrowserWindow.fromWebContents(e.sender) ?? undefined;
+    const props: ("openFile" | "openDirectory" | "multiSelections")[] = [o.directory ? "openDirectory" : "openFile"];
+    if (o.multiple) props.push("multiSelections");
+    const filters = o.directory ? [] : o.subtitles
+      ? [{ name: "Subtitles", extensions: ["srt", "ass", "ssa", "vtt", "ttml", "lrc", "sbv"] }]
+      : [{ name: "Media", extensions: ["mkv", "mp4", "m4v", "webm", "mov", "avi", "ts", "mp3", "m4a", "opus", "flac"] }, { name: "All files", extensions: ["*"] }];
+    const r = win ? await dialog.showOpenDialog(win, { properties: props, filters }) : await dialog.showOpenDialog({ properties: props, filters });
+    return r.canceled ? [] : r.filePaths;
+  });
 
   app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
   app.on("child-process-gone", (_e, d) => {

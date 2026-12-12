@@ -98,6 +98,15 @@ export class EngineClient {
     return res;
   }
 
+  /** Typed call to any engine route (for non-contract helper routes). */
+  request<T>(method: string, path: string, o: Parameters<EngineClient["raw"]>[2] = {}): Promise<T> { return this.req<T>(method, path, o); }
+
+  /** Absolute URL for a media GET (stream/audio/image) carrying the token as ?token=. */
+  mediaUrl(path: string): string {
+    const p = path.startsWith(API_BASE_PATH) ? path : `${API_BASE_PATH}${path}`;
+    return `${this.baseUrl}${p}${p.includes("?") ? "&" : "?"}token=${encodeURIComponent(this.token ?? "")}`;
+  }
+
   private async req<T>(method: string, path: string, o: Parameters<EngineClient["raw"]>[2] = {}): Promise<T> {
     const res = await this.raw(method, path, o);
     return (await res.json()) as T;

@@ -12,6 +12,11 @@ ul.models { list-style: none; padding: 0; } .model { display: flex; gap: 12px; a
 .progress { height: 8px; background: #8883; border-radius: 4px; } .progress > div { height: 100%; background: #3b6edc; border-radius: 4px; }
 .steps { display: flex; gap: 16px; list-style: none; padding: 0; } .steps [aria-current] { font-weight: 700; }
 .error { color: #d33; } .log { font-size: 11px; max-height: 160px; overflow: auto; }
-.player { display: grid; grid-template-columns: 1fr 340px; gap: 12px; height: 100%; } .player video { width: 100%; background: #000; aspect-ratio: 16/9; }
-.panel-slot { border: 1px dashed #8886; padding: 8px; }
+.player { display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 0; height: calc(100vh - 32px); min-height: 0; background: var(--bg, inherit); }
+.player .video { display: flex; flex-direction: column; justify-content: center; min-width: 0; background: #000; }
+.player video { width: 100%; max-height: 100%; background: #000; }
+.player:fullscreen { height: 100vh; }
+.player-status { color: #ddd; padding: 24px; }
+.panel-slot { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.panel-slot > * { flex: 1; min-height: 0; }
 section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }

@@ -14,6 +14,7 @@ const bridge: LlaBridge = {
   setLaunchSettings: (s) => ipcRenderer.invoke(IPC.setLaunch, s),
   getSystemInfo: () => ipcRenderer.invoke(IPC.system),
   relaunch: () => ipcRenderer.invoke(IPC.relaunch),
+  openPaths: (opts) => ipcRenderer.invoke(IPC.openPaths, opts),
 };
 
 contextBridge.exposeInMainWorld("lla", bridge);
