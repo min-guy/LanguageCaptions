@@ -41,4 +41,12 @@ export function setup({ router }: BackgroundContext): void {
     }
     return { ok: true };
   });
+  router.on("blurmask.set", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const p = m.payload as { tabId: number; on?: boolean };
+    for (const frameId of router.framesOf(p.tabId)) {
+      await router.handle(env("blurmask.set", { on: p.on !== false }, { kind: "frame", tabId: p.tabId, frameId }), { kind: "background" }).catch(() => undefined);
+    }
+    return { ok: true };
+  });
 }

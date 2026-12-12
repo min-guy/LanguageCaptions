@@ -61,6 +61,25 @@ export function setup({ router, engine, offscreen }: BackgroundContext): void {
         if (r?.result?.ok && r.result.audioBase64) { out.audioBase64 = r.result.audioBase64; out.audioMime = r.result.audioMime ?? "audio/wav"; }
       }
     }
+    const isDrm = await router.handle(env("page.isDrm", { tabId: p.tabId }), { kind: "background" }).catch(() => false);
+    if (isDrm === true) {
+      // 8A: DRM video renders black in screenshots — use the page's thumbnail instead
+      try {
+        const t = (await router.handle(env("page.thumbnail", {}, { kind: "frame", tabId: p.tabId, frameId: 0 }), { kind: "background" })) as { url?: string | null };
+        if (t?.url) {
+          const r = await fetch(t.url);
+          const blob = await r.blob();
+          if (r.ok && blob.type.startsWith("image/") && blob.size < 5_000_000) {
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            let bin = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            out.imageBase64 = btoa(bin);
+            out.imageMime = blob.type;
+          }
+        }
+      } catch { /* optional */ }
+      return out;
+    }
     try {
       const tab = await chrome.tabs.get(p.tabId);
       if (tab.active && tab.windowId !== undefined) {

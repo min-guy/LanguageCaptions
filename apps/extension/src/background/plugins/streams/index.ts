@@ -44,6 +44,7 @@ export function setup({ router, engine }: BackgroundContext): void {
   chrome.webNavigation?.onCommitted?.addListener((d) => { if (d.frameId === 0) { byTab.delete(d.tabId); drm.delete(d.tabId); } });
   chrome.tabs?.onRemoved?.addListener((t) => { byTab.delete(t); drm.delete(t); });
 
+  router.on("page.isDrm", (m, from) => (from.kind === "background" ? drm.has((m.payload as { tabId: number }).tabId) : false));
   router.on("page.drm", (_m, from) => { if (from.kind === "frame" && from.tabId !== undefined) drm.add(from.tabId); return { ok: true }; });
   router.on("download.plan", async (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };

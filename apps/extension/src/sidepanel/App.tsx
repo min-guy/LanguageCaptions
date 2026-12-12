@@ -19,6 +19,7 @@ export function App() {
   const [capturing, setCapturing] = useState(false);
   const [live, setLive] = useState(false);
   const [ocr, setOcr] = useState(false);
+  const [blur, setBlur] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => watchStatus(setStatus), []);
@@ -113,6 +114,10 @@ export function App() {
         {capturing && info.sessionId && (
           <button aria-pressed={ocr} title="Read burned-in subtitles from the video (OCR)"
             onClick={() => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr }).then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")))}>{ocr ? "■ OCR subs" : "OCR subs"}</button>
+        )}
+        {info.sessionId && (
+          <button aria-pressed={blur} title="Blur the subtitles burned into the video"
+            onClick={() => void request("blurmask.set", { tabId, on: !blur }).then(() => setBlur(!blur))}>{blur ? "Unblur subs" : "Blur subs"}</button>
         )}
         {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
         {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
