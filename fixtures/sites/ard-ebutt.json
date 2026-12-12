@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "site": "www.ardmediathek.de",
+ "pageUrl": "https://www.ardmediathek.de/video/serie/folge-1/das-erste/Y3JpZDovL2Rhc2Vyc3RlLmRlL3gx",
+ "capturedAt": "2026-12-12T00:00:00Z",
+ "synthetic": true,
+ "requests": [
+  {
+   "url": "https://api.ardmediathek.de/player-service/subtitle/ebutt/urn:ard:subtitle:abc.xml",
+   "contentType": "application/ttml+xml",
+   "body": "<?xml version=\"1.0\"?><tt:tt xmlns:tt=\"http://www.w3.org/ns/ttml\" xml:lang=\"de\"><tt:body><tt:div><tt:p begin=\"00:00:01.000\" end=\"00:00:03.000\">Guten Abend.</tt:p></tt:div></tt:body></tt:tt>"
+  }
+ ],
+ "expect": {
+  "subtitles": [
+   {
+    "format": "ttml"
+   }
+  ]
+ }
+}

@@ -23,7 +23,9 @@ export function App() {
   const [error, setError] = useState("");
 
   useEffect(() => watchStatus(setStatus), []);
-  useEffect(() => watchActiveTab(setTabId), []);
+  // 8G: a popped-out panel window (second monitor) stays bound to the tab it was opened for
+  const pinnedTab = Number(new URLSearchParams(location.search).get("tab")) || undefined;
+  useEffect(() => (pinnedTab ? (setTabId(pinnedTab), undefined) : watchActiveTab(setTabId)), [pinnedTab]);
 
   useEffect(() => {
     if (status.state !== "open") return;
@@ -115,15 +117,40 @@ export function App() {
           <button aria-pressed={ocr} title="Read burned-in subtitles from the video (OCR)"
             onClick={() => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr }).then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")))}>{ocr ? "■ OCR subs" : "OCR subs"}</button>
         )}
+        {tabId !== undefined && !pinnedTab && (
+          <button title="Open the panel in its own window (e.g. on a second monitor)"
+            onClick={() => void chrome.windows.create({ url: chrome.runtime.getURL(`sidepanel.html?tab=${tabId}`), type: "popup", width: 460, height: 900 })}>Pop out</button>
+        )}
         {info.sessionId && (
           <button aria-pressed={blur} title="Blur the subtitles burned into the video"
             onClick={() => void request("blurmask.set", { tabId, on: !blur }).then(() => setBlur(!blur))}>{blur ? "Unblur subs" : "Blur subs"}</button>
         )}
+        {tabId !== undefined && <CorpusTools tabId={tabId} />}
         {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
         {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
       </div>
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
         media={info.media as never} />
     </div>
+  );
+}
+
+/** 6J test-corpus mode (developer): record captured subtitle/manifest responses and save them as a fixture bundle. */
+function CorpusTools({ tabId }: { tabId: number }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => { void chrome.storage.local.get("lla.corpusMode").then((v) => setOn(!!v["lla.corpusMode"])); }, []);
+  const save = async () => {
+    const r = await request<{ ok: boolean; bundle?: { site: string } }>("corpus.save", { tabId });
+    if (!r?.bundle) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(r.bundle, null, 1)], { type: "application/json" }));
+    a.download = `${r.bundle.site}-${Date.now()}.json`;
+    a.click();
+  };
+  return (
+    <details className="lla-dev"><summary>Developer</summary>
+      <label><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); void chrome.storage.local.set({ "lla.corpusMode": e.target.checked }); }} /> Test corpus mode</label>
+      {on && <button onClick={() => void save()}>Save test bundle</button>}
+    </details>
   );
 }

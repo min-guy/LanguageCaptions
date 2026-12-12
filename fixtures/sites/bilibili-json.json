@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "site": "www.bilibili.com",
+ "pageUrl": "https://www.bilibili.com/video/BV1xx411c7mD",
+ "capturedAt": "2026-12-12T00:00:00Z",
+ "synthetic": true,
+ "requests": [
+  {
+   "url": "https://aisubtitle.hdslb.com/bfs/ai_subtitle/prod/1234.json",
+   "contentType": "application/json",
+   "body": "{\"font_size\": 0.4, \"body\": [{\"from\": 1.0, \"to\": 2.5, \"location\": 2, \"content\": \"大家好\"}, {\"from\": 3.0, \"to\": 4.0, \"location\": 2, \"content\": \"今天我们学习中文\"}]}"
+  }
+ ],
+ "expect": {
+  "subtitles": [
+   {
+    "format": "json"
+   }
+  ]
+ }
+}

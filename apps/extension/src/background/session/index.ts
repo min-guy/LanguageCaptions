@@ -1,4 +1,4 @@
-import type { CapturedSubtitle, VideoReport } from "@lla/adapters-capture";
+import { CorpusRecorder, type CapturedSubtitle, type VideoReport } from "@lla/adapters-capture";
 import type { CaptionTrack } from "@lla/adapter-youtube";
 import type { MediaRef } from "@lla/shared-types";
 import { env, type Envelope } from "../../shared/protocol.js";
@@ -26,12 +26,30 @@ export function setup({ router, engine }: BackgroundContext): void {
 
   router.on("frame.video", frameOnly((tabId, frameId, m) => mgr.onVideo(tabId, frameId, (m.payload as VideoReport | null) ?? null).then(() => ({ ok: true }))));
   router.on("frame.playback", frameOnly((tabId, frameId, m) => { mgr.onPlayback(tabId, frameId, m.payload as never); return { ok: true }; }));
+  // 6J test-corpus mode: remember what was captured per tab, saved as a fixture bundle from the panel
+  const corpus = new CorpusRecorder();
+  let corpusOn = false;
+  void chrome.storage?.local?.get("lla.corpusMode").then((v) => { corpusOn = !!v["lla.corpusMode"]; }).catch(() => undefined);
+  chrome.storage?.onChanged?.addListener((c) => { if (c["lla.corpusMode"]) corpusOn = !!c["lla.corpusMode"].newValue; });
+  const record = (tabId: number, url: string, body: string) => { if (corpusOn) corpus.add(tabId, { url, body }); };
+  router.on("corpus.save", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const tabId = (m.payload as { tabId: number }).tabId;
+    const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+    return { ok: true, bundle: corpus.bundle(tabId, tab?.url ?? "") };
+  });
+
   router.on("capture.subtitle", frameOnly((tabId, _f, m) => {
     const p = m.payload as CapturedSubtitle;
     if (!p || typeof p.url !== "string" || typeof p.body !== "string") return { ok: false };
+    record(tabId, p.url, p.body);
     return mgr.onSubtitle(tabId, p).then(() => ({ ok: true }));
   }));
-  router.on("capture.manifest", frameOnly(() => ({ ok: true }))); // 6B consumes manifests
+  router.on("capture.manifest", frameOnly((tabId, _f, m) => { // 6B consumes manifests in-frame; recorded for the corpus
+    const p = m.payload as { url?: string; body?: string } | undefined;
+    if (p?.url && typeof p.body === "string") record(tabId, p.url, p.body);
+    return { ok: true };
+  }));
   router.on("page.media", frameOnly((tabId, frameId, m) => {
     if (frameId !== 0) return { ok: false, error: "top frame only" };
     const p = m.payload as { media: MediaRef | null; tracks?: CaptionTrack[] };

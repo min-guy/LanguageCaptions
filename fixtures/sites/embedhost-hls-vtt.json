@@ -1,0 +1,32 @@
+{
+ "version": 1,
+ "site": "player.embedhost.test",
+ "pageUrl": "https://anime-mirror.test/watch/show-ep-3",
+ "capturedAt": "2026-12-12T00:00:00Z",
+ "synthetic": true,
+ "requests": [
+  {
+   "url": "https://cdn.embedhost.test/v/abc/master.m3u8",
+   "contentType": "application/vnd.apple.mpegurl",
+   "body": "#EXTM3U\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\",LANGUAGE=\"ja\",NAME=\"日本語\",DEFAULT=YES,URI=\"subs/ja.m3u8\"\n#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID=\"subs\",LANGUAGE=\"en\",NAME=\"English\",URI=\"subs/en.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=2000000,RESOLUTION=1280x720,SUBTITLES=\"subs\"\n720/index.m3u8\n"
+  },
+  {
+   "url": "https://cdn.embedhost.test/v/abc/subs/ja/seg0.vtt",
+   "contentType": "text/vtt",
+   "body": "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n猫が好きです\n"
+  },
+  {
+   "url": "https://cdn.embedhost.test/v/abc/720/seg0.png",
+   "contentType": "image/png",
+   "body": "(binary)"
+  }
+ ],
+ "expect": {
+  "subtitles": [
+   {
+    "format": "vtt"
+   }
+  ],
+  "renditions": 2
+ }
+}
