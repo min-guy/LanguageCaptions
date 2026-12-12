@@ -43,6 +43,8 @@ export interface PanelExtras {
   onStartOcr?(): void;
   /** Called with a dropped/picked subtitle file. Default: read it and engine.uploadTrack(). */
   onSubtitleFile?(file: File): void;
+  /** Key → action map (Settings → Hotkeys). Default DEFAULT_HOTKEYS (A9.4). */
+  hotkeys?: Readonly<Record<string, import("./hotkeys.js").HotkeyAction>>;
   /** Where hotkeys are listened for. Default "panel" (focus inside the panel). */
   hotkeyScope?: "panel" | "document";
 }

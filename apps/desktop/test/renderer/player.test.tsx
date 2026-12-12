@@ -25,6 +25,8 @@ function fakeClient() {
     createSession: async () => ({ sessionId: "s1", mediaId: "m1" }),
     mediaUrl: (p: string) => `http://127.0.0.1:1${p}?token=tok`,
     jobs: async () => ({ jobs: [] }),
+    getSettings: async () => ({ helpLang: "en", targetLangs: ["ja"], offlineMode: false, user: {}, device: {} }),
+    putSettings: async (s: unknown) => s,
     on: (type: string, h: (p: unknown) => void) => { (handlers[type] ??= []).push(h); return () => undefined; },
     attach: () => { setTimeout(() => handlers["session.tracks"]?.forEach((h) => h({ sessionId: "s1", tracks: [track] })), 0); },
     detach: () => undefined,

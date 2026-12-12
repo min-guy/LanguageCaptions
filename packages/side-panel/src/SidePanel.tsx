@@ -224,7 +224,7 @@ export function SidePanel(props: SidePanelProps) {
     }
   };
   const onKey = (e: KeyboardEvent | React.KeyboardEvent) => {
-    const a = matchHotkey(e);
+    const a = matchHotkey(e, props.hotkeys);
     if (!a) return;
     e.preventDefault();
     run.current(a);

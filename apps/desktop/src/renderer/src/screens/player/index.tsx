@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from "react-router";
 import { SessionView, type EngineClient } from "@lla/engine-client";
 import { VideoElementControls } from "@lla/adapters-core";
 import type { MediaDetail, PlaybackState } from "@lla/shared-types";
-import { SidePanel } from "@lla/side-panel";
+import { SidePanel, type HotkeyAction, type PanelSettings } from "@lla/side-panel";
+import { helpLangFor, useSettings } from "../../lib/settings";
 import { useEngine, useJobs } from "../../lib/engine";
 import { ProgressBar } from "../../components/ProgressBar";
 
@@ -57,6 +58,9 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const jobs = useJobs(client);
   const job = info?.jobId ? jobs[info.jobId] : undefined;
   const controls = useMemo(() => new VideoElementControls(() => videoRef.current), []);
+  const { settings, user, save } = useSettings();
+  const targetLang = detail?.tracks[0]?.lang ?? detail?.lang;
+  const helpLang = helpLangFor(settings, targetLang);
 
   // media detail + playback info (re-check while processing)
   useEffect(() => {
@@ -148,7 +152,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
         {error && <p className="error" onClick={() => setError(undefined)}>{error}</p>}
       </div>
       <aside className="panel-slot" data-testid="panel-slot">
-        {session ? (
+        {session && settings ? (
           <SidePanel
             session={session}
             engine={client}
@@ -157,6 +161,12 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
             media={detail?.media}
             comprehension={detail?.comprehension ? Math.round(detail.comprehension.score * 100) : undefined}
             hotkeyScope="document"
+            key={helpLang}
+            helpLang={helpLang}
+            hotkeys={user.hotkeys as Record<string, HotkeyAction> | undefined}
+            theme={user.general?.theme}
+            initialSettings={user.panel as Partial<PanelSettings> | undefined}
+            onSettingsChange={(p) => void save({}, { panel: p as unknown as Record<string, unknown> })}
           />
         ) : <p>Loading subtitles…</p>}
       </aside>
