@@ -30,11 +30,13 @@ beforeAll(async () => {
 afterAll(async () => { client.close(); await engine.close(); });
 
 describe("setup wizard", () => {
-  it("runs hardware -> models -> download -> dictionaries -> finish", async () => {
+  it("runs hardware -> languages -> models -> download -> dictionaries -> finish", async () => {
     const user = userEvent.setup();
     let done = false;
     render(<EngineProvider client={client}><Wizard onDone={() => { done = true; }} /></EngineProvider>);
     await waitFor(() => expect(screen.getByTestId("profile")).toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /German/ })).toBeChecked()); // mock: all six selected
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByText("Recommended models")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Download|Continue/ }));

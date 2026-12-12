@@ -2,12 +2,14 @@ import type { AssetsDownloadAllResponse, HardwareProfile, ModelInfo, OfflineStat
 import { useEffect, useState } from "react";
 import { useEngine, useJobs } from "../lib/engine";
 import { KIND_LABEL } from "../lib/availability";
+import { ALL, NAMES, TARGETS } from "../lib/langs";
+import { useSettings } from "../lib/settings";
 import { applySelections, recommendedModels, startModelDownloads, summarizeJobs } from "../lib/setup";
 import { ProgressBar } from "./ProgressBar";
 
-export const STEPS = ["Hardware", "Models", "Download", "Dictionaries", "Browser"] as const;
+export const STEPS = ["Hardware", "Languages", "Models", "Download", "Dictionaries", "Browser"] as const;
 
-/** Setup wizard: hardware probe -> recommended models -> download -> dictionaries -> pair extension (A9.3). */
+/** Setup wizard: hardware probe -> languages -> recommended models -> download -> dictionaries -> pair extension (A9.3). */
 export function Wizard({ onDone }: { onDone(): void }) {
   const { client, info } = useEngine();
   const jobs = useJobs(client);
@@ -18,6 +20,8 @@ export function Wizard({ onDone }: { onDone(): void }) {
   const [assetJobs, setAssetJobs] = useState<AssetsDownloadAllResponse>();
   const [offline, setOffline] = useState<OfflineStatus>();
   const [error, setError] = useState<string>();
+  const { settings, save } = useSettings();
+  const targets = settings?.targetLangs ?? [];
 
   const guard = async (fn: () => Promise<void>) => { try { setError(undefined); await fn(); } catch (e) { setError((e as Error).message); } };
   const picks = recommendedModels(models);
@@ -34,9 +38,9 @@ export function Wizard({ onDone }: { onDone(): void }) {
   const modelSum = summarizeJobs(modelJobs, jobs);
   const assetSum = summarizeJobs(assetJobs?.jobIds ?? [], jobs);
 
-  const startModels = () => client && guard(async () => { setModelJobs(await startModelDownloads(client, picks)); setStep(2); });
+  const startModels = () => client && guard(async () => { setModelJobs(await startModelDownloads(client, picks)); setStep(3); });
   useEffect(() => {
-    if (step === 2 && client && modelSum.finished && modelSum.failed === 0) {
+    if (step === 3 && client && modelSum.finished && modelSum.failed === 0) {
       void guard(async () => { await refreshModels(); });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -46,7 +50,7 @@ export function Wizard({ onDone }: { onDone(): void }) {
     const fresh = (await client.models()).models;
     setModels(fresh);
     await applySelections(client, recommendedModels(fresh).filter((m) => m.installed));
-    setStep(3);
+    setStep(4);
   });
   const startAssets = () => client && guard(async () => {
     setAssetJobs(await client.downloadAllAssets());
@@ -80,15 +84,35 @@ export function Wizard({ onDone }: { onDone(): void }) {
       )}
 
       {step === 1 && (
-        <section aria-label="Recommended models">
-          <h2>Recommended models</h2>
-          <ul>{picks.map((m) => <li key={m.entry.id}>{KIND_LABEL[m.entry.kind]}: <b>{m.entry.label ?? m.entry.id}</b> {m.installed ? "(installed)" : `(${m.entry.file?.sizeGb ?? "?"} GB)`}</li>)}</ul>
+        <section aria-label="Languages">
+          <h2>What are you learning?</h2>
+          <fieldset>
+            <legend>I'm learning (pick at least one)</legend>
+            {TARGETS.map((l) => (
+              <label key={l}><input type="checkbox" checked={targets.includes(l)}
+                onChange={(e) => void save({ targetLangs: e.target.checked ? [...targets, l] : targets.filter((x) => x !== l) })} /> {NAMES[l]}</label>
+            ))}
+          </fieldset>
+          <label>Translations and definitions in{" "}
+            <select aria-label="Help language" value={settings?.helpLang ?? "en"} onChange={(e) => void save({ helpLang: e.target.value as never })}>
+              {ALL.map((l) => <option key={l} value={l}>{NAMES[l]}</option>)}
+            </select>
+          </label>
           <button onClick={() => setStep(0)}>Back</button>
-          <button onClick={() => void startModels()} disabled={!picks.length}>{picks.some((m) => !m.installed) ? "Download" : "Continue"}</button>
+          <button disabled={!targets.length} onClick={() => setStep(2)}>Next</button>
         </section>
       )}
 
       {step === 2 && (
+        <section aria-label="Recommended models">
+          <h2>Recommended models</h2>
+          <ul>{picks.map((m) => <li key={m.entry.id}>{KIND_LABEL[m.entry.kind]}: <b>{m.entry.label ?? m.entry.id}</b> {m.installed ? "(installed)" : `(${m.entry.file?.sizeGb ?? "?"} GB)`}</li>)}</ul>
+          <button onClick={() => setStep(1)}>Back</button>
+          <button onClick={() => void startModels()} disabled={!picks.length}>{picks.some((m) => !m.installed) ? "Download" : "Continue"}</button>
+        </section>
+      )}
+
+      {step === 3 && (
         <section aria-label="Download">
           <h2>Downloading models</h2>
           <ProgressBar value={modelSum.progress} label="Model download progress" />
@@ -97,7 +121,7 @@ export function Wizard({ onDone }: { onDone(): void }) {
         </section>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <section aria-label="Dictionaries">
           <h2>Dictionaries and offline assets</h2>
           {!assetJobs ? <button onClick={() => void startAssets()}>Download everything for offline use</button> : (
@@ -107,11 +131,11 @@ export function Wizard({ onDone }: { onDone(): void }) {
             </>
           )}
           {offline && <p data-testid="offline-status">{offline.fullyOffline ? "Everything works offline." : `${offline.features.filter((f) => f.available).length}/${offline.features.length} features work offline.`}</p>}
-          <button onClick={() => setStep(4)} disabled={!!assetJobs && !assetSum.finished}>{assetJobs ? "Next" : "Skip"}</button>
+          <button onClick={() => setStep(5)} disabled={!!assetJobs && !assetSum.finished}>{assetJobs ? "Next" : "Skip"}</button>
         </section>
       )}
 
-      {step === 4 && (
+      {step === 5 && (
         <section aria-label="Browser connection">
           <h2>Connect your browser</h2>
           <p>Install the browser extension; it finds this app automatically through the native messaging host, so no code is needed. You can also do this later from Settings.</p>

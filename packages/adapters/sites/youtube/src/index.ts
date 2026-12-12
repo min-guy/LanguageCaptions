@@ -83,7 +83,8 @@ export function json3Url(baseUrl: string, tlang?: string): string {
 /**
  * Which tracks to load: every human track in a target or the help language; the auto track of a target
  * language only when no human track exists for it; YouTube's translation into the help language when the
- * help language has no human track (A7 track priority: human > auto > mt).
+ * help language has no human track (A7 track priority: human > auto > mt). With no studied language among the
+ * tracks, the video's own (non-help) language is loaded instead.
  */
 export function wantedTracks(tracks: CaptionTrack[], targets: string[], helpLang: string): { track: CaptionTrack; tlang?: string }[] {
   const out: { track: CaptionTrack; tlang?: string }[] = [];
@@ -93,7 +94,13 @@ export function wantedTracks(tracks: CaptionTrack[], targets: string[], helpLang
     if (!wanted) continue;
     if (t.kind === "human" || !humanLangs.has(t.lang)) out.push({ track: t });
   }
-  const src = out.find((o) => targets.includes(o.track.lang) && o.track.translatable);
+  if (!out.some((o) => o.track.lang !== helpLang)) {
+    // No track in a language being studied: still load the video's own language (best: human, else auto),
+    // so any video gets subtitles; the panel shows it, and the help-language track (if any) as translation.
+    const own = tracks.find((t) => t.kind === "human" && t.lang !== helpLang) ?? tracks.find((t) => t.kind === "auto" && t.lang !== helpLang);
+    if (own) out.unshift({ track: own });
+  }
+  const src = out.find((o) => o.track.lang !== helpLang && o.track.translatable);
   if (src && !humanLangs.has(helpLang) && !targets.includes(helpLang)) out.push({ track: src.track, tlang: helpLang });
   return out;
 }

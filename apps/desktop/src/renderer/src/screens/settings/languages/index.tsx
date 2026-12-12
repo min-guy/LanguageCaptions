@@ -1,12 +1,10 @@
 /** Settings → Languages: help language, target languages, per-language help overrides, known-word seeding. */
 import { SeedWords } from "../../../components/SeedWords";
 import type { Lang } from "@lla/shared-types";
+import { ALL, NAMES, TARGETS } from "../../../lib/langs";
 import { useSettings } from "../../../lib/settings";
 
 export const section = { id: "languages", label: "Languages", order: 2 };
-export const TARGETS: Lang[] = ["ja", "ko", "zh", "vi", "de", "ru"];
-export const ALL: Lang[] = [...TARGETS, "en"];
-export const NAMES: Record<Lang, string> = { ja: "Japanese", ko: "Korean", zh: "Chinese", vi: "Vietnamese", de: "German", ru: "Russian", en: "English" };
 
 export default function Languages() {
   const { settings, user, save } = useSettings();

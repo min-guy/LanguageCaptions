@@ -2,11 +2,11 @@ import { AnkiExport } from "../../components/AnkiExport";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VocabItem, WordState } from "@lla/shared-types";
 import { useEngine } from "../../lib/engine";
+import { TARGETS } from "../../lib/langs";
 
 export const route = { label: "Vocabulary", order: 4 };
 
 const STATES: WordState[] = ["unknown", "learning", "known", "ignored"];
-const LANGS = ["ja", "ko", "zh", "vi", "de", "ru"] as const;
 const ROW_H = 30;
 
 export interface VocabFilter { lang: string; state: string; q: string }
@@ -89,7 +89,7 @@ export default function Vocabulary() {
     <div className="vocab">
       <h1>Vocabulary <AnkiExport {...(filter.lang !== "all" ? { lang: filter.lang } : {})} /></h1>
       <nav className="tabs" role="tablist">
-        {["all", ...LANGS].map((l) => (
+        {["all", ...TARGETS].map((l) => (
           <button key={l} role="tab" aria-selected={filter.lang === l} className={filter.lang === l ? "active" : ""}
             onClick={() => { setFilter((f) => ({ ...f, lang: l })); setSelected(new Set()); }}>
             {l === "all" ? "All" : l} <small>{l === "all" ? items.length : counts[l] ?? 0}</small>

@@ -11,6 +11,9 @@ import { isTimedText, isYouTube, timedTextInfo, wantedTracks, type CaptionTrack 
 import type { EngineClient } from "@lla/engine-client";
 import type { MediaRef, PlaybackState, UploadTrackRequest } from "@lla/shared-types";
 
+/** Languages the app supports; used when the user has not picked any yet. */
+const ALL_TARGETS = ["ja", "ko", "zh", "vi", "de", "ru"] as const;
+
 export interface TabSession {
   tabId: number;
   frames: Map<number, VideoReport>;
@@ -54,6 +57,7 @@ export function genericMediaRef(url: string, title?: string): MediaRef {
 export class SessionManager {
   readonly tabs = new Map<number, TabSession>();
   private settings: { targets: string[]; help: string } | null = null;
+  private settingsAt = 0;
 
   constructor(private readonly deps: SessionDeps) {}
 
@@ -121,13 +125,15 @@ export class SessionManager {
   }
 
   private async loadSettings(): Promise<{ targets: string[]; help: string }> {
-    if (this.settings) return this.settings;
+    if (this.settings && Date.now() - this.settingsAt < 30_000) return this.settings; // picks up changes made in the app
     const c = this.deps.client();
     try {
       const s = c ? await c.getSettings() : null;
-      this.settings = { targets: (s?.targetLangs as string[] | undefined) ?? ["ja"], help: (s?.helpLang as string | undefined) ?? "en" };
+      const targets = (s?.targetLangs as string[] | undefined) ?? [];
+      this.settings = { targets: targets.length ? targets : [...ALL_TARGETS], help: (s?.helpLang as string | undefined) ?? "en" };
+      this.settingsAt = Date.now();
     } catch {
-      return { targets: ["ja", "ko", "zh", "vi", "de", "ru"], help: "en" };
+      return { targets: [...ALL_TARGETS], help: "en" };
     }
     return this.settings;
   }

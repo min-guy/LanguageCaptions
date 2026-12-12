@@ -22,6 +22,10 @@ describe("youtube adapter", () => {
     expect(tracks.map((t) => `${t.lang}:${t.kind}`)).toEqual(["ja:human", "ja:auto", "ko:auto", "zh:human"]);
     const w = wantedTracks(tracks, ["ja", "ko"], "de");
     expect(w.map((x) => `${x.track.lang}:${x.track.kind}:${x.tlang ?? ""}`)).toEqual(["ja:human:", "ko:auto:", "ja:human:de"]);
+    // nothing studied matches: the video's own language is loaded, plus its translation into the help language
+    const de = parseCaptionTracks({ captions: { playerCaptionsTracklistRenderer: { captionTracks: [
+      { baseUrl: "https://www.youtube.com/api/timedtext?v=x&lang=de&kind=asr", languageCode: "de", kind: "asr", isTranslatable: true }] } } });
+    expect(wantedTracks(de, [], "en").map((x) => `${x.track.lang}:${x.tlang ?? ""}`)).toEqual(["de:", "de:en"]);
   });
   it("classifies captured timedtext responses", () => {
     expect(timedTextInfo("https://www.youtube.com/api/timedtext?v=x&lang=ja&kind=asr&fmt=json3")).toMatchObject({ lang: "ja", kind: "auto" });

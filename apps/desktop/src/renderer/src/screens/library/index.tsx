@@ -3,11 +3,11 @@ import { useNavigate } from "react-router";
 import type { Job, MediaSummary, Settings } from "@lla/shared-types";
 import { useEngine, useJobs, useLoad } from "../../lib/engine";
 import { ProgressBar } from "../../components/ProgressBar";
+import { NATIVE_NAMES } from "../../lib/langs";
 
 export const route = { label: "Library", order: 1 };
 
 const ACTIVE: Job["status"][] = ["queued", "running", "waiting_network"];
-const LANG_NAMES: Record<string, string> = { ja: "日本語", ko: "한국어", zh: "中文", vi: "Tiếng Việt", de: "Deutsch", ru: "Русский", en: "English" };
 
 /** A8: ≥95% comfortable, 85–95% ideal, <80% hard. */
 export function comprehensionBand(score: number): { label: string; cls: string } {
@@ -100,7 +100,7 @@ export default function Library() {
       <div className="row filters">
         <select aria-label="Language" value={lang} onChange={(e) => setLang(e.target.value)}>
           <option value="all">All languages</option>
-          {langs.map((l) => <option key={l} value={l}>{LANG_NAMES[l] ?? l}</option>)}
+          {langs.map((l) => <option key={l} value={l}>{NATIVE_NAMES[l] ?? l}</option>)}
         </select>
         <input aria-label="Search" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
@@ -119,7 +119,7 @@ export default function Library() {
               onKeyDown={(e) => { if (e.key === "Enter") nav(`/player?mediaId=${encodeURIComponent(i.media.mediaId)}`); }}>
               <b>{i.media.title ?? i.media.mediaId}</b>{i.media.episode && <small> · {i.media.episode}</small>}
               <div className="meta">
-                {i.lang && <span className="badge">{LANG_NAMES[i.lang] ?? i.lang}</span>}
+                {i.lang && <span className="badge">{NATIVE_NAMES[i.lang] ?? i.lang}</span>}
                 {c && band && <span className={`badge ${band.cls}`} title={`${c.knownTokens ?? "?"}/${c.totalTokens ?? "?"} known words · ${c.unknownLemmas ?? "?"} unknown lemmas`}>{Math.round(c.score * 100)}% · {band.label}</span>}
                 {i.lastPositionMs ? <small>resume at {Math.floor(i.lastPositionMs / 60000)}:{String(Math.floor(i.lastPositionMs / 1000) % 60).padStart(2, "0")}</small> : null}
               </div>
