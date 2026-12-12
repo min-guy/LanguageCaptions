@@ -1,7 +1,7 @@
 // Generated contract types (from contracts/schema/*.json) + hand-written conveniences.
-export * from "./generated/index";
+export * from "./generated/index.js";
 
-import type { WsClientEvent, WsServerEvent } from "./generated/index";
+import type { WsClientEvent, WsServerEvent } from "./generated/index.js";
 
 /** Bump on every contract change (PRODUCTION_PLAN working rule 2). Must match contracts/schema/version.json. */
 export const CONTRACT_VERSION = 1 as const;

@@ -1,0 +1,9 @@
+{
+  "mediaId": "de-ep1",
+  "source": "generic",
+  "site": "example-media.test",
+  "title": "Sample: Train Station",
+  "episode": "Folge 1",
+  "url": "https://example-media.test/de-ep1",
+  "durationMs": 60700
+}

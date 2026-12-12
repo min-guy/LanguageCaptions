@@ -1,0 +1,1543 @@
+{
+  "id": "de-ep1-t1",
+  "lang": "de",
+  "kind": "human",
+  "label": "German (human)",
+  "cues": [
+    {
+      "id": "de-ep1-c01",
+      "startMs": 1000,
+      "endMs": 4200,
+      "text": "Guten Morgen, Anna!",
+      "tokens": [
+        {
+          "surface": "Guten",
+          "lemma": "gut",
+          "pos": "adj",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "inflection": "inflected:acc.masc.sg",
+          "lemmaId": 5001,
+          "state": "known"
+        },
+        {
+          "surface": "Morgen",
+          "lemma": "Morgen",
+          "pos": "noun",
+          "start": 6,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 5002,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 12,
+          "end": 13,
+          "isWord": false
+        },
+        {
+          "surface": "Anna",
+          "lemma": "Anna",
+          "pos": "propn",
+          "start": 14,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 5003,
+          "state": "ignored"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 18,
+          "end": 19,
+          "isWord": false
+        }
+      ],
+      "translation": "Good morning, Anna!",
+      "words": [
+        {
+          "startMs": 1100,
+          "endMs": 1889,
+          "i": 0
+        },
+        {
+          "startMs": 2047,
+          "endMs": 2995,
+          "i": 1
+        },
+        {
+          "startMs": 3311,
+          "endMs": 3942,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c02",
+      "startMs": 4500,
+      "endMs": 7700,
+      "text": "Hallo Tom, wie geht es dir?",
+      "tokens": [
+        {
+          "surface": "Hallo",
+          "lemma": "Hallo",
+          "pos": "interj",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "lemmaId": 5004,
+          "state": "known"
+        },
+        {
+          "surface": "Tom",
+          "lemma": "Tom",
+          "pos": "propn",
+          "start": 6,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 5005,
+          "state": "ignored"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        },
+        {
+          "surface": "wie",
+          "lemma": "wie",
+          "pos": "adv",
+          "start": 11,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 5006,
+          "state": "known"
+        },
+        {
+          "surface": "geht",
+          "lemma": "gehen",
+          "pos": "verb",
+          "start": 15,
+          "end": 19,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 5007,
+          "state": "unknown"
+        },
+        {
+          "surface": "es",
+          "lemma": "es",
+          "pos": "pron",
+          "start": 20,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 5008,
+          "state": "known"
+        },
+        {
+          "surface": "dir",
+          "lemma": "du",
+          "pos": "pron",
+          "start": 23,
+          "end": 26,
+          "isWord": true,
+          "inflection": "dat",
+          "lemmaId": 5009,
+          "state": "known"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 26,
+          "end": 27,
+          "isWord": false
+        }
+      ],
+      "translation": "Hi Tom, how are you?",
+      "words": [
+        {
+          "startMs": 4600,
+          "endMs": 5156,
+          "i": 0
+        },
+        {
+          "startMs": 5267,
+          "endMs": 5600,
+          "i": 1
+        },
+        {
+          "startMs": 5822,
+          "endMs": 6156,
+          "i": 3
+        },
+        {
+          "startMs": 6267,
+          "endMs": 6711,
+          "i": 4
+        },
+        {
+          "startMs": 6822,
+          "endMs": 7044,
+          "i": 5
+        },
+        {
+          "startMs": 7156,
+          "endMs": 7489,
+          "i": 6
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c03",
+      "startMs": 8000,
+      "endMs": 11200,
+      "text": "Danke, mir geht es gut.",
+      "tokens": [
+        {
+          "surface": "Danke",
+          "lemma": "danke",
+          "pos": "interj",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "lemmaId": 5010,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        },
+        {
+          "surface": "mir",
+          "lemma": "ich",
+          "pos": "pron",
+          "start": 7,
+          "end": 10,
+          "isWord": true,
+          "inflection": "dat",
+          "lemmaId": 5011,
+          "state": "known"
+        },
+        {
+          "surface": "geht",
+          "lemma": "gehen",
+          "pos": "verb",
+          "start": 11,
+          "end": 15,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 5007,
+          "state": "unknown"
+        },
+        {
+          "surface": "es",
+          "lemma": "es",
+          "pos": "pron",
+          "start": 16,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 5008,
+          "state": "known"
+        },
+        {
+          "surface": "gut",
+          "lemma": "gut",
+          "pos": "adj",
+          "start": 19,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 5001,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 22,
+          "end": 23,
+          "isWord": false
+        }
+      ],
+      "translation": "Thanks, I'm fine.",
+      "words": [
+        {
+          "startMs": 8100,
+          "endMs": 8752,
+          "i": 0
+        },
+        {
+          "startMs": 9013,
+          "endMs": 9404,
+          "i": 2
+        },
+        {
+          "startMs": 9535,
+          "endMs": 10057,
+          "i": 3
+        },
+        {
+          "startMs": 10187,
+          "endMs": 10448,
+          "i": 4
+        },
+        {
+          "startMs": 10578,
+          "endMs": 10970,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c04",
+      "startMs": 11500,
+      "endMs": 14700,
+      "text": "Hast du schon gefrühstückt?",
+      "tokens": [
+        {
+          "surface": "Hast",
+          "lemma": "haben",
+          "pos": "verb",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "inflection": "2sg.pres",
+          "lemmaId": 5012,
+          "state": "known"
+        },
+        {
+          "surface": "du",
+          "lemma": "du",
+          "pos": "pron",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 5009,
+          "state": "known"
+        },
+        {
+          "surface": "schon",
+          "lemma": "schon",
+          "pos": "adv",
+          "start": 8,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 5013,
+          "state": "unknown"
+        },
+        {
+          "surface": "gefrühstückt",
+          "lemma": "frühstücken",
+          "pos": "verb",
+          "start": 14,
+          "end": 26,
+          "isWord": true,
+          "inflection": "past participle",
+          "lemmaId": 5014,
+          "state": "learning"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 26,
+          "end": 27,
+          "isWord": false
+        }
+      ],
+      "translation": "Have you eaten breakfast yet?",
+      "words": [
+        {
+          "startMs": 11600,
+          "endMs": 12044,
+          "i": 0
+        },
+        {
+          "startMs": 12156,
+          "endMs": 12378,
+          "i": 1
+        },
+        {
+          "startMs": 12489,
+          "endMs": 13044,
+          "i": 2
+        },
+        {
+          "startMs": 13156,
+          "endMs": 14489,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c05",
+      "startMs": 15000,
+      "endMs": 18200,
+      "text": "Nein, ich habe noch Hunger.",
+      "tokens": [
+        {
+          "surface": "Nein",
+          "lemma": "nein",
+          "pos": "interj",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "lemmaId": 5015,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        },
+        {
+          "surface": "ich",
+          "lemma": "ich",
+          "pos": "pron",
+          "start": 6,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 5011,
+          "state": "known"
+        },
+        {
+          "surface": "habe",
+          "lemma": "haben",
+          "pos": "verb",
+          "start": 10,
+          "end": 14,
+          "isWord": true,
+          "inflection": "1sg.pres",
+          "lemmaId": 5012,
+          "state": "known"
+        },
+        {
+          "surface": "noch",
+          "lemma": "noch",
+          "pos": "adv",
+          "start": 15,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 5016,
+          "state": "unknown"
+        },
+        {
+          "surface": "Hunger",
+          "lemma": "Hunger",
+          "pos": "noun",
+          "start": 20,
+          "end": 26,
+          "isWord": true,
+          "lemmaId": 5017,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 26,
+          "end": 27,
+          "isWord": false
+        }
+      ],
+      "translation": "No, I'm still hungry.",
+      "words": [
+        {
+          "startMs": 15100,
+          "endMs": 15544,
+          "i": 0
+        },
+        {
+          "startMs": 15767,
+          "endMs": 16100,
+          "i": 2
+        },
+        {
+          "startMs": 16211,
+          "endMs": 16656,
+          "i": 3
+        },
+        {
+          "startMs": 16767,
+          "endMs": 17211,
+          "i": 4
+        },
+        {
+          "startMs": 17322,
+          "endMs": 17989,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c06",
+      "startMs": 18500,
+      "endMs": 21700,
+      "text": "Wir können zusammen essen gehen.",
+      "tokens": [
+        {
+          "surface": "Wir",
+          "lemma": "wir",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 5018,
+          "state": "known"
+        },
+        {
+          "surface": "können",
+          "lemma": "können",
+          "pos": "verb",
+          "start": 4,
+          "end": 10,
+          "isWord": true,
+          "inflection": "1pl.pres",
+          "lemmaId": 5019,
+          "state": "unknown"
+        },
+        {
+          "surface": "zusammen",
+          "lemma": "zusammen",
+          "pos": "adv",
+          "start": 11,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 5020,
+          "state": "unknown"
+        },
+        {
+          "surface": "essen",
+          "lemma": "essen",
+          "pos": "verb",
+          "start": 20,
+          "end": 25,
+          "isWord": true,
+          "lemmaId": 5021,
+          "state": "unknown"
+        },
+        {
+          "surface": "gehen",
+          "lemma": "gehen",
+          "pos": "verb",
+          "start": 26,
+          "end": 31,
+          "isWord": true,
+          "lemmaId": 5007,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 31,
+          "end": 32,
+          "isWord": false
+        }
+      ],
+      "translation": "We can go eat together.",
+      "words": [
+        {
+          "startMs": 18600,
+          "endMs": 18881,
+          "i": 0
+        },
+        {
+          "startMs": 18975,
+          "endMs": 19538,
+          "i": 1
+        },
+        {
+          "startMs": 19631,
+          "endMs": 20381,
+          "i": 2
+        },
+        {
+          "startMs": 20475,
+          "endMs": 20944,
+          "i": 3
+        },
+        {
+          "startMs": 21038,
+          "endMs": 21506,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c07",
+      "startMs": 22000,
+      "endMs": 25200,
+      "text": "Ich möchte eine Suppe bestellen.",
+      "tokens": [
+        {
+          "surface": "Ich",
+          "lemma": "ich",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 5011,
+          "state": "known"
+        },
+        {
+          "surface": "möchte",
+          "lemma": "mögen",
+          "pos": "verb",
+          "start": 4,
+          "end": 10,
+          "isWord": true,
+          "inflection": "1sg.subj",
+          "lemmaId": 5022,
+          "state": "unknown"
+        },
+        {
+          "surface": "eine",
+          "lemma": "ein",
+          "pos": "det",
+          "start": 11,
+          "end": 15,
+          "isWord": true,
+          "inflection": "acc.fem.sg",
+          "lemmaId": 5023,
+          "state": "known"
+        },
+        {
+          "surface": "Suppe",
+          "lemma": "Suppe",
+          "pos": "noun",
+          "start": 16,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 5024,
+          "state": "unknown"
+        },
+        {
+          "surface": "bestellen",
+          "lemma": "bestellen",
+          "pos": "verb",
+          "start": 22,
+          "end": 31,
+          "isWord": true,
+          "lemmaId": 5025,
+          "state": "learning"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 31,
+          "end": 32,
+          "isWord": false
+        }
+      ],
+      "translation": "I'd like to order a soup.",
+      "words": [
+        {
+          "startMs": 22100,
+          "endMs": 22381,
+          "i": 0
+        },
+        {
+          "startMs": 22475,
+          "endMs": 23038,
+          "i": 1
+        },
+        {
+          "startMs": 23131,
+          "endMs": 23506,
+          "i": 2
+        },
+        {
+          "startMs": 23600,
+          "endMs": 24069,
+          "i": 3
+        },
+        {
+          "startMs": 24163,
+          "endMs": 25006,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c08",
+      "startMs": 25500,
+      "endMs": 28700,
+      "text": "Die Rechnung, bitte.",
+      "tokens": [
+        {
+          "surface": "Die",
+          "lemma": "der",
+          "pos": "det",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "inflection": "nom.fem.sg",
+          "lemmaId": 5026,
+          "state": "known"
+        },
+        {
+          "surface": "Rechnung",
+          "lemma": "Rechnung",
+          "pos": "noun",
+          "start": 4,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 5027,
+          "state": "learning"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 12,
+          "end": 13,
+          "isWord": false
+        },
+        {
+          "surface": "bitte",
+          "lemma": "bitte",
+          "pos": "adv",
+          "start": 14,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 5028,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 19,
+          "end": 20,
+          "isWord": false
+        }
+      ],
+      "translation": "The bill, please.",
+      "words": [
+        {
+          "startMs": 25600,
+          "endMs": 26050,
+          "i": 0
+        },
+        {
+          "startMs": 26200,
+          "endMs": 27400,
+          "i": 1
+        },
+        {
+          "startMs": 27700,
+          "endMs": 28450,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c09",
+      "startMs": 29000,
+      "endMs": 32200,
+      "text": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+      "tokens": [
+        {
+          "surface": "Entschuldigung",
+          "lemma": "Entschuldigung",
+          "pos": "noun",
+          "start": 0,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 5029,
+          "state": "learning"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 14,
+          "end": 15,
+          "isWord": false
+        },
+        {
+          "surface": "ich",
+          "lemma": "ich",
+          "pos": "pron",
+          "start": 16,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 5011,
+          "state": "known"
+        },
+        {
+          "surface": "habe",
+          "lemma": "haben",
+          "pos": "verb",
+          "start": 20,
+          "end": 24,
+          "isWord": true,
+          "inflection": "1sg.pres",
+          "lemmaId": 5012,
+          "state": "known"
+        },
+        {
+          "surface": "mein",
+          "lemma": "mein",
+          "pos": "det",
+          "start": 25,
+          "end": 29,
+          "isWord": true,
+          "inflection": "acc.sg",
+          "lemmaId": 5030,
+          "state": "unknown"
+        },
+        {
+          "surface": "Portemonnaie",
+          "lemma": "Portemonnaie",
+          "pos": "noun",
+          "start": 30,
+          "end": 42,
+          "isWord": true,
+          "lemmaId": 5031,
+          "state": "learning"
+        },
+        {
+          "surface": "vergessen",
+          "lemma": "vergessen",
+          "pos": "verb",
+          "start": 43,
+          "end": 52,
+          "isWord": true,
+          "inflection": "past participle",
+          "lemmaId": 5032,
+          "state": "learning"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 52,
+          "end": 53,
+          "isWord": false
+        }
+      ],
+      "translation": "Excuse me, I forgot my wallet.",
+      "words": [
+        {
+          "startMs": 29100,
+          "endMs": 29892,
+          "i": 0
+        },
+        {
+          "startMs": 30006,
+          "endMs": 30175,
+          "i": 2
+        },
+        {
+          "startMs": 30232,
+          "endMs": 30458,
+          "i": 3
+        },
+        {
+          "startMs": 30515,
+          "endMs": 30742,
+          "i": 4
+        },
+        {
+          "startMs": 30798,
+          "endMs": 31477,
+          "i": 5
+        },
+        {
+          "startMs": 31534,
+          "endMs": 32043,
+          "i": 6
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c10",
+      "startMs": 32500,
+      "endMs": 35700,
+      "text": "Kein Problem, ich zahle.",
+      "tokens": [
+        {
+          "surface": "Kein",
+          "lemma": "kein",
+          "pos": "det",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "inflection": "nom.sg",
+          "lemmaId": 5033,
+          "state": "unknown"
+        },
+        {
+          "surface": "Problem",
+          "lemma": "Problem",
+          "pos": "noun",
+          "start": 5,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 5034,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 12,
+          "end": 13,
+          "isWord": false
+        },
+        {
+          "surface": "ich",
+          "lemma": "ich",
+          "pos": "pron",
+          "start": 14,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 5011,
+          "state": "known"
+        },
+        {
+          "surface": "zahle",
+          "lemma": "zahlen",
+          "pos": "verb",
+          "start": 18,
+          "end": 23,
+          "isWord": true,
+          "inflection": "1sg.pres",
+          "lemmaId": 5035,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 23,
+          "end": 24,
+          "isWord": false
+        }
+      ],
+      "translation": "No problem, I'll pay.",
+      "words": [
+        {
+          "startMs": 32600,
+          "endMs": 33100,
+          "i": 0
+        },
+        {
+          "startMs": 33225,
+          "endMs": 34100,
+          "i": 1
+        },
+        {
+          "startMs": 34350,
+          "endMs": 34725,
+          "i": 3
+        },
+        {
+          "startMs": 34850,
+          "endMs": 35475,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c11",
+      "startMs": 36000,
+      "endMs": 39200,
+      "text": "Das ist sehr nett von dir.",
+      "tokens": [
+        {
+          "surface": "Das",
+          "lemma": "das",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 5036,
+          "state": "known"
+        },
+        {
+          "surface": "ist",
+          "lemma": "sein",
+          "pos": "verb",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 5037,
+          "state": "known"
+        },
+        {
+          "surface": "sehr",
+          "lemma": "sehr",
+          "pos": "adv",
+          "start": 8,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 5038,
+          "state": "known"
+        },
+        {
+          "surface": "nett",
+          "lemma": "nett",
+          "pos": "adj",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 5039,
+          "state": "learning"
+        },
+        {
+          "surface": "von",
+          "lemma": "von",
+          "pos": "prep",
+          "start": 18,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 5040,
+          "state": "known"
+        },
+        {
+          "surface": "dir",
+          "lemma": "du",
+          "pos": "pron",
+          "start": 22,
+          "end": 25,
+          "isWord": true,
+          "inflection": "dat",
+          "lemmaId": 5009,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 25,
+          "end": 26,
+          "isWord": false
+        }
+      ],
+      "translation": "That's very kind of you.",
+      "words": [
+        {
+          "startMs": 36100,
+          "endMs": 36446,
+          "i": 0
+        },
+        {
+          "startMs": 36562,
+          "endMs": 36908,
+          "i": 1
+        },
+        {
+          "startMs": 37023,
+          "endMs": 37485,
+          "i": 2
+        },
+        {
+          "startMs": 37600,
+          "endMs": 38062,
+          "i": 3
+        },
+        {
+          "startMs": 38177,
+          "endMs": 38523,
+          "i": 4
+        },
+        {
+          "startMs": 38638,
+          "endMs": 38985,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c12",
+      "startMs": 39500,
+      "endMs": 42580,
+      "text": "Wie spät ist es?",
+      "tokens": [
+        {
+          "surface": "Wie",
+          "lemma": "wie",
+          "pos": "adv",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 5006,
+          "state": "known"
+        },
+        {
+          "surface": "spät",
+          "lemma": "spät",
+          "pos": "adj",
+          "start": 4,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 5041,
+          "state": "unknown"
+        },
+        {
+          "surface": "ist",
+          "lemma": "sein",
+          "pos": "verb",
+          "start": 9,
+          "end": 12,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 5037,
+          "state": "known"
+        },
+        {
+          "surface": "es",
+          "lemma": "es",
+          "pos": "pron",
+          "start": 13,
+          "end": 15,
+          "isWord": true,
+          "lemmaId": 5008,
+          "state": "known"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 15,
+          "end": 16,
+          "isWord": false
+        }
+      ],
+      "translation": "What time is it?",
+      "words": [
+        {
+          "startMs": 39600,
+          "endMs": 40140,
+          "i": 0
+        },
+        {
+          "startMs": 40320,
+          "endMs": 41040,
+          "i": 1
+        },
+        {
+          "startMs": 41220,
+          "endMs": 41760,
+          "i": 2
+        },
+        {
+          "startMs": 41940,
+          "endMs": 42300,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c13",
+      "startMs": 43000,
+      "endMs": 46200,
+      "text": "Es ist schon halb drei.",
+      "tokens": [
+        {
+          "surface": "Es",
+          "lemma": "es",
+          "pos": "pron",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "lemmaId": 5008,
+          "state": "known"
+        },
+        {
+          "surface": "ist",
+          "lemma": "sein",
+          "pos": "verb",
+          "start": 3,
+          "end": 6,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 5037,
+          "state": "known"
+        },
+        {
+          "surface": "schon",
+          "lemma": "schon",
+          "pos": "adv",
+          "start": 7,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 5013,
+          "state": "unknown"
+        },
+        {
+          "surface": "halb",
+          "lemma": "halb",
+          "pos": "adj",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 5042,
+          "state": "unknown"
+        },
+        {
+          "surface": "drei",
+          "lemma": "drei",
+          "pos": "num",
+          "start": 18,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 5043,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 22,
+          "end": 23,
+          "isWord": false
+        }
+      ],
+      "translation": "It's already half past two.",
+      "words": [
+        {
+          "startMs": 43100,
+          "endMs": 43361,
+          "i": 0
+        },
+        {
+          "startMs": 43491,
+          "endMs": 43883,
+          "i": 1
+        },
+        {
+          "startMs": 44013,
+          "endMs": 44665,
+          "i": 2
+        },
+        {
+          "startMs": 44796,
+          "endMs": 45317,
+          "i": 3
+        },
+        {
+          "startMs": 45448,
+          "endMs": 45970,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c14",
+      "startMs": 46500,
+      "endMs": 49700,
+      "text": "Der Zug fährt um drei Uhr ab.",
+      "tokens": [
+        {
+          "surface": "Der",
+          "lemma": "der",
+          "pos": "det",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "inflection": "nom.masc.sg",
+          "lemmaId": 5026,
+          "state": "known"
+        },
+        {
+          "surface": "Zug",
+          "lemma": "Zug",
+          "pos": "noun",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 5044,
+          "state": "unknown"
+        },
+        {
+          "surface": "fährt",
+          "lemma": "abfahren",
+          "pos": "verb",
+          "start": 8,
+          "end": 13,
+          "isWord": true,
+          "inflection": "3sg.pres,separable",
+          "lemmaId": 5045,
+          "state": "learning"
+        },
+        {
+          "surface": "um",
+          "lemma": "um",
+          "pos": "prep",
+          "start": 14,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 5046,
+          "state": "known"
+        },
+        {
+          "surface": "drei",
+          "lemma": "drei",
+          "pos": "num",
+          "start": 17,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 5043,
+          "state": "known"
+        },
+        {
+          "surface": "Uhr",
+          "lemma": "Uhr",
+          "pos": "noun",
+          "start": 22,
+          "end": 25,
+          "isWord": true,
+          "lemmaId": 5047,
+          "state": "unknown"
+        },
+        {
+          "surface": "ab",
+          "lemma": "abfahren",
+          "pos": "verb",
+          "start": 26,
+          "end": 28,
+          "isWord": true,
+          "inflection": "separable prefix",
+          "lemmaId": 5045,
+          "state": "learning"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 28,
+          "end": 29,
+          "isWord": false
+        }
+      ],
+      "translation": "The train leaves at three o'clock.",
+      "words": [
+        {
+          "startMs": 46600,
+          "endMs": 46910,
+          "i": 0
+        },
+        {
+          "startMs": 47014,
+          "endMs": 47324,
+          "i": 1
+        },
+        {
+          "startMs": 47428,
+          "endMs": 47945,
+          "i": 2
+        },
+        {
+          "startMs": 48048,
+          "endMs": 48255,
+          "i": 3
+        },
+        {
+          "startMs": 48359,
+          "endMs": 48772,
+          "i": 4
+        },
+        {
+          "startMs": 48876,
+          "endMs": 49186,
+          "i": 5
+        },
+        {
+          "startMs": 49290,
+          "endMs": 49497,
+          "i": 6
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c15",
+      "startMs": 50000,
+      "endMs": 53200,
+      "text": "Wir müssen uns beeilen.",
+      "tokens": [
+        {
+          "surface": "Wir",
+          "lemma": "wir",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 5018,
+          "state": "known"
+        },
+        {
+          "surface": "müssen",
+          "lemma": "müssen",
+          "pos": "verb",
+          "start": 4,
+          "end": 10,
+          "isWord": true,
+          "inflection": "1pl.pres",
+          "lemmaId": 5048,
+          "state": "unknown"
+        },
+        {
+          "surface": "uns",
+          "lemma": "sich",
+          "pos": "pron",
+          "start": 11,
+          "end": 14,
+          "isWord": true,
+          "inflection": "acc",
+          "lemmaId": 5049,
+          "state": "unknown"
+        },
+        {
+          "surface": "beeilen",
+          "lemma": "beeilen",
+          "pos": "verb",
+          "start": 15,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 5050,
+          "state": "learning"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 22,
+          "end": 23,
+          "isWord": false
+        }
+      ],
+      "translation": "We have to hurry.",
+      "words": [
+        {
+          "startMs": 50100,
+          "endMs": 50491,
+          "i": 0
+        },
+        {
+          "startMs": 50622,
+          "endMs": 51404,
+          "i": 1
+        },
+        {
+          "startMs": 51535,
+          "endMs": 51926,
+          "i": 2
+        },
+        {
+          "startMs": 52057,
+          "endMs": 52970,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "de-ep1-c16",
+      "startMs": 53500,
+      "endMs": 56700,
+      "text": "Gute Reise! Bis bald.",
+      "tokens": [
+        {
+          "surface": "Gute",
+          "lemma": "gut",
+          "pos": "adj",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "inflection": "acc.fem.sg",
+          "lemmaId": 5001,
+          "state": "known"
+        },
+        {
+          "surface": "Reise",
+          "lemma": "Reise",
+          "pos": "noun",
+          "start": 5,
+          "end": 10,
+          "isWord": true,
+          "lemmaId": 5051,
+          "state": "unknown"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 10,
+          "end": 11,
+          "isWord": false
+        },
+        {
+          "surface": "Bis",
+          "lemma": "bis",
+          "pos": "prep",
+          "start": 12,
+          "end": 15,
+          "isWord": true,
+          "lemmaId": 5052,
+          "state": "unknown"
+        },
+        {
+          "surface": "bald",
+          "lemma": "bald",
+          "pos": "adv",
+          "start": 16,
+          "end": 20,
+          "isWord": true,
+          "lemmaId": 5053,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 20,
+          "end": 21,
+          "isWord": false
+        }
+      ],
+      "translation": "Have a good trip! See you soon.",
+      "words": [
+        {
+          "startMs": 53600,
+          "endMs": 54171,
+          "i": 0
+        },
+        {
+          "startMs": 54314,
+          "endMs": 55029,
+          "i": 1
+        },
+        {
+          "startMs": 55314,
+          "endMs": 55743,
+          "i": 3
+        },
+        {
+          "startMs": 55886,
+          "endMs": 56457,
+          "i": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "wireMagic": "pb3",
+  "pens": [{}],
+  "events": [
+    { "tStartMs": 1000, "dDurationMs": 2500, "segs": [{ "utf8": "Guten" }, { "utf8": " Morgen", "tOffsetMs": 600 }, { "utf8": " zusammen", "tOffsetMs": 1200 }] },
+    { "tStartMs": 3500, "dDurationMs": 100, "aAppend": 1, "segs": [{ "utf8": "\n" }] },
+    { "tStartMs": 3600, "dDurationMs": 2400, "segs": [{ "utf8": "Heute" }, { "utf8": " lernen", "tOffsetMs": 500 }, { "utf8": " wir", "tOffsetMs": 900 }, { "utf8": " Deutsch", "tOffsetMs": 1300 }] },
+    { "tStartMs": 6200, "dDurationMs": 2000, "segs": [{ "utf8": "[Musik]" }] }
+  ]
+}

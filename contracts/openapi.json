@@ -1,0 +1,4644 @@
+{
+  "components": {
+    "schemas": {
+      "AssetsDownloadAllResponse": {
+        "additionalProperties": false,
+        "description": "POST /assets/download-all response.",
+        "properties": {
+          "jobIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Jobids",
+            "type": "array"
+          },
+          "totalSizeGb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalsizegb"
+          }
+        },
+        "required": [
+          "jobIds"
+        ],
+        "title": "AssetsDownloadAllResponse",
+        "type": "object"
+      },
+      "AutosyncRequest": {
+        "additionalProperties": false,
+        "description": "POST /sessions/{id}/autosync body.",
+        "properties": {
+          "method": {
+            "enum": [
+              "captured_audio",
+              "whisper"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "trackId": {
+            "title": "Trackid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId",
+          "method"
+        ],
+        "title": "AutosyncRequest",
+        "type": "object"
+      },
+      "AutosyncResponse": {
+        "additionalProperties": false,
+        "description": "POST /sessions/{id}/autosync response.",
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobid"
+          },
+          "offsetMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offsetms"
+          },
+          "trackId": {
+            "title": "Trackid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId"
+        ],
+        "title": "AutosyncResponse",
+        "type": "object"
+      },
+      "Benchmark": {
+        "additionalProperties": false,
+        "properties": {
+          "llmTokensPerSec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llmtokenspersec"
+          },
+          "whisperSmallSec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whispersmallsec"
+          }
+        },
+        "title": "Benchmark",
+        "type": "object"
+      },
+      "Card": {
+        "additionalProperties": false,
+        "description": "A study card.",
+        "properties": {
+          "audioPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiopath"
+          },
+          "endMs": {
+            "title": "Endms",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "imagePath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagepath"
+          },
+          "lemmaId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lemmaid"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "startMs": {
+            "title": "Startms",
+            "type": "integer"
+          },
+          "template": {
+            "enum": [
+              "sentence",
+              "listening",
+              "word",
+              "cloze"
+            ],
+            "title": "CardTemplate",
+            "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "required": [
+          "id",
+          "template",
+          "sentence",
+          "media",
+          "startMs",
+          "endMs"
+        ],
+        "title": "Card",
+        "type": "object"
+      },
+      "Comprehension": {
+        "additionalProperties": false,
+        "description": "Comprehension score for a media item.",
+        "properties": {
+          "computedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computedat"
+          },
+          "knownTokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowntokens"
+          },
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "totalTokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totaltokens"
+          },
+          "unknownLemmas": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknownlemmas"
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "title": "Comprehension",
+        "type": "object"
+      },
+      "CreateCardRequest": {
+        "additionalProperties": false,
+        "description": "POST /cards body. Audio/image as base64, or paths for local media.",
+        "properties": {
+          "audioBase64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiobase64"
+          },
+          "audioMime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiomime"
+          },
+          "audioPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audiopath"
+          },
+          "endMs": {
+            "title": "Endms",
+            "type": "integer"
+          },
+          "imageBase64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagebase64"
+          },
+          "imageMime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagemime"
+          },
+          "imagePath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imagepath"
+          },
+          "lemmaId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lemmaid"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          },
+          "startMs": {
+            "title": "Startms",
+            "type": "integer"
+          },
+          "template": {
+            "enum": [
+              "sentence",
+              "listening",
+              "word",
+              "cloze"
+            ],
+            "title": "CardTemplate",
+            "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          }
+        },
+        "required": [
+          "template",
+          "sentence",
+          "media",
+          "startMs",
+          "endMs"
+        ],
+        "title": "CreateCardRequest",
+        "type": "object"
+      },
+      "CreateCardResponse": {
+        "additionalProperties": false,
+        "description": "POST /cards response.",
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/Card"
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "title": "CreateCardResponse",
+        "type": "object"
+      },
+      "CreateSessionRequest": {
+        "additionalProperties": false,
+        "description": "POST /sessions body.",
+        "properties": {
+          "helpLang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          }
+        },
+        "required": [
+          "media"
+        ],
+        "title": "CreateSessionRequest",
+        "type": "object"
+      },
+      "CreateSessionResponse": {
+        "additionalProperties": false,
+        "description": "POST /sessions response.",
+        "properties": {
+          "mediaId": {
+            "title": "Mediaid",
+            "type": "string"
+          },
+          "sessionId": {
+            "title": "Sessionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "mediaId"
+        ],
+        "title": "CreateSessionResponse",
+        "type": "object"
+      },
+      "Cue": {
+        "additionalProperties": false,
+        "description": "A subtitle cue.",
+        "properties": {
+          "endMs": {
+            "minimum": 0.0,
+            "title": "Endms",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "startMs": {
+            "minimum": 0.0,
+            "title": "Startms",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Token"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WordTiming"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "startMs",
+          "endMs",
+          "text"
+        ],
+        "title": "Cue",
+        "type": "object"
+      },
+      "Device": {
+        "additionalProperties": true,
+        "properties": {
+          "mediaDir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediadir"
+          },
+          "modelsDir": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelsdir"
+          },
+          "selectedModels": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedmodels"
+          }
+        },
+        "title": "Device",
+        "type": "object"
+      },
+      "DictEntry": {
+        "additionalProperties": false,
+        "description": "Dictionary entry.",
+        "properties": {
+          "freqRank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freqrank"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
+          "senses": {
+            "items": {
+              "$ref": "#/components/schemas/DictSense"
+            },
+            "title": "Senses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lemma",
+          "senses"
+        ],
+        "title": "DictEntry",
+        "type": "object"
+      },
+      "DictSense": {
+        "additionalProperties": false,
+        "description": "One dictionary sense.",
+        "properties": {
+          "gloss": {
+            "title": "Gloss",
+            "type": "string"
+          },
+          "glossLang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gloss",
+          "glossLang",
+          "source"
+        ],
+        "title": "DictSense",
+        "type": "object"
+      },
+      "DownloadRequest": {
+        "additionalProperties": false,
+        "description": "POST /downloads body.",
+        "properties": {
+          "headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headers"
+          },
+          "mediaId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediaid"
+          },
+          "pageUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pageurl"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "strategy": {
+            "enum": [
+              "url",
+              "captured",
+              "ingest"
+            ],
+            "title": "Strategy",
+            "type": "string"
+          },
+          "streamUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Streamurl"
+          }
+        },
+        "required": [
+          "strategy"
+        ],
+        "title": "DownloadRequest",
+        "type": "object"
+      },
+      "DownloadResponse": {
+        "additionalProperties": false,
+        "description": "POST /downloads response.",
+        "properties": {
+          "jobId": {
+            "title": "Jobid",
+            "type": "string"
+          },
+          "mediaId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediaid"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "title": "DownloadResponse",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "description": "Error body for non-2xx responses.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExplainChunk": {
+        "additionalProperties": false,
+        "description": "One chunk of the streamed /explain response (newline-delimited JSON or SSE data).",
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "done"
+        ],
+        "title": "ExplainChunk",
+        "type": "object"
+      },
+      "ExplainRequest": {
+        "additionalProperties": false,
+        "description": "POST /explain body.",
+        "properties": {
+          "cueText": {
+            "title": "Cuetext",
+            "type": "string"
+          },
+          "helpLang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "lang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "explain",
+              "ask"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionid"
+          }
+        },
+        "required": [
+          "lang",
+          "cueText",
+          "helpLang",
+          "mode"
+        ],
+        "title": "ExplainRequest",
+        "type": "object"
+      },
+      "GpuInfo": {
+        "additionalProperties": false,
+        "description": "GPU details.",
+        "properties": {
+          "computeCapability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Computecapability"
+          },
+          "cudaUsable": {
+            "title": "Cudausable",
+            "type": "boolean"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          },
+          "vramFreeGb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vramfreegb"
+          },
+          "vramTotalGb": {
+            "title": "Vramtotalgb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "vramTotalGb",
+          "cudaUsable"
+        ],
+        "title": "GpuInfo",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HardwareProfile": {
+        "additionalProperties": false,
+        "description": "GET /hardware response; saved per device (A4.1).",
+        "properties": {
+          "avx2": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avx2"
+          },
+          "avx512": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avx512"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Benchmark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cpuCores": {
+            "title": "Cpucores",
+            "type": "integer"
+          },
+          "detectedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detectedat"
+          },
+          "diskFreeGb": {
+            "title": "Diskfreegb",
+            "type": "number"
+          },
+          "gpu": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GpuInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "machineId": {
+            "title": "Machineid",
+            "type": "string"
+          },
+          "os": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Os"
+          },
+          "profile": {
+            "enum": [
+              "cpu_only",
+              "low",
+              "mid",
+              "high",
+              "ultra"
+            ],
+            "title": "HardwareProfileName",
+            "type": "string"
+          },
+          "ramAvailableGb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ramavailablegb"
+          },
+          "ramBudgetGb": {
+            "title": "Rambudgetgb",
+            "type": "number"
+          },
+          "ramTotalGb": {
+            "title": "Ramtotalgb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "machineId",
+          "gpu",
+          "ramTotalGb",
+          "ramBudgetGb",
+          "cpuCores",
+          "diskFreeGb",
+          "profile"
+        ],
+        "title": "HardwareProfile",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "description": "GET /health response.",
+        "properties": {
+          "contractVersion": {
+            "title": "Contractversion",
+            "type": "integer"
+          },
+          "engineVersion": {
+            "title": "Engineversion",
+            "type": "string"
+          },
+          "offlineMode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offlinemode"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "starting",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "uptimeSec": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptimesec"
+          }
+        },
+        "required": [
+          "status",
+          "engineVersion",
+          "contractVersion"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "ImportMediaRequest": {
+        "additionalProperties": false,
+        "description": "POST /media/import body (local path or URL via yt-dlp).",
+        "properties": {
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "ImportMediaRequest",
+        "type": "object"
+      },
+      "ImportMediaResponse": {
+        "additionalProperties": false,
+        "description": "POST /media/import response.",
+        "properties": {
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobid"
+          },
+          "mediaId": {
+            "title": "Mediaid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaId"
+        ],
+        "title": "ImportMediaResponse",
+        "type": "object"
+      },
+      "Job": {
+        "additionalProperties": false,
+        "description": "A persistent job.",
+        "properties": {
+          "createdAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Createdat"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "mediaId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mediaid"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload"
+          },
+          "progress": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Progress",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed",
+              "cancelled"
+            ],
+            "title": "JobStatus",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "progress"
+        ],
+        "title": "Job",
+        "type": "object"
+      },
+      "JobRef": {
+        "additionalProperties": false,
+        "description": "Reference to a created job.",
+        "properties": {
+          "jobId": {
+            "title": "Jobid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "title": "JobRef",
+        "type": "object"
+      },
+      "JobsResponse": {
+        "additionalProperties": false,
+        "description": "GET /jobs response.",
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "title": "JobsResponse",
+        "type": "object"
+      },
+      "LookupExample": {
+        "additionalProperties": false,
+        "description": "An example sentence the word was seen in.",
+        "properties": {
+          "cueText": {
+            "title": "Cuetext",
+            "type": "string"
+          },
+          "mediaId": {
+            "title": "Mediaid",
+            "type": "string"
+          },
+          "mediaTitle": {
+            "title": "Mediatitle",
+            "type": "string"
+          },
+          "startMs": {
+            "title": "Startms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cueText",
+          "mediaTitle",
+          "mediaId",
+          "startMs"
+        ],
+        "title": "LookupExample",
+        "type": "object"
+      },
+      "LookupRequest": {
+        "additionalProperties": false,
+        "description": "POST /lookup body.",
+        "properties": {
+          "cueText": {
+            "title": "Cuetext",
+            "type": "string"
+          },
+          "helpLang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "lang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "sessionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sessionid"
+          },
+          "tokenIndex": {
+            "minimum": 0.0,
+            "title": "Tokenindex",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lang",
+          "cueText",
+          "tokenIndex",
+          "helpLang"
+        ],
+        "title": "LookupRequest",
+        "type": "object"
+      },
+      "LookupResult": {
+        "additionalProperties": false,
+        "description": "Result of a word lookup.",
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/DictEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/LookupExample"
+            },
+            "title": "Examples",
+            "type": "array"
+          },
+          "seenCount": {
+            "minimum": 0.0,
+            "title": "Seencount",
+            "type": "integer"
+          },
+          "sourceChain": {
+            "items": {
+              "enum": [
+                "dict",
+                "wiktionary",
+                "pivot_llm",
+                "llm"
+              ],
+              "type": "string"
+            },
+            "title": "Sourcechain",
+            "type": "array"
+          },
+          "token": {
+            "$ref": "#/components/schemas/Token"
+          }
+        },
+        "required": [
+          "token",
+          "entries",
+          "sourceChain",
+          "seenCount",
+          "examples"
+        ],
+        "title": "LookupResult",
+        "type": "object"
+      },
+      "MediaDetail": {
+        "additionalProperties": false,
+        "description": "GET /media/{id} response.",
+        "properties": {
+          "addedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addedat"
+          },
+          "aliases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aliases"
+          },
+          "comprehension": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Comprehension"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "lastPositionMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastpositionms"
+          },
+          "localPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Localpath"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          },
+          "subOffsetMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suboffsetms"
+          },
+          "tracks": {
+            "items": {
+              "$ref": "#/components/schemas/SubtitleTrack"
+            },
+            "title": "Tracks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "media",
+          "tracks"
+        ],
+        "title": "MediaDetail",
+        "type": "object"
+      },
+      "MediaLinkRequest": {
+        "additionalProperties": false,
+        "description": "POST /media/{id}/link body.",
+        "properties": {
+          "otherMediaId": {
+            "title": "Othermediaid",
+            "type": "string"
+          },
+          "relation": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mirror",
+                  "offline_copy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relation"
+          }
+        },
+        "required": [
+          "otherMediaId"
+        ],
+        "title": "MediaLinkRequest",
+        "type": "object"
+      },
+      "MediaLinkResponse": {
+        "additionalProperties": false,
+        "description": "POST /media/{id}/link response.",
+        "properties": {
+          "linkedMediaId": {
+            "title": "Linkedmediaid",
+            "type": "string"
+          },
+          "mediaId": {
+            "title": "Mediaid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaId",
+          "linkedMediaId"
+        ],
+        "title": "MediaLinkResponse",
+        "type": "object"
+      },
+      "MediaListResponse": {
+        "additionalProperties": false,
+        "description": "GET /media response.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MediaSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MediaListResponse",
+        "type": "object"
+      },
+      "MediaRef": {
+        "additionalProperties": false,
+        "description": "Reference to a media item.",
+        "properties": {
+          "durationMs": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationms"
+          },
+          "episode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Episode"
+          },
+          "mediaId": {
+            "title": "Mediaid",
+            "type": "string"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "source": {
+            "enum": [
+              "local",
+              "youtube",
+              "youtube_saved",
+              "site",
+              "generic"
+            ],
+            "title": "MediaSource",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "mediaId",
+          "source"
+        ],
+        "title": "MediaRef",
+        "type": "object"
+      },
+      "MediaSummary": {
+        "additionalProperties": false,
+        "description": "Library entry.",
+        "properties": {
+          "addedAt": {
+            "title": "Addedat",
+            "type": "string"
+          },
+          "comprehension": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Comprehension"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "lastPositionMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastpositionms"
+          },
+          "localPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Localpath"
+          },
+          "media": {
+            "$ref": "#/components/schemas/MediaRef"
+          }
+        },
+        "required": [
+          "media",
+          "addedAt"
+        ],
+        "title": "MediaSummary",
+        "type": "object"
+      },
+      "ModelAvailability": {
+        "additionalProperties": false,
+        "description": "Result of ModelBackend.estimate (A4.4).",
+        "properties": {
+          "estimatedTps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimatedtps"
+          },
+          "placement": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gpu",
+                  "cpu_offload",
+                  "cpu",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recommended": {
+            "title": "Recommended",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "recommended",
+              "full_gpu",
+              "slower",
+              "unavailable"
+            ],
+            "title": "AvailabilityStatus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "recommended"
+        ],
+        "title": "ModelAvailability",
+        "type": "object"
+      },
+      "ModelFile": {
+        "additionalProperties": false,
+        "description": "Downloadable file of a model.",
+        "properties": {
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "sizeGb": {
+            "title": "Sizegb",
+            "type": "number"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "sizeGb"
+        ],
+        "title": "ModelFile",
+        "type": "object"
+      },
+      "ModelInfo": {
+        "additionalProperties": false,
+        "description": "Registry entry plus availability and install state.",
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/ModelAvailability"
+          },
+          "downloadJobId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloadjobid"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/ModelRegistryEntry"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "selected": {
+            "title": "Selected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entry",
+          "availability",
+          "installed",
+          "selected"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "ModelRegistryEntry": {
+        "additionalProperties": false,
+        "description": "One entry of engine/app/ai/registry.yaml (A4.3).",
+        "properties": {
+          "backend": {
+            "enum": [
+              "faster_whisper",
+              "ctranslate2",
+              "llamacpp",
+              "rapidocr",
+              "none"
+            ],
+            "title": "ModelBackendName",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "asr",
+              "mt",
+              "llm",
+              "ocr",
+              "asset"
+            ],
+            "title": "ModelKind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "langs": {
+            "items": {
+              "enum": [
+                "ja",
+                "ko",
+                "zh",
+                "vi",
+                "de",
+                "ru",
+                "en"
+              ],
+              "type": "string"
+            },
+            "title": "Langs",
+            "type": "array"
+          },
+          "quality": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Quality",
+            "type": "integer"
+          },
+          "requires": {
+            "$ref": "#/components/schemas/ModelRequires"
+          },
+          "speedHint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelSpeedHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "backend",
+          "langs",
+          "requires",
+          "quality"
+        ],
+        "title": "ModelRegistryEntry",
+        "type": "object"
+      },
+      "ModelRequires": {
+        "additionalProperties": false,
+        "description": "Resource needs of a model (A4.3).",
+        "properties": {
+          "cpuOffload": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpuoffload"
+          },
+          "kvGbPer4kCtx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kvgbper4Kctx"
+          },
+          "minVramGbFullGpu": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minvramgbfullgpu"
+          },
+          "needsCuda": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needscuda"
+          },
+          "weightsGb": {
+            "title": "Weightsgb",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weightsGb"
+        ],
+        "title": "ModelRequires",
+        "type": "object"
+      },
+      "ModelSelectRequest": {
+        "additionalProperties": false,
+        "description": "POST /models/{id}/select body.",
+        "properties": {
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "asr",
+                  "mt",
+                  "llm",
+                  "ocr"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "title": "ModelSelectRequest",
+        "type": "object"
+      },
+      "ModelSelectResponse": {
+        "additionalProperties": false,
+        "description": "POST /models/{id}/select response.",
+        "properties": {
+          "selected": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Selected",
+            "type": "object"
+          }
+        },
+        "required": [
+          "selected"
+        ],
+        "title": "ModelSelectResponse",
+        "type": "object"
+      },
+      "ModelSpeedHint": {
+        "additionalProperties": false,
+        "description": "Speed hints in tokens/s (or realtime factor for asr).",
+        "properties": {
+          "fullGpuTps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fullgputps"
+          },
+          "offloadTps": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offloadtps"
+          }
+        },
+        "title": "ModelSpeedHint",
+        "type": "object"
+      },
+      "ModelsResponse": {
+        "additionalProperties": false,
+        "description": "GET /models response.",
+        "properties": {
+          "hardware": {
+            "$ref": "#/components/schemas/HardwareProfile"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelInfo"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models",
+          "hardware"
+        ],
+        "title": "ModelsResponse",
+        "type": "object"
+      },
+      "OfflineAsset": {
+        "additionalProperties": false,
+        "description": "Installed state of an asset.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "asr",
+              "mt",
+              "llm",
+              "ocr",
+              "asset"
+            ],
+            "title": "ModelKind",
+            "type": "string"
+          },
+          "sizeGb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sizegb"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "installed"
+        ],
+        "title": "OfflineAsset",
+        "type": "object"
+      },
+      "OfflineFeature": {
+        "additionalProperties": false,
+        "description": "Whether a feature works offline right now.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "missingAssets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missingassets"
+          }
+        },
+        "required": [
+          "feature",
+          "available"
+        ],
+        "title": "OfflineFeature",
+        "type": "object"
+      },
+      "OfflineStatus": {
+        "additionalProperties": false,
+        "description": "GET /offline/status response.",
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineAsset"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "fullyOffline": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fullyoffline"
+          },
+          "offlineMode": {
+            "title": "Offlinemode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "offlineMode",
+          "assets",
+          "features"
+        ],
+        "title": "OfflineStatus",
+        "type": "object"
+      },
+      "PairRequest": {
+        "additionalProperties": false,
+        "description": "POST /pair body.",
+        "properties": {
+          "clientKind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "extension",
+                  "desktop",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clientkind"
+          },
+          "clientName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clientname"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "PairRequest",
+        "type": "object"
+      },
+      "PairResponse": {
+        "additionalProperties": false,
+        "description": "POST /pair response.",
+        "properties": {
+          "contractVersion": {
+            "title": "Contractversion",
+            "type": "integer"
+          },
+          "engineVersion": {
+            "title": "Engineversion",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "contractVersion",
+          "engineVersion"
+        ],
+        "title": "PairResponse",
+        "type": "object"
+      },
+      "ReviewAnswerRequest": {
+        "additionalProperties": false,
+        "description": "POST /review/{cardId} body.",
+        "properties": {
+          "durationMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationms"
+          },
+          "rating": {
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ],
+            "title": "ReviewRating",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "title": "ReviewAnswerRequest",
+        "type": "object"
+      },
+      "ReviewAnswerResponse": {
+        "additionalProperties": false,
+        "description": "POST /review/{cardId} response.",
+        "properties": {
+          "cardId": {
+            "title": "Cardid",
+            "type": "string"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Card"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextDueAt": {
+            "title": "Nextdueat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardId",
+          "nextDueAt"
+        ],
+        "title": "ReviewAnswerResponse",
+        "type": "object"
+      },
+      "ReviewNextResponse": {
+        "additionalProperties": false,
+        "description": "GET /review/next response; card is null when nothing is due.",
+        "properties": {
+          "card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Card"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dueCount": {
+            "minimum": 0.0,
+            "title": "Duecount",
+            "type": "integer"
+          },
+          "newCount": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newcount"
+          }
+        },
+        "required": [
+          "card",
+          "dueCount"
+        ],
+        "title": "ReviewNextResponse",
+        "type": "object"
+      },
+      "Settings": {
+        "additionalProperties": false,
+        "description": "GET/PUT /settings. User prefs (portable) plus device profile (per device).",
+        "properties": {
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Device"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "helpLang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          },
+          "offlineMode": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offlinemode"
+          },
+          "targetLangs": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "ja",
+                    "ko",
+                    "zh",
+                    "vi",
+                    "de",
+                    "ru",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetlangs"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "title": "Settings",
+        "type": "object"
+      },
+      "StatsDay": {
+        "additionalProperties": false,
+        "description": "Daily aggregate.",
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "lookups": {
+            "title": "Lookups",
+            "type": "integer"
+          },
+          "newWords": {
+            "title": "Newwords",
+            "type": "integer"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "watchedMs": {
+            "title": "Watchedms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "watchedMs",
+          "lookups",
+          "reviews",
+          "newWords"
+        ],
+        "title": "StatsDay",
+        "type": "object"
+      },
+      "StatsResponse": {
+        "additionalProperties": false,
+        "description": "GET /stats response.",
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/StatsDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          }
+        },
+        "required": [
+          "days",
+          "totals"
+        ],
+        "title": "StatsResponse",
+        "type": "object"
+      },
+      "SubtitleTrack": {
+        "additionalProperties": false,
+        "description": "A subtitle track; cues may be omitted in listings.",
+        "properties": {
+          "cues": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Cue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cues"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "auto",
+              "whisper",
+              "mt",
+              "user_file",
+              "ocr"
+            ],
+            "title": "SubtitleKind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "const": "und",
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "required": [
+          "id",
+          "lang",
+          "kind"
+        ],
+        "title": "SubtitleTrack",
+        "type": "object"
+      },
+      "Token": {
+        "additionalProperties": false,
+        "description": "A token of a cue. start/end are character offsets into Cue.text.",
+        "properties": {
+          "end": {
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "inflection": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inflection"
+          },
+          "isWord": {
+            "title": "Isword",
+            "type": "boolean"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "lemmaId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lemmaid"
+          },
+          "pos": {
+            "title": "Pos",
+            "type": "string"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "unknown",
+                  "learning",
+                  "known",
+                  "ignored"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "WordState"
+          },
+          "surface": {
+            "title": "Surface",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "lemma",
+          "pos",
+          "start",
+          "end",
+          "isWord"
+        ],
+        "title": "Token",
+        "type": "object"
+      },
+      "Totals": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cards"
+          },
+          "knownWords": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knownwords"
+          },
+          "learningWords": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learningwords"
+          },
+          "reviewStreakDays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewstreakdays"
+          },
+          "watchedMs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watchedms"
+          }
+        },
+        "title": "Totals",
+        "type": "object"
+      },
+      "UploadTrackRequest": {
+        "additionalProperties": false,
+        "description": "POST /sessions/{id}/tracks body.",
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "srt",
+              "vtt",
+              "ass",
+              "ssa",
+              "ttml",
+              "json3",
+              "srv3",
+              "lrc",
+              "sbv",
+              "other"
+            ],
+            "title": "SubtitleFormat",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "auto",
+              "whisper",
+              "mt",
+              "user_file",
+              "ocr"
+            ],
+            "title": "SubtitleKind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "ko",
+                  "zh",
+                  "vi",
+                  "de",
+                  "ru",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lang"
+          }
+        },
+        "required": [
+          "format",
+          "kind",
+          "body"
+        ],
+        "title": "UploadTrackRequest",
+        "type": "object"
+      },
+      "UploadTrackResponse": {
+        "additionalProperties": false,
+        "description": "POST /sessions/{id}/tracks response.",
+        "properties": {
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobid"
+          },
+          "trackId": {
+            "title": "Trackid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trackId"
+        ],
+        "title": "UploadTrackResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VocabItem": {
+        "additionalProperties": false,
+        "description": "Vocabulary row.",
+        "properties": {
+          "firstSeenAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstseenat"
+          },
+          "lang": {
+            "enum": [
+              "ja",
+              "ko",
+              "zh",
+              "vi",
+              "de",
+              "ru",
+              "en"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "lemmaId": {
+            "title": "Lemmaid",
+            "type": "integer"
+          },
+          "lookupCount": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lookupcount"
+          },
+          "pos": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pos"
+          },
+          "reading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading"
+          },
+          "seenCount": {
+            "title": "Seencount",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "unknown",
+              "learning",
+              "known",
+              "ignored"
+            ],
+            "title": "WordState",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "lang",
+          "lemma",
+          "state",
+          "seenCount"
+        ],
+        "title": "VocabItem",
+        "type": "object"
+      },
+      "VocabResponse": {
+        "additionalProperties": false,
+        "description": "GET /vocab response.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VocabItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "VocabResponse",
+        "type": "object"
+      },
+      "WordStateRequest": {
+        "additionalProperties": false,
+        "description": "PUT /words/{lemmaId} body.",
+        "properties": {
+          "state": {
+            "enum": [
+              "unknown",
+              "learning",
+              "known",
+              "ignored"
+            ],
+            "title": "WordState",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "WordStateRequest",
+        "type": "object"
+      },
+      "WordStateResponse": {
+        "additionalProperties": false,
+        "description": "PUT /words/{lemmaId} response.",
+        "properties": {
+          "lemmaId": {
+            "title": "Lemmaid",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "unknown",
+              "learning",
+              "known",
+              "ignored"
+            ],
+            "title": "WordState",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lemmaId",
+          "state",
+          "updatedAt"
+        ],
+        "title": "WordStateResponse",
+        "type": "object"
+      },
+      "WordTiming": {
+        "additionalProperties": false,
+        "description": "Per-word timing inside a cue (token index i).",
+        "properties": {
+          "endMs": {
+            "minimum": 0.0,
+            "title": "Endms",
+            "type": "integer"
+          },
+          "i": {
+            "minimum": 0.0,
+            "title": "I",
+            "type": "integer"
+          },
+          "startMs": {
+            "minimum": 0.0,
+            "title": "Startms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "startMs",
+          "endMs",
+          "i"
+        ],
+        "title": "WordTiming",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Language Learning Engine",
+    "version": "0.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/assets/download-all": {
+      "post": {
+        "operationId": "download_all_api_v1_assets_download_all_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetsDownloadAllResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Download All",
+        "tags": [
+          "assets"
+        ]
+      }
+    },
+    "/api/v1/cards": {
+      "post": {
+        "operationId": "create_card_api_v1_cards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCardResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Create Card",
+        "tags": [
+          "cards"
+        ]
+      }
+    },
+    "/api/v1/downloads": {
+      "post": {
+        "operationId": "start_download_api_v1_downloads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DownloadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Start Download",
+        "tags": [
+          "downloads"
+        ]
+      }
+    },
+    "/api/v1/explain": {
+      "post": {
+        "operationId": "explain_api_v1_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainChunk",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Server-sent events; each `data:` line is an ExplainChunk JSON object."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Explain",
+        "tags": [
+          "explain"
+        ]
+      }
+    },
+    "/api/v1/hardware": {
+      "get": {
+        "operationId": "hardware_api_v1_hardware_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Hardware",
+        "tags": [
+          "hardware"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "operationId": "list_jobs_api_v1_jobs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "List Jobs",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/lookup": {
+      "post": {
+        "operationId": "lookup_api_v1_lookup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Lookup",
+        "tags": [
+          "lookup"
+        ]
+      }
+    },
+    "/api/v1/media": {
+      "get": {
+        "operationId": "list_media_api_v1_media_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "List Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/v1/media/import": {
+      "post": {
+        "operationId": "import_media_api_v1_media_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportMediaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportMediaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Import Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/v1/media/{id}": {
+      "get": {
+        "operationId": "get_media_api_v1_media__id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Get Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/v1/media/{id}/link": {
+      "post": {
+        "operationId": "link_media_api_v1_media__id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaLinkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Link Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "operationId": "list_models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "List Models",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/api/v1/models/{id}/download": {
+      "post": {
+        "operationId": "download_model_api_v1_models__id__download_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRef"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Download Model",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/api/v1/models/{id}/select": {
+      "post": {
+        "operationId": "select_model_api_v1_models__id__select_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelSelectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelSelectResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Select Model",
+        "tags": [
+          "models"
+        ]
+      }
+    },
+    "/api/v1/offline/status": {
+      "get": {
+        "operationId": "offline_status_api_v1_offline_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfflineStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Offline Status",
+        "tags": [
+          "offline"
+        ]
+      }
+    },
+    "/api/v1/pair": {
+      "post": {
+        "operationId": "pair_api_v1_pair_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PairResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Pair",
+        "tags": [
+          "pair"
+        ]
+      }
+    },
+    "/api/v1/review/next": {
+      "get": {
+        "operationId": "review_next_api_v1_review_next_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewNextResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Review Next",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/api/v1/review/{cardId}": {
+      "post": {
+        "operationId": "review_answer_api_v1_review__cardId__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cardId",
+            "required": true,
+            "schema": {
+              "title": "Cardid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewAnswerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Review Answer",
+        "tags": [
+          "review"
+        ]
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateSessionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Create Session",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/v1/sessions/{id}/autosync": {
+      "post": {
+        "operationId": "autosync_api_v1_sessions__id__autosync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutosyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutosyncResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Autosync",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/v1/sessions/{id}/tracks": {
+      "post": {
+        "operationId": "upload_track_api_v1_sessions__id__tracks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadTrackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadTrackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Upload Track",
+        "tags": [
+          "sessions"
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "get_settings_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Get Settings",
+        "tags": [
+          "settings"
+        ]
+      },
+      "put": {
+        "operationId": "put_settings_api_v1_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Settings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Put Settings",
+        "tags": [
+          "settings"
+        ]
+      }
+    },
+    "/api/v1/stats": {
+      "get": {
+        "operationId": "stats_api_v1_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Stats",
+        "tags": [
+          "stats"
+        ]
+      }
+    },
+    "/api/v1/vocab": {
+      "get": {
+        "operationId": "list_vocab_api_v1_vocab_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ja",
+                    "ko",
+                    "zh",
+                    "vi",
+                    "de",
+                    "ru",
+                    "en"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lang"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "unknown",
+                    "learning",
+                    "known",
+                    "ignored"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "WordState"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "seen",
+                    "recent",
+                    "alpha",
+                    "freq"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sort"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VocabResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "List Vocab",
+        "tags": [
+          "vocab"
+        ]
+      }
+    },
+    "/api/v1/words/{lemmaId}": {
+      "put": {
+        "operationId": "set_word_state_api_v1_words__lemmaId__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lemmaId",
+            "required": true,
+            "schema": {
+              "title": "Lemmaid",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordStateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordStateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not implemented yet"
+          }
+        },
+        "summary": "Set Word State",
+        "tags": [
+          "words"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,3645 @@
+{
+  "de-ep1-c01:0": {
+    "token": {
+      "surface": "Guten",
+      "lemma": "gut",
+      "pos": "adj",
+      "start": 0,
+      "end": 5,
+      "isWord": true,
+      "inflection": "inflected:acc.masc.sg",
+      "lemmaId": 5001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "gut",
+        "pos": "adj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "good",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "хороший, хорошо",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Guten Morgen, Anna!",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "de-ep1-c01:1": {
+    "token": {
+      "surface": "Morgen",
+      "lemma": "Morgen",
+      "pos": "noun",
+      "start": 6,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 5002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "Morgen",
+        "pos": "noun",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "morning; tomorrow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "утро; завтра",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Guten Morgen, Anna!",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "de-ep1-c01:3": {
+    "token": {
+      "surface": "Anna",
+      "lemma": "Anna",
+      "pos": "propn",
+      "start": 14,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 5003,
+      "state": "ignored"
+    },
+    "entries": [
+      {
+        "lemma": "Anna",
+        "pos": "propn",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "Anna (given name)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Анна (имя)",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Guten Morgen, Anna!",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "de-ep1-c02:0": {
+    "token": {
+      "surface": "Hallo",
+      "lemma": "Hallo",
+      "pos": "interj",
+      "start": 0,
+      "end": 5,
+      "isWord": true,
+      "lemmaId": 5004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "Hallo",
+        "pos": "interj",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "hello",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "привет",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "de-ep1-c02:1": {
+    "token": {
+      "surface": "Tom",
+      "lemma": "Tom",
+      "pos": "propn",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 5005,
+      "state": "ignored"
+    },
+    "entries": [
+      {
+        "lemma": "Tom",
+        "pos": "propn",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "Tom (given name)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Том (имя)",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "de-ep1-c02:3": {
+    "token": {
+      "surface": "wie",
+      "lemma": "wie",
+      "pos": "adv",
+      "start": 11,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 5006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "wie",
+        "pos": "adv",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "how; like",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "как",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "de-ep1-c02:4": {
+    "token": {
+      "surface": "geht",
+      "lemma": "gehen",
+      "pos": "verb",
+      "start": 15,
+      "end": 19,
+      "isWord": true,
+      "inflection": "3sg.pres",
+      "lemmaId": 5007,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "gehen",
+        "pos": "verb",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "to go; (impersonal) to fare",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "идти; (безлично) обстоять",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c02:5": {
+    "token": {
+      "surface": "es",
+      "lemma": "es",
+      "pos": "pron",
+      "start": 20,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 5008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "es",
+        "pos": "pron",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "it",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "оно, это",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "de-ep1-c02:6": {
+    "token": {
+      "surface": "dir",
+      "lemma": "du",
+      "pos": "pron",
+      "start": 23,
+      "end": 26,
+      "isWord": true,
+      "inflection": "dat",
+      "lemmaId": 5009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "du",
+        "pos": "pron",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "you (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ты",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c03:0": {
+    "token": {
+      "surface": "Danke",
+      "lemma": "danke",
+      "pos": "interj",
+      "start": 0,
+      "end": 5,
+      "isWord": true,
+      "lemmaId": 5010,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "danke",
+        "pos": "interj",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "thanks",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "спасибо",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "de-ep1-c03:2": {
+    "token": {
+      "surface": "mir",
+      "lemma": "ich",
+      "pos": "pron",
+      "start": 7,
+      "end": 10,
+      "isWord": true,
+      "inflection": "dat",
+      "lemmaId": 5011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ich",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "I",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "я",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c03:3": {
+    "token": {
+      "surface": "geht",
+      "lemma": "gehen",
+      "pos": "verb",
+      "start": 11,
+      "end": 15,
+      "isWord": true,
+      "inflection": "3sg.pres",
+      "lemmaId": 5007,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "gehen",
+        "pos": "verb",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "to go; (impersonal) to fare",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "идти; (безлично) обстоять",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c03:4": {
+    "token": {
+      "surface": "es",
+      "lemma": "es",
+      "pos": "pron",
+      "start": 16,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 5008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "es",
+        "pos": "pron",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "it",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "оно, это",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "de-ep1-c03:5": {
+    "token": {
+      "surface": "gut",
+      "lemma": "gut",
+      "pos": "adj",
+      "start": 19,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 5001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "gut",
+        "pos": "adj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "good",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "хороший, хорошо",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Guten Morgen, Anna!",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "de-ep1-c04:0": {
+    "token": {
+      "surface": "Hast",
+      "lemma": "haben",
+      "pos": "verb",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "inflection": "2sg.pres",
+      "lemmaId": 5012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "haben",
+        "pos": "verb",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to have",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "иметь",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c04:1": {
+    "token": {
+      "surface": "du",
+      "lemma": "du",
+      "pos": "pron",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 5009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "du",
+        "pos": "pron",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "you (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ты",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c04:2": {
+    "token": {
+      "surface": "schon",
+      "lemma": "schon",
+      "pos": "adv",
+      "start": 8,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 5013,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "schon",
+        "pos": "adv",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "already",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "уже",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "de-ep1-c04:3": {
+    "token": {
+      "surface": "gefrühstückt",
+      "lemma": "frühstücken",
+      "pos": "verb",
+      "start": 14,
+      "end": 26,
+      "isWord": true,
+      "inflection": "past participle",
+      "lemmaId": 5014,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "frühstücken",
+        "pos": "verb",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "to have breakfast",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "завтракать",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "de-ep1-c05:0": {
+    "token": {
+      "surface": "Nein",
+      "lemma": "nein",
+      "pos": "interj",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "lemmaId": 5015,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "nein",
+        "pos": "interj",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "no",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "нет",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c05:2": {
+    "token": {
+      "surface": "ich",
+      "lemma": "ich",
+      "pos": "pron",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 5011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ich",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "I",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "я",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c05:3": {
+    "token": {
+      "surface": "habe",
+      "lemma": "haben",
+      "pos": "verb",
+      "start": 10,
+      "end": 14,
+      "isWord": true,
+      "inflection": "1sg.pres",
+      "lemmaId": 5012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "haben",
+        "pos": "verb",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to have",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "иметь",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c05:4": {
+    "token": {
+      "surface": "noch",
+      "lemma": "noch",
+      "pos": "adv",
+      "start": 15,
+      "end": 19,
+      "isWord": true,
+      "lemmaId": 5016,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "noch",
+        "pos": "adv",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "still, yet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ещё",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c05:5": {
+    "token": {
+      "surface": "Hunger",
+      "lemma": "Hunger",
+      "pos": "noun",
+      "start": 20,
+      "end": 26,
+      "isWord": true,
+      "lemmaId": 5017,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Hunger",
+        "pos": "noun",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "hunger",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "голод",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c06:0": {
+    "token": {
+      "surface": "Wir",
+      "lemma": "wir",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 5018,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "wir",
+        "pos": "pron",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "we",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "мы",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Wir müssen uns beeilen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "de-ep1-c06:1": {
+    "token": {
+      "surface": "können",
+      "lemma": "können",
+      "pos": "verb",
+      "start": 4,
+      "end": 10,
+      "isWord": true,
+      "inflection": "1pl.pres",
+      "lemmaId": 5019,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "können",
+        "pos": "verb",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "can, to be able to",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "мочь, уметь",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c06:2": {
+    "token": {
+      "surface": "zusammen",
+      "lemma": "zusammen",
+      "pos": "adv",
+      "start": 11,
+      "end": 19,
+      "isWord": true,
+      "lemmaId": 5020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "zusammen",
+        "pos": "adv",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "together",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "вместе",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c06:3": {
+    "token": {
+      "surface": "essen",
+      "lemma": "essen",
+      "pos": "verb",
+      "start": 20,
+      "end": 25,
+      "isWord": true,
+      "lemmaId": 5021,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "essen",
+        "pos": "verb",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "есть, кушать",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c06:4": {
+    "token": {
+      "surface": "gehen",
+      "lemma": "gehen",
+      "pos": "verb",
+      "start": 26,
+      "end": 31,
+      "isWord": true,
+      "lemmaId": 5007,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "gehen",
+        "pos": "verb",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "to go; (impersonal) to fare",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "идти; (безлично) обстоять",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "de-ep1-c07:0": {
+    "token": {
+      "surface": "Ich",
+      "lemma": "ich",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 5011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ich",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "I",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "я",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c07:1": {
+    "token": {
+      "surface": "möchte",
+      "lemma": "mögen",
+      "pos": "verb",
+      "start": 4,
+      "end": 10,
+      "isWord": true,
+      "inflection": "1sg.subj",
+      "lemmaId": 5022,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "mögen",
+        "pos": "verb",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "to like (möchte: would like)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "любить (möchte: хотел бы)",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c07:2": {
+    "token": {
+      "surface": "eine",
+      "lemma": "ein",
+      "pos": "det",
+      "start": 11,
+      "end": 15,
+      "isWord": true,
+      "inflection": "acc.fem.sg",
+      "lemmaId": 5023,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ein",
+        "pos": "det",
+        "freqRank": 227,
+        "senses": [
+          {
+            "gloss": "a, an",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "один, неопределённый артикль",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c07:3": {
+    "token": {
+      "surface": "Suppe",
+      "lemma": "Suppe",
+      "pos": "noun",
+      "start": 16,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 5024,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Suppe",
+        "pos": "noun",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "soup",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "суп",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c07:4": {
+    "token": {
+      "surface": "bestellen",
+      "lemma": "bestellen",
+      "pos": "verb",
+      "start": 22,
+      "end": 31,
+      "isWord": true,
+      "lemmaId": 5025,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "bestellen",
+        "pos": "verb",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "to order",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "заказывать",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Ich möchte eine Suppe bestellen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "de-ep1-c08:0": {
+    "token": {
+      "surface": "Die",
+      "lemma": "der",
+      "pos": "det",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "inflection": "nom.fem.sg",
+      "lemmaId": 5026,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "der",
+        "pos": "det",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "the (masc./fem. dat.)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "определённый артикль",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Die Rechnung, bitte.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c08:1": {
+    "token": {
+      "surface": "Rechnung",
+      "lemma": "Rechnung",
+      "pos": "noun",
+      "start": 4,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 5027,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "Rechnung",
+        "pos": "noun",
+        "freqRank": 263,
+        "senses": [
+          {
+            "gloss": "bill, invoice",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "счёт",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Die Rechnung, bitte.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "de-ep1-c08:3": {
+    "token": {
+      "surface": "bitte",
+      "lemma": "bitte",
+      "pos": "adv",
+      "start": 14,
+      "end": 19,
+      "isWord": true,
+      "lemmaId": 5028,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bitte",
+        "pos": "adv",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "please; you're welcome",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "пожалуйста",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Die Rechnung, bitte.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "de-ep1-c09:0": {
+    "token": {
+      "surface": "Entschuldigung",
+      "lemma": "Entschuldigung",
+      "pos": "noun",
+      "start": 0,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 5029,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "Entschuldigung",
+        "pos": "noun",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "excuse me, sorry",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "извините",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c09:2": {
+    "token": {
+      "surface": "ich",
+      "lemma": "ich",
+      "pos": "pron",
+      "start": 16,
+      "end": 19,
+      "isWord": true,
+      "lemmaId": 5011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ich",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "I",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "я",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c09:3": {
+    "token": {
+      "surface": "habe",
+      "lemma": "haben",
+      "pos": "verb",
+      "start": 20,
+      "end": 24,
+      "isWord": true,
+      "inflection": "1sg.pres",
+      "lemmaId": 5012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "haben",
+        "pos": "verb",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to have",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "иметь",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c09:4": {
+    "token": {
+      "surface": "mein",
+      "lemma": "mein",
+      "pos": "det",
+      "start": 25,
+      "end": 29,
+      "isWord": true,
+      "inflection": "acc.sg",
+      "lemmaId": 5030,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "mein",
+        "pos": "det",
+        "freqRank": 290,
+        "senses": [
+          {
+            "gloss": "my",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "мой",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c09:5": {
+    "token": {
+      "surface": "Portemonnaie",
+      "lemma": "Portemonnaie",
+      "pos": "noun",
+      "start": 30,
+      "end": 42,
+      "isWord": true,
+      "lemmaId": 5031,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "Portemonnaie",
+        "pos": "noun",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "wallet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "кошелёк",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c09:6": {
+    "token": {
+      "surface": "vergessen",
+      "lemma": "vergessen",
+      "pos": "verb",
+      "start": 43,
+      "end": 52,
+      "isWord": true,
+      "inflection": "past participle",
+      "lemmaId": 5032,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "vergessen",
+        "pos": "verb",
+        "freqRank": 308,
+        "senses": [
+          {
+            "gloss": "to forget",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "забывать",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "de-ep1-c10:0": {
+    "token": {
+      "surface": "Kein",
+      "lemma": "kein",
+      "pos": "det",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "inflection": "nom.sg",
+      "lemmaId": 5033,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "kein",
+        "pos": "det",
+        "freqRank": 317,
+        "senses": [
+          {
+            "gloss": "no, not a",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "никакой, не",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Kein Problem, ich zahle.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "de-ep1-c10:1": {
+    "token": {
+      "surface": "Problem",
+      "lemma": "Problem",
+      "pos": "noun",
+      "start": 5,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 5034,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Problem",
+        "pos": "noun",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "problem",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "проблема",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Kein Problem, ich zahle.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "de-ep1-c10:3": {
+    "token": {
+      "surface": "ich",
+      "lemma": "ich",
+      "pos": "pron",
+      "start": 14,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 5011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ich",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "I",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "я",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Kein Problem, ich zahle.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "Nein, ich habe noch Hunger.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "de-ep1-c10:4": {
+    "token": {
+      "surface": "zahle",
+      "lemma": "zahlen",
+      "pos": "verb",
+      "start": 18,
+      "end": 23,
+      "isWord": true,
+      "inflection": "1sg.pres",
+      "lemmaId": 5035,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "zahlen",
+        "pos": "verb",
+        "freqRank": 335,
+        "senses": [
+          {
+            "gloss": "to pay",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "платить",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Kein Problem, ich zahle.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "de-ep1-c11:0": {
+    "token": {
+      "surface": "Das",
+      "lemma": "das",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 5036,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "das",
+        "pos": "pron",
+        "freqRank": 344,
+        "senses": [
+          {
+            "gloss": "that, this",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "это, то",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c11:1": {
+    "token": {
+      "surface": "ist",
+      "lemma": "sein",
+      "pos": "verb",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "inflection": "3sg.pres",
+      "lemmaId": 5037,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "sein",
+        "pos": "verb",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "to be",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "быть",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "de-ep1-c11:2": {
+    "token": {
+      "surface": "sehr",
+      "lemma": "sehr",
+      "pos": "adv",
+      "start": 8,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 5038,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "sehr",
+        "pos": "adv",
+        "freqRank": 362,
+        "senses": [
+          {
+            "gloss": "very",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "очень",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c11:3": {
+    "token": {
+      "surface": "nett",
+      "lemma": "nett",
+      "pos": "adj",
+      "start": 13,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 5039,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "nett",
+        "pos": "adj",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "nice, kind",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "милый, любезный",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c11:4": {
+    "token": {
+      "surface": "von",
+      "lemma": "von",
+      "pos": "prep",
+      "start": 18,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 5040,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "von",
+        "pos": "prep",
+        "freqRank": 380,
+        "senses": [
+          {
+            "gloss": "of, from",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "от, из",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "de-ep1-c11:5": {
+    "token": {
+      "surface": "dir",
+      "lemma": "du",
+      "pos": "pron",
+      "start": 22,
+      "end": 25,
+      "isWord": true,
+      "inflection": "dat",
+      "lemmaId": 5009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "du",
+        "pos": "pron",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "you (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ты",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "de-ep1-c12:0": {
+    "token": {
+      "surface": "Wie",
+      "lemma": "wie",
+      "pos": "adv",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 5006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "wie",
+        "pos": "adv",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "how; like",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "как",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "de-ep1-c12:1": {
+    "token": {
+      "surface": "spät",
+      "lemma": "spät",
+      "pos": "adj",
+      "start": 4,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 5041,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "spät",
+        "pos": "adj",
+        "freqRank": 389,
+        "senses": [
+          {
+            "gloss": "late",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "поздно",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "de-ep1-c12:2": {
+    "token": {
+      "surface": "ist",
+      "lemma": "sein",
+      "pos": "verb",
+      "start": 9,
+      "end": 12,
+      "isWord": true,
+      "inflection": "3sg.pres",
+      "lemmaId": 5037,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "sein",
+        "pos": "verb",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "to be",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "быть",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "de-ep1-c12:3": {
+    "token": {
+      "surface": "es",
+      "lemma": "es",
+      "pos": "pron",
+      "start": 13,
+      "end": 15,
+      "isWord": true,
+      "lemmaId": 5008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "es",
+        "pos": "pron",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "it",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "оно, это",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "de-ep1-c13:0": {
+    "token": {
+      "surface": "Es",
+      "lemma": "es",
+      "pos": "pron",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "lemmaId": 5008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "es",
+        "pos": "pron",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "it",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "оно, это",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "Hallo Tom, wie geht es dir?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "de-ep1-c13:1": {
+    "token": {
+      "surface": "ist",
+      "lemma": "sein",
+      "pos": "verb",
+      "start": 3,
+      "end": 6,
+      "isWord": true,
+      "inflection": "3sg.pres",
+      "lemmaId": 5037,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "sein",
+        "pos": "verb",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "to be",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "быть",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "Das ist sehr nett von dir.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "Wie spät ist es?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "de-ep1-c13:2": {
+    "token": {
+      "surface": "schon",
+      "lemma": "schon",
+      "pos": "adv",
+      "start": 7,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 5013,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "schon",
+        "pos": "adv",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "already",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "уже",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "Hast du schon gefrühstückt?",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "de-ep1-c13:3": {
+    "token": {
+      "surface": "halb",
+      "lemma": "halb",
+      "pos": "adj",
+      "start": 13,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 5042,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "halb",
+        "pos": "adj",
+        "freqRank": 398,
+        "senses": [
+          {
+            "gloss": "half",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "половина",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "de-ep1-c13:4": {
+    "token": {
+      "surface": "drei",
+      "lemma": "drei",
+      "pos": "num",
+      "start": 18,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 5043,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "drei",
+        "pos": "num",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "three",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "три",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c14:0": {
+    "token": {
+      "surface": "Der",
+      "lemma": "der",
+      "pos": "det",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "inflection": "nom.masc.sg",
+      "lemmaId": 5026,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "der",
+        "pos": "det",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "the (masc./fem. dat.)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "определённый артикль",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "Die Rechnung, bitte.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "de-ep1-c14:1": {
+    "token": {
+      "surface": "Zug",
+      "lemma": "Zug",
+      "pos": "noun",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 5044,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Zug",
+        "pos": "noun",
+        "freqRank": 416,
+        "senses": [
+          {
+            "gloss": "train",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "поезд",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c14:2": {
+    "token": {
+      "surface": "fährt",
+      "lemma": "abfahren",
+      "pos": "verb",
+      "start": 8,
+      "end": 13,
+      "isWord": true,
+      "inflection": "3sg.pres,separable",
+      "lemmaId": 5045,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "abfahren",
+        "pos": "verb",
+        "freqRank": 425,
+        "senses": [
+          {
+            "gloss": "to depart",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "отправляться",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c14:3": {
+    "token": {
+      "surface": "um",
+      "lemma": "um",
+      "pos": "prep",
+      "start": 14,
+      "end": 16,
+      "isWord": true,
+      "lemmaId": 5046,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "um",
+        "pos": "prep",
+        "freqRank": 434,
+        "senses": [
+          {
+            "gloss": "at (time); around",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "в (о времени); вокруг",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c14:4": {
+    "token": {
+      "surface": "drei",
+      "lemma": "drei",
+      "pos": "num",
+      "start": 17,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 5043,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "drei",
+        "pos": "num",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "three",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "три",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "Es ist schon halb drei.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "de-ep1-c14:5": {
+    "token": {
+      "surface": "Uhr",
+      "lemma": "Uhr",
+      "pos": "noun",
+      "start": 22,
+      "end": 25,
+      "isWord": true,
+      "lemmaId": 5047,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Uhr",
+        "pos": "noun",
+        "freqRank": 443,
+        "senses": [
+          {
+            "gloss": "o'clock; clock",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "час; часы",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c14:6": {
+    "token": {
+      "surface": "ab",
+      "lemma": "abfahren",
+      "pos": "verb",
+      "start": 26,
+      "end": 28,
+      "isWord": true,
+      "inflection": "separable prefix",
+      "lemmaId": 5045,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "abfahren",
+        "pos": "verb",
+        "freqRank": 425,
+        "senses": [
+          {
+            "gloss": "to depart",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "отправляться",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Der Zug fährt um drei Uhr ab.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "de-ep1-c15:0": {
+    "token": {
+      "surface": "Wir",
+      "lemma": "wir",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 5018,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "wir",
+        "pos": "pron",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "we",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "мы",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Wir müssen uns beeilen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "Wir können zusammen essen gehen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "de-ep1-c15:1": {
+    "token": {
+      "surface": "müssen",
+      "lemma": "müssen",
+      "pos": "verb",
+      "start": 4,
+      "end": 10,
+      "isWord": true,
+      "inflection": "1pl.pres",
+      "lemmaId": 5048,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "müssen",
+        "pos": "verb",
+        "freqRank": 452,
+        "senses": [
+          {
+            "gloss": "must, to have to",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "быть должным",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir müssen uns beeilen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "de-ep1-c15:2": {
+    "token": {
+      "surface": "uns",
+      "lemma": "sich",
+      "pos": "pron",
+      "start": 11,
+      "end": 14,
+      "isWord": true,
+      "inflection": "acc",
+      "lemmaId": 5049,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "sich",
+        "pos": "pron",
+        "freqRank": 461,
+        "senses": [
+          {
+            "gloss": "oneself (reflexive pronoun)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "себя (возвратное местоимение)",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir müssen uns beeilen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "de-ep1-c15:3": {
+    "token": {
+      "surface": "beeilen",
+      "lemma": "beeilen",
+      "pos": "verb",
+      "start": 15,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 5050,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "beeilen",
+        "pos": "verb",
+        "freqRank": 470,
+        "senses": [
+          {
+            "gloss": "to hurry (sich beeilen)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "торопиться",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Wir müssen uns beeilen.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "de-ep1-c16:0": {
+    "token": {
+      "surface": "Gute",
+      "lemma": "gut",
+      "pos": "adj",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "inflection": "acc.fem.sg",
+      "lemmaId": 5001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "gut",
+        "pos": "adj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "good",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "хороший, хорошо",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "Guten Morgen, Anna!",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Danke, mir geht es gut.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "de-ep1-c16:1": {
+    "token": {
+      "surface": "Reise",
+      "lemma": "Reise",
+      "pos": "noun",
+      "start": 5,
+      "end": 10,
+      "isWord": true,
+      "lemmaId": 5051,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "Reise",
+        "pos": "noun",
+        "freqRank": 479,
+        "senses": [
+          {
+            "gloss": "trip, journey",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "поездка, путешествие",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "de-ep1-c16:3": {
+    "token": {
+      "surface": "Bis",
+      "lemma": "bis",
+      "pos": "prep",
+      "start": 12,
+      "end": 15,
+      "isWord": true,
+      "lemmaId": 5052,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "bis",
+        "pos": "prep",
+        "freqRank": 488,
+        "senses": [
+          {
+            "gloss": "until",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "до",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "de-ep1-c16:4": {
+    "token": {
+      "surface": "bald",
+      "lemma": "bald",
+      "pos": "adv",
+      "start": 16,
+      "end": 20,
+      "isWord": true,
+      "lemmaId": 5053,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "bald",
+        "pos": "adv",
+        "freqRank": 497,
+        "senses": [
+          {
+            "gloss": "soon",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "скоро",
+            "glossLang": "ru",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Gute Reise! Bis bald.",
+        "mediaTitle": "Sample: Train Station",
+        "mediaId": "de-ep1",
+        "startMs": 53500
+      }
+    ]
+  }
+}

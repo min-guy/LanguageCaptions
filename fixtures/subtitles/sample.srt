@@ -1,0 +1,63 @@
+1
+00:00:01,000 --> 00:00:04,200
+Guten Morgen, Anna!
+
+2
+00:00:04,500 --> 00:00:07,700
+Hallo Tom, wie geht es dir?
+
+3
+00:00:08,000 --> 00:00:11,200
+Danke, mir geht es gut.
+
+4
+00:00:11,500 --> 00:00:14,700
+Hast du schon gefrühstückt?
+
+5
+00:00:15,000 --> 00:00:18,200
+Nein, ich habe noch Hunger.
+
+6
+00:00:18,500 --> 00:00:21,700
+Wir können zusammen essen gehen.
+
+7
+00:00:22,000 --> 00:00:25,200
+Ich möchte eine Suppe bestellen.
+
+8
+00:00:25,500 --> 00:00:28,700
+Die Rechnung, bitte.
+
+9
+00:00:29,000 --> 00:00:32,200
+Entschuldigung, ich habe mein Portemonnaie vergessen.
+
+10
+00:00:32,500 --> 00:00:35,700
+Kein Problem, ich zahle.
+
+11
+00:00:36,000 --> 00:00:39,200
+Das ist sehr nett von dir.
+
+12
+00:00:39,500 --> 00:00:42,580
+Wie spät ist es?
+
+13
+00:00:43,000 --> 00:00:46,200
+Es ist schon halb drei.
+
+14
+00:00:46,500 --> 00:00:49,700
+Der Zug fährt um drei Uhr ab.
+
+15
+00:00:50,000 --> 00:00:53,200
+Wir müssen uns beeilen.
+
+16
+00:00:53,500 --> 00:00:56,700
+Gute Reise! Bis bald.

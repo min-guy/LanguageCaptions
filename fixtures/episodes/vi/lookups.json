@@ -1,0 +1,3472 @@
+{
+  "vi-ep1-c01:0": {
+    "token": {
+      "surface": "Xin chào",
+      "lemma": "xin chào",
+      "pos": "interj",
+      "start": 0,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 4001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "xin chào",
+        "pos": "interj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "hello",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hallo, guten Tag",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "vi-ep1-c01:2": {
+    "token": {
+      "surface": "bạn",
+      "lemma": "bạn",
+      "pos": "pron",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 4002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bạn",
+        "pos": "pron",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "you; friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du; Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c01:3": {
+    "token": {
+      "surface": "khỏe",
+      "lemma": "khỏe",
+      "pos": "adj",
+      "start": 14,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4003,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "khỏe",
+        "pos": "adj",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "healthy, well",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gesund, gut (Befinden)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "vi-ep1-c01:4": {
+    "token": {
+      "surface": "không",
+      "lemma": "không",
+      "pos": "part",
+      "start": 19,
+      "end": 24,
+      "isWord": true,
+      "lemmaId": 4004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "không",
+        "pos": "part",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "no, not; (question particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nein, nicht; (Fragepartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "vi-ep1-c02:0": {
+    "token": {
+      "surface": "Tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c02:1": {
+    "token": {
+      "surface": "khỏe",
+      "lemma": "khỏe",
+      "pos": "adj",
+      "start": 4,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 4003,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "khỏe",
+        "pos": "adj",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "healthy, well",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gesund, gut (Befinden)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "vi-ep1-c02:3": {
+    "token": {
+      "surface": "cảm ơn",
+      "lemma": "cảm ơn",
+      "pos": "verb",
+      "start": 10,
+      "end": 16,
+      "isWord": true,
+      "lemmaId": 4006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "cảm ơn",
+        "pos": "verb",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "to thank; thanks",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "danken; danke",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Cảm ơn bạn nhiều!",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "vi-ep1-c02:4": {
+    "token": {
+      "surface": "bạn",
+      "lemma": "bạn",
+      "pos": "pron",
+      "start": 17,
+      "end": 20,
+      "isWord": true,
+      "lemmaId": 4002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bạn",
+        "pos": "pron",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "you; friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du; Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c03:0": {
+    "token": {
+      "surface": "Hôm nay",
+      "lemma": "hôm nay",
+      "pos": "noun",
+      "start": 0,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 4007,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "hôm nay",
+        "pos": "noun",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "today",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "heute",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hôm nay trời đẹp quá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "vi-ep1-c03:1": {
+    "token": {
+      "surface": "trời",
+      "lemma": "trời",
+      "pos": "noun",
+      "start": 8,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 4008,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "trời",
+        "pos": "noun",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "sky, weather",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Himmel, Wetter",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hôm nay trời đẹp quá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "vi-ep1-c03:2": {
+    "token": {
+      "surface": "đẹp",
+      "lemma": "đẹp",
+      "pos": "adj",
+      "start": 13,
+      "end": 16,
+      "isWord": true,
+      "lemmaId": 4009,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "đẹp",
+        "pos": "adj",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "beautiful, nice",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "schön",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hôm nay trời đẹp quá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "vi-ep1-c03:3": {
+    "token": {
+      "surface": "quá",
+      "lemma": "quá",
+      "pos": "adv",
+      "start": 17,
+      "end": 20,
+      "isWord": true,
+      "lemmaId": 4010,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "quá",
+        "pos": "adv",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "too, so (very)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zu, so (sehr)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hôm nay trời đẹp quá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "vi-ep1-c04:0": {
+    "token": {
+      "surface": "Bạn",
+      "lemma": "bạn",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bạn",
+        "pos": "pron",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "you; friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du; Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "vi-ep1-c04:1": {
+    "token": {
+      "surface": "đã",
+      "lemma": "đã",
+      "pos": "part",
+      "start": 4,
+      "end": 6,
+      "isWord": true,
+      "lemmaId": 4011,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "đã",
+        "pos": "part",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "(past tense marker)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Vergangenheitsmarker)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c04:2": {
+    "token": {
+      "surface": "ăn",
+      "lemma": "ăn",
+      "pos": "verb",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 4012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ăn",
+        "pos": "verb",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "vi-ep1-c04:3": {
+    "token": {
+      "surface": "sáng",
+      "lemma": "sáng",
+      "pos": "noun",
+      "start": 10,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 4013,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "sáng",
+        "pos": "noun",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "morning",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c04:4": {
+    "token": {
+      "surface": "chưa",
+      "lemma": "chưa",
+      "pos": "adv",
+      "start": 15,
+      "end": 19,
+      "isWord": true,
+      "lemmaId": 4014,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "chưa",
+        "pos": "adv",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "not yet; (yet? particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "noch nicht; (schon?)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c05:0": {
+    "token": {
+      "surface": "Chưa",
+      "lemma": "chưa",
+      "pos": "adv",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "lemmaId": 4014,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "chưa",
+        "pos": "adv",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "not yet; (yet? particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "noch nicht; (schon?)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c05:2": {
+    "token": {
+      "surface": "tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c05:3": {
+    "token": {
+      "surface": "đói",
+      "lemma": "đói",
+      "pos": "adj",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 4015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "đói",
+        "pos": "adj",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "hungry",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hungrig",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c05:4": {
+    "token": {
+      "surface": "lắm",
+      "lemma": "lắm",
+      "pos": "adv",
+      "start": 14,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 4016,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "lắm",
+        "pos": "adv",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "very much",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehr",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "vi-ep1-c06:0": {
+    "token": {
+      "surface": "Chúng ta",
+      "lemma": "chúng ta",
+      "pos": "pron",
+      "start": 0,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 4017,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "chúng ta",
+        "pos": "pron",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "we (inclusive)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wir (inklusiv)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "vi-ep1-c06:1": {
+    "token": {
+      "surface": "đi",
+      "lemma": "đi",
+      "pos": "verb",
+      "start": 9,
+      "end": 11,
+      "isWord": true,
+      "lemmaId": 4018,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "đi",
+        "pos": "verb",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "to go",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "vi-ep1-c06:2": {
+    "token": {
+      "surface": "ăn",
+      "lemma": "ăn",
+      "pos": "verb",
+      "start": 12,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 4012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ăn",
+        "pos": "verb",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Bạn đã ăn sáng chưa?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "vi-ep1-c06:3": {
+    "token": {
+      "surface": "phở",
+      "lemma": "phở",
+      "pos": "noun",
+      "start": 15,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4019,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "phở",
+        "pos": "noun",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "pho (noodle soup)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Phở (Nudelsuppe)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c06:4": {
+    "token": {
+      "surface": "nhé",
+      "lemma": "nhé",
+      "pos": "part",
+      "start": 19,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 4020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "nhé",
+        "pos": "part",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "okay? (softener)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ja? (Abschwächung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Hẹn gặp lại ngày mai nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "vi-ep1-c07:0": {
+    "token": {
+      "surface": "Quán",
+      "lemma": "quán",
+      "pos": "noun",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "lemmaId": 4021,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "quán",
+        "pos": "noun",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "small restaurant, shop",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Lokal, Imbiss",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "vi-ep1-c07:1": {
+    "token": {
+      "surface": "phở",
+      "lemma": "phở",
+      "pos": "noun",
+      "start": 5,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 4019,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "phở",
+        "pos": "noun",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "pho (noodle soup)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Phở (Nudelsuppe)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c07:2": {
+    "token": {
+      "surface": "này",
+      "lemma": "này",
+      "pos": "det",
+      "start": 9,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 4022,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "này",
+        "pos": "det",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "this",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "dieser",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "vi-ep1-c07:3": {
+    "token": {
+      "surface": "ngon",
+      "lemma": "ngon",
+      "pos": "adj",
+      "start": 13,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 4023,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "ngon",
+        "pos": "adj",
+        "freqRank": 227,
+        "senses": [
+          {
+            "gloss": "delicious",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "lecker",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "vi-ep1-c07:4": {
+    "token": {
+      "surface": "lắm",
+      "lemma": "lắm",
+      "pos": "adv",
+      "start": 18,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 4016,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "lắm",
+        "pos": "adv",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "very much",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehr",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c08:0": {
+    "token": {
+      "surface": "Cho",
+      "lemma": "cho",
+      "pos": "verb",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4024,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "cho",
+        "pos": "verb",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "to give; please give me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "geben; bitte geben Sie mir",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "vi-ep1-c08:1": {
+    "token": {
+      "surface": "tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c08:2": {
+    "token": {
+      "surface": "hai",
+      "lemma": "hai",
+      "pos": "num",
+      "start": 8,
+      "end": 11,
+      "isWord": true,
+      "lemmaId": 4025,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "hai",
+        "pos": "num",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "two",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zwei",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c08:3": {
+    "token": {
+      "surface": "tô",
+      "lemma": "tô",
+      "pos": "mw",
+      "start": 12,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 4026,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "tô",
+        "pos": "mw",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "bowl (measure word)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Schüssel (Zählwort)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c08:4": {
+    "token": {
+      "surface": "phở",
+      "lemma": "phở",
+      "pos": "noun",
+      "start": 15,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4019,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "phở",
+        "pos": "noun",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "pho (noodle soup)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Phở (Nudelsuppe)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "Quán phở này ngon lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "vi-ep1-c08:5": {
+    "token": {
+      "surface": "bò",
+      "lemma": "bò",
+      "pos": "noun",
+      "start": 19,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 4027,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "bò",
+        "pos": "noun",
+        "freqRank": 263,
+        "senses": [
+          {
+            "gloss": "beef; cow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Rindfleisch; Kuh",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "vi-ep1-c09:0": {
+    "token": {
+      "surface": "Bạn",
+      "lemma": "bạn",
+      "pos": "pron",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bạn",
+        "pos": "pron",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "you; friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du; Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Bạn muốn uống gì?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "vi-ep1-c09:1": {
+    "token": {
+      "surface": "muốn",
+      "lemma": "muốn",
+      "pos": "verb",
+      "start": 4,
+      "end": 8,
+      "isWord": true,
+      "lemmaId": 4028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "muốn",
+        "pos": "verb",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "to want",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bạn muốn uống gì?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "vi-ep1-c09:2": {
+    "token": {
+      "surface": "uống",
+      "lemma": "uống",
+      "pos": "verb",
+      "start": 9,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 4029,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "uống",
+        "pos": "verb",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "to drink",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "trinken",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bạn muốn uống gì?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "vi-ep1-c09:3": {
+    "token": {
+      "surface": "gì",
+      "lemma": "gì",
+      "pos": "pron",
+      "start": 14,
+      "end": 16,
+      "isWord": true,
+      "lemmaId": 4030,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "gì",
+        "pos": "pron",
+        "freqRank": 290,
+        "senses": [
+          {
+            "gloss": "what",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "was",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bạn muốn uống gì?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "vi-ep1-c10:0": {
+    "token": {
+      "surface": "Cho",
+      "lemma": "cho",
+      "pos": "verb",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4024,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "cho",
+        "pos": "verb",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "to give; please give me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "geben; bitte geben Sie mir",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "vi-ep1-c10:1": {
+    "token": {
+      "surface": "tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c10:2": {
+    "token": {
+      "surface": "một",
+      "lemma": "một",
+      "pos": "num",
+      "start": 8,
+      "end": 11,
+      "isWord": true,
+      "lemmaId": 4031,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "một",
+        "pos": "num",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "one",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "eins",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "vi-ep1-c10:3": {
+    "token": {
+      "surface": "ly",
+      "lemma": "ly",
+      "pos": "mw",
+      "start": 12,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 4032,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ly",
+        "pos": "mw",
+        "freqRank": 308,
+        "senses": [
+          {
+            "gloss": "glass (measure word)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Glas (Zählwort)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c10:4": {
+    "token": {
+      "surface": "cà phê",
+      "lemma": "cà phê",
+      "pos": "noun",
+      "start": 15,
+      "end": 21,
+      "isWord": true,
+      "lemmaId": 4033,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "cà phê",
+        "pos": "noun",
+        "freqRank": 317,
+        "senses": [
+          {
+            "gloss": "coffee",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Kaffee",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c10:5": {
+    "token": {
+      "surface": "sữa",
+      "lemma": "sữa",
+      "pos": "noun",
+      "start": 22,
+      "end": 25,
+      "isWord": true,
+      "lemmaId": 4034,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "sữa",
+        "pos": "noun",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "milk",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Milch",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c10:6": {
+    "token": {
+      "surface": "đá",
+      "lemma": "đá",
+      "pos": "noun",
+      "start": 26,
+      "end": 28,
+      "isWord": true,
+      "lemmaId": 4035,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "đá",
+        "pos": "noun",
+        "freqRank": 335,
+        "senses": [
+          {
+            "gloss": "ice",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Eis",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c11:0": {
+    "token": {
+      "surface": "Bao nhiêu",
+      "lemma": "bao nhiêu",
+      "pos": "pron",
+      "start": 0,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 4036,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "bao nhiêu",
+        "pos": "pron",
+        "freqRank": 344,
+        "senses": [
+          {
+            "gloss": "how much, how many",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wie viel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bao nhiêu tiền vậy?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "vi-ep1-c11:1": {
+    "token": {
+      "surface": "tiền",
+      "lemma": "tiền",
+      "pos": "noun",
+      "start": 10,
+      "end": 14,
+      "isWord": true,
+      "lemmaId": 4037,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "tiền",
+        "pos": "noun",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "money",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Geld",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bao nhiêu tiền vậy?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "vi-ep1-c11:2": {
+    "token": {
+      "surface": "vậy",
+      "lemma": "vậy",
+      "pos": "part",
+      "start": 15,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4038,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "vậy",
+        "pos": "part",
+        "freqRank": 362,
+        "senses": [
+          {
+            "gloss": "then, so (softener)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "also, denn",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Bao nhiêu tiền vậy?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "vi-ep1-c12:0": {
+    "token": {
+      "surface": "Tất cả",
+      "lemma": "tất cả",
+      "pos": "pron",
+      "start": 0,
+      "end": 6,
+      "isWord": true,
+      "lemmaId": 4039,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "tất cả",
+        "pos": "pron",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "everything, in total",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "alles, insgesamt",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "vi-ep1-c12:1": {
+    "token": {
+      "surface": "là",
+      "lemma": "là",
+      "pos": "verb",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 4040,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "là",
+        "pos": "verb",
+        "freqRank": 380,
+        "senses": [
+          {
+            "gloss": "to be",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "vi-ep1-c12:2": {
+    "token": {
+      "surface": "một",
+      "lemma": "một",
+      "pos": "num",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 4031,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "một",
+        "pos": "num",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "one",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "eins",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c12:3": {
+    "token": {
+      "surface": "trăm",
+      "lemma": "trăm",
+      "pos": "num",
+      "start": 14,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4041,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "trăm",
+        "pos": "num",
+        "freqRank": 389,
+        "senses": [
+          {
+            "gloss": "hundred",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hundert",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "vi-ep1-c12:4": {
+    "token": {
+      "surface": "nghìn",
+      "lemma": "nghìn",
+      "pos": "num",
+      "start": 19,
+      "end": 24,
+      "isWord": true,
+      "lemmaId": 4042,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "nghìn",
+        "pos": "num",
+        "freqRank": 398,
+        "senses": [
+          {
+            "gloss": "thousand",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "tausend",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Tất cả là một trăm nghìn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "vi-ep1-c13:0": {
+    "token": {
+      "surface": "Xin lỗi",
+      "lemma": "xin lỗi",
+      "pos": "interj",
+      "start": 0,
+      "end": 7,
+      "isWord": true,
+      "lemmaId": 4043,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "xin lỗi",
+        "pos": "interj",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "sorry, excuse me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Entschuldigung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "vi-ep1-c13:2": {
+    "token": {
+      "surface": "tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 9,
+      "end": 12,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c13:3": {
+    "token": {
+      "surface": "quên",
+      "lemma": "quên",
+      "pos": "verb",
+      "start": 13,
+      "end": 17,
+      "isWord": true,
+      "lemmaId": 4044,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "quên",
+        "pos": "verb",
+        "freqRank": 416,
+        "senses": [
+          {
+            "gloss": "to forget",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "vergessen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "vi-ep1-c13:4": {
+    "token": {
+      "surface": "ví",
+      "lemma": "ví",
+      "pos": "noun",
+      "start": 18,
+      "end": 20,
+      "isWord": true,
+      "lemmaId": 4045,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ví",
+        "pos": "noun",
+        "freqRank": 425,
+        "senses": [
+          {
+            "gloss": "wallet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Geldbeutel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "vi-ep1-c13:5": {
+    "token": {
+      "surface": "ở",
+      "lemma": "ở",
+      "pos": "prep",
+      "start": 21,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 4046,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ở",
+        "pos": "prep",
+        "freqRank": 434,
+        "senses": [
+          {
+            "gloss": "at, in",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in, bei",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "vi-ep1-c13:6": {
+    "token": {
+      "surface": "nhà",
+      "lemma": "nhà",
+      "pos": "noun",
+      "start": 23,
+      "end": 26,
+      "isWord": true,
+      "lemmaId": 4047,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "nhà",
+        "pos": "noun",
+        "freqRank": 443,
+        "senses": [
+          {
+            "gloss": "house, home",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Haus, Zuhause",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Xin lỗi, tôi quên ví ở nhà.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "vi-ep1-c14:0": {
+    "token": {
+      "surface": "Không sao",
+      "lemma": "không sao",
+      "pos": "phrase",
+      "start": 0,
+      "end": 9,
+      "isWord": true,
+      "lemmaId": 4048,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "không sao",
+        "pos": "phrase",
+        "freqRank": 452,
+        "senses": [
+          {
+            "gloss": "no problem",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "kein Problem",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "vi-ep1-c14:1": {
+    "token": {
+      "surface": "đâu",
+      "lemma": "đâu",
+      "pos": "part",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "lemmaId": 4049,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "đâu",
+        "pos": "part",
+        "freqRank": 461,
+        "senses": [
+          {
+            "gloss": "(emphatic negation)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(emphatische Verneinung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "vi-ep1-c14:3": {
+    "token": {
+      "surface": "tôi",
+      "lemma": "tôi",
+      "pos": "pron",
+      "start": 15,
+      "end": 18,
+      "isWord": true,
+      "lemmaId": 4005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "tôi",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 19,
+    "examples": [
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "Chưa, tôi đói lắm.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "vi-ep1-c14:4": {
+    "token": {
+      "surface": "trả",
+      "lemma": "trả",
+      "pos": "verb",
+      "start": 19,
+      "end": 22,
+      "isWord": true,
+      "lemmaId": 4050,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "trả",
+        "pos": "verb",
+        "freqRank": 470,
+        "senses": [
+          {
+            "gloss": "to pay; to return",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "bezahlen; zurückgeben",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "vi-ep1-c14:5": {
+    "token": {
+      "surface": "cho",
+      "lemma": "cho",
+      "pos": "verb",
+      "start": 23,
+      "end": 26,
+      "isWord": true,
+      "lemmaId": 4024,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "cho",
+        "pos": "verb",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "to give; please give me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "geben; bitte geben Sie mir",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "Không sao đâu, tôi trả cho.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "Cho tôi hai tô phở bò.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "Cho tôi một ly cà phê sữa đá.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "vi-ep1-c15:0": {
+    "token": {
+      "surface": "Cảm ơn",
+      "lemma": "cảm ơn",
+      "pos": "verb",
+      "start": 0,
+      "end": 6,
+      "isWord": true,
+      "lemmaId": 4006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "cảm ơn",
+        "pos": "verb",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "to thank; thanks",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "danken; danke",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Cảm ơn bạn nhiều!",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "vi-ep1-c15:1": {
+    "token": {
+      "surface": "bạn",
+      "lemma": "bạn",
+      "pos": "pron",
+      "start": 7,
+      "end": 10,
+      "isWord": true,
+      "lemmaId": 4002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "bạn",
+        "pos": "pron",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "you; friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du; Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "Cảm ơn bạn nhiều!",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "Xin chào, bạn khỏe không?",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "Tôi khỏe, cảm ơn bạn.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "vi-ep1-c15:2": {
+    "token": {
+      "surface": "nhiều",
+      "lemma": "nhiều",
+      "pos": "adj",
+      "start": 11,
+      "end": 16,
+      "isWord": true,
+      "lemmaId": 4051,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "nhiều",
+        "pos": "adj",
+        "freqRank": 479,
+        "senses": [
+          {
+            "gloss": "many, much",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "viel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Cảm ơn bạn nhiều!",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "vi-ep1-c16:0": {
+    "token": {
+      "surface": "Hẹn",
+      "lemma": "hẹn",
+      "pos": "verb",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "lemmaId": 4052,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "hẹn",
+        "pos": "verb",
+        "freqRank": 488,
+        "senses": [
+          {
+            "gloss": "to arrange to meet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "verabreden",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hẹn gặp lại ngày mai nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "vi-ep1-c16:1": {
+    "token": {
+      "surface": "gặp lại",
+      "lemma": "gặp lại",
+      "pos": "verb",
+      "start": 4,
+      "end": 11,
+      "isWord": true,
+      "lemmaId": 4053,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "gặp lại",
+        "pos": "verb",
+        "freqRank": 497,
+        "senses": [
+          {
+            "gloss": "to meet again",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wiedersehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hẹn gặp lại ngày mai nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "vi-ep1-c16:2": {
+    "token": {
+      "surface": "ngày mai",
+      "lemma": "ngày mai",
+      "pos": "noun",
+      "start": 12,
+      "end": 20,
+      "isWord": true,
+      "lemmaId": 4054,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ngày mai",
+        "pos": "noun",
+        "freqRank": 506,
+        "senses": [
+          {
+            "gloss": "tomorrow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "Hẹn gặp lại ngày mai nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "vi-ep1-c16:3": {
+    "token": {
+      "surface": "nhé",
+      "lemma": "nhé",
+      "pos": "part",
+      "start": 21,
+      "end": 24,
+      "isWord": true,
+      "lemmaId": 4020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "nhé",
+        "pos": "part",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "okay? (softener)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ja? (Abschwächung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "Hẹn gặp lại ngày mai nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "Chúng ta đi ăn phở nhé.",
+        "mediaTitle": "Sample: Pho Breakfast",
+        "mediaId": "vi-ep1",
+        "startMs": 18500
+      }
+    ]
+  }
+}

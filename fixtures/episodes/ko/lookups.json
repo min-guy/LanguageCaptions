@@ -1,0 +1,2618 @@
+{
+  "ko-ep1-c01:0": {
+    "token": {
+      "surface": "안녕하세요",
+      "lemma": "안녕하세요",
+      "pos": "interj",
+      "start": 0,
+      "end": 5,
+      "isWord": true,
+      "reading": "annyeonghaseyo",
+      "lemmaId": 2001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "안녕하세요",
+        "pos": "interj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "hello (polite)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "guten Tag (höflich)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "annyeonghaseyo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "안녕하세요, 민수 씨.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ko-ep1-c01:2": {
+    "token": {
+      "surface": "민수",
+      "lemma": "민수",
+      "pos": "propn",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "minsu",
+      "lemmaId": 2002,
+      "state": "ignored"
+    },
+    "entries": [
+      {
+        "lemma": "민수",
+        "pos": "propn",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "Minsu (given name)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Minsu (Vorname)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "minsu"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "안녕하세요, 민수 씨.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ko-ep1-c01:3": {
+    "token": {
+      "surface": "씨",
+      "lemma": "씨",
+      "pos": "suffix",
+      "start": 10,
+      "end": 11,
+      "isWord": true,
+      "reading": "ssi",
+      "lemmaId": 2003,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "씨",
+        "pos": "suffix",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "Mr./Ms. (after a name)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Herr/Frau (nach dem Namen)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ssi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "안녕하세요, 민수 씨.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ko-ep1-c02:0": {
+    "token": {
+      "surface": "어제",
+      "lemma": "어제",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "eoje",
+      "lemmaId": 2004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "어제",
+        "pos": "noun",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "yesterday",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gestern",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eoje"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ko-ep1-c02:1": {
+    "token": {
+      "surface": "뭐",
+      "lemma": "뭐",
+      "pos": "pron",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "mwo",
+      "lemmaId": 2005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "뭐",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "what",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "was",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "mwo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ko-ep1-c02:2": {
+    "token": {
+      "surface": "했어",
+      "lemma": "하다",
+      "pos": "verb",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "haesseo",
+      "inflection": "past, casual",
+      "lemmaId": 2006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "하다",
+        "pos": "verb",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "to do",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "tun, machen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ko-ep1-c03:0": {
+    "token": {
+      "surface": "그냥",
+      "lemma": "그냥",
+      "pos": "adv",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "geunyang",
+      "lemmaId": 2007,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "그냥",
+        "pos": "adv",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "just, simply",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "einfach so",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "geunyang"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "그냥 집에 있었어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ko-ep1-c03:1": {
+    "token": {
+      "surface": "집",
+      "lemma": "집",
+      "pos": "noun",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "jip",
+      "lemmaId": 2008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "집",
+        "pos": "noun",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "home, house",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Haus, Zuhause",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jip"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "그냥 집에 있었어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ko-ep1-c03:2": {
+    "token": {
+      "surface": "에",
+      "lemma": "에",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "e",
+      "lemmaId": 2009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "에",
+        "pos": "part",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "at, to (location/time)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in, zu (Ort/Zeit)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "e"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "그냥 집에 있었어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ko-ep1-c03:3": {
+    "token": {
+      "surface": "있었어",
+      "lemma": "있다",
+      "pos": "verb",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "reading": "isseosseo",
+      "inflection": "past, casual",
+      "lemmaId": 2010,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "있다",
+        "pos": "verb",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "to be (there), to have",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein, da sein, haben",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "그냥 집에 있었어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ko-ep1-c04:0": {
+    "token": {
+      "surface": "너",
+      "lemma": "너",
+      "pos": "pron",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "neo",
+      "lemmaId": 2011,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "너",
+        "pos": "pron",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "you (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "neo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ko-ep1-c04:1": {
+    "token": {
+      "surface": "진짜",
+      "lemma": "진짜",
+      "pos": "adv",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "jinjja",
+      "lemmaId": 2012,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "진짜",
+        "pos": "adv",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "really, truly",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wirklich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jinjja"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ko-ep1-c04:2": {
+    "token": {
+      "surface": "그",
+      "lemma": "그",
+      "pos": "det",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "geu",
+      "lemmaId": 2013,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "그",
+        "pos": "det",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "that, the",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "dieser, jener",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "geu"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ko-ep1-c04:3": {
+    "token": {
+      "surface": "사람",
+      "lemma": "사람",
+      "pos": "noun",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "saram",
+      "lemmaId": 2014,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "사람",
+        "pos": "noun",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "person",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Person, Mensch",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "saram"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ko-ep1-c04:4": {
+    "token": {
+      "surface": "만났어",
+      "lemma": "만나다",
+      "pos": "verb",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "reading": "mannasseo",
+      "inflection": "past, casual",
+      "lemmaId": 2015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "만나다",
+        "pos": "verb",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "to meet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "treffen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ko-ep1-c05:0": {
+    "token": {
+      "surface": "응",
+      "lemma": "응",
+      "pos": "interj",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "eung",
+      "lemmaId": 2016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "응",
+        "pos": "interj",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "yeah, yes (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ja (umgangssprachlich)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eung"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "응, 아주 좋아해.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ko-ep1-c05:2": {
+    "token": {
+      "surface": "어제",
+      "lemma": "어제",
+      "pos": "noun",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "eoje",
+      "lemmaId": 2004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "어제",
+        "pos": "noun",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "yesterday",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gestern",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eoje"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ko-ep1-c05:3": {
+    "token": {
+      "surface": "친구",
+      "lemma": "친구",
+      "pos": "noun",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "chingu",
+      "lemmaId": 2017,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "친구",
+        "pos": "noun",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "friend",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Freund/in",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "chingu"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ko-ep1-c05:4": {
+    "token": {
+      "surface": "를",
+      "lemma": "를",
+      "pos": "part",
+      "start": 8,
+      "end": 9,
+      "isWord": true,
+      "reading": "reul",
+      "lemmaId": 2018,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "를",
+        "pos": "part",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "object marker (after vowel)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Objektpartikel (nach Vokal)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "reul"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ko-ep1-c05:5": {
+    "token": {
+      "surface": "만났어",
+      "lemma": "만나다",
+      "pos": "verb",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "reading": "mannasseo",
+      "inflection": "past, casual",
+      "lemmaId": 2015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "만나다",
+        "pos": "verb",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "to meet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "treffen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ko-ep1-c06:0": {
+    "token": {
+      "surface": "어디",
+      "lemma": "어디",
+      "pos": "pron",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "eodi",
+      "lemmaId": 2019,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "어디",
+        "pos": "pron",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "where",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wo",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eodi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ko-ep1-c06:1": {
+    "token": {
+      "surface": "에서",
+      "lemma": "에서",
+      "pos": "part",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "eseo",
+      "lemmaId": 2020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "에서",
+        "pos": "part",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "at, from (location of action)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in, von (Ort der Handlung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eseo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "학교 앞 카페에서.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ko-ep1-c06:2": {
+    "token": {
+      "surface": "만났어",
+      "lemma": "만나다",
+      "pos": "verb",
+      "start": 5,
+      "end": 8,
+      "isWord": true,
+      "reading": "mannasseo",
+      "inflection": "past, casual",
+      "lemmaId": 2015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "만나다",
+        "pos": "verb",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "to meet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "treffen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "너 진짜 그 사람 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ko-ep1-c07:0": {
+    "token": {
+      "surface": "학교",
+      "lemma": "학교",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "hakgyo",
+      "lemmaId": 2021,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "학교",
+        "pos": "noun",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "school",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Schule",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hakgyo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "학교 앞 카페에서.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ko-ep1-c07:1": {
+    "token": {
+      "surface": "앞",
+      "lemma": "앞",
+      "pos": "noun",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "ap",
+      "lemmaId": 2022,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "앞",
+        "pos": "noun",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "front, in front of",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Vorderseite, vor",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ap"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "학교 앞 카페에서.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ko-ep1-c07:2": {
+    "token": {
+      "surface": "카페",
+      "lemma": "카페",
+      "pos": "noun",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "kape",
+      "lemmaId": 2023,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "카페",
+        "pos": "noun",
+        "freqRank": 227,
+        "senses": [
+          {
+            "gloss": "cafe",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Café",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "kape"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "학교 앞 카페에서.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ko-ep1-c07:3": {
+    "token": {
+      "surface": "에서",
+      "lemma": "에서",
+      "pos": "part",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "eseo",
+      "lemmaId": 2020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "에서",
+        "pos": "part",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "at, from (location of action)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in, von (Ort der Handlung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eseo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "학교 앞 카페에서.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "어디에서 만났어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ko-ep1-c08:0": {
+    "token": {
+      "surface": "커피",
+      "lemma": "커피",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "keopi",
+      "lemmaId": 2024,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "커피",
+        "pos": "noun",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "coffee",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Kaffee",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "keopi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "커피 좋아해?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "ko-ep1-c08:1": {
+    "token": {
+      "surface": "좋아해",
+      "lemma": "좋아하다",
+      "pos": "verb",
+      "start": 3,
+      "end": 6,
+      "isWord": true,
+      "reading": "joahae",
+      "inflection": "present, casual",
+      "lemmaId": 2025,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "좋아하다",
+        "pos": "verb",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "to like",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "mögen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "커피 좋아해?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "응, 아주 좋아해.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ko-ep1-c09:0": {
+    "token": {
+      "surface": "응",
+      "lemma": "응",
+      "pos": "interj",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "eung",
+      "lemmaId": 2016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "응",
+        "pos": "interj",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "yeah, yes (informal)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ja (umgangssprachlich)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eung"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "응, 아주 좋아해.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "응, 어제 친구를 만났어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ko-ep1-c09:2": {
+    "token": {
+      "surface": "아주",
+      "lemma": "아주",
+      "pos": "adv",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "aju",
+      "lemmaId": 2026,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "아주",
+        "pos": "adv",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "very",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehr",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "aju"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "응, 아주 좋아해.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ko-ep1-c09:3": {
+    "token": {
+      "surface": "좋아해",
+      "lemma": "좋아하다",
+      "pos": "verb",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "reading": "joahae",
+      "inflection": "present, casual",
+      "lemmaId": 2025,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "좋아하다",
+        "pos": "verb",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "to like",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "mögen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "응, 아주 좋아해.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "커피 좋아해?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "ko-ep1-c10:0": {
+    "token": {
+      "surface": "지금",
+      "lemma": "지금",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "jigeum",
+      "lemmaId": 2027,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "지금",
+        "pos": "noun",
+        "freqRank": 263,
+        "senses": [
+          {
+            "gloss": "now",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "jetzt",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jigeum"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ko-ep1-c10:1": {
+    "token": {
+      "surface": "뭐",
+      "lemma": "뭐",
+      "pos": "pron",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "mwo",
+      "lemmaId": 2005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "뭐",
+        "pos": "pron",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "what",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "was",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "mwo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ko-ep1-c10:2": {
+    "token": {
+      "surface": "먹고",
+      "lemma": "먹다",
+      "pos": "verb",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "meokgo",
+      "lemmaId": 2028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "먹다",
+        "pos": "verb",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ko-ep1-c10:3": {
+    "token": {
+      "surface": "싶어",
+      "lemma": "싶다",
+      "pos": "verb",
+      "start": 8,
+      "end": 10,
+      "isWord": true,
+      "reading": "sipeo",
+      "inflection": "present, casual",
+      "lemmaId": 2029,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "싶다",
+        "pos": "verb",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "to want to (aux.)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen (Hilfsverb)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ko-ep1-c11:0": {
+    "token": {
+      "surface": "김밥",
+      "lemma": "김밥",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "gimbap",
+      "lemmaId": 2030,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "김밥",
+        "pos": "noun",
+        "freqRank": 290,
+        "senses": [
+          {
+            "gloss": "gimbap (seaweed rice roll)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Gimbap (Reisrolle mit Algen)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "gimbap"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ko-ep1-c11:1": {
+    "token": {
+      "surface": "이",
+      "lemma": "이",
+      "pos": "part",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "i",
+      "lemmaId": 2031,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "이",
+        "pos": "part",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "subject marker (after consonant)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Subjektpartikel (nach Konsonant)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "i"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ko-ep1-c11:2": {
+    "token": {
+      "surface": "먹고",
+      "lemma": "먹다",
+      "pos": "verb",
+      "start": 4,
+      "end": 6,
+      "isWord": true,
+      "reading": "meokgo",
+      "lemmaId": 2028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "먹다",
+        "pos": "verb",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ko-ep1-c11:3": {
+    "token": {
+      "surface": "싶어",
+      "lemma": "싶다",
+      "pos": "verb",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "sipeo",
+      "inflection": "present, casual",
+      "lemmaId": 2029,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "싶다",
+        "pos": "verb",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "to want to (aux.)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen (Hilfsverb)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "김밥이 먹고 싶어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "지금 뭐 먹고 싶어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ko-ep1-c12:0": {
+    "token": {
+      "surface": "같이",
+      "lemma": "같이",
+      "pos": "adv",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "gachi",
+      "lemmaId": 2032,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "같이",
+        "pos": "adv",
+        "freqRank": 308,
+        "senses": [
+          {
+            "gloss": "together",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zusammen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "gachi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "같이 가자.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ko-ep1-c12:1": {
+    "token": {
+      "surface": "가자",
+      "lemma": "가다",
+      "pos": "verb",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "gaja",
+      "inflection": "propositive, casual",
+      "lemmaId": 2033,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "가다",
+        "pos": "verb",
+        "freqRank": 317,
+        "senses": [
+          {
+            "gloss": "to go",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "같이 가자.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ko-ep1-c13:0": {
+    "token": {
+      "surface": "잠깐만",
+      "lemma": "잠깐만",
+      "pos": "adv",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "jamkkanman",
+      "lemmaId": 2034,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "잠깐만",
+        "pos": "adv",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "just a moment",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nur einen Moment",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jamkkanman"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "잠깐만 기다려.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ko-ep1-c13:1": {
+    "token": {
+      "surface": "기다려",
+      "lemma": "기다리다",
+      "pos": "verb",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "reading": "gidaryeo",
+      "inflection": "imperative, casual",
+      "lemmaId": 2035,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "기다리다",
+        "pos": "verb",
+        "freqRank": 335,
+        "senses": [
+          {
+            "gloss": "to wait",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "warten",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "잠깐만 기다려.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ko-ep1-c14:0": {
+    "token": {
+      "surface": "지갑",
+      "lemma": "지갑",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "jigap",
+      "lemmaId": 2036,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "지갑",
+        "pos": "noun",
+        "freqRank": 344,
+        "senses": [
+          {
+            "gloss": "wallet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Geldbeutel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jigap"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "지갑을 잊어버렸어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ko-ep1-c14:1": {
+    "token": {
+      "surface": "을",
+      "lemma": "을",
+      "pos": "part",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "eul",
+      "lemmaId": 2037,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "을",
+        "pos": "part",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "object marker (after consonant)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Objektpartikel (nach Konsonant)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "eul"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "지갑을 잊어버렸어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ko-ep1-c14:2": {
+    "token": {
+      "surface": "잊어버렸어",
+      "lemma": "잊어버리다",
+      "pos": "verb",
+      "start": 4,
+      "end": 9,
+      "isWord": true,
+      "reading": "ijeobeoryeosseo",
+      "inflection": "past, casual",
+      "lemmaId": 2038,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "잊어버리다",
+        "pos": "verb",
+        "freqRank": 362,
+        "senses": [
+          {
+            "gloss": "to forget completely",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "vergessen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "지갑을 잊어버렸어.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ko-ep1-c15:0": {
+    "token": {
+      "surface": "괜찮아",
+      "lemma": "괜찮다",
+      "pos": "adj",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "gwaenchana",
+      "inflection": "present, casual",
+      "lemmaId": 2039,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "괜찮다",
+        "pos": "adj",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "to be okay",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in Ordnung sein",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "괜찮아?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ko-ep1-c16:0": {
+    "token": {
+      "surface": "괜찮아",
+      "lemma": "괜찮다",
+      "pos": "adj",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "gwaenchana",
+      "inflection": "present, casual",
+      "lemmaId": 2039,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "괜찮다",
+        "pos": "adj",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "to be okay",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in Ordnung sein",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "괜찮아?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "ko-ep1-c16:2": {
+    "token": {
+      "surface": "걱정",
+      "lemma": "걱정",
+      "pos": "noun",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "geokjeong",
+      "lemmaId": 2040,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "걱정",
+        "pos": "noun",
+        "freqRank": 380,
+        "senses": [
+          {
+            "gloss": "worry",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Sorge",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "geokjeong"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ko-ep1-c16:3": {
+    "token": {
+      "surface": "하지",
+      "lemma": "하다",
+      "pos": "verb",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "haji",
+      "lemmaId": 2006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "하다",
+        "pos": "verb",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "to do",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "tun, machen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "어제 뭐 했어?",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ko-ep1-c16:4": {
+    "token": {
+      "surface": "마",
+      "lemma": "말다",
+      "pos": "verb",
+      "start": 10,
+      "end": 11,
+      "isWord": true,
+      "reading": "ma",
+      "inflection": "prohibitive, casual",
+      "lemmaId": 2041,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "말다",
+        "pos": "verb",
+        "freqRank": 389,
+        "senses": [
+          {
+            "gloss": "to not do (prohibition)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht tun (Verbot)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "괜찮아, 걱정하지 마.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ko-ep1-c17:0": {
+    "token": {
+      "surface": "내일",
+      "lemma": "내일",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "naeil",
+      "lemmaId": 2042,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "내일",
+        "pos": "noun",
+        "freqRank": 398,
+        "senses": [
+          {
+            "gloss": "tomorrow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "naeil"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "내일 또 보자.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ko-ep1-c17:1": {
+    "token": {
+      "surface": "또",
+      "lemma": "또",
+      "pos": "adv",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "tto",
+      "lemmaId": 2043,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "또",
+        "pos": "adv",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "again",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wieder",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "tto"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "내일 또 보자.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ko-ep1-c17:2": {
+    "token": {
+      "surface": "보자",
+      "lemma": "보다",
+      "pos": "verb",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "boja",
+      "inflection": "propositive, casual",
+      "lemmaId": 2044,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "보다",
+        "pos": "verb",
+        "freqRank": 416,
+        "senses": [
+          {
+            "gloss": "to see, to look",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "내일 또 보자.",
+        "mediaTitle": "Sample: Weekend Chat",
+        "mediaId": "ko-ep1",
+        "startMs": 57000
+      }
+    ]
+  }
+}

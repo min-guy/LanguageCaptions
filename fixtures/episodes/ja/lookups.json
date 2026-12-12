@@ -1,0 +1,4154 @@
+{
+  "ja-ep1-c01:0": {
+    "token": {
+      "surface": "おはよう",
+      "lemma": "おはよう",
+      "pos": "interj",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "reading": "おはよう",
+      "lemmaId": 1001,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "おはよう",
+        "pos": "interj",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "good morning",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "guten Morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "おはよう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "おはよう、田中さん。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ja-ep1-c01:2": {
+    "token": {
+      "surface": "田中",
+      "lemma": "田中",
+      "pos": "propn",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "たなか",
+      "lemmaId": 1002,
+      "state": "ignored"
+    },
+    "entries": [
+      {
+        "lemma": "田中",
+        "pos": "propn",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "Tanaka (surname)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Tanaka (Familienname)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "たなか"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "おはよう、田中さん。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ja-ep1-c01:3": {
+    "token": {
+      "surface": "さん",
+      "lemma": "さん",
+      "pos": "suffix",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "さん",
+      "lemmaId": 1003,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "さん",
+        "pos": "suffix",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "Mr./Ms. (honorific)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Herr/Frau (Höflichkeitssuffix)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "さん"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "おはよう、田中さん。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "ja-ep1-c02:0": {
+    "token": {
+      "surface": "今日",
+      "lemma": "今日",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "きょう",
+      "lemmaId": 1004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "今日",
+        "pos": "noun",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "today",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "heute",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "きょう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ja-ep1-c02:1": {
+    "token": {
+      "surface": "は",
+      "lemma": "は",
+      "pos": "part",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "は",
+      "lemmaId": 1005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "は",
+        "pos": "part",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "topic marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Themenpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "は"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c02:2": {
+    "token": {
+      "surface": "いい",
+      "lemma": "いい",
+      "pos": "adj",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "いい",
+      "lemmaId": 1006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "いい",
+        "pos": "adj",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "good, nice",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gut, schön",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "いい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c02:3": {
+    "token": {
+      "surface": "天気",
+      "lemma": "天気",
+      "pos": "noun",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "てんき",
+      "lemmaId": 1007,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "天気",
+        "pos": "noun",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "weather",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Wetter",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "てんき"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ja-ep1-c02:4": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c02:5": {
+    "token": {
+      "surface": "ね",
+      "lemma": "ね",
+      "pos": "part",
+      "start": 9,
+      "end": 10,
+      "isWord": true,
+      "reading": "ね",
+      "lemmaId": 1009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ね",
+        "pos": "part",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "right? (seeking agreement)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht wahr?",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ね"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ja-ep1-c03:0": {
+    "token": {
+      "surface": "そう",
+      "lemma": "そう",
+      "pos": "adv",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "そう",
+      "lemmaId": 1010,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "そう",
+        "pos": "adv",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "so, that way",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "so, auf diese Weise",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "そう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c03:1": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c03:2": {
+    "token": {
+      "surface": "ね",
+      "lemma": "ね",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "ね",
+      "lemmaId": 1009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ね",
+        "pos": "part",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "right? (seeking agreement)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht wahr?",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ね"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ja-ep1-c03:4": {
+    "token": {
+      "surface": "散歩",
+      "lemma": "散歩",
+      "pos": "noun",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "さんぽ",
+      "lemmaId": 1011,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "散歩",
+        "pos": "noun",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "walk, stroll",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Spaziergang",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "さんぽ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c03:5": {
+    "token": {
+      "surface": "に",
+      "lemma": "に",
+      "pos": "part",
+      "start": 8,
+      "end": 9,
+      "isWord": true,
+      "reading": "に",
+      "lemmaId": 1012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "に",
+        "pos": "part",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to, at (direction/time)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zu, nach (Richtung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "に"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ja-ep1-c03:6": {
+    "token": {
+      "surface": "行き",
+      "lemma": "行く",
+      "pos": "verb",
+      "start": 9,
+      "end": 11,
+      "isWord": true,
+      "reading": "いき",
+      "lemmaId": 1013,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "行く",
+        "pos": "verb",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "to go",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c03:7": {
+    "token": {
+      "surface": "ませ",
+      "lemma": "ます",
+      "pos": "aux",
+      "start": 11,
+      "end": 13,
+      "isWord": true,
+      "reading": "ませ",
+      "lemmaId": 1014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ます",
+        "pos": "aux",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "polite verb ending",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "höfliche Verbendung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ja-ep1-c03:8": {
+    "token": {
+      "surface": "ん",
+      "lemma": "ん",
+      "pos": "aux",
+      "start": 13,
+      "end": 14,
+      "isWord": true,
+      "reading": "ん",
+      "lemmaId": 1015,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ん",
+        "pos": "aux",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "negative (ません)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Verneinung (ません)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ん"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c03:9": {
+    "token": {
+      "surface": "か",
+      "lemma": "か",
+      "pos": "part",
+      "start": 14,
+      "end": 15,
+      "isWord": true,
+      "reading": "か",
+      "lemmaId": 1016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "か",
+        "pos": "part",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "question marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Fragepartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "か"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "大丈夫ですか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ja-ep1-c04:0": {
+    "token": {
+      "surface": "いい",
+      "lemma": "いい",
+      "pos": "adj",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "いい",
+      "lemmaId": 1006,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "いい",
+        "pos": "adj",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "good, nice",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gut, schön",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "いい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "ja-ep1-c04:1": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c04:2": {
+    "token": {
+      "surface": "よ",
+      "lemma": "よ",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "よ",
+      "lemmaId": 1017,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "よ",
+        "pos": "part",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "emphasis (informing)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Betonung (Hinweis)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "よ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c04:4": {
+    "token": {
+      "surface": "ちょっと",
+      "lemma": "ちょっと",
+      "pos": "adv",
+      "start": 6,
+      "end": 10,
+      "isWord": true,
+      "reading": "ちょっと",
+      "lemmaId": 1018,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ちょっと",
+        "pos": "adv",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "a little, a moment",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ein bisschen, einen Moment",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ちょっと"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c04:5": {
+    "token": {
+      "surface": "待って",
+      "lemma": "待つ",
+      "pos": "verb",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "reading": "まって",
+      "lemmaId": 1019,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "待つ",
+        "pos": "verb",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "to wait",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "warten",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c04:6": {
+    "token": {
+      "surface": "ください",
+      "lemma": "ください",
+      "pos": "aux",
+      "start": 13,
+      "end": 17,
+      "isWord": true,
+      "reading": "ください",
+      "lemmaId": 1020,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ください",
+        "pos": "aux",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "please (do for me)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "bitte (tun Sie)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ください"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c05:0": {
+    "token": {
+      "surface": "財布",
+      "lemma": "財布",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "さいふ",
+      "lemmaId": 1021,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "財布",
+        "pos": "noun",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "wallet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Geldbeutel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "さいふ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c05:1": {
+    "token": {
+      "surface": "を",
+      "lemma": "を",
+      "pos": "part",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "を",
+      "lemmaId": 1022,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "を",
+        "pos": "part",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "object marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Objektpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "を"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ja-ep1-c05:2": {
+    "token": {
+      "surface": "忘れ",
+      "lemma": "忘れる",
+      "pos": "verb",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "わすれ",
+      "lemmaId": 1023,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "忘れる",
+        "pos": "verb",
+        "freqRank": 227,
+        "senses": [
+          {
+            "gloss": "to forget",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "vergessen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c05:3": {
+    "token": {
+      "surface": "まし",
+      "lemma": "ます",
+      "pos": "aux",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "まし",
+      "lemmaId": 1014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ます",
+        "pos": "aux",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "polite verb ending",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "höfliche Verbendung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ja-ep1-c05:4": {
+    "token": {
+      "surface": "た",
+      "lemma": "た",
+      "pos": "aux",
+      "start": 7,
+      "end": 8,
+      "isWord": true,
+      "reading": "た",
+      "lemmaId": 1024,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "た",
+        "pos": "aux",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "past tense",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Vergangenheit",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "た"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "お待たせしました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "ja-ep1-c06:0": {
+    "token": {
+      "surface": "大丈夫",
+      "lemma": "大丈夫",
+      "pos": "adj",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "だいじょうぶ",
+      "lemmaId": 1025,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "大丈夫",
+        "pos": "adj",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "all right, OK",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "in Ordnung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "だいじょうぶ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "大丈夫ですか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ja-ep1-c06:1": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "大丈夫ですか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c06:2": {
+    "token": {
+      "surface": "か",
+      "lemma": "か",
+      "pos": "part",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "か",
+      "lemmaId": 1016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "か",
+        "pos": "part",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "question marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Fragepartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "か"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "大丈夫ですか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ja-ep1-c07:0": {
+    "token": {
+      "surface": "はい",
+      "lemma": "はい",
+      "pos": "interj",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "はい",
+      "lemmaId": 1026,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "はい",
+        "pos": "interj",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "yes",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ja",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "はい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ja-ep1-c07:2": {
+    "token": {
+      "surface": "すぐ",
+      "lemma": "すぐ",
+      "pos": "adv",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "すぐ",
+      "lemmaId": 1027,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "すぐ",
+        "pos": "adv",
+        "freqRank": 263,
+        "senses": [
+          {
+            "gloss": "immediately, soon",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sofort, gleich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "すぐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ja-ep1-c07:3": {
+    "token": {
+      "surface": "戻り",
+      "lemma": "戻る",
+      "pos": "verb",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "もどり",
+      "lemmaId": 1028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "戻る",
+        "pos": "verb",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "to return, to go back",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zurückkehren",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "ja-ep1-c07:4": {
+    "token": {
+      "surface": "ます",
+      "lemma": "ます",
+      "pos": "aux",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "ます",
+      "lemmaId": 1014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ます",
+        "pos": "aux",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "polite verb ending",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "höfliche Verbendung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ます"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "はい、すぐ戻ります。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c08:0": {
+    "token": {
+      "surface": "お待たせ",
+      "lemma": "お待たせ",
+      "pos": "noun",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "reading": "おまたせ",
+      "lemmaId": 1029,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "お待たせ",
+        "pos": "noun",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "sorry to keep you waiting",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Entschuldigung für die Wartezeit",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "おまたせ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "お待たせしました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "ja-ep1-c08:1": {
+    "token": {
+      "surface": "し",
+      "lemma": "する",
+      "pos": "verb",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "し",
+      "lemmaId": 1030,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "する",
+        "pos": "verb",
+        "freqRank": 290,
+        "senses": [
+          {
+            "gloss": "to do",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "tun, machen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "お待たせしました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "ja-ep1-c08:2": {
+    "token": {
+      "surface": "まし",
+      "lemma": "ます",
+      "pos": "aux",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "まし",
+      "lemmaId": 1014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ます",
+        "pos": "aux",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "polite verb ending",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "höfliche Verbendung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "お待たせしました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c08:3": {
+    "token": {
+      "surface": "た",
+      "lemma": "た",
+      "pos": "aux",
+      "start": 7,
+      "end": 8,
+      "isWord": true,
+      "reading": "た",
+      "lemmaId": 1024,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "た",
+        "pos": "aux",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "past tense",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Vergangenheit",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "た"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "お待たせしました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c09:0": {
+    "token": {
+      "surface": "駅",
+      "lemma": "駅",
+      "pos": "noun",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "えき",
+      "lemmaId": 1031,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "駅",
+        "pos": "noun",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "station",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Bahnhof",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "えき"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "駅まで歩きましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ja-ep1-c09:1": {
+    "token": {
+      "surface": "まで",
+      "lemma": "まで",
+      "pos": "part",
+      "start": 1,
+      "end": 3,
+      "isWord": true,
+      "reading": "まで",
+      "lemmaId": 1032,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "まで",
+        "pos": "part",
+        "freqRank": 308,
+        "senses": [
+          {
+            "gloss": "until, as far as",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "bis",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "まで"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "駅まで歩きましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ja-ep1-c09:2": {
+    "token": {
+      "surface": "歩き",
+      "lemma": "歩く",
+      "pos": "verb",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "あるき",
+      "lemmaId": 1033,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "歩く",
+        "pos": "verb",
+        "freqRank": 317,
+        "senses": [
+          {
+            "gloss": "to walk",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen, zu Fuß gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "駅まで歩きましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ja-ep1-c09:3": {
+    "token": {
+      "surface": "ましょう",
+      "lemma": "ましょう",
+      "pos": "aux",
+      "start": 5,
+      "end": 9,
+      "isWord": true,
+      "reading": "ましょう",
+      "lemmaId": 1034,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ましょう",
+        "pos": "aux",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "let's (volitional, polite)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "lasst uns (höflich)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ましょう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "駅まで歩きましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ja-ep1-c10:0": {
+    "token": {
+      "surface": "コーヒー",
+      "lemma": "コーヒー",
+      "pos": "noun",
+      "start": 0,
+      "end": 4,
+      "isWord": true,
+      "reading": "コーヒー",
+      "lemmaId": 1035,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "コーヒー",
+        "pos": "noun",
+        "freqRank": 335,
+        "senses": [
+          {
+            "gloss": "coffee",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Kaffee",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "コーヒー"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ja-ep1-c10:1": {
+    "token": {
+      "surface": "を",
+      "lemma": "を",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "を",
+      "lemmaId": 1022,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "を",
+        "pos": "part",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "object marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Objektpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "を"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c10:2": {
+    "token": {
+      "surface": "飲み",
+      "lemma": "飲む",
+      "pos": "verb",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "のみ",
+      "lemmaId": 1036,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "飲む",
+        "pos": "verb",
+        "freqRank": 344,
+        "senses": [
+          {
+            "gloss": "to drink",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "trinken",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ja-ep1-c10:3": {
+    "token": {
+      "surface": "たい",
+      "lemma": "たい",
+      "pos": "aux",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "たい",
+      "lemmaId": 1037,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "たい",
+        "pos": "aux",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "want to",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen, möchten",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "たい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "ja-ep1-c10:4": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 9,
+      "end": 11,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "コーヒーを飲みたいです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 32500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c11:0": {
+    "token": {
+      "surface": "あの",
+      "lemma": "あの",
+      "pos": "det",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "あの",
+      "lemmaId": 1038,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "あの",
+        "pos": "det",
+        "freqRank": 362,
+        "senses": [
+          {
+            "gloss": "that (over there)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "jener, dieser dort",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "あの"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c11:1": {
+    "token": {
+      "surface": "店",
+      "lemma": "店",
+      "pos": "noun",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "みせ",
+      "lemmaId": 1039,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "店",
+        "pos": "noun",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "shop, store",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Laden, Geschäft",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "みせ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c11:2": {
+    "token": {
+      "surface": "は",
+      "lemma": "は",
+      "pos": "part",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "は",
+      "lemmaId": 1005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "は",
+        "pos": "part",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "topic marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Themenpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "は"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c11:3": {
+    "token": {
+      "surface": "おいしい",
+      "lemma": "おいしい",
+      "pos": "adj",
+      "start": 4,
+      "end": 8,
+      "isWord": true,
+      "reading": "おいしい",
+      "lemmaId": 1040,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "おいしい",
+        "pos": "adj",
+        "freqRank": 380,
+        "senses": [
+          {
+            "gloss": "delicious",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "lecker",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "おいしい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c11:4": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 8,
+      "end": 10,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c11:5": {
+    "token": {
+      "surface": "よ",
+      "lemma": "よ",
+      "pos": "part",
+      "start": 10,
+      "end": 11,
+      "isWord": true,
+      "reading": "よ",
+      "lemmaId": 1017,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "よ",
+        "pos": "part",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "emphasis (informing)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Betonung (Hinweis)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "よ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      },
+      {
+        "cueText": "いいですよ。ちょっと待ってください。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "ja-ep1-c12:0": {
+    "token": {
+      "surface": "本当",
+      "lemma": "本当",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "ほんとう",
+      "lemmaId": 1041,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "本当",
+        "pos": "noun",
+        "freqRank": 389,
+        "senses": [
+          {
+            "gloss": "truth, real",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Wahrheit, wirklich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ほんとう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ja-ep1-c12:1": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c12:2": {
+    "token": {
+      "surface": "か",
+      "lemma": "か",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "か",
+      "lemmaId": 1016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "か",
+        "pos": "part",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "question marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Fragepartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "か"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "大丈夫ですか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "ja-ep1-c12:4": {
+    "token": {
+      "surface": "楽しみ",
+      "lemma": "楽しみ",
+      "pos": "noun",
+      "start": 6,
+      "end": 9,
+      "isWord": true,
+      "reading": "たのしみ",
+      "lemmaId": 1042,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "楽しみ",
+        "pos": "noun",
+        "freqRank": 398,
+        "senses": [
+          {
+            "gloss": "something to look forward to",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Vorfreude",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "たのしみ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "ja-ep1-c12:5": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 9,
+      "end": 11,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "本当ですか。楽しみです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c13:0": {
+    "token": {
+      "surface": "毎日",
+      "lemma": "毎日",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "まいにち",
+      "lemmaId": 1043,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "毎日",
+        "pos": "noun",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "every day",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "jeden Tag",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "まいにち"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ja-ep1-c13:1": {
+    "token": {
+      "surface": "ここ",
+      "lemma": "ここ",
+      "pos": "pron",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "ここ",
+      "lemmaId": 1044,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ここ",
+        "pos": "pron",
+        "freqRank": 416,
+        "senses": [
+          {
+            "gloss": "here",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hier",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ここ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ja-ep1-c13:2": {
+    "token": {
+      "surface": "に",
+      "lemma": "に",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "に",
+      "lemmaId": 1012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "に",
+        "pos": "part",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "to, at (direction/time)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zu, nach (Richtung)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "に"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c13:3": {
+    "token": {
+      "surface": "来",
+      "lemma": "来る",
+      "pos": "verb",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "き",
+      "lemmaId": 1045,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "来る",
+        "pos": "verb",
+        "freqRank": 425,
+        "senses": [
+          {
+            "gloss": "to come",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "kommen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "ja-ep1-c13:4": {
+    "token": {
+      "surface": "ます",
+      "lemma": "ます",
+      "pos": "aux",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "ます",
+      "lemmaId": 1014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ます",
+        "pos": "aux",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "polite verb ending",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "höfliche Verbendung",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ます"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 16,
+    "examples": [
+      {
+        "cueText": "毎日ここに来ます。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 43000
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "財布を忘れました。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "ja-ep1-c14:0": {
+    "token": {
+      "surface": "私",
+      "lemma": "私",
+      "pos": "pron",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "わたし",
+      "lemmaId": 1046,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "私",
+        "pos": "pron",
+        "freqRank": 434,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "わたし"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c14:1": {
+    "token": {
+      "surface": "は",
+      "lemma": "は",
+      "pos": "part",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "は",
+      "lemmaId": 1005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "は",
+        "pos": "part",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "topic marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Themenpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "は"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c14:2": {
+    "token": {
+      "surface": "猫",
+      "lemma": "猫",
+      "pos": "noun",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "ねこ",
+      "lemmaId": 1047,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "猫",
+        "pos": "noun",
+        "freqRank": 443,
+        "senses": [
+          {
+            "gloss": "cat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Katze",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ねこ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c14:3": {
+    "token": {
+      "surface": "が",
+      "lemma": "が",
+      "pos": "part",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "が",
+      "lemmaId": 1048,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "が",
+        "pos": "part",
+        "freqRank": 452,
+        "senses": [
+          {
+            "gloss": "subject marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Subjektpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "が"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c14:4": {
+    "token": {
+      "surface": "好き",
+      "lemma": "好き",
+      "pos": "adj",
+      "start": 4,
+      "end": 6,
+      "isWord": true,
+      "reading": "すき",
+      "lemmaId": 1049,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "好き",
+        "pos": "adj",
+        "freqRank": 461,
+        "senses": [
+          {
+            "gloss": "liked, fond of",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gemocht, gern",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "すき"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "ja-ep1-c14:5": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "私は猫が好きです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c15:0": {
+    "token": {
+      "surface": "日本語",
+      "lemma": "日本語",
+      "pos": "noun",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "にほんご",
+      "lemmaId": 1050,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "日本語",
+        "pos": "noun",
+        "freqRank": 470,
+        "senses": [
+          {
+            "gloss": "Japanese (language)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Japanisch (Sprache)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "にほんご"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "ja-ep1-c15:1": {
+    "token": {
+      "surface": "は",
+      "lemma": "は",
+      "pos": "part",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "は",
+      "lemmaId": 1005,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "は",
+        "pos": "part",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "topic marker",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Themenpartikel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "は"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 13,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "あの店はおいしいですよ。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "ja-ep1-c15:2": {
+    "token": {
+      "surface": "難しい",
+      "lemma": "難しい",
+      "pos": "adj",
+      "start": 4,
+      "end": 7,
+      "isWord": true,
+      "reading": "むずかしい",
+      "lemmaId": 1051,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "難しい",
+        "pos": "adj",
+        "freqRank": 479,
+        "senses": [
+          {
+            "gloss": "difficult",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "schwierig",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "むずかしい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "ja-ep1-c15:3": {
+    "token": {
+      "surface": "けど",
+      "lemma": "けど",
+      "pos": "conj",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "けど",
+      "lemmaId": 1052,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "けど",
+        "pos": "conj",
+        "freqRank": 488,
+        "senses": [
+          {
+            "gloss": "but, although",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "aber, obwohl",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "けど"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "ja-ep1-c15:5": {
+    "token": {
+      "surface": "面白い",
+      "lemma": "面白い",
+      "pos": "adj",
+      "start": 10,
+      "end": 13,
+      "isWord": true,
+      "reading": "おもしろい",
+      "lemmaId": 1053,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "面白い",
+        "pos": "adj",
+        "freqRank": 497,
+        "senses": [
+          {
+            "gloss": "interesting, funny",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "interessant, lustig",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "おもしろい"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "ja-ep1-c15:6": {
+    "token": {
+      "surface": "です",
+      "lemma": "です",
+      "pos": "aux",
+      "start": 13,
+      "end": 15,
+      "isWord": true,
+      "reading": "です",
+      "lemmaId": 1008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "です",
+        "pos": "aux",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "to be (polite copula)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein (höfliche Kopula)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "です"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 28,
+    "examples": [
+      {
+        "cueText": "日本語は難しいけど、面白いです。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 50000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "ja-ep1-c16:0": {
+    "token": {
+      "surface": "また",
+      "lemma": "また",
+      "pos": "adv",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "また",
+      "lemmaId": 1054,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "また",
+        "pos": "adv",
+        "freqRank": 506,
+        "senses": [
+          {
+            "gloss": "again",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wieder, noch einmal",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "また"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ja-ep1-c16:1": {
+    "token": {
+      "surface": "明日",
+      "lemma": "明日",
+      "pos": "noun",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "あした",
+      "lemmaId": 1055,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "明日",
+        "pos": "noun",
+        "freqRank": 515,
+        "senses": [
+          {
+            "gloss": "tomorrow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "あした"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ja-ep1-c16:2": {
+    "token": {
+      "surface": "会い",
+      "lemma": "会う",
+      "pos": "verb",
+      "start": 4,
+      "end": 6,
+      "isWord": true,
+      "reading": "あい",
+      "lemmaId": 1056,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "会う",
+        "pos": "verb",
+        "freqRank": 524,
+        "senses": [
+          {
+            "gloss": "to meet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "treffen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ]
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ja-ep1-c16:3": {
+    "token": {
+      "surface": "ましょう",
+      "lemma": "ましょう",
+      "pos": "aux",
+      "start": 6,
+      "end": 10,
+      "isWord": true,
+      "reading": "ましょう",
+      "lemmaId": 1034,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "ましょう",
+        "pos": "aux",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "let's (volitional, polite)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "lasst uns (höflich)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ましょう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      },
+      {
+        "cueText": "駅まで歩きましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "ja-ep1-c17:0": {
+    "token": {
+      "surface": "ありがとう",
+      "lemma": "ありがとう",
+      "pos": "interj",
+      "start": 0,
+      "end": 5,
+      "isWord": true,
+      "reading": "ありがとう",
+      "lemmaId": 1057,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ありがとう",
+        "pos": "interj",
+        "freqRank": 533,
+        "senses": [
+          {
+            "gloss": "thank you",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "danke",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ありがとう"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      }
+    ]
+  },
+  "ja-ep1-c17:2": {
+    "token": {
+      "surface": "また",
+      "lemma": "また",
+      "pos": "adv",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "また",
+      "lemmaId": 1054,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "また",
+        "pos": "adv",
+        "freqRank": 506,
+        "senses": [
+          {
+            "gloss": "again",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wieder, noch einmal",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "また"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      },
+      {
+        "cueText": "また明日会いましょう。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "ja-ep1-c17:3": {
+    "token": {
+      "surface": "ね",
+      "lemma": "ね",
+      "pos": "part",
+      "start": 8,
+      "end": 9,
+      "isWord": true,
+      "reading": "ね",
+      "lemmaId": 1009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "ね",
+        "pos": "part",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "right? (seeking agreement)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht wahr?",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ね"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "ありがとう。またね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 57000
+      },
+      {
+        "cueText": "今日はいい天気ですね。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "そうですね。散歩に行きませんか。",
+        "mediaTitle": "Sample: Morning Walk",
+        "mediaId": "ja-ep1",
+        "startMs": 8000
+      }
+    ]
+  }
+}

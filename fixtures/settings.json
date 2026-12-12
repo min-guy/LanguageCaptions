@@ -1,0 +1,29 @@
+{
+  "helpLang": "en",
+  "targetLangs": [
+    "ja",
+    "ko",
+    "zh",
+    "vi",
+    "de",
+    "ru"
+  ],
+  "offlineMode": false,
+  "user": {
+    "theme": "system",
+    "panelWidthPx": 380,
+    "translationDisplay": "show",
+    "autoPauseOnHover": false,
+    "fontScale": 1
+  },
+  "device": {
+    "selectedModels": {
+      "asr": "asr-whisper-large-v3-turbo-int8",
+      "mt": "mt-nllb-600m-int8",
+      "llm": "llm-qwen-4b-q4",
+      "ocr": "ocr-rapidocr"
+    },
+    "modelsDir": "~/.local/share/lla/models",
+    "mediaDir": "~/Videos/lla"
+  }
+}

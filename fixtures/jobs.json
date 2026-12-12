@@ -1,0 +1,49 @@
+{
+  "jobs": [
+    {
+      "id": "job-model-1",
+      "kind": "model_download",
+      "status": "running",
+      "progress": 0.42,
+      "message": "Downloading asr-whisper-large-v3-int8",
+      "payload": {
+        "modelId": "asr-whisper-large-v3-int8"
+      },
+      "createdAt": "2026-12-12T08:50:00Z",
+      "updatedAt": "2026-12-12T09:00:00Z"
+    },
+    {
+      "id": "job-import-1",
+      "kind": "import",
+      "mediaId": "ja-ep2",
+      "status": "done",
+      "progress": 1,
+      "message": "Imported",
+      "createdAt": "2026-12-08T20:00:00Z",
+      "updatedAt": "2026-12-08T20:02:10Z"
+    },
+    {
+      "id": "job-whisper-1",
+      "kind": "transcribe",
+      "mediaId": "ja-ep2",
+      "status": "queued",
+      "progress": 0,
+      "message": "Waiting for GPU",
+      "createdAt": "2026-12-12T08:55:00Z",
+      "updatedAt": "2026-12-12T08:55:00Z"
+    },
+    {
+      "id": "job-dl-1",
+      "kind": "download",
+      "status": "failed",
+      "progress": 0.1,
+      "error": "HTTP 403 from stream host",
+      "message": "Download failed",
+      "payload": {
+        "strategy": "url"
+      },
+      "createdAt": "2026-12-11T19:00:00Z",
+      "updatedAt": "2026-12-11T19:00:12Z"
+    }
+  ]
+}

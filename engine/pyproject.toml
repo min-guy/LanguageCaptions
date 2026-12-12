@@ -29,6 +29,7 @@ packages = ["app"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["download: needs the network; deselected by scripts/offline-test.sh"]
 
 [tool.ruff]
 line-length = 100
@@ -37,3 +38,6 @@ extend-exclude = ["app/contracts/generated"]
 [tool.mypy]
 python_version = "3.12"
 exclude = ["app/contracts/generated"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/subtitles/stages/*" = ["N999"]  # numbered module names are the ordering mechanism

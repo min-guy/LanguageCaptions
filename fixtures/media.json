@@ -1,0 +1,149 @@
+{
+  "items": [
+    {
+      "media": {
+        "mediaId": "ja-ep1",
+        "source": "local",
+        "title": "Sample: Morning Walk",
+        "episode": "S1E1",
+        "durationMs": 63600
+      },
+      "lang": "ja",
+      "addedAt": "2026-12-01T18:00:00Z",
+      "lastPositionMs": 12000,
+      "localPath": "/home/user/Videos/ja-ep1.mp4",
+      "comprehension": {
+        "score": 0.55,
+        "knownTokens": 46,
+        "totalTokens": 84,
+        "unknownLemmas": 36,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "ko-ep1",
+        "source": "youtube",
+        "site": "youtube.com",
+        "title": "Sample: Weekend Chat",
+        "episode": "E1",
+        "url": "https://www.youtube.com/watch?v=mockko000001",
+        "durationMs": 63440
+      },
+      "lang": "ko",
+      "addedAt": "2026-12-02T18:00:00Z",
+      "lastPositionMs": 0,
+      "comprehension": {
+        "score": 0.38,
+        "knownTokens": 21,
+        "totalTokens": 55,
+        "unknownLemmas": 27,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "zh-ep1",
+        "source": "site",
+        "site": "example-video.test",
+        "title": "Sample: Breakfast Run",
+        "episode": "第1集",
+        "url": "https://example-video.test/watch/zh-ep1",
+        "durationMs": 59700
+      },
+      "lang": "zh",
+      "addedAt": "2026-12-03T18:00:00Z",
+      "lastPositionMs": 0,
+      "comprehension": {
+        "score": 0.47,
+        "knownTokens": 29,
+        "totalTokens": 62,
+        "unknownLemmas": 29,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "vi-ep1",
+        "source": "youtube_saved",
+        "site": "youtube.com",
+        "title": "Sample: Pho Breakfast",
+        "episode": "Tập 1",
+        "url": "https://www.youtube.com/watch?v=mockvi000001",
+        "durationMs": 60700
+      },
+      "lang": "vi",
+      "addedAt": "2026-12-04T18:00:00Z",
+      "lastPositionMs": 0,
+      "comprehension": {
+        "score": 0.38,
+        "knownTokens": 28,
+        "totalTokens": 74,
+        "unknownLemmas": 40,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "de-ep1",
+        "source": "generic",
+        "site": "example-media.test",
+        "title": "Sample: Train Station",
+        "episode": "Folge 1",
+        "url": "https://example-media.test/de-ep1",
+        "durationMs": 60700
+      },
+      "lang": "de",
+      "addedAt": "2026-12-05T18:00:00Z",
+      "lastPositionMs": 0,
+      "comprehension": {
+        "score": 0.54,
+        "knownTokens": 41,
+        "totalTokens": 76,
+        "unknownLemmas": 31,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "ru-ep1",
+        "source": "local",
+        "title": "Sample: Cafe Visit",
+        "episode": "Серия 1",
+        "durationMs": 60700
+      },
+      "lang": "ru",
+      "addedAt": "2026-12-06T18:00:00Z",
+      "lastPositionMs": 0,
+      "localPath": "/home/user/Videos/ru-ep1.mp4",
+      "comprehension": {
+        "score": 0.38,
+        "knownTokens": 22,
+        "totalTokens": 58,
+        "unknownLemmas": 34,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    },
+    {
+      "media": {
+        "mediaId": "ja-ep2",
+        "source": "local",
+        "title": "Sample: Rainy Day (no subtitles yet)",
+        "episode": "S1E2",
+        "durationMs": 1420000
+      },
+      "lang": "ja",
+      "addedAt": "2026-12-08T20:00:00Z",
+      "lastPositionMs": 0,
+      "localPath": "/home/user/Videos/ja-ep2.mkv",
+      "comprehension": {
+        "score": 0.62,
+        "knownTokens": 5200,
+        "totalTokens": 8400,
+        "unknownLemmas": 410,
+        "computedAt": "2026-12-12T09:00:00Z"
+      }
+    }
+  ],
+  "total": 7
+}

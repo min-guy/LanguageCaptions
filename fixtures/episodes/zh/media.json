@@ -1,0 +1,9 @@
+{
+  "mediaId": "zh-ep1",
+  "source": "site",
+  "site": "example-video.test",
+  "title": "Sample: Breakfast Run",
+  "episode": "第1集",
+  "url": "https://example-video.test/watch/zh-ep1",
+  "durationMs": 59700
+}

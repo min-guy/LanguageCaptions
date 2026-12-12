@@ -1,0 +1,154 @@
+[
+  {
+    "id": "card-1",
+    "template": "sentence",
+    "lemmaId": 1011,
+    "sentence": "そうですね。散歩に行きませんか。",
+    "translation": "It is. Shall we go for a walk?",
+    "audioPath": "fixtures/media/ja-ep1-3.opus",
+    "imagePath": "fixtures/media/ja-ep1-3.webp",
+    "media": {
+      "mediaId": "ja-ep1",
+      "source": "local",
+      "title": "Sample: Morning Walk",
+      "episode": "S1E1",
+      "durationMs": 63600
+    },
+    "startMs": 8000,
+    "endMs": 11080
+  },
+  {
+    "id": "card-2",
+    "template": "listening",
+    "lemmaId": 2015,
+    "sentence": "너 진짜 그 사람 만났어?",
+    "translation": "Did you really meet that person?",
+    "audioPath": "fixtures/media/ko-ep1-4.opus",
+    "imagePath": "fixtures/media/ko-ep1-4.webp",
+    "media": {
+      "mediaId": "ko-ep1",
+      "source": "youtube",
+      "site": "youtube.com",
+      "title": "Sample: Weekend Chat",
+      "episode": "E1",
+      "url": "https://www.youtube.com/watch?v=mockko000001",
+      "durationMs": 63440
+    },
+    "startMs": 11500,
+    "endMs": 14420
+  },
+  {
+    "id": "card-3",
+    "template": "word",
+    "lemmaId": 3028,
+    "sentence": "我想吃包子。",
+    "translation": "I want steamed buns.",
+    "audioPath": "fixtures/media/zh-ep1-8.opus",
+    "imagePath": "fixtures/media/zh-ep1-8.webp",
+    "media": {
+      "mediaId": "zh-ep1",
+      "source": "site",
+      "site": "example-video.test",
+      "title": "Sample: Breakfast Run",
+      "episode": "第1集",
+      "url": "https://example-video.test/watch/zh-ep1",
+      "durationMs": 59700
+    },
+    "startMs": 25500,
+    "endMs": 27780
+  },
+  {
+    "id": "card-4",
+    "template": "cloze",
+    "sentence": "Bạn đã ăn sáng chưa?",
+    "translation": "Have you had breakfast yet?",
+    "audioPath": "fixtures/media/vi-ep1-4.opus",
+    "imagePath": "fixtures/media/vi-ep1-4.webp",
+    "media": {
+      "mediaId": "vi-ep1",
+      "source": "youtube_saved",
+      "site": "youtube.com",
+      "title": "Sample: Pho Breakfast",
+      "episode": "Tập 1",
+      "url": "https://www.youtube.com/watch?v=mockvi000001",
+      "durationMs": 60700
+    },
+    "startMs": 11500,
+    "endMs": 14700
+  },
+  {
+    "id": "card-5",
+    "template": "sentence",
+    "lemmaId": 5029,
+    "sentence": "Entschuldigung, ich habe mein Portemonnaie vergessen.",
+    "translation": "Excuse me, I forgot my wallet.",
+    "audioPath": "fixtures/media/de-ep1-9.opus",
+    "imagePath": "fixtures/media/de-ep1-9.webp",
+    "media": {
+      "mediaId": "de-ep1",
+      "source": "generic",
+      "site": "example-media.test",
+      "title": "Sample: Train Station",
+      "episode": "Folge 1",
+      "url": "https://example-media.test/de-ep1",
+      "durationMs": 60700
+    },
+    "startMs": 29000,
+    "endMs": 32200
+  },
+  {
+    "id": "card-6",
+    "template": "sentence",
+    "lemmaId": 6033,
+    "sentence": "Простите, я забыл кошелёк дома.",
+    "translation": "Sorry, I forgot my wallet at home.",
+    "audioPath": "fixtures/media/ru-ep1-10.opus",
+    "imagePath": "fixtures/media/ru-ep1-10.webp",
+    "media": {
+      "mediaId": "ru-ep1",
+      "source": "local",
+      "title": "Sample: Cafe Visit",
+      "episode": "Серия 1",
+      "durationMs": 60700
+    },
+    "startMs": 32500,
+    "endMs": 35700
+  },
+  {
+    "id": "card-7",
+    "template": "word",
+    "lemmaId": 1021,
+    "sentence": "財布を忘れました。",
+    "translation": "I forgot my wallet.",
+    "audioPath": "fixtures/media/ja-ep1-5.opus",
+    "imagePath": "fixtures/media/ja-ep1-5.webp",
+    "media": {
+      "mediaId": "ja-ep1",
+      "source": "local",
+      "title": "Sample: Morning Walk",
+      "episode": "S1E1",
+      "durationMs": 63600
+    },
+    "startMs": 15000,
+    "endMs": 17520
+  },
+  {
+    "id": "card-8",
+    "template": "sentence",
+    "sentence": "지갑을 잊어버렸어.",
+    "translation": "I forgot my wallet.",
+    "audioPath": "fixtures/media/ko-ep1-14.opus",
+    "imagePath": "fixtures/media/ko-ep1-14.webp",
+    "media": {
+      "mediaId": "ko-ep1",
+      "source": "youtube",
+      "site": "youtube.com",
+      "title": "Sample: Weekend Chat",
+      "episode": "E1",
+      "url": "https://www.youtube.com/watch?v=mockko000001",
+      "durationMs": 63440
+    },
+    "startMs": 46500,
+    "endMs": 49100
+  }
+]

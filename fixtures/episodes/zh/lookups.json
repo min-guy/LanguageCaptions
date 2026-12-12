@@ -1,0 +1,2984 @@
+{
+  "zh-ep1-c01:0": {
+    "token": {
+      "surface": "早上",
+      "lemma": "早上",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "zǎoshang",
+      "lemmaId": 3001,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "早上",
+        "pos": "noun",
+        "freqRank": 29,
+        "senses": [
+          {
+            "gloss": "morning",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zǎoshang"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "早上好，小李。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "zh-ep1-c01:1": {
+    "token": {
+      "surface": "好",
+      "lemma": "好",
+      "pos": "adj",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "hǎo",
+      "lemmaId": 3002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "好",
+        "pos": "adj",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "good, well",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gut",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hǎo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "早上好，小李。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 1000
+      },
+      {
+        "cueText": "今天天气真好。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "zh-ep1-c01:3": {
+    "token": {
+      "surface": "小李",
+      "lemma": "小李",
+      "pos": "propn",
+      "start": 4,
+      "end": 6,
+      "isWord": true,
+      "reading": "Xiǎo Lǐ",
+      "lemmaId": 3003,
+      "state": "ignored"
+    },
+    "entries": [
+      {
+        "lemma": "小李",
+        "pos": "propn",
+        "freqRank": 47,
+        "senses": [
+          {
+            "gloss": "Xiao Li (nickname)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Xiao Li (Spitzname)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "Xiǎo Lǐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "早上好，小李。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "zh-ep1-c02:0": {
+    "token": {
+      "surface": "今天",
+      "lemma": "今天",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "jīntiān",
+      "lemmaId": 3004,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "今天",
+        "pos": "noun",
+        "freqRank": 56,
+        "senses": [
+          {
+            "gloss": "today",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "heute",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "jīntiān"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "今天天气真好。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "zh-ep1-c02:1": {
+    "token": {
+      "surface": "天气",
+      "lemma": "天气",
+      "pos": "noun",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "tiānqì",
+      "lemmaId": 3005,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "天气",
+        "pos": "noun",
+        "freqRank": 65,
+        "senses": [
+          {
+            "gloss": "weather",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Wetter",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "tiānqì"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "今天天气真好。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "zh-ep1-c02:2": {
+    "token": {
+      "surface": "真",
+      "lemma": "真",
+      "pos": "adv",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "zhēn",
+      "lemmaId": 3006,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "真",
+        "pos": "adv",
+        "freqRank": 74,
+        "senses": [
+          {
+            "gloss": "really",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wirklich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zhēn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "今天天气真好。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 4500
+      }
+    ]
+  },
+  "zh-ep1-c02:3": {
+    "token": {
+      "surface": "好",
+      "lemma": "好",
+      "pos": "adj",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "hǎo",
+      "lemmaId": 3002,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "好",
+        "pos": "adj",
+        "freqRank": 38,
+        "senses": [
+          {
+            "gloss": "good, well",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gut",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hǎo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "今天天气真好。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 4500
+      },
+      {
+        "cueText": "早上好，小李。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 1000
+      }
+    ]
+  },
+  "zh-ep1-c03:0": {
+    "token": {
+      "surface": "是",
+      "lemma": "是",
+      "pos": "verb",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "shì",
+      "lemmaId": 3007,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "是",
+        "pos": "verb",
+        "freqRank": 83,
+        "senses": [
+          {
+            "gloss": "to be",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sein",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "shì"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c03:1": {
+    "token": {
+      "surface": "啊",
+      "lemma": "啊",
+      "pos": "part",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "a",
+      "lemmaId": 3008,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "啊",
+        "pos": "part",
+        "freqRank": 92,
+        "senses": [
+          {
+            "gloss": "(exclamatory particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Ausrufepartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "a"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c03:3": {
+    "token": {
+      "surface": "我们",
+      "lemma": "我们",
+      "pos": "pron",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "wǒmen",
+      "lemmaId": 3009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "我们",
+        "pos": "pron",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "we, us",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wir",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "wǒmen"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c03:4": {
+    "token": {
+      "surface": "去",
+      "lemma": "去",
+      "pos": "verb",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "qù",
+      "lemmaId": 3010,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "去",
+        "pos": "verb",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "to go",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "qù"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      },
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c03:5": {
+    "token": {
+      "surface": "公园",
+      "lemma": "公园",
+      "pos": "noun",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "gōngyuán",
+      "lemmaId": 3011,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "公园",
+        "pos": "noun",
+        "freqRank": 119,
+        "senses": [
+          {
+            "gloss": "park",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Park",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "gōngyuán"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c03:6": {
+    "token": {
+      "surface": "吧",
+      "lemma": "吧",
+      "pos": "part",
+      "start": 8,
+      "end": 9,
+      "isWord": true,
+      "reading": "ba",
+      "lemmaId": 3012,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "吧",
+        "pos": "part",
+        "freqRank": 128,
+        "senses": [
+          {
+            "gloss": "(suggestion particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Vorschlagspartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ba"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c04:0": {
+    "token": {
+      "surface": "你",
+      "lemma": "你",
+      "pos": "pron",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "nǐ",
+      "lemmaId": 3013,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "你",
+        "pos": "pron",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "you",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "nǐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "谢谢你！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "zh-ep1-c04:1": {
+    "token": {
+      "surface": "吃",
+      "lemma": "吃",
+      "pos": "verb",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "chī",
+      "lemmaId": 3014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "吃",
+        "pos": "verb",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "chī"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "zh-ep1-c04:2": {
+    "token": {
+      "surface": "早饭",
+      "lemma": "早饭",
+      "pos": "noun",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "zǎofàn",
+      "lemmaId": 3015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "早饭",
+        "pos": "noun",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "breakfast",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Frühstück",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zǎofàn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c04:3": {
+    "token": {
+      "surface": "了",
+      "lemma": "了",
+      "pos": "part",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "le",
+      "lemmaId": 3016,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "了",
+        "pos": "part",
+        "freqRank": 164,
+        "senses": [
+          {
+            "gloss": "(completion particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Abschlusspartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "le"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "zh-ep1-c04:4": {
+    "token": {
+      "surface": "吗",
+      "lemma": "吗",
+      "pos": "part",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "ma",
+      "lemmaId": 3017,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "吗",
+        "pos": "part",
+        "freqRank": 173,
+        "senses": [
+          {
+            "gloss": "(question particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Fragepartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "ma"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "zh-ep1-c05:0": {
+    "token": {
+      "surface": "还",
+      "lemma": "还",
+      "pos": "adv",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "hái",
+      "lemmaId": 3018,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "还",
+        "pos": "adv",
+        "freqRank": 182,
+        "senses": [
+          {
+            "gloss": "still, yet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "noch",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hái"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "zh-ep1-c05:1": {
+    "token": {
+      "surface": "没有",
+      "lemma": "没有",
+      "pos": "verb",
+      "start": 1,
+      "end": 3,
+      "isWord": true,
+      "reading": "méiyǒu",
+      "lemmaId": 3019,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "没有",
+        "pos": "verb",
+        "freqRank": 191,
+        "senses": [
+          {
+            "gloss": "not have; not yet",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht haben; noch nicht",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "méiyǒu"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "zh-ep1-c05:3": {
+    "token": {
+      "surface": "我",
+      "lemma": "我",
+      "pos": "pron",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "wǒ",
+      "lemmaId": 3020,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "我",
+        "pos": "pron",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "wǒ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c05:4": {
+    "token": {
+      "surface": "很",
+      "lemma": "很",
+      "pos": "adv",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "hěn",
+      "lemmaId": 3021,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "很",
+        "pos": "adv",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "very",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehr",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hěn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "zh-ep1-c05:5": {
+    "token": {
+      "surface": "饿",
+      "lemma": "饿",
+      "pos": "adj",
+      "start": 6,
+      "end": 7,
+      "isWord": true,
+      "reading": "è",
+      "lemmaId": 3022,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "饿",
+        "pos": "adj",
+        "freqRank": 218,
+        "senses": [
+          {
+            "gloss": "hungry",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hungrig",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "è"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "zh-ep1-c06:0": {
+    "token": {
+      "surface": "那",
+      "lemma": "那",
+      "pos": "conj",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "nà",
+      "lemmaId": 3023,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "那",
+        "pos": "conj",
+        "freqRank": 227,
+        "senses": [
+          {
+            "gloss": "then, in that case",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "dann, in dem Fall",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "nà"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c06:1": {
+    "token": {
+      "surface": "我们",
+      "lemma": "我们",
+      "pos": "pron",
+      "start": 1,
+      "end": 3,
+      "isWord": true,
+      "reading": "wǒmen",
+      "lemmaId": 3009,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "我们",
+        "pos": "pron",
+        "freqRank": 101,
+        "senses": [
+          {
+            "gloss": "we, us",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wir",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "wǒmen"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c06:2": {
+    "token": {
+      "surface": "先",
+      "lemma": "先",
+      "pos": "adv",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "xiān",
+      "lemmaId": 3024,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "先",
+        "pos": "adv",
+        "freqRank": 236,
+        "senses": [
+          {
+            "gloss": "first",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zuerst",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "xiān"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c06:3": {
+    "token": {
+      "surface": "去",
+      "lemma": "去",
+      "pos": "verb",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "qù",
+      "lemmaId": 3010,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "去",
+        "pos": "verb",
+        "freqRank": 110,
+        "senses": [
+          {
+            "gloss": "to go",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "qù"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "是啊，我们去公园吧。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 8000
+      }
+    ]
+  },
+  "zh-ep1-c06:4": {
+    "token": {
+      "surface": "买",
+      "lemma": "买",
+      "pos": "verb",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "mǎi",
+      "lemmaId": 3025,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "买",
+        "pos": "verb",
+        "freqRank": 245,
+        "senses": [
+          {
+            "gloss": "to buy",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "kaufen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "mǎi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      }
+    ]
+  },
+  "zh-ep1-c06:5": {
+    "token": {
+      "surface": "早饭",
+      "lemma": "早饭",
+      "pos": "noun",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "zǎofàn",
+      "lemmaId": 3015,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "早饭",
+        "pos": "noun",
+        "freqRank": 155,
+        "senses": [
+          {
+            "gloss": "breakfast",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Frühstück",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zǎofàn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "那我们先去买早饭。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 18500
+      },
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      }
+    ]
+  },
+  "zh-ep1-c07:0": {
+    "token": {
+      "surface": "你",
+      "lemma": "你",
+      "pos": "pron",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "nǐ",
+      "lemmaId": 3013,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "你",
+        "pos": "pron",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "you",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "nǐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "谢谢你！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "zh-ep1-c07:1": {
+    "token": {
+      "surface": "想",
+      "lemma": "想",
+      "pos": "verb",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "xiǎng",
+      "lemmaId": 3026,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "想",
+        "pos": "verb",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "to want, to think",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen, denken",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "xiǎng"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "zh-ep1-c07:2": {
+    "token": {
+      "surface": "吃",
+      "lemma": "吃",
+      "pos": "verb",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "chī",
+      "lemmaId": 3014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "吃",
+        "pos": "verb",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "chī"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      },
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "zh-ep1-c07:3": {
+    "token": {
+      "surface": "什么",
+      "lemma": "什么",
+      "pos": "pron",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "shénme",
+      "lemmaId": 3027,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "什么",
+        "pos": "pron",
+        "freqRank": 263,
+        "senses": [
+          {
+            "gloss": "what",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "was",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "shénme"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "zh-ep1-c08:0": {
+    "token": {
+      "surface": "我",
+      "lemma": "我",
+      "pos": "pron",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "wǒ",
+      "lemmaId": 3020,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "我",
+        "pos": "pron",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "wǒ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c08:1": {
+    "token": {
+      "surface": "想",
+      "lemma": "想",
+      "pos": "verb",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "xiǎng",
+      "lemmaId": 3026,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "想",
+        "pos": "verb",
+        "freqRank": 254,
+        "senses": [
+          {
+            "gloss": "to want, to think",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wollen, denken",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "xiǎng"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "zh-ep1-c08:2": {
+    "token": {
+      "surface": "吃",
+      "lemma": "吃",
+      "pos": "verb",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "chī",
+      "lemmaId": 3014,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "吃",
+        "pos": "verb",
+        "freqRank": 146,
+        "senses": [
+          {
+            "gloss": "to eat",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "essen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "chī"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "zh-ep1-c08:3": {
+    "token": {
+      "surface": "包子",
+      "lemma": "包子",
+      "pos": "noun",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "bāozi",
+      "lemmaId": 3028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "包子",
+        "pos": "noun",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "steamed stuffed bun",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gefüllter Dampfbrötchen (Baozi)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "bāozi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      },
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "zh-ep1-c09:0": {
+    "token": {
+      "surface": "这里",
+      "lemma": "这里",
+      "pos": "pron",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "zhèlǐ",
+      "lemmaId": 3029,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "这里",
+        "pos": "pron",
+        "freqRank": 281,
+        "senses": [
+          {
+            "gloss": "here",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "hier",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zhèlǐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "zh-ep1-c09:1": {
+    "token": {
+      "surface": "的",
+      "lemma": "的",
+      "pos": "part",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "de",
+      "lemmaId": 3030,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "的",
+        "pos": "part",
+        "freqRank": 290,
+        "senses": [
+          {
+            "gloss": "(possessive/attributive particle)",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "(Attributpartikel)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "de"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "zh-ep1-c09:2": {
+    "token": {
+      "surface": "包子",
+      "lemma": "包子",
+      "pos": "noun",
+      "start": 3,
+      "end": 5,
+      "isWord": true,
+      "reading": "bāozi",
+      "lemmaId": 3028,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "包子",
+        "pos": "noun",
+        "freqRank": 272,
+        "senses": [
+          {
+            "gloss": "steamed stuffed bun",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gefüllter Dampfbrötchen (Baozi)",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "bāozi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "zh-ep1-c09:3": {
+    "token": {
+      "surface": "很",
+      "lemma": "很",
+      "pos": "adv",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "hěn",
+      "lemmaId": 3021,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "很",
+        "pos": "adv",
+        "freqRank": 209,
+        "senses": [
+          {
+            "gloss": "very",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "sehr",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hěn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 7,
+    "examples": [
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      },
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      }
+    ]
+  },
+  "zh-ep1-c09:4": {
+    "token": {
+      "surface": "好吃",
+      "lemma": "好吃",
+      "pos": "adj",
+      "start": 6,
+      "end": 8,
+      "isWord": true,
+      "reading": "hǎochī",
+      "lemmaId": 3031,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "好吃",
+        "pos": "adj",
+        "freqRank": 299,
+        "senses": [
+          {
+            "gloss": "delicious",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "lecker",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "hǎochī"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "这里的包子很好吃。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 29000
+      }
+    ]
+  },
+  "zh-ep1-c10:0": {
+    "token": {
+      "surface": "多少",
+      "lemma": "多少",
+      "pos": "pron",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "duōshao",
+      "lemmaId": 3032,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "多少",
+        "pos": "pron",
+        "freqRank": 308,
+        "senses": [
+          {
+            "gloss": "how many, how much",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "wie viel",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "duōshao"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "多少钱？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "zh-ep1-c10:1": {
+    "token": {
+      "surface": "钱",
+      "lemma": "钱",
+      "pos": "noun",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "qián",
+      "lemmaId": 3033,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "钱",
+        "pos": "noun",
+        "freqRank": 317,
+        "senses": [
+          {
+            "gloss": "money",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Geld",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "qián"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "多少钱？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 32500
+      }
+    ]
+  },
+  "zh-ep1-c11:0": {
+    "token": {
+      "surface": "一共",
+      "lemma": "一共",
+      "pos": "adv",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "yígòng",
+      "lemmaId": 3034,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "一共",
+        "pos": "adv",
+        "freqRank": 326,
+        "senses": [
+          {
+            "gloss": "altogether",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "insgesamt",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "yígòng"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "一共十块。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "zh-ep1-c11:1": {
+    "token": {
+      "surface": "十",
+      "lemma": "十",
+      "pos": "num",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "shí",
+      "lemmaId": 3035,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "十",
+        "pos": "num",
+        "freqRank": 335,
+        "senses": [
+          {
+            "gloss": "ten",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "zehn",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "shí"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "一共十块。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "zh-ep1-c11:2": {
+    "token": {
+      "surface": "块",
+      "lemma": "块",
+      "pos": "mw",
+      "start": 3,
+      "end": 4,
+      "isWord": true,
+      "reading": "kuài",
+      "lemmaId": 3036,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "块",
+        "pos": "mw",
+        "freqRank": 344,
+        "senses": [
+          {
+            "gloss": "yuan (colloquial); measure word",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Yuan (umgangssprachlich); Zählwort",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "kuài"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "一共十块。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 36000
+      }
+    ]
+  },
+  "zh-ep1-c12:0": {
+    "token": {
+      "surface": "请",
+      "lemma": "请",
+      "pos": "verb",
+      "start": 0,
+      "end": 1,
+      "isWord": true,
+      "reading": "qǐng",
+      "lemmaId": 3037,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "请",
+        "pos": "verb",
+        "freqRank": 353,
+        "senses": [
+          {
+            "gloss": "please; to invite",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "bitte; einladen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "qǐng"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c12:1": {
+    "token": {
+      "surface": "等",
+      "lemma": "等",
+      "pos": "verb",
+      "start": 1,
+      "end": 2,
+      "isWord": true,
+      "reading": "děng",
+      "lemmaId": 3038,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "等",
+        "pos": "verb",
+        "freqRank": 362,
+        "senses": [
+          {
+            "gloss": "to wait",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "warten",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "děng"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c12:2": {
+    "token": {
+      "surface": "一下",
+      "lemma": "一下",
+      "pos": "adv",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "yíxià",
+      "lemmaId": 3039,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "一下",
+        "pos": "adv",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "a bit, one moment",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "mal kurz, ein bisschen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "yíxià"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c12:4": {
+    "token": {
+      "surface": "我",
+      "lemma": "我",
+      "pos": "pron",
+      "start": 5,
+      "end": 6,
+      "isWord": true,
+      "reading": "wǒ",
+      "lemmaId": 3020,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "我",
+        "pos": "pron",
+        "freqRank": 200,
+        "senses": [
+          {
+            "gloss": "I, me",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "ich",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "wǒ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      },
+      {
+        "cueText": "还没有，我很饿。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 15000
+      },
+      {
+        "cueText": "我想吃包子。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 25500
+      }
+    ]
+  },
+  "zh-ep1-c12:5": {
+    "token": {
+      "surface": "找",
+      "lemma": "找",
+      "pos": "verb",
+      "start": 6,
+      "end": 7,
+      "isWord": true,
+      "reading": "zhǎo",
+      "lemmaId": 3040,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "找",
+        "pos": "verb",
+        "freqRank": 380,
+        "senses": [
+          {
+            "gloss": "to look for",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "suchen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zhǎo"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c12:6": {
+    "token": {
+      "surface": "一下",
+      "lemma": "一下",
+      "pos": "adv",
+      "start": 7,
+      "end": 9,
+      "isWord": true,
+      "reading": "yíxià",
+      "lemmaId": 3039,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "一下",
+        "pos": "adv",
+        "freqRank": 371,
+        "senses": [
+          {
+            "gloss": "a bit, one moment",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "mal kurz, ein bisschen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "yíxià"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c12:7": {
+    "token": {
+      "surface": "手机",
+      "lemma": "手机",
+      "pos": "noun",
+      "start": 9,
+      "end": 11,
+      "isWord": true,
+      "reading": "shǒujī",
+      "lemmaId": 3041,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "手机",
+        "pos": "noun",
+        "freqRank": 389,
+        "senses": [
+          {
+            "gloss": "mobile phone",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "Handy",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "shǒujī"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "请等一下，我找一下手机。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 39500
+      }
+    ]
+  },
+  "zh-ep1-c13:0": {
+    "token": {
+      "surface": "没关系",
+      "lemma": "没关系",
+      "pos": "phrase",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "méiguānxi",
+      "lemmaId": 3042,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "没关系",
+        "pos": "phrase",
+        "freqRank": 398,
+        "senses": [
+          {
+            "gloss": "it doesn't matter",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "macht nichts",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "méiguānxi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "没关系，不着急。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "zh-ep1-c13:2": {
+    "token": {
+      "surface": "不",
+      "lemma": "不",
+      "pos": "adv",
+      "start": 4,
+      "end": 5,
+      "isWord": true,
+      "reading": "bù",
+      "lemmaId": 3043,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "不",
+        "pos": "adv",
+        "freqRank": 407,
+        "senses": [
+          {
+            "gloss": "not, no",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "nicht, nein",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "bù"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "没关系，不着急。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "zh-ep1-c13:3": {
+    "token": {
+      "surface": "着急",
+      "lemma": "着急",
+      "pos": "adj",
+      "start": 5,
+      "end": 7,
+      "isWord": true,
+      "reading": "zháojí",
+      "lemmaId": 3044,
+      "state": "learning"
+    },
+    "entries": [
+      {
+        "lemma": "着急",
+        "pos": "adj",
+        "freqRank": 416,
+        "senses": [
+          {
+            "gloss": "anxious, in a hurry",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "besorgt, in Eile",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zháojí"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "没关系，不着急。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 43000
+      }
+    ]
+  },
+  "zh-ep1-c14:0": {
+    "token": {
+      "surface": "谢谢",
+      "lemma": "谢谢",
+      "pos": "verb",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "xièxie",
+      "lemmaId": 3045,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "谢谢",
+        "pos": "verb",
+        "freqRank": 425,
+        "senses": [
+          {
+            "gloss": "to thank; thanks",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "danken; danke",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "xièxie"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "谢谢你！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 46500
+      }
+    ]
+  },
+  "zh-ep1-c14:1": {
+    "token": {
+      "surface": "你",
+      "lemma": "你",
+      "pos": "pron",
+      "start": 2,
+      "end": 3,
+      "isWord": true,
+      "reading": "nǐ",
+      "lemmaId": 3013,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "你",
+        "pos": "pron",
+        "freqRank": 137,
+        "senses": [
+          {
+            "gloss": "you",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "du",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "nǐ"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 10,
+    "examples": [
+      {
+        "cueText": "谢谢你！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 46500
+      },
+      {
+        "cueText": "你吃早饭了吗？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 11500
+      },
+      {
+        "cueText": "你想吃什么？",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 22000
+      }
+    ]
+  },
+  "zh-ep1-c15:0": {
+    "token": {
+      "surface": "不客气",
+      "lemma": "不客气",
+      "pos": "phrase",
+      "start": 0,
+      "end": 3,
+      "isWord": true,
+      "reading": "búkèqi",
+      "lemmaId": 3046,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "不客气",
+        "pos": "phrase",
+        "freqRank": 434,
+        "senses": [
+          {
+            "gloss": "you're welcome",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "gern geschehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "búkèqi"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "不客气。",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 50000
+      }
+    ]
+  },
+  "zh-ep1-c16:0": {
+    "token": {
+      "surface": "明天",
+      "lemma": "明天",
+      "pos": "noun",
+      "start": 0,
+      "end": 2,
+      "isWord": true,
+      "reading": "míngtiān",
+      "lemmaId": 3047,
+      "state": "unknown"
+    },
+    "entries": [
+      {
+        "lemma": "明天",
+        "pos": "noun",
+        "freqRank": 443,
+        "senses": [
+          {
+            "gloss": "tomorrow",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "morgen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "míngtiān"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "明天再见！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 53500
+      }
+    ]
+  },
+  "zh-ep1-c16:1": {
+    "token": {
+      "surface": "再见",
+      "lemma": "再见",
+      "pos": "verb",
+      "start": 2,
+      "end": 4,
+      "isWord": true,
+      "reading": "zàijiàn",
+      "lemmaId": 3048,
+      "state": "known"
+    },
+    "entries": [
+      {
+        "lemma": "再见",
+        "pos": "verb",
+        "freqRank": 452,
+        "senses": [
+          {
+            "gloss": "goodbye",
+            "glossLang": "en",
+            "source": "mock-dict"
+          },
+          {
+            "gloss": "auf Wiedersehen",
+            "glossLang": "de",
+            "source": "mock-dict"
+          }
+        ],
+        "reading": "zàijiàn"
+      }
+    ],
+    "sourceChain": [
+      "dict"
+    ],
+    "seenCount": 4,
+    "examples": [
+      {
+        "cueText": "明天再见！",
+        "mediaTitle": "Sample: Breakfast Run",
+        "mediaId": "zh-ep1",
+        "startMs": 53500
+      }
+    ]
+  }
+}

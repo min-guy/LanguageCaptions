@@ -38,5 +38,5 @@ ts = ts.replace(/export interface ContractsBundle \{[\s\S]*?\n\}\n/, "");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "contracts.ts"), ts.trimEnd() + "\n");
-writeFileSync(join(outDir, "index.ts"), `${banner}\nexport * from "./contracts";\n`);
+writeFileSync(join(outDir, "index.ts"), `${banner}\nexport * from "./contracts.js";\n`);
 console.log(`gen-ts: wrote ${names.length} schemas -> packages/shared-types/src/generated/`);

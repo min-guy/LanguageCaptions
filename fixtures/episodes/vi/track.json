@@ -1,0 +1,1060 @@
+{
+  "id": "vi-ep1-t1",
+  "lang": "vi",
+  "kind": "auto",
+  "label": "Vietnamese (auto-generated)",
+  "cues": [
+    {
+      "id": "vi-ep1-c01",
+      "startMs": 1000,
+      "endMs": 4200,
+      "text": "Xin chào, bạn khỏe không?",
+      "tokens": [
+        {
+          "surface": "Xin chào",
+          "lemma": "xin chào",
+          "pos": "interj",
+          "start": 0,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 4001,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        },
+        {
+          "surface": "bạn",
+          "lemma": "bạn",
+          "pos": "pron",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 4002,
+          "state": "known"
+        },
+        {
+          "surface": "khỏe",
+          "lemma": "khỏe",
+          "pos": "adj",
+          "start": 14,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4003,
+          "state": "unknown"
+        },
+        {
+          "surface": "không",
+          "lemma": "không",
+          "pos": "part",
+          "start": 19,
+          "end": 24,
+          "isWord": true,
+          "lemmaId": 4004,
+          "state": "known"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 24,
+          "end": 25,
+          "isWord": false
+        }
+      ],
+      "translation": "Hello, how are you?"
+    },
+    {
+      "id": "vi-ep1-c02",
+      "startMs": 4500,
+      "endMs": 7700,
+      "text": "Tôi khỏe, cảm ơn bạn.",
+      "tokens": [
+        {
+          "surface": "Tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "khỏe",
+          "lemma": "khỏe",
+          "pos": "adj",
+          "start": 4,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 4003,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        },
+        {
+          "surface": "cảm ơn",
+          "lemma": "cảm ơn",
+          "pos": "verb",
+          "start": 10,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 4006,
+          "state": "known"
+        },
+        {
+          "surface": "bạn",
+          "lemma": "bạn",
+          "pos": "pron",
+          "start": 17,
+          "end": 20,
+          "isWord": true,
+          "lemmaId": 4002,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 20,
+          "end": 21,
+          "isWord": false
+        }
+      ],
+      "translation": "I'm fine, thank you."
+    },
+    {
+      "id": "vi-ep1-c03",
+      "startMs": 8000,
+      "endMs": 11200,
+      "text": "Hôm nay trời đẹp quá.",
+      "tokens": [
+        {
+          "surface": "Hôm nay",
+          "lemma": "hôm nay",
+          "pos": "noun",
+          "start": 0,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 4007,
+          "state": "known"
+        },
+        {
+          "surface": "trời",
+          "lemma": "trời",
+          "pos": "noun",
+          "start": 8,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 4008,
+          "state": "unknown"
+        },
+        {
+          "surface": "đẹp",
+          "lemma": "đẹp",
+          "pos": "adj",
+          "start": 13,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 4009,
+          "state": "unknown"
+        },
+        {
+          "surface": "quá",
+          "lemma": "quá",
+          "pos": "adv",
+          "start": 17,
+          "end": 20,
+          "isWord": true,
+          "lemmaId": 4010,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 20,
+          "end": 21,
+          "isWord": false
+        }
+      ],
+      "translation": "The weather is so nice today."
+    },
+    {
+      "id": "vi-ep1-c04",
+      "startMs": 11500,
+      "endMs": 14700,
+      "text": "Bạn đã ăn sáng chưa?",
+      "tokens": [
+        {
+          "surface": "Bạn",
+          "lemma": "bạn",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4002,
+          "state": "known"
+        },
+        {
+          "surface": "đã",
+          "lemma": "đã",
+          "pos": "part",
+          "start": 4,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 4011,
+          "state": "unknown"
+        },
+        {
+          "surface": "ăn",
+          "lemma": "ăn",
+          "pos": "verb",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 4012,
+          "state": "known"
+        },
+        {
+          "surface": "sáng",
+          "lemma": "sáng",
+          "pos": "noun",
+          "start": 10,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 4013,
+          "state": "unknown"
+        },
+        {
+          "surface": "chưa",
+          "lemma": "chưa",
+          "pos": "adv",
+          "start": 15,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 4014,
+          "state": "unknown"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 19,
+          "end": 20,
+          "isWord": false
+        }
+      ],
+      "translation": "Have you had breakfast yet?"
+    },
+    {
+      "id": "vi-ep1-c05",
+      "startMs": 15000,
+      "endMs": 18200,
+      "text": "Chưa, tôi đói lắm.",
+      "tokens": [
+        {
+          "surface": "Chưa",
+          "lemma": "chưa",
+          "pos": "adv",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "lemmaId": 4014,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        },
+        {
+          "surface": "tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 6,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "đói",
+          "lemma": "đói",
+          "pos": "adj",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 4015,
+          "state": "learning"
+        },
+        {
+          "surface": "lắm",
+          "lemma": "lắm",
+          "pos": "adv",
+          "start": 14,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 4016,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 17,
+          "end": 18,
+          "isWord": false
+        }
+      ],
+      "translation": "Not yet, I'm very hungry."
+    },
+    {
+      "id": "vi-ep1-c06",
+      "startMs": 18500,
+      "endMs": 21700,
+      "text": "Chúng ta đi ăn phở nhé.",
+      "tokens": [
+        {
+          "surface": "Chúng ta",
+          "lemma": "chúng ta",
+          "pos": "pron",
+          "start": 0,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 4017,
+          "state": "unknown"
+        },
+        {
+          "surface": "đi",
+          "lemma": "đi",
+          "pos": "verb",
+          "start": 9,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 4018,
+          "state": "known"
+        },
+        {
+          "surface": "ăn",
+          "lemma": "ăn",
+          "pos": "verb",
+          "start": 12,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 4012,
+          "state": "known"
+        },
+        {
+          "surface": "phở",
+          "lemma": "phở",
+          "pos": "noun",
+          "start": 15,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4019,
+          "state": "learning"
+        },
+        {
+          "surface": "nhé",
+          "lemma": "nhé",
+          "pos": "part",
+          "start": 19,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 4020,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 22,
+          "end": 23,
+          "isWord": false
+        }
+      ],
+      "translation": "Let's go eat pho."
+    },
+    {
+      "id": "vi-ep1-c07",
+      "startMs": 22000,
+      "endMs": 25200,
+      "text": "Quán phở này ngon lắm.",
+      "tokens": [
+        {
+          "surface": "Quán",
+          "lemma": "quán",
+          "pos": "noun",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "lemmaId": 4021,
+          "state": "unknown"
+        },
+        {
+          "surface": "phở",
+          "lemma": "phở",
+          "pos": "noun",
+          "start": 5,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 4019,
+          "state": "learning"
+        },
+        {
+          "surface": "này",
+          "lemma": "này",
+          "pos": "det",
+          "start": 9,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 4022,
+          "state": "known"
+        },
+        {
+          "surface": "ngon",
+          "lemma": "ngon",
+          "pos": "adj",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 4023,
+          "state": "learning"
+        },
+        {
+          "surface": "lắm",
+          "lemma": "lắm",
+          "pos": "adv",
+          "start": 18,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 4016,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 21,
+          "end": 22,
+          "isWord": false
+        }
+      ],
+      "translation": "This pho place is really good."
+    },
+    {
+      "id": "vi-ep1-c08",
+      "startMs": 25500,
+      "endMs": 28700,
+      "text": "Cho tôi hai tô phở bò.",
+      "tokens": [
+        {
+          "surface": "Cho",
+          "lemma": "cho",
+          "pos": "verb",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4024,
+          "state": "known"
+        },
+        {
+          "surface": "tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "hai",
+          "lemma": "hai",
+          "pos": "num",
+          "start": 8,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 4025,
+          "state": "known"
+        },
+        {
+          "surface": "tô",
+          "lemma": "tô",
+          "pos": "mw",
+          "start": 12,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 4026,
+          "state": "unknown"
+        },
+        {
+          "surface": "phở",
+          "lemma": "phở",
+          "pos": "noun",
+          "start": 15,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4019,
+          "state": "learning"
+        },
+        {
+          "surface": "bò",
+          "lemma": "bò",
+          "pos": "noun",
+          "start": 19,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 4027,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 21,
+          "end": 22,
+          "isWord": false
+        }
+      ],
+      "translation": "Two bowls of beef pho, please."
+    },
+    {
+      "id": "vi-ep1-c09",
+      "startMs": 29000,
+      "endMs": 32160,
+      "text": "Bạn muốn uống gì?",
+      "tokens": [
+        {
+          "surface": "Bạn",
+          "lemma": "bạn",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4002,
+          "state": "known"
+        },
+        {
+          "surface": "muốn",
+          "lemma": "muốn",
+          "pos": "verb",
+          "start": 4,
+          "end": 8,
+          "isWord": true,
+          "lemmaId": 4028,
+          "state": "learning"
+        },
+        {
+          "surface": "uống",
+          "lemma": "uống",
+          "pos": "verb",
+          "start": 9,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 4029,
+          "state": "learning"
+        },
+        {
+          "surface": "gì",
+          "lemma": "gì",
+          "pos": "pron",
+          "start": 14,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 4030,
+          "state": "unknown"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 16,
+          "end": 17,
+          "isWord": false
+        }
+      ],
+      "translation": "What would you like to drink?"
+    },
+    {
+      "id": "vi-ep1-c10",
+      "startMs": 32500,
+      "endMs": 35700,
+      "text": "Cho tôi một ly cà phê sữa đá.",
+      "tokens": [
+        {
+          "surface": "Cho",
+          "lemma": "cho",
+          "pos": "verb",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4024,
+          "state": "known"
+        },
+        {
+          "surface": "tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "một",
+          "lemma": "một",
+          "pos": "num",
+          "start": 8,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 4031,
+          "state": "known"
+        },
+        {
+          "surface": "ly",
+          "lemma": "ly",
+          "pos": "mw",
+          "start": 12,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 4032,
+          "state": "unknown"
+        },
+        {
+          "surface": "cà phê",
+          "lemma": "cà phê",
+          "pos": "noun",
+          "start": 15,
+          "end": 21,
+          "isWord": true,
+          "lemmaId": 4033,
+          "state": "learning"
+        },
+        {
+          "surface": "sữa",
+          "lemma": "sữa",
+          "pos": "noun",
+          "start": 22,
+          "end": 25,
+          "isWord": true,
+          "lemmaId": 4034,
+          "state": "unknown"
+        },
+        {
+          "surface": "đá",
+          "lemma": "đá",
+          "pos": "noun",
+          "start": 26,
+          "end": 28,
+          "isWord": true,
+          "lemmaId": 4035,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 28,
+          "end": 29,
+          "isWord": false
+        }
+      ],
+      "translation": "One iced milk coffee for me, please."
+    },
+    {
+      "id": "vi-ep1-c11",
+      "startMs": 36000,
+      "endMs": 39200,
+      "text": "Bao nhiêu tiền vậy?",
+      "tokens": [
+        {
+          "surface": "Bao nhiêu",
+          "lemma": "bao nhiêu",
+          "pos": "pron",
+          "start": 0,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 4036,
+          "state": "unknown"
+        },
+        {
+          "surface": "tiền",
+          "lemma": "tiền",
+          "pos": "noun",
+          "start": 10,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 4037,
+          "state": "unknown"
+        },
+        {
+          "surface": "vậy",
+          "lemma": "vậy",
+          "pos": "part",
+          "start": 15,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4038,
+          "state": "unknown"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 18,
+          "end": 19,
+          "isWord": false
+        }
+      ],
+      "translation": "How much is it?"
+    },
+    {
+      "id": "vi-ep1-c12",
+      "startMs": 39500,
+      "endMs": 42700,
+      "text": "Tất cả là một trăm nghìn.",
+      "tokens": [
+        {
+          "surface": "Tất cả",
+          "lemma": "tất cả",
+          "pos": "pron",
+          "start": 0,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 4039,
+          "state": "unknown"
+        },
+        {
+          "surface": "là",
+          "lemma": "là",
+          "pos": "verb",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 4040,
+          "state": "known"
+        },
+        {
+          "surface": "một",
+          "lemma": "một",
+          "pos": "num",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 4031,
+          "state": "known"
+        },
+        {
+          "surface": "trăm",
+          "lemma": "trăm",
+          "pos": "num",
+          "start": 14,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4041,
+          "state": "unknown"
+        },
+        {
+          "surface": "nghìn",
+          "lemma": "nghìn",
+          "pos": "num",
+          "start": 19,
+          "end": 24,
+          "isWord": true,
+          "lemmaId": 4042,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 24,
+          "end": 25,
+          "isWord": false
+        }
+      ],
+      "translation": "One hundred thousand in total."
+    },
+    {
+      "id": "vi-ep1-c13",
+      "startMs": 43000,
+      "endMs": 46200,
+      "text": "Xin lỗi, tôi quên ví ở nhà.",
+      "tokens": [
+        {
+          "surface": "Xin lỗi",
+          "lemma": "xin lỗi",
+          "pos": "interj",
+          "start": 0,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 4043,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 7,
+          "end": 8,
+          "isWord": false
+        },
+        {
+          "surface": "tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 9,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "quên",
+          "lemma": "quên",
+          "pos": "verb",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 4044,
+          "state": "learning"
+        },
+        {
+          "surface": "ví",
+          "lemma": "ví",
+          "pos": "noun",
+          "start": 18,
+          "end": 20,
+          "isWord": true,
+          "lemmaId": 4045,
+          "state": "unknown"
+        },
+        {
+          "surface": "ở",
+          "lemma": "ở",
+          "pos": "prep",
+          "start": 21,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 4046,
+          "state": "unknown"
+        },
+        {
+          "surface": "nhà",
+          "lemma": "nhà",
+          "pos": "noun",
+          "start": 23,
+          "end": 26,
+          "isWord": true,
+          "lemmaId": 4047,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 26,
+          "end": 27,
+          "isWord": false
+        }
+      ],
+      "translation": "Sorry, I left my wallet at home."
+    },
+    {
+      "id": "vi-ep1-c14",
+      "startMs": 46500,
+      "endMs": 49700,
+      "text": "Không sao đâu, tôi trả cho.",
+      "tokens": [
+        {
+          "surface": "Không sao",
+          "lemma": "không sao",
+          "pos": "phrase",
+          "start": 0,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 4048,
+          "state": "unknown"
+        },
+        {
+          "surface": "đâu",
+          "lemma": "đâu",
+          "pos": "part",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "lemmaId": 4049,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 13,
+          "end": 14,
+          "isWord": false
+        },
+        {
+          "surface": "tôi",
+          "lemma": "tôi",
+          "pos": "pron",
+          "start": 15,
+          "end": 18,
+          "isWord": true,
+          "lemmaId": 4005,
+          "state": "known"
+        },
+        {
+          "surface": "trả",
+          "lemma": "trả",
+          "pos": "verb",
+          "start": 19,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 4050,
+          "state": "learning"
+        },
+        {
+          "surface": "cho",
+          "lemma": "cho",
+          "pos": "verb",
+          "start": 23,
+          "end": 26,
+          "isWord": true,
+          "lemmaId": 4024,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 26,
+          "end": 27,
+          "isWord": false
+        }
+      ],
+      "translation": "No problem, I'll pay."
+    },
+    {
+      "id": "vi-ep1-c15",
+      "startMs": 50000,
+      "endMs": 53160,
+      "text": "Cảm ơn bạn nhiều!",
+      "tokens": [
+        {
+          "surface": "Cảm ơn",
+          "lemma": "cảm ơn",
+          "pos": "verb",
+          "start": 0,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 4006,
+          "state": "known"
+        },
+        {
+          "surface": "bạn",
+          "lemma": "bạn",
+          "pos": "pron",
+          "start": 7,
+          "end": 10,
+          "isWord": true,
+          "lemmaId": 4002,
+          "state": "known"
+        },
+        {
+          "surface": "nhiều",
+          "lemma": "nhiều",
+          "pos": "adj",
+          "start": 11,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 4051,
+          "state": "unknown"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 16,
+          "end": 17,
+          "isWord": false
+        }
+      ],
+      "translation": "Thank you so much!"
+    },
+    {
+      "id": "vi-ep1-c16",
+      "startMs": 53500,
+      "endMs": 56700,
+      "text": "Hẹn gặp lại ngày mai nhé.",
+      "tokens": [
+        {
+          "surface": "Hẹn",
+          "lemma": "hẹn",
+          "pos": "verb",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 4052,
+          "state": "unknown"
+        },
+        {
+          "surface": "gặp lại",
+          "lemma": "gặp lại",
+          "pos": "verb",
+          "start": 4,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 4053,
+          "state": "unknown"
+        },
+        {
+          "surface": "ngày mai",
+          "lemma": "ngày mai",
+          "pos": "noun",
+          "start": 12,
+          "end": 20,
+          "isWord": true,
+          "lemmaId": 4054,
+          "state": "unknown"
+        },
+        {
+          "surface": "nhé",
+          "lemma": "nhé",
+          "pos": "part",
+          "start": 21,
+          "end": 24,
+          "isWord": true,
+          "lemmaId": 4020,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 24,
+          "end": 25,
+          "isWord": false
+        }
+      ],
+      "translation": "See you again tomorrow."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@lla/mock-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mock LLA engine: serves every A3.2 REST endpoint and WS event from fixtures/.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": { "lla-mock-engine": "./dist/cli.js" },
+  "scripts": {
+    "dev": "tsx watch src/cli.ts",
+    "start": "tsx src/cli.ts",
+    "start:built": "node dist/cli.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.typecheck.json",
+    "test": "vitest run",
+    "validate-fixtures": "tsx src/validate-fixtures.ts",
+    "generate-fixtures": "node ../../fixtures/generate.mjs"
+  },
+  "dependencies": {
+    "@lla/shared-types": "workspace:*",
+    "ajv": "^8.17.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.12",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,1731 @@
+{
+  "id": "ja-ep1-t1",
+  "lang": "ja",
+  "kind": "human",
+  "label": "Japanese (human)",
+  "cues": [
+    {
+      "id": "ja-ep1-c01",
+      "startMs": 1000,
+      "endMs": 3600,
+      "text": "おはよう、田中さん。",
+      "tokens": [
+        {
+          "surface": "おはよう",
+          "lemma": "おはよう",
+          "pos": "interj",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "reading": "おはよう",
+          "lemmaId": 1001,
+          "state": "known"
+        },
+        {
+          "surface": "、",
+          "lemma": "、",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        },
+        {
+          "surface": "田中",
+          "lemma": "田中",
+          "pos": "propn",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "たなか",
+          "lemmaId": 1002,
+          "state": "ignored"
+        },
+        {
+          "surface": "さん",
+          "lemma": "さん",
+          "pos": "suffix",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "さん",
+          "lemmaId": 1003,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        }
+      ],
+      "translation": "Good morning, Mr. Tanaka.",
+      "words": [
+        {
+          "startMs": 1100,
+          "endMs": 2060,
+          "i": 0
+        },
+        {
+          "startMs": 2300,
+          "endMs": 2780,
+          "i": 2
+        },
+        {
+          "startMs": 2780,
+          "endMs": 3260,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c02",
+      "startMs": 4500,
+      "endMs": 7180,
+      "text": "今日はいい天気ですね。",
+      "tokens": [
+        {
+          "surface": "今日",
+          "lemma": "今日",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "きょう",
+          "lemmaId": 1004,
+          "state": "known"
+        },
+        {
+          "surface": "は",
+          "lemma": "は",
+          "pos": "part",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "は",
+          "lemmaId": 1005,
+          "state": "known"
+        },
+        {
+          "surface": "いい",
+          "lemma": "いい",
+          "pos": "adj",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "いい",
+          "lemmaId": 1006,
+          "state": "known"
+        },
+        {
+          "surface": "天気",
+          "lemma": "天気",
+          "pos": "noun",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "てんき",
+          "lemmaId": 1007,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "ね",
+          "lemma": "ね",
+          "pos": "part",
+          "start": 9,
+          "end": 10,
+          "isWord": true,
+          "reading": "ね",
+          "lemmaId": 1009,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 10,
+          "end": 11,
+          "isWord": false
+        }
+      ],
+      "translation": "Nice weather today, isn't it?",
+      "words": [
+        {
+          "startMs": 4600,
+          "endMs": 5051,
+          "i": 0
+        },
+        {
+          "startMs": 5051,
+          "endMs": 5276,
+          "i": 1
+        },
+        {
+          "startMs": 5276,
+          "endMs": 5727,
+          "i": 2
+        },
+        {
+          "startMs": 5727,
+          "endMs": 6178,
+          "i": 3
+        },
+        {
+          "startMs": 6178,
+          "endMs": 6629,
+          "i": 4
+        },
+        {
+          "startMs": 6629,
+          "endMs": 6855,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c03",
+      "startMs": 8000,
+      "endMs": 11080,
+      "text": "そうですね。散歩に行きませんか。",
+      "tokens": [
+        {
+          "surface": "そう",
+          "lemma": "そう",
+          "pos": "adv",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "そう",
+          "lemmaId": 1010,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "ね",
+          "lemma": "ね",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "ね",
+          "lemmaId": 1009,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        },
+        {
+          "surface": "散歩",
+          "lemma": "散歩",
+          "pos": "noun",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "さんぽ",
+          "lemmaId": 1011,
+          "state": "learning"
+        },
+        {
+          "surface": "に",
+          "lemma": "に",
+          "pos": "part",
+          "start": 8,
+          "end": 9,
+          "isWord": true,
+          "reading": "に",
+          "lemmaId": 1012,
+          "state": "known"
+        },
+        {
+          "surface": "行き",
+          "lemma": "行く",
+          "pos": "verb",
+          "start": 9,
+          "end": 11,
+          "isWord": true,
+          "reading": "いき",
+          "lemmaId": 1013,
+          "state": "known"
+        },
+        {
+          "surface": "ませ",
+          "lemma": "ます",
+          "pos": "aux",
+          "start": 11,
+          "end": 13,
+          "isWord": true,
+          "reading": "ませ",
+          "lemmaId": 1014,
+          "state": "known"
+        },
+        {
+          "surface": "ん",
+          "lemma": "ん",
+          "pos": "aux",
+          "start": 13,
+          "end": 14,
+          "isWord": true,
+          "reading": "ん",
+          "lemmaId": 1015,
+          "state": "known"
+        },
+        {
+          "surface": "か",
+          "lemma": "か",
+          "pos": "part",
+          "start": 14,
+          "end": 15,
+          "isWord": true,
+          "reading": "か",
+          "lemmaId": 1016,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 15,
+          "end": 16,
+          "isWord": false
+        }
+      ],
+      "translation": "It is. Shall we go for a walk?",
+      "words": [
+        {
+          "startMs": 8100,
+          "endMs": 8460,
+          "i": 0
+        },
+        {
+          "startMs": 8460,
+          "endMs": 8820,
+          "i": 1
+        },
+        {
+          "startMs": 8820,
+          "endMs": 9000,
+          "i": 2
+        },
+        {
+          "startMs": 9180,
+          "endMs": 9540,
+          "i": 4
+        },
+        {
+          "startMs": 9540,
+          "endMs": 9720,
+          "i": 5
+        },
+        {
+          "startMs": 9720,
+          "endMs": 10080,
+          "i": 6
+        },
+        {
+          "startMs": 10080,
+          "endMs": 10440,
+          "i": 7
+        },
+        {
+          "startMs": 10440,
+          "endMs": 10620,
+          "i": 8
+        },
+        {
+          "startMs": 10620,
+          "endMs": 10800,
+          "i": 9
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c04",
+      "startMs": 11500,
+      "endMs": 14700,
+      "text": "いいですよ。ちょっと待ってください。",
+      "tokens": [
+        {
+          "surface": "いい",
+          "lemma": "いい",
+          "pos": "adj",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "いい",
+          "lemmaId": 1006,
+          "state": "known"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "よ",
+          "lemma": "よ",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "よ",
+          "lemmaId": 1017,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        },
+        {
+          "surface": "ちょっと",
+          "lemma": "ちょっと",
+          "pos": "adv",
+          "start": 6,
+          "end": 10,
+          "isWord": true,
+          "reading": "ちょっと",
+          "lemmaId": 1018,
+          "state": "unknown"
+        },
+        {
+          "surface": "待って",
+          "lemma": "待つ",
+          "pos": "verb",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "reading": "まって",
+          "lemmaId": 1019,
+          "state": "learning"
+        },
+        {
+          "surface": "ください",
+          "lemma": "ください",
+          "pos": "aux",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "reading": "ください",
+          "lemmaId": 1020,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 17,
+          "end": 18,
+          "isWord": false
+        }
+      ],
+      "translation": "Sure. Just wait a moment, please.",
+      "words": [
+        {
+          "startMs": 11600,
+          "endMs": 11933,
+          "i": 0
+        },
+        {
+          "startMs": 11933,
+          "endMs": 12267,
+          "i": 1
+        },
+        {
+          "startMs": 12267,
+          "endMs": 12433,
+          "i": 2
+        },
+        {
+          "startMs": 12600,
+          "endMs": 13267,
+          "i": 4
+        },
+        {
+          "startMs": 13267,
+          "endMs": 13767,
+          "i": 5
+        },
+        {
+          "startMs": 13767,
+          "endMs": 14433,
+          "i": 6
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c05",
+      "startMs": 15000,
+      "endMs": 17520,
+      "text": "財布を忘れました。",
+      "tokens": [
+        {
+          "surface": "財布",
+          "lemma": "財布",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "さいふ",
+          "lemmaId": 1021,
+          "state": "learning"
+        },
+        {
+          "surface": "を",
+          "lemma": "を",
+          "pos": "part",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "を",
+          "lemmaId": 1022,
+          "state": "known"
+        },
+        {
+          "surface": "忘れ",
+          "lemma": "忘れる",
+          "pos": "verb",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "わすれ",
+          "lemmaId": 1023,
+          "state": "learning"
+        },
+        {
+          "surface": "まし",
+          "lemma": "ます",
+          "pos": "aux",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "まし",
+          "lemmaId": 1014,
+          "state": "known"
+        },
+        {
+          "surface": "た",
+          "lemma": "た",
+          "pos": "aux",
+          "start": 7,
+          "end": 8,
+          "isWord": true,
+          "reading": "た",
+          "lemmaId": 1024,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "I forgot my wallet.",
+      "words": [
+        {
+          "startMs": 15100,
+          "endMs": 15616,
+          "i": 0
+        },
+        {
+          "startMs": 15616,
+          "endMs": 15873,
+          "i": 1
+        },
+        {
+          "startMs": 15873,
+          "endMs": 16389,
+          "i": 2
+        },
+        {
+          "startMs": 16389,
+          "endMs": 16904,
+          "i": 3
+        },
+        {
+          "startMs": 16904,
+          "endMs": 17162,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c06",
+      "startMs": 18500,
+      "endMs": 20860,
+      "text": "大丈夫ですか。",
+      "tokens": [
+        {
+          "surface": "大丈夫",
+          "lemma": "大丈夫",
+          "pos": "adj",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "reading": "だいじょうぶ",
+          "lemmaId": 1025,
+          "state": "learning"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "か",
+          "lemma": "か",
+          "pos": "part",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "か",
+          "lemmaId": 1016,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 6,
+          "end": 7,
+          "isWord": false
+        }
+      ],
+      "translation": "Are you all right?",
+      "words": [
+        {
+          "startMs": 18600,
+          "endMs": 19526,
+          "i": 0
+        },
+        {
+          "startMs": 19526,
+          "endMs": 20143,
+          "i": 1
+        },
+        {
+          "startMs": 20143,
+          "endMs": 20451,
+          "i": 2
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c07",
+      "startMs": 22000,
+      "endMs": 24600,
+      "text": "はい、すぐ戻ります。",
+      "tokens": [
+        {
+          "surface": "はい",
+          "lemma": "はい",
+          "pos": "interj",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "はい",
+          "lemmaId": 1026,
+          "state": "known"
+        },
+        {
+          "surface": "、",
+          "lemma": "、",
+          "pos": "punct",
+          "start": 2,
+          "end": 3,
+          "isWord": false
+        },
+        {
+          "surface": "すぐ",
+          "lemma": "すぐ",
+          "pos": "adv",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "すぐ",
+          "lemmaId": 1027,
+          "state": "unknown"
+        },
+        {
+          "surface": "戻り",
+          "lemma": "戻る",
+          "pos": "verb",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "もどり",
+          "lemmaId": 1028,
+          "state": "learning"
+        },
+        {
+          "surface": "ます",
+          "lemma": "ます",
+          "pos": "aux",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "ます",
+          "lemmaId": 1014,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        }
+      ],
+      "translation": "Yes, I'll be right back.",
+      "words": [
+        {
+          "startMs": 22100,
+          "endMs": 22580,
+          "i": 0
+        },
+        {
+          "startMs": 22820,
+          "endMs": 23300,
+          "i": 2
+        },
+        {
+          "startMs": 23300,
+          "endMs": 23780,
+          "i": 3
+        },
+        {
+          "startMs": 23780,
+          "endMs": 24260,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c08",
+      "startMs": 25500,
+      "endMs": 28020,
+      "text": "お待たせしました。",
+      "tokens": [
+        {
+          "surface": "お待たせ",
+          "lemma": "お待たせ",
+          "pos": "noun",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "reading": "おまたせ",
+          "lemmaId": 1029,
+          "state": "unknown"
+        },
+        {
+          "surface": "し",
+          "lemma": "する",
+          "pos": "verb",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "し",
+          "lemmaId": 1030,
+          "state": "known"
+        },
+        {
+          "surface": "まし",
+          "lemma": "ます",
+          "pos": "aux",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "まし",
+          "lemmaId": 1014,
+          "state": "known"
+        },
+        {
+          "surface": "た",
+          "lemma": "た",
+          "pos": "aux",
+          "start": 7,
+          "end": 8,
+          "isWord": true,
+          "reading": "た",
+          "lemmaId": 1024,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "Sorry to keep you waiting.",
+      "words": [
+        {
+          "startMs": 25600,
+          "endMs": 26631,
+          "i": 0
+        },
+        {
+          "startMs": 26631,
+          "endMs": 26889,
+          "i": 1
+        },
+        {
+          "startMs": 26889,
+          "endMs": 27404,
+          "i": 2
+        },
+        {
+          "startMs": 27404,
+          "endMs": 27662,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c09",
+      "startMs": 29000,
+      "endMs": 31600,
+      "text": "駅まで歩きましょう。",
+      "tokens": [
+        {
+          "surface": "駅",
+          "lemma": "駅",
+          "pos": "noun",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "えき",
+          "lemmaId": 1031,
+          "state": "unknown"
+        },
+        {
+          "surface": "まで",
+          "lemma": "まで",
+          "pos": "part",
+          "start": 1,
+          "end": 3,
+          "isWord": true,
+          "reading": "まで",
+          "lemmaId": 1032,
+          "state": "unknown"
+        },
+        {
+          "surface": "歩き",
+          "lemma": "歩く",
+          "pos": "verb",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "あるき",
+          "lemmaId": 1033,
+          "state": "learning"
+        },
+        {
+          "surface": "ましょう",
+          "lemma": "ましょう",
+          "pos": "aux",
+          "start": 5,
+          "end": 9,
+          "isWord": true,
+          "reading": "ましょう",
+          "lemmaId": 1034,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        }
+      ],
+      "translation": "Let's walk to the station.",
+      "words": [
+        {
+          "startMs": 29100,
+          "endMs": 29340,
+          "i": 0
+        },
+        {
+          "startMs": 29340,
+          "endMs": 29820,
+          "i": 1
+        },
+        {
+          "startMs": 29820,
+          "endMs": 30300,
+          "i": 2
+        },
+        {
+          "startMs": 30300,
+          "endMs": 31260,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c10",
+      "startMs": 32500,
+      "endMs": 35260,
+      "text": "コーヒーを飲みたいです。",
+      "tokens": [
+        {
+          "surface": "コーヒー",
+          "lemma": "コーヒー",
+          "pos": "noun",
+          "start": 0,
+          "end": 4,
+          "isWord": true,
+          "reading": "コーヒー",
+          "lemmaId": 1035,
+          "state": "unknown"
+        },
+        {
+          "surface": "を",
+          "lemma": "を",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "を",
+          "lemmaId": 1022,
+          "state": "known"
+        },
+        {
+          "surface": "飲み",
+          "lemma": "飲む",
+          "pos": "verb",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "のみ",
+          "lemmaId": 1036,
+          "state": "unknown"
+        },
+        {
+          "surface": "たい",
+          "lemma": "たい",
+          "pos": "aux",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "たい",
+          "lemmaId": 1037,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 9,
+          "end": 11,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        }
+      ],
+      "translation": "I'd like to drink some coffee.",
+      "words": [
+        {
+          "startMs": 32600,
+          "endMs": 33453,
+          "i": 0
+        },
+        {
+          "startMs": 33453,
+          "endMs": 33667,
+          "i": 1
+        },
+        {
+          "startMs": 33667,
+          "endMs": 34093,
+          "i": 2
+        },
+        {
+          "startMs": 34093,
+          "endMs": 34520,
+          "i": 3
+        },
+        {
+          "startMs": 34520,
+          "endMs": 34947,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c11",
+      "startMs": 36000,
+      "endMs": 38760,
+      "text": "あの店はおいしいですよ。",
+      "tokens": [
+        {
+          "surface": "あの",
+          "lemma": "あの",
+          "pos": "det",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "あの",
+          "lemmaId": 1038,
+          "state": "unknown"
+        },
+        {
+          "surface": "店",
+          "lemma": "店",
+          "pos": "noun",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "みせ",
+          "lemmaId": 1039,
+          "state": "unknown"
+        },
+        {
+          "surface": "は",
+          "lemma": "は",
+          "pos": "part",
+          "start": 3,
+          "end": 4,
+          "isWord": true,
+          "reading": "は",
+          "lemmaId": 1005,
+          "state": "known"
+        },
+        {
+          "surface": "おいしい",
+          "lemma": "おいしい",
+          "pos": "adj",
+          "start": 4,
+          "end": 8,
+          "isWord": true,
+          "reading": "おいしい",
+          "lemmaId": 1040,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 8,
+          "end": 10,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "よ",
+          "lemma": "よ",
+          "pos": "part",
+          "start": 10,
+          "end": 11,
+          "isWord": true,
+          "reading": "よ",
+          "lemmaId": 1017,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        }
+      ],
+      "translation": "That shop over there is delicious, you know.",
+      "words": [
+        {
+          "startMs": 36100,
+          "endMs": 36527,
+          "i": 0
+        },
+        {
+          "startMs": 36527,
+          "endMs": 36740,
+          "i": 1
+        },
+        {
+          "startMs": 36740,
+          "endMs": 36953,
+          "i": 2
+        },
+        {
+          "startMs": 36953,
+          "endMs": 37807,
+          "i": 3
+        },
+        {
+          "startMs": 37807,
+          "endMs": 38233,
+          "i": 4
+        },
+        {
+          "startMs": 38233,
+          "endMs": 38447,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c12",
+      "startMs": 39500,
+      "endMs": 42260,
+      "text": "本当ですか。楽しみです。",
+      "tokens": [
+        {
+          "surface": "本当",
+          "lemma": "本当",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "ほんとう",
+          "lemmaId": 1041,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "か",
+          "lemma": "か",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "か",
+          "lemmaId": 1016,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        },
+        {
+          "surface": "楽しみ",
+          "lemma": "楽しみ",
+          "pos": "noun",
+          "start": 6,
+          "end": 9,
+          "isWord": true,
+          "reading": "たのしみ",
+          "lemmaId": 1042,
+          "state": "learning"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 9,
+          "end": 11,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        }
+      ],
+      "translation": "Really? I'm looking forward to it.",
+      "words": [
+        {
+          "startMs": 39600,
+          "endMs": 40027,
+          "i": 0
+        },
+        {
+          "startMs": 40027,
+          "endMs": 40453,
+          "i": 1
+        },
+        {
+          "startMs": 40453,
+          "endMs": 40667,
+          "i": 2
+        },
+        {
+          "startMs": 40880,
+          "endMs": 41520,
+          "i": 4
+        },
+        {
+          "startMs": 41520,
+          "endMs": 41947,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c13",
+      "startMs": 43000,
+      "endMs": 45520,
+      "text": "毎日ここに来ます。",
+      "tokens": [
+        {
+          "surface": "毎日",
+          "lemma": "毎日",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "まいにち",
+          "lemmaId": 1043,
+          "state": "unknown"
+        },
+        {
+          "surface": "ここ",
+          "lemma": "ここ",
+          "pos": "pron",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "ここ",
+          "lemmaId": 1044,
+          "state": "unknown"
+        },
+        {
+          "surface": "に",
+          "lemma": "に",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "に",
+          "lemmaId": 1012,
+          "state": "known"
+        },
+        {
+          "surface": "来",
+          "lemma": "来る",
+          "pos": "verb",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "き",
+          "lemmaId": 1045,
+          "state": "learning"
+        },
+        {
+          "surface": "ます",
+          "lemma": "ます",
+          "pos": "aux",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "ます",
+          "lemmaId": 1014,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "I come here every day.",
+      "words": [
+        {
+          "startMs": 43100,
+          "endMs": 43616,
+          "i": 0
+        },
+        {
+          "startMs": 43616,
+          "endMs": 44131,
+          "i": 1
+        },
+        {
+          "startMs": 44131,
+          "endMs": 44389,
+          "i": 2
+        },
+        {
+          "startMs": 44389,
+          "endMs": 44647,
+          "i": 3
+        },
+        {
+          "startMs": 44647,
+          "endMs": 45162,
+          "i": 4
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c14",
+      "startMs": 46500,
+      "endMs": 49020,
+      "text": "私は猫が好きです。",
+      "tokens": [
+        {
+          "surface": "私",
+          "lemma": "私",
+          "pos": "pron",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "わたし",
+          "lemmaId": 1046,
+          "state": "known"
+        },
+        {
+          "surface": "は",
+          "lemma": "は",
+          "pos": "part",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "は",
+          "lemmaId": 1005,
+          "state": "known"
+        },
+        {
+          "surface": "猫",
+          "lemma": "猫",
+          "pos": "noun",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "ねこ",
+          "lemmaId": 1047,
+          "state": "unknown"
+        },
+        {
+          "surface": "が",
+          "lemma": "が",
+          "pos": "part",
+          "start": 3,
+          "end": 4,
+          "isWord": true,
+          "reading": "が",
+          "lemmaId": 1048,
+          "state": "known"
+        },
+        {
+          "surface": "好き",
+          "lemma": "好き",
+          "pos": "adj",
+          "start": 4,
+          "end": 6,
+          "isWord": true,
+          "reading": "すき",
+          "lemmaId": 1049,
+          "state": "learning"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "I like cats.",
+      "words": [
+        {
+          "startMs": 46600,
+          "endMs": 46858,
+          "i": 0
+        },
+        {
+          "startMs": 46858,
+          "endMs": 47116,
+          "i": 1
+        },
+        {
+          "startMs": 47116,
+          "endMs": 47373,
+          "i": 2
+        },
+        {
+          "startMs": 47373,
+          "endMs": 47631,
+          "i": 3
+        },
+        {
+          "startMs": 47631,
+          "endMs": 48147,
+          "i": 4
+        },
+        {
+          "startMs": 48147,
+          "endMs": 48662,
+          "i": 5
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c15",
+      "startMs": 50000,
+      "endMs": 53080,
+      "text": "日本語は難しいけど、面白いです。",
+      "tokens": [
+        {
+          "surface": "日本語",
+          "lemma": "日本語",
+          "pos": "noun",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "reading": "にほんご",
+          "lemmaId": 1050,
+          "state": "unknown"
+        },
+        {
+          "surface": "は",
+          "lemma": "は",
+          "pos": "part",
+          "start": 3,
+          "end": 4,
+          "isWord": true,
+          "reading": "は",
+          "lemmaId": 1005,
+          "state": "known"
+        },
+        {
+          "surface": "難しい",
+          "lemma": "難しい",
+          "pos": "adj",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "reading": "むずかしい",
+          "lemmaId": 1051,
+          "state": "unknown"
+        },
+        {
+          "surface": "けど",
+          "lemma": "けど",
+          "pos": "conj",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "けど",
+          "lemmaId": 1052,
+          "state": "unknown"
+        },
+        {
+          "surface": "、",
+          "lemma": "、",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        },
+        {
+          "surface": "面白い",
+          "lemma": "面白い",
+          "pos": "adj",
+          "start": 10,
+          "end": 13,
+          "isWord": true,
+          "reading": "おもしろい",
+          "lemmaId": 1053,
+          "state": "unknown"
+        },
+        {
+          "surface": "です",
+          "lemma": "です",
+          "pos": "aux",
+          "start": 13,
+          "end": 15,
+          "isWord": true,
+          "reading": "です",
+          "lemmaId": 1008,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 15,
+          "end": 16,
+          "isWord": false
+        }
+      ],
+      "translation": "Japanese is difficult, but it's interesting.",
+      "words": [
+        {
+          "startMs": 50100,
+          "endMs": 50640,
+          "i": 0
+        },
+        {
+          "startMs": 50640,
+          "endMs": 50820,
+          "i": 1
+        },
+        {
+          "startMs": 50820,
+          "endMs": 51360,
+          "i": 2
+        },
+        {
+          "startMs": 51360,
+          "endMs": 51720,
+          "i": 3
+        },
+        {
+          "startMs": 51900,
+          "endMs": 52440,
+          "i": 5
+        },
+        {
+          "startMs": 52440,
+          "endMs": 52800,
+          "i": 6
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c16",
+      "startMs": 53500,
+      "endMs": 56180,
+      "text": "また明日会いましょう。",
+      "tokens": [
+        {
+          "surface": "また",
+          "lemma": "また",
+          "pos": "adv",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "また",
+          "lemmaId": 1054,
+          "state": "unknown"
+        },
+        {
+          "surface": "明日",
+          "lemma": "明日",
+          "pos": "noun",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "あした",
+          "lemmaId": 1055,
+          "state": "unknown"
+        },
+        {
+          "surface": "会い",
+          "lemma": "会う",
+          "pos": "verb",
+          "start": 4,
+          "end": 6,
+          "isWord": true,
+          "reading": "あい",
+          "lemmaId": 1056,
+          "state": "unknown"
+        },
+        {
+          "surface": "ましょう",
+          "lemma": "ましょう",
+          "pos": "aux",
+          "start": 6,
+          "end": 10,
+          "isWord": true,
+          "reading": "ましょう",
+          "lemmaId": 1034,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 10,
+          "end": 11,
+          "isWord": false
+        }
+      ],
+      "translation": "Let's meet again tomorrow.",
+      "words": [
+        {
+          "startMs": 53600,
+          "endMs": 54051,
+          "i": 0
+        },
+        {
+          "startMs": 54051,
+          "endMs": 54502,
+          "i": 1
+        },
+        {
+          "startMs": 54502,
+          "endMs": 54953,
+          "i": 2
+        },
+        {
+          "startMs": 54953,
+          "endMs": 55855,
+          "i": 3
+        }
+      ]
+    },
+    {
+      "id": "ja-ep1-c17",
+      "startMs": 57000,
+      "endMs": 59600,
+      "text": "ありがとう。またね。",
+      "tokens": [
+        {
+          "surface": "ありがとう",
+          "lemma": "ありがとう",
+          "pos": "interj",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "reading": "ありがとう",
+          "lemmaId": 1057,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        },
+        {
+          "surface": "また",
+          "lemma": "また",
+          "pos": "adv",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "また",
+          "lemmaId": 1054,
+          "state": "unknown"
+        },
+        {
+          "surface": "ね",
+          "lemma": "ね",
+          "pos": "part",
+          "start": 8,
+          "end": 9,
+          "isWord": true,
+          "reading": "ね",
+          "lemmaId": 1009,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        }
+      ],
+      "translation": "Thank you. See you later!",
+      "words": [
+        {
+          "startMs": 57100,
+          "endMs": 58300,
+          "i": 0
+        },
+        {
+          "startMs": 58540,
+          "endMs": 59020,
+          "i": 2
+        },
+        {
+          "startMs": 59020,
+          "endMs": 59260,
+          "i": 3
+        }
+      ]
+    }
+  ]
+}

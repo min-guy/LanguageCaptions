@@ -1,0 +1,943 @@
+{
+  "id": "ru-ep1-t1",
+  "lang": "ru",
+  "kind": "human",
+  "label": "Russian (human)",
+  "cues": [
+    {
+      "id": "ru-ep1-c01",
+      "startMs": 1000,
+      "endMs": 4200,
+      "text": "Доброе утро, Маша!",
+      "tokens": [
+        {
+          "surface": "Доброе",
+          "lemma": "добрый",
+          "pos": "adj",
+          "start": 0,
+          "end": 6,
+          "isWord": true,
+          "inflection": "nom.neut.sg",
+          "lemmaId": 6001,
+          "state": "unknown"
+        },
+        {
+          "surface": "утро",
+          "lemma": "утро",
+          "pos": "noun",
+          "start": 7,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 6002,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        },
+        {
+          "surface": "Маша",
+          "lemma": "Маша",
+          "pos": "propn",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "lemmaId": 6003,
+          "state": "ignored"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 17,
+          "end": 18,
+          "isWord": false
+        }
+      ],
+      "translation": "Good morning, Masha!"
+    },
+    {
+      "id": "ru-ep1-c02",
+      "startMs": 4500,
+      "endMs": 7700,
+      "text": "Привет Иван. Как дела?",
+      "tokens": [
+        {
+          "surface": "Привет",
+          "lemma": "привет",
+          "pos": "interj",
+          "start": 0,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 6004,
+          "state": "known"
+        },
+        {
+          "surface": "Иван",
+          "lemma": "Иван",
+          "pos": "propn",
+          "start": 7,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 6005,
+          "state": "ignored"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        },
+        {
+          "surface": "Как",
+          "lemma": "как",
+          "pos": "adv",
+          "start": 13,
+          "end": 16,
+          "isWord": true,
+          "lemmaId": 6006,
+          "state": "known"
+        },
+        {
+          "surface": "дела",
+          "lemma": "дело",
+          "pos": "noun",
+          "start": 17,
+          "end": 21,
+          "isWord": true,
+          "inflection": "nom.pl",
+          "lemmaId": 6007,
+          "state": "unknown"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 21,
+          "end": 22,
+          "isWord": false
+        }
+      ],
+      "translation": "Hi, Ivan. How are you?"
+    },
+    {
+      "id": "ru-ep1-c03",
+      "startMs": 8000,
+      "endMs": 11200,
+      "text": "Всё хорошо, спасибо.",
+      "tokens": [
+        {
+          "surface": "Всё",
+          "lemma": "всё",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 6008,
+          "state": "unknown"
+        },
+        {
+          "surface": "хорошо",
+          "lemma": "хорошо",
+          "pos": "adv",
+          "start": 4,
+          "end": 10,
+          "isWord": true,
+          "lemmaId": 6009,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 10,
+          "end": 11,
+          "isWord": false
+        },
+        {
+          "surface": "спасибо",
+          "lemma": "спасибо",
+          "pos": "interj",
+          "start": 12,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 6010,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 19,
+          "end": 20,
+          "isWord": false
+        }
+      ],
+      "translation": "Everything is fine, thanks."
+    },
+    {
+      "id": "ru-ep1-c04",
+      "startMs": 11500,
+      "endMs": 14660,
+      "text": "Ты уже завтракал?",
+      "tokens": [
+        {
+          "surface": "Ты",
+          "lemma": "ты",
+          "pos": "pron",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "lemmaId": 6011,
+          "state": "known"
+        },
+        {
+          "surface": "уже",
+          "lemma": "уже",
+          "pos": "adv",
+          "start": 3,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 6012,
+          "state": "known"
+        },
+        {
+          "surface": "завтракал",
+          "lemma": "завтракать",
+          "pos": "verb",
+          "start": 7,
+          "end": 16,
+          "isWord": true,
+          "inflection": "past.masc",
+          "lemmaId": 6013,
+          "state": "learning"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 16,
+          "end": 17,
+          "isWord": false
+        }
+      ],
+      "translation": "Have you had breakfast yet?"
+    },
+    {
+      "id": "ru-ep1-c05",
+      "startMs": 15000,
+      "endMs": 18200,
+      "text": "Нет, я очень хочу есть.",
+      "tokens": [
+        {
+          "surface": "Нет",
+          "lemma": "нет",
+          "pos": "interj",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 6014,
+          "state": "known"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        },
+        {
+          "surface": "я",
+          "lemma": "я",
+          "pos": "pron",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 6015,
+          "state": "known"
+        },
+        {
+          "surface": "очень",
+          "lemma": "очень",
+          "pos": "adv",
+          "start": 7,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 6016,
+          "state": "known"
+        },
+        {
+          "surface": "хочу",
+          "lemma": "хотеть",
+          "pos": "verb",
+          "start": 13,
+          "end": 17,
+          "isWord": true,
+          "inflection": "1sg.pres",
+          "lemmaId": 6017,
+          "state": "learning"
+        },
+        {
+          "surface": "есть",
+          "lemma": "есть",
+          "pos": "verb",
+          "start": 18,
+          "end": 22,
+          "isWord": true,
+          "lemmaId": 6018,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 22,
+          "end": 23,
+          "isWord": false
+        }
+      ],
+      "translation": "No, I'm very hungry."
+    },
+    {
+      "id": "ru-ep1-c06",
+      "startMs": 18500,
+      "endMs": 21700,
+      "text": "Давай пойдём в кафе.",
+      "tokens": [
+        {
+          "surface": "Давай",
+          "lemma": "давать",
+          "pos": "verb",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "inflection": "imperative",
+          "lemmaId": 6019,
+          "state": "unknown"
+        },
+        {
+          "surface": "пойдём",
+          "lemma": "пойти",
+          "pos": "verb",
+          "start": 6,
+          "end": 12,
+          "isWord": true,
+          "inflection": "1pl.fut",
+          "lemmaId": 6020,
+          "state": "unknown"
+        },
+        {
+          "surface": "в",
+          "lemma": "в",
+          "pos": "prep",
+          "start": 13,
+          "end": 14,
+          "isWord": true,
+          "lemmaId": 6021,
+          "state": "known"
+        },
+        {
+          "surface": "кафе",
+          "lemma": "кафе",
+          "pos": "noun",
+          "start": 15,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 6022,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 19,
+          "end": 20,
+          "isWord": false
+        }
+      ],
+      "translation": "Let's go to a cafe."
+    },
+    {
+      "id": "ru-ep1-c07",
+      "startMs": 22000,
+      "endMs": 25200,
+      "text": "Мне чай с лимоном, пожалуйста.",
+      "tokens": [
+        {
+          "surface": "Мне",
+          "lemma": "мне",
+          "pos": "pron",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 6051,
+          "state": "unknown"
+        },
+        {
+          "surface": "чай",
+          "lemma": "чай",
+          "pos": "noun",
+          "start": 4,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 6023,
+          "state": "unknown"
+        },
+        {
+          "surface": "с",
+          "lemma": "с",
+          "pos": "prep",
+          "start": 8,
+          "end": 9,
+          "isWord": true,
+          "lemmaId": 6024,
+          "state": "known"
+        },
+        {
+          "surface": "лимоном",
+          "lemma": "лимон",
+          "pos": "noun",
+          "start": 10,
+          "end": 17,
+          "isWord": true,
+          "inflection": "instr.sg",
+          "lemmaId": 6025,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 17,
+          "end": 18,
+          "isWord": false
+        },
+        {
+          "surface": "пожалуйста",
+          "lemma": "пожалуйста",
+          "pos": "adv",
+          "start": 19,
+          "end": 29,
+          "isWord": true,
+          "lemmaId": 6026,
+          "state": "known"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 29,
+          "end": 30,
+          "isWord": false
+        }
+      ],
+      "translation": "Tea with lemon for me, please."
+    },
+    {
+      "id": "ru-ep1-c08",
+      "startMs": 25500,
+      "endMs": 28180,
+      "text": "А мне кофе.",
+      "tokens": [
+        {
+          "surface": "А",
+          "lemma": "а",
+          "pos": "conj",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "lemmaId": 6027,
+          "state": "known"
+        },
+        {
+          "surface": "мне",
+          "lemma": "мне",
+          "pos": "pron",
+          "start": 2,
+          "end": 5,
+          "isWord": true,
+          "lemmaId": 6051,
+          "state": "unknown"
+        },
+        {
+          "surface": "кофе",
+          "lemma": "кофе",
+          "pos": "noun",
+          "start": 6,
+          "end": 10,
+          "isWord": true,
+          "lemmaId": 6028,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 10,
+          "end": 11,
+          "isWord": false
+        }
+      ],
+      "translation": "And a coffee for me."
+    },
+    {
+      "id": "ru-ep1-c09",
+      "startMs": 29000,
+      "endMs": 32200,
+      "text": "Сколько это стоит?",
+      "tokens": [
+        {
+          "surface": "Сколько",
+          "lemma": "сколько",
+          "pos": "adv",
+          "start": 0,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 6029,
+          "state": "unknown"
+        },
+        {
+          "surface": "это",
+          "lemma": "это",
+          "pos": "pron",
+          "start": 8,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 6030,
+          "state": "known"
+        },
+        {
+          "surface": "стоит",
+          "lemma": "стоить",
+          "pos": "verb",
+          "start": 12,
+          "end": 17,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 6031,
+          "state": "learning"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 17,
+          "end": 18,
+          "isWord": false
+        }
+      ],
+      "translation": "How much does this cost?"
+    },
+    {
+      "id": "ru-ep1-c10",
+      "startMs": 32500,
+      "endMs": 35700,
+      "text": "Простите, я забыл кошелёк дома.",
+      "tokens": [
+        {
+          "surface": "Простите",
+          "lemma": "простить",
+          "pos": "verb",
+          "start": 0,
+          "end": 8,
+          "isWord": true,
+          "inflection": "imperative",
+          "lemmaId": 6032,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        },
+        {
+          "surface": "я",
+          "lemma": "я",
+          "pos": "pron",
+          "start": 10,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 6015,
+          "state": "known"
+        },
+        {
+          "surface": "забыл",
+          "lemma": "забыть",
+          "pos": "verb",
+          "start": 12,
+          "end": 17,
+          "isWord": true,
+          "inflection": "past.masc",
+          "lemmaId": 6033,
+          "state": "learning"
+        },
+        {
+          "surface": "кошелёк",
+          "lemma": "кошелёк",
+          "pos": "noun",
+          "start": 18,
+          "end": 25,
+          "isWord": true,
+          "lemmaId": 6034,
+          "state": "learning"
+        },
+        {
+          "surface": "дома",
+          "lemma": "дома",
+          "pos": "adv",
+          "start": 26,
+          "end": 30,
+          "isWord": true,
+          "lemmaId": 6035,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 30,
+          "end": 31,
+          "isWord": false
+        }
+      ],
+      "translation": "Sorry, I forgot my wallet at home."
+    },
+    {
+      "id": "ru-ep1-c11",
+      "startMs": 36000,
+      "endMs": 39200,
+      "text": "Ничего страшного, я заплачу.",
+      "tokens": [
+        {
+          "surface": "Ничего",
+          "lemma": "ничего",
+          "pos": "pron",
+          "start": 0,
+          "end": 6,
+          "isWord": true,
+          "lemmaId": 6036,
+          "state": "unknown"
+        },
+        {
+          "surface": "страшного",
+          "lemma": "страшный",
+          "pos": "adj",
+          "start": 7,
+          "end": 16,
+          "isWord": true,
+          "inflection": "gen.sg",
+          "lemmaId": 6037,
+          "state": "unknown"
+        },
+        {
+          "surface": ",",
+          "lemma": ",",
+          "pos": "punct",
+          "start": 16,
+          "end": 17,
+          "isWord": false
+        },
+        {
+          "surface": "я",
+          "lemma": "я",
+          "pos": "pron",
+          "start": 18,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 6015,
+          "state": "known"
+        },
+        {
+          "surface": "заплачу",
+          "lemma": "заплатить",
+          "pos": "verb",
+          "start": 20,
+          "end": 27,
+          "isWord": true,
+          "inflection": "1sg.fut",
+          "lemmaId": 6038,
+          "state": "learning"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 27,
+          "end": 28,
+          "isWord": false
+        }
+      ],
+      "translation": "It's nothing serious, I'll pay."
+    },
+    {
+      "id": "ru-ep1-c12",
+      "startMs": 39500,
+      "endMs": 42580,
+      "text": "Спасибо большое!",
+      "tokens": [
+        {
+          "surface": "Спасибо",
+          "lemma": "спасибо",
+          "pos": "interj",
+          "start": 0,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 6010,
+          "state": "known"
+        },
+        {
+          "surface": "большое",
+          "lemma": "большой",
+          "pos": "adj",
+          "start": 8,
+          "end": 15,
+          "isWord": true,
+          "inflection": "nom.neut.sg",
+          "lemmaId": 6039,
+          "state": "unknown"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 15,
+          "end": 16,
+          "isWord": false
+        }
+      ],
+      "translation": "Thanks a lot!"
+    },
+    {
+      "id": "ru-ep1-c13",
+      "startMs": 43000,
+      "endMs": 45760,
+      "text": "Который час?",
+      "tokens": [
+        {
+          "surface": "Который",
+          "lemma": "который",
+          "pos": "pron",
+          "start": 0,
+          "end": 7,
+          "isWord": true,
+          "lemmaId": 6040,
+          "state": "unknown"
+        },
+        {
+          "surface": "час",
+          "lemma": "час",
+          "pos": "noun",
+          "start": 8,
+          "end": 11,
+          "isWord": true,
+          "lemmaId": 6041,
+          "state": "unknown"
+        },
+        {
+          "surface": "?",
+          "lemma": "?",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        }
+      ],
+      "translation": "What time is it?"
+    },
+    {
+      "id": "ru-ep1-c14",
+      "startMs": 46500,
+      "endMs": 49700,
+      "text": "Уже половина третьего.",
+      "tokens": [
+        {
+          "surface": "Уже",
+          "lemma": "уже",
+          "pos": "adv",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "lemmaId": 6012,
+          "state": "known"
+        },
+        {
+          "surface": "половина",
+          "lemma": "половина",
+          "pos": "noun",
+          "start": 4,
+          "end": 12,
+          "isWord": true,
+          "lemmaId": 6042,
+          "state": "unknown"
+        },
+        {
+          "surface": "третьего",
+          "lemma": "третий",
+          "pos": "adj",
+          "start": 13,
+          "end": 21,
+          "isWord": true,
+          "inflection": "gen.sg",
+          "lemmaId": 6043,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 21,
+          "end": 22,
+          "isWord": false
+        }
+      ],
+      "translation": "It's already half past two."
+    },
+    {
+      "id": "ru-ep1-c15",
+      "startMs": 50000,
+      "endMs": 53200,
+      "text": "Поезд отходит в три часа.",
+      "tokens": [
+        {
+          "surface": "Поезд",
+          "lemma": "поезд",
+          "pos": "noun",
+          "start": 0,
+          "end": 5,
+          "isWord": true,
+          "lemmaId": 6044,
+          "state": "learning"
+        },
+        {
+          "surface": "отходит",
+          "lemma": "отходить",
+          "pos": "verb",
+          "start": 6,
+          "end": 13,
+          "isWord": true,
+          "inflection": "3sg.pres",
+          "lemmaId": 6045,
+          "state": "learning"
+        },
+        {
+          "surface": "в",
+          "lemma": "в",
+          "pos": "prep",
+          "start": 14,
+          "end": 15,
+          "isWord": true,
+          "lemmaId": 6021,
+          "state": "known"
+        },
+        {
+          "surface": "три",
+          "lemma": "три",
+          "pos": "num",
+          "start": 16,
+          "end": 19,
+          "isWord": true,
+          "lemmaId": 6046,
+          "state": "known"
+        },
+        {
+          "surface": "часа",
+          "lemma": "час",
+          "pos": "noun",
+          "start": 20,
+          "end": 24,
+          "isWord": true,
+          "inflection": "gen.sg",
+          "lemmaId": 6041,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 24,
+          "end": 25,
+          "isWord": false
+        }
+      ],
+      "translation": "The train departs at three o'clock."
+    },
+    {
+      "id": "ru-ep1-c16",
+      "startMs": 53500,
+      "endMs": 56700,
+      "text": "Счастливого пути! Увидимся завтра.",
+      "tokens": [
+        {
+          "surface": "Счастливого",
+          "lemma": "счастливый",
+          "pos": "adj",
+          "start": 0,
+          "end": 11,
+          "isWord": true,
+          "inflection": "gen.sg",
+          "lemmaId": 6047,
+          "state": "unknown"
+        },
+        {
+          "surface": "пути",
+          "lemma": "путь",
+          "pos": "noun",
+          "start": 12,
+          "end": 16,
+          "isWord": true,
+          "inflection": "gen.sg",
+          "lemmaId": 6048,
+          "state": "unknown"
+        },
+        {
+          "surface": "!",
+          "lemma": "!",
+          "pos": "punct",
+          "start": 16,
+          "end": 17,
+          "isWord": false
+        },
+        {
+          "surface": "Увидимся",
+          "lemma": "увидеться",
+          "pos": "verb",
+          "start": 18,
+          "end": 26,
+          "isWord": true,
+          "inflection": "1pl.fut",
+          "lemmaId": 6049,
+          "state": "unknown"
+        },
+        {
+          "surface": "завтра",
+          "lemma": "завтра",
+          "pos": "adv",
+          "start": 27,
+          "end": 33,
+          "isWord": true,
+          "lemmaId": 6050,
+          "state": "unknown"
+        },
+        {
+          "surface": ".",
+          "lemma": ".",
+          "pos": "punct",
+          "start": 33,
+          "end": 34,
+          "isWord": false
+        }
+      ],
+      "translation": "Have a good trip! See you tomorrow."
+    }
+  ]
+}

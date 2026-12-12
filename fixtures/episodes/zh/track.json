@@ -1,0 +1,1002 @@
+{
+  "id": "zh-ep1-t1",
+  "lang": "zh",
+  "kind": "user_file",
+  "label": "Chinese (Simplified, user file)",
+  "cues": [
+    {
+      "id": "zh-ep1-c01",
+      "startMs": 1000,
+      "endMs": 3360,
+      "text": "早上好，小李。",
+      "tokens": [
+        {
+          "surface": "早上",
+          "lemma": "早上",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "zǎoshang",
+          "lemmaId": 3001,
+          "state": "unknown"
+        },
+        {
+          "surface": "好",
+          "lemma": "好",
+          "pos": "adj",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "hǎo",
+          "lemmaId": 3002,
+          "state": "known"
+        },
+        {
+          "surface": "，",
+          "lemma": "，",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        },
+        {
+          "surface": "小李",
+          "lemma": "小李",
+          "pos": "propn",
+          "start": 4,
+          "end": 6,
+          "isWord": true,
+          "reading": "Xiǎo Lǐ",
+          "lemmaId": 3003,
+          "state": "ignored"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 6,
+          "end": 7,
+          "isWord": false
+        }
+      ],
+      "translation": "Good morning, Xiao Li."
+    },
+    {
+      "id": "zh-ep1-c02",
+      "startMs": 4500,
+      "endMs": 6860,
+      "text": "今天天气真好。",
+      "tokens": [
+        {
+          "surface": "今天",
+          "lemma": "今天",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "jīntiān",
+          "lemmaId": 3004,
+          "state": "known"
+        },
+        {
+          "surface": "天气",
+          "lemma": "天气",
+          "pos": "noun",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "tiānqì",
+          "lemmaId": 3005,
+          "state": "learning"
+        },
+        {
+          "surface": "真",
+          "lemma": "真",
+          "pos": "adv",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "zhēn",
+          "lemmaId": 3006,
+          "state": "unknown"
+        },
+        {
+          "surface": "好",
+          "lemma": "好",
+          "pos": "adj",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "hǎo",
+          "lemmaId": 3002,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 6,
+          "end": 7,
+          "isWord": false
+        }
+      ],
+      "translation": "The weather is really nice today."
+    },
+    {
+      "id": "zh-ep1-c03",
+      "startMs": 8000,
+      "endMs": 10600,
+      "text": "是啊，我们去公园吧。",
+      "tokens": [
+        {
+          "surface": "是",
+          "lemma": "是",
+          "pos": "verb",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "shì",
+          "lemmaId": 3007,
+          "state": "known"
+        },
+        {
+          "surface": "啊",
+          "lemma": "啊",
+          "pos": "part",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "a",
+          "lemmaId": 3008,
+          "state": "known"
+        },
+        {
+          "surface": "，",
+          "lemma": "，",
+          "pos": "punct",
+          "start": 2,
+          "end": 3,
+          "isWord": false
+        },
+        {
+          "surface": "我们",
+          "lemma": "我们",
+          "pos": "pron",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "wǒmen",
+          "lemmaId": 3009,
+          "state": "known"
+        },
+        {
+          "surface": "去",
+          "lemma": "去",
+          "pos": "verb",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "qù",
+          "lemmaId": 3010,
+          "state": "known"
+        },
+        {
+          "surface": "公园",
+          "lemma": "公园",
+          "pos": "noun",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "gōngyuán",
+          "lemmaId": 3011,
+          "state": "learning"
+        },
+        {
+          "surface": "吧",
+          "lemma": "吧",
+          "pos": "part",
+          "start": 8,
+          "end": 9,
+          "isWord": true,
+          "reading": "ba",
+          "lemmaId": 3012,
+          "state": "known"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 9,
+          "end": 10,
+          "isWord": false
+        }
+      ],
+      "translation": "Yeah, let's go to the park."
+    },
+    {
+      "id": "zh-ep1-c04",
+      "startMs": 11500,
+      "endMs": 13860,
+      "text": "你吃早饭了吗？",
+      "tokens": [
+        {
+          "surface": "你",
+          "lemma": "你",
+          "pos": "pron",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "nǐ",
+          "lemmaId": 3013,
+          "state": "known"
+        },
+        {
+          "surface": "吃",
+          "lemma": "吃",
+          "pos": "verb",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "chī",
+          "lemmaId": 3014,
+          "state": "known"
+        },
+        {
+          "surface": "早饭",
+          "lemma": "早饭",
+          "pos": "noun",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "zǎofàn",
+          "lemmaId": 3015,
+          "state": "learning"
+        },
+        {
+          "surface": "了",
+          "lemma": "了",
+          "pos": "part",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "le",
+          "lemmaId": 3016,
+          "state": "known"
+        },
+        {
+          "surface": "吗",
+          "lemma": "吗",
+          "pos": "part",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "ma",
+          "lemmaId": 3017,
+          "state": "known"
+        },
+        {
+          "surface": "？",
+          "lemma": "？",
+          "pos": "punct",
+          "start": 6,
+          "end": 7,
+          "isWord": false
+        }
+      ],
+      "translation": "Have you had breakfast?"
+    },
+    {
+      "id": "zh-ep1-c05",
+      "startMs": 15000,
+      "endMs": 17440,
+      "text": "还没有，我很饿。",
+      "tokens": [
+        {
+          "surface": "还",
+          "lemma": "还",
+          "pos": "adv",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "hái",
+          "lemmaId": 3018,
+          "state": "unknown"
+        },
+        {
+          "surface": "没有",
+          "lemma": "没有",
+          "pos": "verb",
+          "start": 1,
+          "end": 3,
+          "isWord": true,
+          "reading": "méiyǒu",
+          "lemmaId": 3019,
+          "state": "unknown"
+        },
+        {
+          "surface": "，",
+          "lemma": "，",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        },
+        {
+          "surface": "我",
+          "lemma": "我",
+          "pos": "pron",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "wǒ",
+          "lemmaId": 3020,
+          "state": "known"
+        },
+        {
+          "surface": "很",
+          "lemma": "很",
+          "pos": "adv",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "hěn",
+          "lemmaId": 3021,
+          "state": "known"
+        },
+        {
+          "surface": "饿",
+          "lemma": "饿",
+          "pos": "adj",
+          "start": 6,
+          "end": 7,
+          "isWord": true,
+          "reading": "è",
+          "lemmaId": 3022,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 7,
+          "end": 8,
+          "isWord": false
+        }
+      ],
+      "translation": "Not yet, I'm very hungry."
+    },
+    {
+      "id": "zh-ep1-c06",
+      "startMs": 18500,
+      "endMs": 21020,
+      "text": "那我们先去买早饭。",
+      "tokens": [
+        {
+          "surface": "那",
+          "lemma": "那",
+          "pos": "conj",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "nà",
+          "lemmaId": 3023,
+          "state": "unknown"
+        },
+        {
+          "surface": "我们",
+          "lemma": "我们",
+          "pos": "pron",
+          "start": 1,
+          "end": 3,
+          "isWord": true,
+          "reading": "wǒmen",
+          "lemmaId": 3009,
+          "state": "known"
+        },
+        {
+          "surface": "先",
+          "lemma": "先",
+          "pos": "adv",
+          "start": 3,
+          "end": 4,
+          "isWord": true,
+          "reading": "xiān",
+          "lemmaId": 3024,
+          "state": "unknown"
+        },
+        {
+          "surface": "去",
+          "lemma": "去",
+          "pos": "verb",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "qù",
+          "lemmaId": 3010,
+          "state": "known"
+        },
+        {
+          "surface": "买",
+          "lemma": "买",
+          "pos": "verb",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "mǎi",
+          "lemmaId": 3025,
+          "state": "unknown"
+        },
+        {
+          "surface": "早饭",
+          "lemma": "早饭",
+          "pos": "noun",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "zǎofàn",
+          "lemmaId": 3015,
+          "state": "learning"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "Then let's buy breakfast first."
+    },
+    {
+      "id": "zh-ep1-c07",
+      "startMs": 22000,
+      "endMs": 24280,
+      "text": "你想吃什么？",
+      "tokens": [
+        {
+          "surface": "你",
+          "lemma": "你",
+          "pos": "pron",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "nǐ",
+          "lemmaId": 3013,
+          "state": "known"
+        },
+        {
+          "surface": "想",
+          "lemma": "想",
+          "pos": "verb",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "xiǎng",
+          "lemmaId": 3026,
+          "state": "unknown"
+        },
+        {
+          "surface": "吃",
+          "lemma": "吃",
+          "pos": "verb",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "chī",
+          "lemmaId": 3014,
+          "state": "known"
+        },
+        {
+          "surface": "什么",
+          "lemma": "什么",
+          "pos": "pron",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "shénme",
+          "lemmaId": 3027,
+          "state": "known"
+        },
+        {
+          "surface": "？",
+          "lemma": "？",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        }
+      ],
+      "translation": "What do you want to eat?"
+    },
+    {
+      "id": "zh-ep1-c08",
+      "startMs": 25500,
+      "endMs": 27780,
+      "text": "我想吃包子。",
+      "tokens": [
+        {
+          "surface": "我",
+          "lemma": "我",
+          "pos": "pron",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "wǒ",
+          "lemmaId": 3020,
+          "state": "known"
+        },
+        {
+          "surface": "想",
+          "lemma": "想",
+          "pos": "verb",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "xiǎng",
+          "lemmaId": 3026,
+          "state": "unknown"
+        },
+        {
+          "surface": "吃",
+          "lemma": "吃",
+          "pos": "verb",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "chī",
+          "lemmaId": 3014,
+          "state": "known"
+        },
+        {
+          "surface": "包子",
+          "lemma": "包子",
+          "pos": "noun",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "bāozi",
+          "lemmaId": 3028,
+          "state": "learning"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 5,
+          "end": 6,
+          "isWord": false
+        }
+      ],
+      "translation": "I want steamed buns."
+    },
+    {
+      "id": "zh-ep1-c09",
+      "startMs": 29000,
+      "endMs": 31520,
+      "text": "这里的包子很好吃。",
+      "tokens": [
+        {
+          "surface": "这里",
+          "lemma": "这里",
+          "pos": "pron",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "zhèlǐ",
+          "lemmaId": 3029,
+          "state": "unknown"
+        },
+        {
+          "surface": "的",
+          "lemma": "的",
+          "pos": "part",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "de",
+          "lemmaId": 3030,
+          "state": "known"
+        },
+        {
+          "surface": "包子",
+          "lemma": "包子",
+          "pos": "noun",
+          "start": 3,
+          "end": 5,
+          "isWord": true,
+          "reading": "bāozi",
+          "lemmaId": 3028,
+          "state": "learning"
+        },
+        {
+          "surface": "很",
+          "lemma": "很",
+          "pos": "adv",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "hěn",
+          "lemmaId": 3021,
+          "state": "known"
+        },
+        {
+          "surface": "好吃",
+          "lemma": "好吃",
+          "pos": "adj",
+          "start": 6,
+          "end": 8,
+          "isWord": true,
+          "reading": "hǎochī",
+          "lemmaId": 3031,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 8,
+          "end": 9,
+          "isWord": false
+        }
+      ],
+      "translation": "The buns here are delicious."
+    },
+    {
+      "id": "zh-ep1-c10",
+      "startMs": 32500,
+      "endMs": 34620,
+      "text": "多少钱？",
+      "tokens": [
+        {
+          "surface": "多少",
+          "lemma": "多少",
+          "pos": "pron",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "duōshao",
+          "lemmaId": 3032,
+          "state": "unknown"
+        },
+        {
+          "surface": "钱",
+          "lemma": "钱",
+          "pos": "noun",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "qián",
+          "lemmaId": 3033,
+          "state": "unknown"
+        },
+        {
+          "surface": "？",
+          "lemma": "？",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        }
+      ],
+      "translation": "How much is it?"
+    },
+    {
+      "id": "zh-ep1-c11",
+      "startMs": 36000,
+      "endMs": 38200,
+      "text": "一共十块。",
+      "tokens": [
+        {
+          "surface": "一共",
+          "lemma": "一共",
+          "pos": "adv",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "yígòng",
+          "lemmaId": 3034,
+          "state": "learning"
+        },
+        {
+          "surface": "十",
+          "lemma": "十",
+          "pos": "num",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "shí",
+          "lemmaId": 3035,
+          "state": "unknown"
+        },
+        {
+          "surface": "块",
+          "lemma": "块",
+          "pos": "mw",
+          "start": 3,
+          "end": 4,
+          "isWord": true,
+          "reading": "kuài",
+          "lemmaId": 3036,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        }
+      ],
+      "translation": "Ten yuan altogether."
+    },
+    {
+      "id": "zh-ep1-c12",
+      "startMs": 39500,
+      "endMs": 42260,
+      "text": "请等一下，我找一下手机。",
+      "tokens": [
+        {
+          "surface": "请",
+          "lemma": "请",
+          "pos": "verb",
+          "start": 0,
+          "end": 1,
+          "isWord": true,
+          "reading": "qǐng",
+          "lemmaId": 3037,
+          "state": "unknown"
+        },
+        {
+          "surface": "等",
+          "lemma": "等",
+          "pos": "verb",
+          "start": 1,
+          "end": 2,
+          "isWord": true,
+          "reading": "děng",
+          "lemmaId": 3038,
+          "state": "unknown"
+        },
+        {
+          "surface": "一下",
+          "lemma": "一下",
+          "pos": "adv",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "yíxià",
+          "lemmaId": 3039,
+          "state": "unknown"
+        },
+        {
+          "surface": "，",
+          "lemma": "，",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        },
+        {
+          "surface": "我",
+          "lemma": "我",
+          "pos": "pron",
+          "start": 5,
+          "end": 6,
+          "isWord": true,
+          "reading": "wǒ",
+          "lemmaId": 3020,
+          "state": "known"
+        },
+        {
+          "surface": "找",
+          "lemma": "找",
+          "pos": "verb",
+          "start": 6,
+          "end": 7,
+          "isWord": true,
+          "reading": "zhǎo",
+          "lemmaId": 3040,
+          "state": "unknown"
+        },
+        {
+          "surface": "一下",
+          "lemma": "一下",
+          "pos": "adv",
+          "start": 7,
+          "end": 9,
+          "isWord": true,
+          "reading": "yíxià",
+          "lemmaId": 3039,
+          "state": "unknown"
+        },
+        {
+          "surface": "手机",
+          "lemma": "手机",
+          "pos": "noun",
+          "start": 9,
+          "end": 11,
+          "isWord": true,
+          "reading": "shǒujī",
+          "lemmaId": 3041,
+          "state": "learning"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 11,
+          "end": 12,
+          "isWord": false
+        }
+      ],
+      "translation": "Please wait a moment, let me find my phone."
+    },
+    {
+      "id": "zh-ep1-c13",
+      "startMs": 43000,
+      "endMs": 45440,
+      "text": "没关系，不着急。",
+      "tokens": [
+        {
+          "surface": "没关系",
+          "lemma": "没关系",
+          "pos": "phrase",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "reading": "méiguānxi",
+          "lemmaId": 3042,
+          "state": "learning"
+        },
+        {
+          "surface": "，",
+          "lemma": "，",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        },
+        {
+          "surface": "不",
+          "lemma": "不",
+          "pos": "adv",
+          "start": 4,
+          "end": 5,
+          "isWord": true,
+          "reading": "bù",
+          "lemmaId": 3043,
+          "state": "known"
+        },
+        {
+          "surface": "着急",
+          "lemma": "着急",
+          "pos": "adj",
+          "start": 5,
+          "end": 7,
+          "isWord": true,
+          "reading": "zháojí",
+          "lemmaId": 3044,
+          "state": "learning"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 7,
+          "end": 8,
+          "isWord": false
+        }
+      ],
+      "translation": "No problem, there's no hurry."
+    },
+    {
+      "id": "zh-ep1-c14",
+      "startMs": 46500,
+      "endMs": 48620,
+      "text": "谢谢你！",
+      "tokens": [
+        {
+          "surface": "谢谢",
+          "lemma": "谢谢",
+          "pos": "verb",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "xièxie",
+          "lemmaId": 3045,
+          "state": "known"
+        },
+        {
+          "surface": "你",
+          "lemma": "你",
+          "pos": "pron",
+          "start": 2,
+          "end": 3,
+          "isWord": true,
+          "reading": "nǐ",
+          "lemmaId": 3013,
+          "state": "known"
+        },
+        {
+          "surface": "！",
+          "lemma": "！",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        }
+      ],
+      "translation": "Thank you!"
+    },
+    {
+      "id": "zh-ep1-c15",
+      "startMs": 50000,
+      "endMs": 52120,
+      "text": "不客气。",
+      "tokens": [
+        {
+          "surface": "不客气",
+          "lemma": "不客气",
+          "pos": "phrase",
+          "start": 0,
+          "end": 3,
+          "isWord": true,
+          "reading": "búkèqi",
+          "lemmaId": 3046,
+          "state": "unknown"
+        },
+        {
+          "surface": "。",
+          "lemma": "。",
+          "pos": "punct",
+          "start": 3,
+          "end": 4,
+          "isWord": false
+        }
+      ],
+      "translation": "You're welcome."
+    },
+    {
+      "id": "zh-ep1-c16",
+      "startMs": 53500,
+      "endMs": 55700,
+      "text": "明天再见！",
+      "tokens": [
+        {
+          "surface": "明天",
+          "lemma": "明天",
+          "pos": "noun",
+          "start": 0,
+          "end": 2,
+          "isWord": true,
+          "reading": "míngtiān",
+          "lemmaId": 3047,
+          "state": "unknown"
+        },
+        {
+          "surface": "再见",
+          "lemma": "再见",
+          "pos": "verb",
+          "start": 2,
+          "end": 4,
+          "isWord": true,
+          "reading": "zàijiàn",
+          "lemmaId": 3048,
+          "state": "known"
+        },
+        {
+          "surface": "！",
+          "lemma": "！",
+          "pos": "punct",
+          "start": 4,
+          "end": 5,
+          "isWord": false
+        }
+      ],
+      "translation": "See you tomorrow!"
+    }
+  ]
+}

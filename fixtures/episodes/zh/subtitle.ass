@@ -1,0 +1,28 @@
+[Script Info]
+Title: Sample (zh)
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans CJK SC,48,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,1,2,20,20,30,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.36,Default,,0,0,0,,早上好，小李。
+Dialogue: 0,0:00:04.50,0:00:06.86,Default,,0,0,0,,今天天气真好。
+Dialogue: 0,0:00:08.00,0:00:10.60,Default,,0,0,0,,是啊，我们去公园吧。
+Dialogue: 0,0:00:11.50,0:00:13.86,Default,,0,0,0,,你吃早饭了吗？
+Dialogue: 0,0:00:15.00,0:00:17.44,Default,,0,0,0,,还没有，我很饿。
+Dialogue: 0,0:00:18.50,0:00:21.02,Default,,0,0,0,,那我们先去买早饭。
+Dialogue: 0,0:00:22.00,0:00:24.28,Default,,0,0,0,,你想吃什么？
+Dialogue: 0,0:00:25.50,0:00:27.78,Default,,0,0,0,,我想吃包子。
+Dialogue: 0,0:00:29.00,0:00:31.52,Default,,0,0,0,,这里的包子很好吃。
+Dialogue: 0,0:00:32.50,0:00:34.62,Default,,0,0,0,,多少钱？
+Dialogue: 0,0:00:36.00,0:00:38.20,Default,,0,0,0,,一共十块。
+Dialogue: 0,0:00:39.50,0:00:42.26,Default,,0,0,0,,请等一下，我找一下手机。
+Dialogue: 0,0:00:43.00,0:00:45.44,Default,,0,0,0,,没关系，不着急。
+Dialogue: 0,0:00:46.50,0:00:48.62,Default,,0,0,0,,谢谢你！
+Dialogue: 0,0:00:50.00,0:00:52.12,Default,,0,0,0,,不客气。
+Dialogue: 0,0:00:53.50,0:00:55.70,Default,,0,0,0,,明天再见！

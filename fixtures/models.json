@@ -1,0 +1,575 @@
+{
+  "models": [
+    {
+      "entry": {
+        "id": "asr-whisper-large-v3-turbo-int8",
+        "kind": "asr",
+        "backend": "faster_whisper",
+        "file": {
+          "url": "https://models.example.test/asr-whisper-large-v3-turbo-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 1.6
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 1.6,
+          "kvGbPer4kCtx": 0.2,
+          "minVramGbFullGpu": 2.5,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 4,
+        "speedHint": {
+          "fullGpuTps": 12,
+          "offloadTps": 2
+        },
+        "label": "Whisper large-v3-turbo (int8)"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "gpu"
+      },
+      "installed": true,
+      "selected": true
+    },
+    {
+      "entry": {
+        "id": "asr-whisper-large-v3-int8",
+        "kind": "asr",
+        "backend": "faster_whisper",
+        "file": {
+          "url": "https://models.example.test/asr-whisper-large-v3-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 3.1
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 3.1,
+          "kvGbPer4kCtx": 0.3,
+          "minVramGbFullGpu": 3.4,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 5,
+        "speedHint": {
+          "fullGpuTps": 6,
+          "offloadTps": 1
+        },
+        "label": "Whisper large-v3 (int8)"
+      },
+      "availability": {
+        "status": "full_gpu",
+        "recommended": false,
+        "placement": "gpu"
+      },
+      "installed": false,
+      "selected": false,
+      "downloadJobId": "job-model-1"
+    },
+    {
+      "entry": {
+        "id": "asr-whisper-large-v3-fp16",
+        "kind": "asr",
+        "backend": "faster_whisper",
+        "file": {
+          "url": "https://models.example.test/asr-whisper-large-v3-fp16",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 6.2
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 6.2,
+          "kvGbPer4kCtx": 0.3,
+          "minVramGbFullGpu": 5,
+          "cpuOffload": false,
+          "needsCuda": true
+        },
+        "quality": 5,
+        "speedHint": {
+          "fullGpuTps": 10
+        },
+        "label": "Whisper large-v3 (fp16)"
+      },
+      "availability": {
+        "status": "unavailable",
+        "recommended": false,
+        "reason": "Needs 5 GB VRAM; this device has 4 GB VRAM and this model cannot offload to CPU",
+        "placement": "none"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "asr-whisper-small-int8",
+        "kind": "asr",
+        "backend": "faster_whisper",
+        "file": {
+          "url": "https://models.example.test/asr-whisper-small-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 0.5
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 0.5,
+          "minVramGbFullGpu": 1,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 2,
+        "speedHint": {
+          "fullGpuTps": 25,
+          "offloadTps": 8
+        },
+        "label": "Whisper small (int8)"
+      },
+      "availability": {
+        "status": "full_gpu",
+        "recommended": false,
+        "placement": "gpu"
+      },
+      "installed": true,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "mt-nllb-600m-int8",
+        "kind": "mt",
+        "backend": "ctranslate2",
+        "file": {
+          "url": "https://models.example.test/mt-nllb-600m-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 0.9
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 0.9,
+          "minVramGbFullGpu": 1,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 3,
+        "speedHint": {
+          "fullGpuTps": 80,
+          "offloadTps": 20
+        },
+        "label": "NLLB-200 600M (int8)"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "gpu"
+      },
+      "installed": true,
+      "selected": true
+    },
+    {
+      "entry": {
+        "id": "mt-nllb-1.3b-int8",
+        "kind": "mt",
+        "backend": "ctranslate2",
+        "file": {
+          "url": "https://models.example.test/mt-nllb-1.3b-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 1.7
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 1.7,
+          "minVramGbFullGpu": 2,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 4,
+        "speedHint": {
+          "fullGpuTps": 45,
+          "offloadTps": 10
+        },
+        "label": "NLLB-200 1.3B (int8)"
+      },
+      "availability": {
+        "status": "full_gpu",
+        "recommended": false,
+        "placement": "gpu"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "mt-nllb-3.3b-int8",
+        "kind": "mt",
+        "backend": "ctranslate2",
+        "file": {
+          "url": "https://models.example.test/mt-nllb-3.3b-int8",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 4
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 4,
+          "minVramGbFullGpu": 5,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 5,
+        "speedHint": {
+          "fullGpuTps": 20,
+          "offloadTps": 4
+        },
+        "label": "NLLB-200 3.3B (int8)"
+      },
+      "availability": {
+        "status": "slower",
+        "recommended": false,
+        "reason": "Fits only with CPU offload",
+        "estimatedTps": 4,
+        "placement": "cpu_offload"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "llm-qwen-4b-q4",
+        "kind": "llm",
+        "backend": "llamacpp",
+        "file": {
+          "url": "https://models.example.test/llm-qwen-4b-q4",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 2.6
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 2.6,
+          "kvGbPer4kCtx": 0.4,
+          "minVramGbFullGpu": 3.2,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 3,
+        "speedHint": {
+          "fullGpuTps": 38,
+          "offloadTps": 9
+        },
+        "label": "Qwen 4B (Q4)"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "gpu",
+        "estimatedTps": 38
+      },
+      "installed": true,
+      "selected": true
+    },
+    {
+      "entry": {
+        "id": "llm-qwen-8b-q4",
+        "kind": "llm",
+        "backend": "llamacpp",
+        "file": {
+          "url": "https://models.example.test/llm-qwen-8b-q4",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 5
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 5,
+          "kvGbPer4kCtx": 0.5,
+          "minVramGbFullGpu": 6,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 4,
+        "speedHint": {
+          "fullGpuTps": 40,
+          "offloadTps": 6
+        },
+        "label": "Qwen 8B (Q4)"
+      },
+      "availability": {
+        "status": "slower",
+        "recommended": false,
+        "reason": "Fits only with CPU offload; ~6 tokens/s",
+        "estimatedTps": 6,
+        "placement": "cpu_offload"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "llm-qwen-14b-q4",
+        "kind": "llm",
+        "backend": "llamacpp",
+        "file": {
+          "url": "https://models.example.test/llm-qwen-14b-q4",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 9
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 9,
+          "kvGbPer4kCtx": 0.8,
+          "minVramGbFullGpu": 11,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 4,
+        "speedHint": {
+          "fullGpuTps": 30,
+          "offloadTps": 2
+        },
+        "label": "Qwen 14B (Q4)"
+      },
+      "availability": {
+        "status": "slower",
+        "recommended": false,
+        "reason": "Very slow with CPU offload (~2 tokens/s); batch-only use suggested",
+        "estimatedTps": 2,
+        "placement": "cpu_offload"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "llm-qwen-32b-q4",
+        "kind": "llm",
+        "backend": "llamacpp",
+        "file": {
+          "url": "https://models.example.test/llm-qwen-32b-q4",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 19
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 19,
+          "kvGbPer4kCtx": 1.5,
+          "minVramGbFullGpu": 24,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 5,
+        "speedHint": {
+          "fullGpuTps": 20,
+          "offloadTps": 1
+        },
+        "label": "Qwen 32B (Q4)"
+      },
+      "availability": {
+        "status": "unavailable",
+        "recommended": false,
+        "reason": "Needs 19 GB; this device has 4 GB VRAM + 10 GB usable RAM",
+        "placement": "none"
+      },
+      "installed": false,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "ocr-rapidocr",
+        "kind": "ocr",
+        "backend": "rapidocr",
+        "file": {
+          "url": "https://models.example.test/ocr-rapidocr",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 0.1
+        },
+        "langs": [
+          "ja",
+          "ko",
+          "zh",
+          "vi",
+          "de",
+          "ru",
+          "en"
+        ],
+        "requires": {
+          "weightsGb": 0.1,
+          "cpuOffload": true,
+          "needsCuda": false
+        },
+        "quality": 3,
+        "label": "RapidOCR"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "cpu"
+      },
+      "installed": true,
+      "selected": true
+    },
+    {
+      "entry": {
+        "id": "asset-dict-ja-jmdict",
+        "kind": "asset",
+        "backend": "none",
+        "file": {
+          "url": "https://models.example.test/asset-dict-ja-jmdict",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 0.05
+        },
+        "langs": [
+          "ja"
+        ],
+        "requires": {
+          "weightsGb": 0.05
+        },
+        "quality": 3,
+        "label": "JMdict (ja)"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "cpu"
+      },
+      "installed": true,
+      "selected": false
+    },
+    {
+      "entry": {
+        "id": "asset-spacy-de-core-news-lg",
+        "kind": "asset",
+        "backend": "none",
+        "file": {
+          "url": "https://models.example.test/asset-spacy-de-core-news-lg",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "sizeGb": 0.55
+        },
+        "langs": [
+          "de"
+        ],
+        "requires": {
+          "weightsGb": 0.55
+        },
+        "quality": 3,
+        "label": "spaCy de_core_news_lg"
+      },
+      "availability": {
+        "status": "recommended",
+        "recommended": true,
+        "placement": "cpu"
+      },
+      "installed": false,
+      "selected": false
+    }
+  ],
+  "hardware": {
+    "machineId": "mock-machine-0001",
+    "os": "linux",
+    "gpu": {
+      "vendor": "NVIDIA",
+      "name": "NVIDIA GeForce (mock, 4 GB)",
+      "vramTotalGb": 4,
+      "vramFreeGb": 3.5,
+      "driver": "570.00",
+      "cudaUsable": true,
+      "computeCapability": "7.5"
+    },
+    "ramTotalGb": 16,
+    "ramAvailableGb": 11.2,
+    "ramBudgetGb": 10,
+    "cpuCores": 8,
+    "avx2": true,
+    "avx512": false,
+    "diskFreeGb": 240,
+    "profile": "low",
+    "benchmark": {
+      "whisperSmallSec": 4.2,
+      "llmTokensPerSec": 38
+    },
+    "detectedAt": "2026-12-12T09:00:00Z"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "machineId": "mock-machine-0001",
+  "os": "linux",
+  "gpu": {
+    "vendor": "NVIDIA",
+    "name": "NVIDIA GeForce (mock, 4 GB)",
+    "vramTotalGb": 4,
+    "vramFreeGb": 3.5,
+    "driver": "570.00",
+    "cudaUsable": true,
+    "computeCapability": "7.5"
+  },
+  "ramTotalGb": 16,
+  "ramAvailableGb": 11.2,
+  "ramBudgetGb": 10,
+  "cpuCores": 8,
+  "avx2": true,
+  "avx512": false,
+  "diskFreeGb": 240,
+  "profile": "low",
+  "benchmark": {
+    "whisperSmallSec": 4.2,
+    "llmTokensPerSec": 38
+  },
+  "detectedAt": "2026-12-12T09:00:00Z"
+}

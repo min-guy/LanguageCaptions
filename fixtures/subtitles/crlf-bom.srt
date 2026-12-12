@@ -1,0 +1,20 @@
+﻿1
+00:00:01,000 --> 00:00:02,500
+Hello there.
+
+2
+00:00:02,600 --> 00:00:04,000
+<i>How</i> are <b>you</b>?
+- Fine, thanks.
+
+3
+00:00:04,100 --> 00:00:04,100
+(zero-length cue)
+
+4
+00:00:05,000 --> 00:00:06,500 X1:100 X2:300
+Overlaps with the next one
+
+5
+00:00:06,000 --> 00:00:08,000
+Second overlapping cue

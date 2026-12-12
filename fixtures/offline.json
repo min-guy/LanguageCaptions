@@ -1,0 +1,73 @@
+{
+  "offlineMode": false,
+  "fullyOffline": false,
+  "assets": [
+    {
+      "id": "asr-whisper-large-v3-turbo-int8",
+      "kind": "asr",
+      "installed": true,
+      "sizeGb": 1.6
+    },
+    {
+      "id": "asr-whisper-small-int8",
+      "kind": "asr",
+      "installed": true,
+      "sizeGb": 0.5
+    },
+    {
+      "id": "mt-nllb-600m-int8",
+      "kind": "mt",
+      "installed": true,
+      "sizeGb": 0.9
+    },
+    {
+      "id": "llm-qwen-4b-q4",
+      "kind": "llm",
+      "installed": true,
+      "sizeGb": 2.6
+    },
+    {
+      "id": "ocr-rapidocr",
+      "kind": "ocr",
+      "installed": true,
+      "sizeGb": 0.1
+    },
+    {
+      "id": "asset-dict-ja-jmdict",
+      "kind": "asset",
+      "installed": true,
+      "sizeGb": 0.05
+    },
+    {
+      "id": "asset-spacy-de-core-news-lg",
+      "kind": "asset",
+      "installed": false,
+      "sizeGb": 0.55
+    }
+  ],
+  "features": [
+    {
+      "feature": "lookup.ja",
+      "available": true
+    },
+    {
+      "feature": "translate.local",
+      "available": true
+    },
+    {
+      "feature": "asr.local",
+      "available": true
+    },
+    {
+      "feature": "ocr.local",
+      "available": true
+    },
+    {
+      "feature": "tokenize.de",
+      "available": false,
+      "missingAssets": [
+        "asset-spacy-de-core-news-lg"
+      ]
+    }
+  ]
+}

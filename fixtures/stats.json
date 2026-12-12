@@ -1,0 +1,109 @@
+{
+  "days": [
+    {
+      "date": "2026-11-29",
+      "watchedMs": 600000,
+      "lookups": 2,
+      "reviews": 0,
+      "newWords": 0
+    },
+    {
+      "date": "2026-11-30",
+      "watchedMs": 1740000,
+      "lookups": 15,
+      "reviews": 11,
+      "newWords": 5
+    },
+    {
+      "date": "2026-12-01",
+      "watchedMs": 2880000,
+      "lookups": 28,
+      "reviews": 22,
+      "newWords": 10
+    },
+    {
+      "date": "2026-12-02",
+      "watchedMs": 1020000,
+      "lookups": 10,
+      "reviews": 33,
+      "newWords": 0
+    },
+    {
+      "date": "2026-12-03",
+      "watchedMs": 2160000,
+      "lookups": 23,
+      "reviews": 4,
+      "newWords": 5
+    },
+    {
+      "date": "2026-12-04",
+      "watchedMs": 3300000,
+      "lookups": 5,
+      "reviews": 15,
+      "newWords": 10
+    },
+    {
+      "date": "2026-12-05",
+      "watchedMs": 1440000,
+      "lookups": 18,
+      "reviews": 26,
+      "newWords": 0
+    },
+    {
+      "date": "2026-12-06",
+      "watchedMs": 2580000,
+      "lookups": 31,
+      "reviews": 37,
+      "newWords": 5
+    },
+    {
+      "date": "2026-12-07",
+      "watchedMs": 720000,
+      "lookups": 13,
+      "reviews": 8,
+      "newWords": 10
+    },
+    {
+      "date": "2026-12-08",
+      "watchedMs": 1860000,
+      "lookups": 26,
+      "reviews": 19,
+      "newWords": 0
+    },
+    {
+      "date": "2026-12-09",
+      "watchedMs": 3000000,
+      "lookups": 8,
+      "reviews": 30,
+      "newWords": 5
+    },
+    {
+      "date": "2026-12-10",
+      "watchedMs": 1140000,
+      "lookups": 21,
+      "reviews": 1,
+      "newWords": 10
+    },
+    {
+      "date": "2026-12-11",
+      "watchedMs": 2280000,
+      "lookups": 3,
+      "reviews": 12,
+      "newWords": 0
+    },
+    {
+      "date": "2026-12-12",
+      "watchedMs": 3420000,
+      "lookups": 16,
+      "reviews": 23,
+      "newWords": 5
+    }
+  ],
+  "totals": {
+    "knownWords": 1943,
+    "learningWords": 362,
+    "cards": 486,
+    "watchedMs": 118140000,
+    "reviewStreakDays": 9
+  }
+}
