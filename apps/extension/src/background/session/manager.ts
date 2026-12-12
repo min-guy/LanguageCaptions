@@ -172,7 +172,15 @@ export class SessionManager {
   /** The engine connection (re)opened: sessions must be recreated. */
   onEngineOpen(): void {
     this.settings = null;
-    for (const t of this.tabs.values()) { t.sessionId = undefined; t.creating = undefined; t.uploaded.clear(); void this.ensureSession(t); }
+    for (const t of this.tabs.values()) this.renew(t.tabId);
+  }
+
+  /** Recreate a tab's engine session (the engine restarted and no longer knows the old id). */
+  renew(tabId: number): void {
+    const t = this.tabs.get(tabId);
+    if (!t) return;
+    t.sessionId = undefined; t.creating = undefined; t.uploaded.clear();
+    void this.ensureSession(t);
   }
 
   async onSubtitle(tabId: number, sub: CapturedSubtitle): Promise<void> {

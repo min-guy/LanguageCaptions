@@ -173,6 +173,19 @@ def set_offset(id: str, body: OffsetBody, request: Request) -> OffsetBody:
     return body
 
 
+class LangBody(BaseModel):
+    lang: str | None = None
+
+
+@router.put("/media/{id}/lang", response_model=LangBody, responses=ERRORS)
+def set_lang(id: str, body: LangBody, request: Request) -> LangBody:
+    """The language spoken in this media (picked in the panel); None = detect automatically."""
+    ctx = get_ctx(request)
+    if not ctx.db.execute("UPDATE media SET lang=? WHERE id=?", (body.lang, id)):
+        raise ApiError(404, "not_found", f"unknown media {id}")
+    return body
+
+
 @router.get("/media/{id}/stream", responses=ERRORS)
 def stream(id: str, request: Request) -> Response:
     """Serve the playable file with HTTP Range support (for <video>)."""

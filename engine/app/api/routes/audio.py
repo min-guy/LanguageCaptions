@@ -55,7 +55,7 @@ class LiveStatus(BaseModel):
 def live(id: str, body: LiveBody, request: Request) -> LiveStatus:
     """6F: start/stop live Whisper subtitles from the tab audio stream."""
     from app.ai import live_asr, runtime
-    from app.subtitles.sessions import target_langs
+    from app.subtitles.sessions import spoken_lang
 
     ctx = get_ctx(request)
     session = ctx.hub.get(id)
@@ -69,8 +69,7 @@ def live(id: str, body: LiveBody, request: Request) -> LiveStatus:
             runtime.model_for("asr")
         except runtime.ModelUnavailable as e:
             raise ApiError(503, "model_unavailable", str(e)) from e
-    lang = body.lang or next(iter(target_langs(ctx)), None)
-    live_asr.start(ctx, session, lang)
+    live_asr.start(ctx, session, spoken_lang(ctx, session.media.mediaId, body.lang))  # None: Whisper detects it
     return LiveStatus(**live_asr.status(id))
 
 
@@ -91,7 +90,7 @@ def ocr_frame(id: str, body: OcrFrame, request: Request) -> OcrFrameResult:
     """6G: one cropped video frame of burned-in subtitles."""
     from app.ai import runtime
     from app.subtitles import ocr_track
-    from app.subtitles.sessions import help_lang_for
+    from app.subtitles.sessions import spoken_lang, target_langs
 
     ctx = get_ctx(request)
     session = ctx.hub.get(id)
@@ -104,7 +103,8 @@ def ocr_frame(id: str, body: OcrFrame, request: Request) -> OcrFrameResult:
     if len(image) > 4_000_000:
         raise ApiError(422, "bad_image", "frame too large")
     try:
-        r = ocr_track.frame(ctx, session, image, body.wallMs, body.mediaMs, body.lang or help_lang_for(ctx))
+        lang = spoken_lang(ctx, session.media.mediaId, body.lang) or next(iter(target_langs(ctx)), "en")
+        r = ocr_track.frame(ctx, session, image, body.wallMs, body.mediaMs, lang)
     except runtime.ModelUnavailable as e:
         raise ApiError(503, "model_unavailable", str(e)) from e
     return OcrFrameResult(text=str(r.get("text", "")), skipped=r.get("skipped"))

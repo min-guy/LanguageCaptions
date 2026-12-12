@@ -58,6 +58,9 @@ export interface SidePanelProps extends PanelExtras {
   controls: PlayerControls;
   /** Called whenever the line being played (or its word states/translation) changes; null between lines. */
   onActiveLine?(line: ActiveLine | null): void;
+  /** Language spoken in the video picked by the user (null/undefined = automatic). Shown as a picker when onSpokenLang is set. */
+  spokenLang?: string | null;
+  onSpokenLang?(lang: string | null): void;
   /** Receives a handle so the host can open the panel's word lookup (e.g. a word clicked in an on-video overlay). */
   onReady?(api: SidePanelApi): void;
 }

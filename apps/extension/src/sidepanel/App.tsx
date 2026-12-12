@@ -22,6 +22,7 @@ export function App() {
   const [blur, setBlur] = useState(false);
   const [error, setError] = useState("");
   const [overlay, setOverlay] = useState(true);
+  const [spoken, setSpoken] = useState<string | null>(null);
   const panelApi = useRef<SidePanelApi | null>(null);
   const lookupCtx = useRef<{ client: EngineClient | null; sessionId?: string | undefined }>({ client: null });
 
@@ -41,7 +42,7 @@ export function App() {
       setClient(c);
     }, (e: Error) => setError(e.message));
     return () => { off = true; setClient(null); c?.close(); };
-  }, [status.state]);
+  }, [status.state, status.baseUrl]); // a restarted engine listens on a new port: reconnect
 
   // follow the tab: session info + pushes
   useEffect(() => {
@@ -83,10 +84,29 @@ export function App() {
     void request("overlay.push", { tabId, enabled: overlay, line: overlay ? lastLine.current : null });
     if (overlay) void request("subs.hideNative", { tabId, on: true });
   }, [tabId, view, overlay]);
+  // ---- language spoken in the video (per media; drives live Whisper, OCR and lookups)
+  const mediaId = info?.media?.mediaId;
+  useEffect(() => {
+    setSpoken(null);
+    if (!mediaId) return;
+    const key = `lla.spoken.${mediaId}`;
+    void chrome.storage.local.get(key).then((v) => setSpoken((v[key] as string | undefined) ?? null));
+  }, [mediaId]);
+  const onSpokenLang = useCallback((lang: string | null) => {
+    setSpoken(lang);
+    if (!mediaId || !client) return;
+    void (lang ? chrome.storage.local.set({ [`lla.spoken.${mediaId}`]: lang }) : chrome.storage.local.remove(`lla.spoken.${mediaId}`));
+    void client.request("PUT", `/media/${encodeURIComponent(mediaId)}/lang`, { body: { lang } }).catch((e: Error) => setError(e.message));
+  }, [mediaId, client]);
   const toggleOverlay = () => { const on = !overlay; setOverlay(on); void chrome.storage.local.set({ "lla.overlay": on }); };
   const onReady = useCallback((api: SidePanelApi) => { panelApi.current = api; }, []);
 
   const viewRef = useMemo(() => ({ current: null as SessionView | null }), []);
+  // The engine forgot our session (it restarted): ask the background for a fresh one; session.changed follows.
+  useEffect(() => {
+    if (!client || tabId === undefined) return;
+    return client.on("error", (e) => { if ((e as { code?: string }).code === "unknown_session") void request("session.renew", { tabId }); });
+  }, [client, tabId]);
   useEffect(() => {
     if (!client || !info?.sessionId) { setView(null); return; }
     const v = new SessionView(client, info.sessionId, { host: "chrome", clientKind: "extension" });
@@ -126,7 +146,7 @@ export function App() {
     const on = !live;
     try {
       await request("audio.stream", { tabId, on });
-      await client.request("POST", `/sessions/${encodeURIComponent(info.sessionId)}/live`, { body: { on } });
+      await client.request("POST", `/sessions/${encodeURIComponent(info.sessionId)}/live`, { body: { on, ...(spoken ? { lang: spoken } : {}) } });
       setLive(on);
     } catch (e) { setError((e as Error).message); }
   };
@@ -175,7 +195,8 @@ export function App() {
       </div>
       {error && <div className="lla-host-error" role="alert" onClick={() => setError("")}>{error}</div>}
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
-        media={info.media as never} onActiveLine={onActiveLine} onReady={onReady} />
+        media={info.media as never} onActiveLine={onActiveLine} onReady={onReady}
+        spokenLang={spoken} onSpokenLang={onSpokenLang} />
     </div>
   );
 }

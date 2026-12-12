@@ -8,6 +8,9 @@ import { LANG_NAMES } from "./utils.js";
 export interface HeaderProps {
   title: string;
   targetLang: Lang | "und";
+  /** Language spoken in the video as chosen by the user (null = automatic: from the subtitles / detection). */
+  spokenLang?: string | null | undefined;
+  onSpokenLang?: ((lang: string | null) => void) | undefined;
   helpLang: Lang;
   stats: PanelStats;
   comprehension: number;
@@ -24,6 +27,8 @@ export interface HeaderProps {
   onFile(file: File): void;
 }
 
+const SPOKEN = ["ja", "ko", "zh", "vi", "de", "ru", "en"];
+
 export function Header(p: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [drag, setDrag] = useState(false);
@@ -36,7 +41,16 @@ export function Header(p: HeaderProps) {
         <Button variant="ghost" size="sm" aria-label="Source and display settings" aria-expanded={open} data-lla-popover-trigger="" onClick={() => setOpen((o) => !o)}>⚙</Button>
       </div>
       <div className="lla-header-meta">
-        <span className="lla-pair" data-testid="lang-pair">{LANG_NAMES[p.targetLang] ?? p.targetLang} → {LANG_NAMES[p.helpLang] ?? p.helpLang}</span>
+        <span className="lla-pair" data-testid="lang-pair">
+          {p.onSpokenLang ? (
+            <select className="lla-spoken" aria-label="Language spoken in the video" title="Language spoken in the video (used for live subtitles, OCR and lookups)"
+              value={p.spokenLang ?? ""} onChange={(e) => p.onSpokenLang?.(e.target.value || null)}>
+              <option value="">{p.targetLang !== "und" ? `${LANG_NAMES[p.targetLang] ?? p.targetLang} (auto)` : "Detect language"}</option>
+              {SPOKEN.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
+            </select>
+          ) : (LANG_NAMES[p.targetLang] ?? p.targetLang)}
+          {" → "}{LANG_NAMES[p.helpLang] ?? p.helpLang}
+        </span>
         <div className="lla-comp-bar" title="Words you already know in this video"><ProgressBar value={p.comprehension} label="Comprehension" /></div>
         <span className="lla-comp" data-testid="comprehension">{Math.round(p.comprehension)}% known</span>
       </div>

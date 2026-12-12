@@ -27,6 +27,14 @@ def help_lang_for(engine: Any, session_help: str | None = None) -> str:
         return "en"
 
 
+def spoken_lang(engine: Any, media_id: str, explicit: str | None = None) -> str | None:
+    """Language spoken in a media item: the caller's choice, else the stored media language, else unknown."""
+    if explicit:
+        return explicit
+    row = engine.db.query_one("SELECT lang FROM media WHERE id=?", (media_id,))
+    return str(row["lang"]) if row and row["lang"] else None
+
+
 def target_langs(engine: Any) -> list[str]:
     """Languages the user is learning."""
     try:

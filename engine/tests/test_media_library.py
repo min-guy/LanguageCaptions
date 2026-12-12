@@ -125,6 +125,20 @@ def test_upload_track_to_session(tmp_path: Path) -> None:
         assert detail["tracks"][0]["cues"][1]["text"] == "It is raining today."
 
 
+def test_spoken_language_is_set_per_media(tmp_path: Path) -> None:
+    from app.subtitles.sessions import spoken_lang
+
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        engine = app.state.engine
+        client.post("/api/v1/sessions", json={"media": {"mediaId": "web-2", "source": "site", "title": "y"}})
+        assert spoken_lang(engine, "web-2") is None
+        assert client.put("/api/v1/media/web-2/lang", json={"lang": "de"}).json() == {"lang": "de"}
+        assert spoken_lang(engine, "web-2") == "de"
+        assert spoken_lang(engine, "web-2", "ko") == "ko"
+        assert client.put("/api/v1/media/nope/lang", json={"lang": "de"}).status_code == 404
+
+
 def test_import_folder_of_ten_and_watch(tmp_path: Path, mkv: Path) -> None:
     import shutil
 

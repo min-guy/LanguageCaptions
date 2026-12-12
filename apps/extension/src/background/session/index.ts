@@ -56,6 +56,12 @@ export function setup({ router, engine }: BackgroundContext): void {
     return mgr.onPageMedia(tabId, p?.media ?? null, p?.tracks).then(() => ({ ok: true }));
   }));
 
+  router.on("session.renew", (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const tabId = (m.payload as { tabId?: number } | undefined)?.tabId;
+    if (tabId !== undefined) mgr.renew(tabId);
+    return { ok: true };
+  });
   router.on("session.get", (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };
     const tabId = (m.payload as { tabId?: number } | undefined)?.tabId;

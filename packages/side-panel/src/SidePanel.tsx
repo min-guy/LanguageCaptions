@@ -30,6 +30,8 @@ export function SidePanel(props: SidePanelProps) {
   const [translationId, setTranslationId] = useState<string | null>(null);
   const track: SubtitleTrack | null = withCues.find((t) => t.id === targetPick) ?? withCues.find((t) => t.kind !== "mt") ?? withCues[0] ?? null;
   const cues = track?.cues ?? EMPTY_CUES;
+  // Language of the text being studied: the user's pick, else the track's, else the help language.
+  const textLang = (props.spokenLang ?? (track?.lang && track.lang !== "und" ? track.lang : helpLang)) as Lang;
   const trTrack = translationId ? snapshot.tracks.find((t) => t.id === translationId) : undefined;
 
   // ---- word state
@@ -115,11 +117,11 @@ export function SidePanel(props: SidePanelProps) {
     const seq = ++lookupSeq.current;
     setExplainData(null);
     setLookup({ cue, tokenIndex, status: "loading", result: null });
-    engine.lookup({ lang: (track?.lang && track.lang !== "und" ? track.lang : helpLang) as Lang, cueText: cue.text, tokenIndex, helpLang, sessionId: session.sessionId }).then(
+    engine.lookup({ lang: textLang, cueText: cue.text, tokenIndex, helpLang, sessionId: session.sessionId }).then(
       (result) => { if (seq === lookupSeq.current) setLookup({ cue, tokenIndex, status: "ok", result }); },
       (e: unknown) => { if (seq === lookupSeq.current) setLookup({ cue, tokenIndex, status: "error", result: null, error: (e as Error)?.message ?? String(e) }); },
     );
-  }, [engine, track, helpLang, session.sessionId]);
+  }, [engine, textLang, helpLang, session.sessionId]);
 
   const explainAbort = useRef<AbortController | null>(null);
   const explain = useCallback((cue: Cue) => {
@@ -132,7 +134,7 @@ export function SidePanel(props: SidePanelProps) {
     (async () => {
       try {
         let text = "";
-        for await (const piece of engine.explain({ lang: (track?.lang && track.lang !== "und" ? track.lang : helpLang) as Lang, cueText: cue.text, helpLang, mode: "explain", sessionId: session.sessionId }, ac.signal)) {
+        for await (const piece of engine.explain({ lang: textLang, cueText: cue.text, helpLang, mode: "explain", sessionId: session.sessionId }, ac.signal)) {
           text += piece;
           if (!ac.signal.aborted) setExplainData({ cue, status: "loading", text });
         }
@@ -141,7 +143,7 @@ export function SidePanel(props: SidePanelProps) {
         if (!ac.signal.aborted) setExplainData({ cue, status: "error", text: "", error: (e as Error)?.message ?? String(e) });
       }
     })();
-  }, [engine, track, helpLang, session.sessionId]);
+  }, [engine, textLang, helpLang, session.sessionId]);
   useEffect(() => () => explainAbort.current?.abort(), []);
 
   const closeDrawers = useCallback(() => { explainAbort.current?.abort(); lookupSeq.current++; setLookup(null); setExplainData(null); }, []);
@@ -269,14 +271,14 @@ export function SidePanel(props: SidePanelProps) {
     if (!onActiveLine) return;
     if (!activeCue) { onActiveLine(null); return; }
     onActiveLine({
-      cueId: activeCue.id, lang: track?.lang ?? "und", text: activeCue.text,
+      cueId: activeCue.id, lang: textLang, text: activeCue.text,
       ...(lineTr ? { translation: lineTr } : {}),
       tokens: (activeCue.tokens ?? []).map((t) => ({
         surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state: t.isWord ? wordState(t) : "known",
         ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
       })),
     });
-  }, [onActiveLine, activeCue, lineTr, track?.lang, wordState]);
+  }, [onActiveLine, activeCue, lineTr, textLang, wordState]);
   useEffect(() => {
     onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); } });
   }, [onReady, cues, openLookup]);
@@ -305,6 +307,8 @@ export function SidePanel(props: SidePanelProps) {
       <Header
         title={media?.title ?? track?.label ?? "Untitled"}
         targetLang={track?.lang ?? "und"}
+        spokenLang={props.spokenLang}
+        onSpokenLang={props.onSpokenLang}
         helpLang={helpLang}
         stats={stats}
         comprehension={props.comprehension ?? stats.comprehension}

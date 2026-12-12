@@ -69,8 +69,10 @@ export function startBackground(): BackgroundContext {
 
 export function originOf(sender: chrome.runtime.MessageSender): Origin | null {
   if (sender.id && sender.id !== chrome.runtime.id) return null; // never accept other extensions
-  if (sender.tab) return { kind: "frame", tabId: sender.tab.id!, frameId: sender.frameId ?? 0 };
   const url = sender.url ?? "";
+  // Our own pages count as extension pages even when they live in a tab (popped-out panel window).
+  const own = url.startsWith(chrome.runtime.getURL(""));
+  if (sender.tab && !own) return { kind: "frame", tabId: sender.tab.id!, frameId: sender.frameId ?? 0 };
   if (url.includes("/offscreen.html")) return { kind: "offscreen" };
   if (url.includes("/sidepanel.html") || url.includes("/popout.html")) return { kind: "panel" };
   if (url.startsWith("chrome-extension://") || url.startsWith("moz-extension://")) return { kind: "options" };
