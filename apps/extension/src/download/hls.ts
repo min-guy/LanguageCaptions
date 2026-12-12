@@ -1,0 +1,79 @@
+/** 6J strategy 3: minimal HLS playlist parsing for in-frame segment fetching. */
+
+export interface HlsKey { method: "NONE" | "AES-128" | "SAMPLE-AES" | string; uri?: string; iv?: string }
+export interface HlsSegment { url: string; seq: number; key?: HlsKey; range?: { offset: number; length: number } }
+export interface MediaPlaylist { init?: { url: string; range?: { offset: number; length: number } }; segments: HlsSegment[]; live: boolean }
+
+const attrs = (s: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const m of s.matchAll(/([A-Z0-9-]+)=("([^"]*)"|[^,]*)/g)) out[m[1]!] = m[3] ?? m[2]!;
+  return out;
+};
+const abs = (u: string, base: string) => new URL(u, base).href;
+
+export const isMaster = (text: string): boolean => /#EXT-X-STREAM-INF/.test(text);
+
+/** Highest-bandwidth variant (≤ maxHeight when RESOLUTION is given). */
+export function pickVariant(master: string, base: string, maxHeight = 1080): string | null {
+  const lines = master.split(/\r?\n/);
+  let best: { url: string; bw: number } | null = null;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]!;
+    if (!l.startsWith("#EXT-X-STREAM-INF:")) continue;
+    const a = attrs(l.slice(18));
+    const uri = lines.slice(i + 1).find((x) => x.trim() && !x.startsWith("#"));
+    if (!uri) continue;
+    const h = Number(a.RESOLUTION?.split("x")[1] ?? 0);
+    if (h && h > maxHeight) continue;
+    const bw = Number(a.BANDWIDTH ?? 0);
+    if (!best || bw > best.bw) best = { url: abs(uri.trim(), base), bw };
+  }
+  return best?.url ?? null;
+}
+
+function range(v: string | undefined, prevEnd: number): { offset: number; length: number } | undefined {
+  if (!v) return undefined;
+  const [len, off] = v.split("@");
+  return { length: Number(len), offset: off !== undefined ? Number(off) : prevEnd };
+}
+
+export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
+  const out: MediaPlaylist = { segments: [], live: !/#EXT-X-ENDLIST/.test(text) };
+  let seq = 0;
+  let key: HlsKey | undefined;
+  let pendingRange: string | undefined;
+  let prevEnd = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (l.startsWith("#EXT-X-MEDIA-SEQUENCE:")) seq = Number(l.slice(22));
+    else if (l.startsWith("#EXT-X-KEY:")) {
+      const a = attrs(l.slice(11));
+      key = a.METHOD === "NONE" ? undefined : { method: a.METHOD ?? "NONE", ...(a.URI ? { uri: abs(a.URI, base) } : {}), ...(a.IV ? { iv: a.IV } : {}) };
+    } else if (l.startsWith("#EXT-X-MAP:")) {
+      const a = attrs(l.slice(11));
+      const r = range(a.BYTERANGE, 0);
+      out.init = { url: abs(a.URI ?? "", base), ...(r ? { range: r } : {}) };
+    } else if (l.startsWith("#EXT-X-BYTERANGE:")) pendingRange = l.slice(17);
+    else if (!l.startsWith("#")) {
+      const r = range(pendingRange, prevEnd);
+      if (r) prevEnd = r.offset + r.length;
+      out.segments.push({ url: abs(l, base), seq: seq++, ...(key ? { key } : {}), ...(r ? { range: r } : {}) });
+      pendingRange = undefined;
+    }
+  }
+  return out;
+}
+
+/** AES-128 IV: explicit IV attribute, else the media sequence number as a 128-bit big-endian integer. */
+export function ivFor(seq: number, ivHex?: string): Uint8Array {
+  const iv = new Uint8Array(16);
+  if (ivHex) {
+    const h = ivHex.replace(/^0x/i, "").padStart(32, "0");
+    for (let i = 0; i < 16; i++) iv[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+    return iv;
+  }
+  let n = seq;
+  for (let i = 15; i >= 0 && n > 0; i--) { iv[i] = n & 0xff; n = Math.floor(n / 256); }
+  return iv;
+}

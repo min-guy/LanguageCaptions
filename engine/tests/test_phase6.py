@@ -224,3 +224,36 @@ def test_ocr_track_from_frames(tmp_path: Path) -> None:
     from app.subtitles.ocr_track import same_text
 
     assert same_text("I like cats.", "I like cats") and not same_text("I like cats", "It is raining")
+
+
+def test_ingest_strategy3_disguised_ts(tmp_path: Path) -> None:
+    import base64
+    import subprocess
+    import time
+
+    from app.media.ingest import strip_prefix
+
+    src = tmp_path / "src.ts"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=160x120:rate=10",
+                    "-f", "lavfi", "-i", "sine=frequency=440", "-t", "3", "-c:v", "libx264", "-g", "10", "-c:a", "aac",
+                    "-f", "segment", "-segment_time", "1", "-segment_format", "mpegts", str(tmp_path / "seg%d.ts")], check=True)
+    segs = sorted(tmp_path.glob("seg*.ts"))
+    assert len(segs) >= 2 and src is not None
+    png_junk = b"\x89PNG\r\n\x1a\n" + b"\0" * 120  # disguise prefix
+    assert strip_prefix(png_junk + segs[0].read_bytes()) == segs[0].read_bytes()
+    client, _ = make_test_client(tmp_path / "data")
+    with client:
+        iid = client.post("/api/v1/downloads/ingest", json={"segments": len(segs), "pageUrl": "https://x.test/ep1", "title": "Ep 1"}).json()["ingestId"]
+        assert client.post(f"/api/v1/downloads/ingest/{iid}/end", json={}).status_code == 422  # missing segments
+        for i, p in enumerate(segs):
+            r = client.post(f"/api/v1/downloads/ingest/{iid}/segments/{i}", json={"dataB64": base64.b64encode(png_junk + p.read_bytes()).decode()})
+            assert r.status_code == 200, r.text
+        res = client.post(f"/api/v1/downloads/ingest/{iid}/end", json={}).json()
+        for _ in range(100):
+            job = next(j for j in client.get("/api/v1/jobs").json()["jobs"] if str(j["id"]) == res["jobId"])
+            if job["status"] in ("done", "failed"):
+                break
+            time.sleep(0.2)
+        assert job["status"] == "done", job
+        media = client.get(f"/api/v1/media/{res['mediaId']}").json()
+        assert media.get("durationMs", 0) >= 2000 or media.get("localPath")

@@ -1,12 +1,14 @@
 import { isYouTube } from "@lla/adapter-youtube";
+import { env } from "../../../shared/protocol.js";
 import type { BackgroundContext } from "../../context.js";
+import { panelEvent } from "../../router.js";
 
 /**
  * 6J: remember stream requests (HLS/DASH manifests, progressive video) per tab together with the request
  * headers the site needs (Referer/Origin/Cookie/UA, E9), for "Save for offline" strategy 2; and DRM pages
  * (EME use reported by the MAIN world), where download is disabled.
  */
-export interface StreamCandidate { url: string; kind: "hls" | "dash" | "file"; headers: Record<string, string>; at: number }
+export interface StreamCandidate { url: string; kind: "hls" | "dash" | "file"; headers: Record<string, string>; at: number; frameId?: number }
 
 const KEEP = new Set(["referer", "origin", "cookie", "user-agent", "authorization"]);
 
@@ -24,7 +26,9 @@ export function rankCandidates(list: StreamCandidate[]): StreamCandidate[] {
   return [...list].sort((a, b) => score(b) - score(a) || b.at - a.at);
 }
 
-export function setup({ router }: BackgroundContext): void {
+interface IngestRun { tabId: number; frameId: number; pageUrl: string; mediaId?: string; title?: string; ingestId?: string; resolve(r: unknown): void }
+
+export function setup({ router, engine }: BackgroundContext): void {
   const byTab = new Map<number, StreamCandidate[]>();
   const drm = new Set<number>();
   chrome.webRequest?.onBeforeSendHeaders?.addListener((d) => {
@@ -34,7 +38,7 @@ export function setup({ router }: BackgroundContext): void {
     const headers: Record<string, string> = {};
     for (const h of d.requestHeaders ?? []) if (h.value && KEEP.has(h.name.toLowerCase())) headers[h.name] = h.value;
     const list = (byTab.get(d.tabId) ?? []).filter((c) => c.url !== d.url);
-    list.push({ url: d.url, kind, headers, at: Date.now() });
+    list.push({ url: d.url, kind, headers, at: Date.now(), frameId: d.frameId });
     byTab.set(d.tabId, list.slice(-30));
   }, { urls: ["<all_urls>"], types: ["xmlhttprequest", "media", "other"] }, ["requestHeaders", "extraHeaders"]);
   chrome.webNavigation?.onCommitted?.addListener((d) => { if (d.frameId === 0) { byTab.delete(d.tabId); drm.delete(d.tabId); } });
@@ -51,5 +55,61 @@ export function setup({ router }: BackgroundContext): void {
     const best = rankCandidates(byTab.get(tabId) ?? [])[0];
     if (!best) return { ok: true, strategy: "url", pageUrl }; // let yt-dlp try the page itself
     return { ok: true, strategy: "captured", pageUrl, streamUrl: best.url, headers: best.headers };
+  });
+
+  // ---- strategy 3: in-frame segment fetch (A6.5) — the panel starts it, the frame that loaded the stream runs it
+  const runs = new Map<string, IngestRun>();
+  const client = () => (engine.status.state === "open" ? engine.client : null);
+  const runFor = (m: { payload?: unknown }, from: { kind: string; tabId?: number; frameId?: number }): IngestRun | null => {
+    const token = (m.payload as { token?: string } | undefined)?.token;
+    const r = token ? runs.get(token) : undefined;
+    return r && from.kind === "frame" && from.tabId === r.tabId && (from.frameId ?? 0) === r.frameId ? r : null;
+  };
+  router.on("download.ingest", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const p = m.payload as { tabId: number; mediaId?: string; title?: string };
+    if (drm.has(p.tabId)) return { ok: false, error: "This video is DRM-protected; it can't be saved." };
+    const hls = rankCandidates(byTab.get(p.tabId) ?? []).find((c) => c.kind === "hls");
+    if (!hls) return { ok: false, error: "No HLS stream seen on this page yet — play the video for a few seconds first." };
+    const tab = await chrome.tabs.get(p.tabId).catch(() => undefined);
+    const token = crypto.randomUUID();
+    const done = new Promise((resolve) => runs.set(token, { tabId: p.tabId, frameId: hls.frameId ?? 0, pageUrl: tab?.url ?? "", ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.title ?? tab?.title ? { title: p.title ?? tab?.title } : {}), resolve }));
+    const started = (await router.handle(env("ingest.run", { url: hls.url, token }, { kind: "frame", tabId: p.tabId, frameId: hls.frameId ?? 0 }), { kind: "background" }).catch(() => null)) as { ok?: boolean } | null;
+    if (!started?.ok) { runs.delete(token); return { ok: false, error: "The video's frame didn't answer (reload the page?)" }; }
+    const r = await done;
+    runs.delete(token);
+    return r;
+  });
+  router.on("ingest.begin", async (m, from) => {
+    const r = runFor(m, from); const c = client();
+    if (!r || !c) return { ok: false, error: r ? "engine offline" : "forbidden" };
+    const p = m.payload as { segments: number; hasInit: boolean };
+    try {
+      const res = await c.request<{ ingestId: string }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
+      r.ingestId = res.ingestId;
+      return { ok: true, ingestId: res.ingestId };
+    } catch (e) { return { ok: false, error: (e as Error).message }; }
+  });
+  router.on("ingest.segment", async (m, from) => {
+    const r = runFor(m, from); const c = client();
+    const p = m.payload as { ingestId: string; index: number; dataB64: string };
+    if (!r || !c || p.ingestId !== r.ingestId) return { ok: false, error: "forbidden" };
+    try { await c.request("POST", `/downloads/ingest/${p.ingestId}/segments/${p.index}`, { body: { dataB64: p.dataB64 } }); return { ok: true }; } catch (e) { return { ok: false, error: (e as Error).message }; }
+  });
+  router.on("ingest.end", async (m, from) => {
+    const r = runFor(m, from); const c = client();
+    const p = m.payload as { ingestId: string; ok: boolean };
+    if (!r || !c || p.ingestId !== r.ingestId) return null;
+    try { return await c.request<{ jobId: string; mediaId: string }>("POST", `/downloads/ingest/${p.ingestId}/end`, { body: { ok: p.ok } }); } catch { return null; }
+  });
+  router.on("ingest.progress", (m, from) => {
+    const r = runFor(m, from);
+    if (r) router.toPanels(panelEvent("ingest.progress", m.payload), r.tabId);
+    return { ok: true };
+  });
+  router.on("ingest.done", (m, from) => {
+    const r = runFor(m, from);
+    if (r) r.resolve(m.payload);
+    return { ok: true };
   });
 }
