@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EngineClient, SessionView } from "@lla/engine-client";
-import { ByoSubtitles, SidePanel } from "@lla/side-panel";
+import { ByoSubtitles, SidePanel, type ActiveLine, type SidePanelApi } from "@lla/side-panel";
 import type { PlayerControls } from "@lla/adapters-core";
 import type { PlaybackState } from "@lla/shared-types";
 import { request, watchStatus } from "../ui/bg.js";
@@ -21,6 +21,9 @@ export function App() {
   const [ocr, setOcr] = useState(false);
   const [blur, setBlur] = useState(false);
   const [error, setError] = useState("");
+  const [overlay, setOverlay] = useState(true);
+  const panelApi = useRef<SidePanelApi | null>(null);
+  const lookupCtx = useRef<{ client: EngineClient | null; sessionId?: string | undefined }>({ client: null });
 
   useEffect(() => watchStatus(setStatus), []);
   // 8G: a popped-out panel window (second monitor) stays bound to the tab it was opened for
@@ -50,8 +53,38 @@ export function App() {
       if (type === "session.changed") setInfo(payload as TabSessionInfo);
       else if (type === "player.state") viewRef.current?.updatePlayback(payload as PlaybackState);
       else if (type === "activate.changed") setCapturing(!!(payload as { active?: boolean })?.active);
+      else if (type === "overlay.click") {
+        const p = payload as { cueId: string; tokenIndex: number };
+        panelApi.current?.openLookup(p.cueId, p.tokenIndex);
+      } else if (type === "overlay.hover") void glossFor(tabId, payload as { cueId: string; tokenIndex: number; text: string; lang: string });
     });
   }, [tabId]);
+
+  // ---- on-video overlay (content/overlay): on by default, remembered across sessions
+  useEffect(() => { void chrome.storage.local.get("lla.overlay").then((v) => setOverlay(v["lla.overlay"] !== false)); }, []);
+  lookupCtx.current = { client, sessionId: info?.sessionId };
+  const glossFor = async (tab: number, p: { cueId: string; tokenIndex: number; text: string; lang: string }) => {
+    const { client: c, sessionId } = lookupCtx.current;
+    if (!c) return;
+    try {
+      const r = await c.lookup({ lang: p.lang as never, cueText: p.text, tokenIndex: p.tokenIndex, helpLang: "en", ...(sessionId ? { sessionId } : {}) });
+      const glosses = r.entries.flatMap((e) => e.senses.map((x) => x.gloss)).slice(0, 2);
+      const text = glosses.length ? glosses.join("; ") : "no dictionary entry";
+      await request("overlay.push", { tabId: tab, gloss: { cueId: p.cueId, tokenIndex: p.tokenIndex, text } });
+    } catch { /* the popup keeps its placeholder */ }
+  };
+  const lastLine = useRef<ActiveLine | null>(null);
+  const onActiveLine = useCallback((line: ActiveLine | null) => {
+    lastLine.current = line;
+    if (tabId !== undefined && overlay) void request("overlay.push", { tabId, enabled: true, line });
+  }, [tabId, overlay]);
+  useEffect(() => {
+    if (tabId === undefined || !view) return;
+    void request("overlay.push", { tabId, enabled: overlay, line: overlay ? lastLine.current : null });
+    if (overlay) void request("subs.hideNative", { tabId, on: true });
+  }, [tabId, view, overlay]);
+  const toggleOverlay = () => { const on = !overlay; setOverlay(on); void chrome.storage.local.set({ "lla.overlay": on }); };
+  const onReady = useCallback((api: SidePanelApi) => { panelApi.current = api; }, []);
 
   const viewRef = useMemo(() => ({ current: null as SessionView | null }), []);
   useEffect(() => {
@@ -117,6 +150,8 @@ export function App() {
         {capturing && info.sessionId && (
           <button className="lla-pill" aria-pressed={ocr} title="Read subtitles burned into the video (OCR)" onClick={toggleOcr}>OCR subs</button>
         )}
+        <button className="lla-pill" aria-pressed={overlay} title="Show the subtitles on the video, with word colours and hover translations"
+          onClick={toggleOverlay}>On-video subs</button>
         <span className="lla-grow" />
         <button className="lla-icon-btn" title="Study layout: big video + panel (Alt+Shift+F)" aria-label="Study layout"
           onClick={() => void request("layout.toggle", { tabId })}>⛶</button>
@@ -140,7 +175,7 @@ export function App() {
       </div>
       {error && <div className="lla-host-error" role="alert" onClick={() => setError("")}>{error}</div>}
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
-        media={info.media as never} />
+        media={info.media as never} onActiveLine={onActiveLine} onReady={onReady} />
     </div>
   );
 }

@@ -261,6 +261,26 @@ export function SidePanel(props: SidePanelProps) {
     })).then(() => setStatus(`Uploaded ${file.name}`), (e: unknown) => setStatus(`Upload failed: ${(e as Error)?.message ?? e}`));
   }, [props, engine, session.sessionId, track]);
 
+  // ---- host hooks: current line for an on-video overlay, external lookups
+  const { onActiveLine, onReady } = props;
+  const activeCue = activeIndex >= 0 ? cues[activeIndex] : undefined;
+  const lineTr = activeCue && settings.translation ? translationFor(activeCue) : undefined;
+  useEffect(() => {
+    if (!onActiveLine) return;
+    if (!activeCue) { onActiveLine(null); return; }
+    onActiveLine({
+      cueId: activeCue.id, lang: track?.lang ?? "und", text: activeCue.text,
+      ...(lineTr ? { translation: lineTr } : {}),
+      tokens: (activeCue.tokens ?? []).map((t) => ({
+        surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state: t.isWord ? wordState(t) : "known",
+        ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
+      })),
+    });
+  }, [onActiveLine, activeCue, lineTr, track?.lang, wordState]);
+  useEffect(() => {
+    onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); } });
+  }, [onReady, cues, openLookup]);
+
   // ---- tabs
   const ctx: PanelContext = {
     session, engine, host, controls, snapshot, track, cues, activeIndex, anchorIndex, settings, updateSettings, mode, stats, helpLang,

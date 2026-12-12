@@ -1,15 +1,6 @@
 import type { ContentContext } from "../index.js";
+import { mainVideo, reparentForFullscreen } from "../dom.js";
 
-/** Largest visible <video> in this frame (the one with burned-in subtitles). */
-function mainVideo(): HTMLVideoElement | null {
-  let best: HTMLVideoElement | null = null;
-  let area = 40_000;
-  for (const v of Array.from(document.querySelectorAll("video"))) {
-    const r = v.getBoundingClientRect();
-    if (r.width * r.height > area) { area = r.width * r.height; best = v; }
-  }
-  return best;
-}
 
 /** 6G: optional blur mask over the burned-in subtitle band (bottom of the video), so only the panel's text shows. */
 export default function blurMaskModule(ctx: ContentContext): void {
@@ -35,10 +26,10 @@ export default function blurMaskModule(ctx: ContentContext): void {
       mask.setAttribute("data-lla-blur", "");
       Object.assign(mask.style, { position: "fixed", zIndex: "2147483646", pointerEvents: "none", borderRadius: "8px",
         backdropFilter: "blur(14px)", background: "rgba(0,0,0,.25)" });
-      (document.fullscreenElement ?? document.documentElement).append(mask);
+      reparentForFullscreen(mask);
       place();
     }
     return { ok: true };
   });
-  document.addEventListener("fullscreenchange", () => { if (mask) (document.fullscreenElement ?? document.documentElement).append(mask); });
+  document.addEventListener("fullscreenchange", () => { if (mask) reparentForFullscreen(mask); });
 }

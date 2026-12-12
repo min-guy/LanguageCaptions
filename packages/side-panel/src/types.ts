@@ -56,6 +56,23 @@ export interface SidePanelProps extends PanelExtras {
   engine: EngineClient | PanelEngine;
   host: PanelHost;
   controls: PlayerControls;
+  /** Called whenever the line being played (or its word states/translation) changes; null between lines. */
+  onActiveLine?(line: ActiveLine | null): void;
+  /** Receives a handle so the host can open the panel's word lookup (e.g. a word clicked in an on-video overlay). */
+  onReady?(api: SidePanelApi): void;
+}
+
+/** The current line as plain data, for hosts that draw it elsewhere (on-video overlay). */
+export interface ActiveLine {
+  cueId: string;
+  lang: string;
+  text: string;
+  translation?: string;
+  tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string }[];
+}
+
+export interface SidePanelApi {
+  openLookup(cueId: string, tokenIndex: number): void;
 }
 
 /** Listening mode (src/modes/<mode>/index.ts default export). Controls how a translation is presented. */

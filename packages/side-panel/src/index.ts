@@ -11,6 +11,6 @@ export { FakeEngine, makeStressTrack, type FakeEngineOptions } from "./testing/f
 export { needsRuby, fmtTime } from "./utils.js";
 export {
   DEFAULT_SETTINGS, type ModeDefinition, type PanelContext, type PanelEngine, type PanelExtras, type PanelHost, type PanelSettings,
-  type PanelStats, type SidePanelProps, type TabDefinition,
+  type PanelStats, type SidePanelProps, type TabDefinition, type ActiveLine, type SidePanelApi,
 } from "./types.js";
 export { ByoSubtitles, uploadFromFile } from "./dialogs/byo/index.js";

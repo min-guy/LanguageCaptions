@@ -49,4 +49,13 @@ export function setup({ router }: BackgroundContext): void {
     }
     return { ok: true };
   });
+  // On-video overlay (content/overlay): the panel pushes the current line, glosses and the on/off state to every frame.
+  router.on("overlay.push", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const { tabId, ...update } = m.payload as { tabId: number } & Record<string, unknown>;
+    for (const frameId of router.framesOf(tabId)) {
+      await router.handle(env("overlay.update", update, { kind: "frame", tabId, frameId }), { kind: "background" }).catch(() => undefined);
+    }
+    return { ok: true };
+  });
 }
