@@ -148,6 +148,9 @@ def download_file(
         if own:
             http.close()
 
+    if dest.name.endswith(".gz") and not gzip_ok(part):
+        part.unlink(missing_ok=True)  # e.g. a resume stitched onto a part of an older upstream file
+        raise DownloadError(f"corrupt gzip from {url}; deleted, retry to download it again")
     digest = file_sha256(part)
     if sha256 and digest != sha256.lower():
         part.unlink(missing_ok=True)
@@ -161,6 +164,20 @@ def download_file(
             _tofu_put(url, digest)
     os.replace(part, dest)
     return dest
+
+
+def gzip_ok(path: Path) -> bool:
+    """Whether a .gz file decompresses to the end without error (streamed, constant memory)."""
+    import zlib
+
+    dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        with open(path, "rb") as f:
+            while chunk := f.read(CHUNK):
+                dec.decompress(chunk)
+    except zlib.error:
+        return False
+    return dec.eof
 
 
 def _verify_ok(path: Path, sha256: str | None, url: str) -> bool:

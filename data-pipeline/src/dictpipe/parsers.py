@@ -195,8 +195,8 @@ def iter_jsonl_gz(path: Path) -> Iterator[dict]:
                 break
             try:
                 data = dec.decompress(chunk)
-            except zlib.error:
-                break
+            except zlib.error as e:  # truncated prefixes just end; an error means a corrupt download
+                raise ValueError(f"{path.name} is corrupt ({e}); delete it and download again") from e
             buf += data
             *lines, buf = buf.split(b"\n")
             for ln in lines:

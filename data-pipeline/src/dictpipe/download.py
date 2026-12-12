@@ -68,7 +68,24 @@ def _fetch(url: str, dest: Path, byte_limit: int | None, log) -> None:
                 f.truncate(byte_limit)
     if log:
         log("")
+    if byte_limit is None and dest.name.endswith(".gz") and not gzip_ok(part):
+        part.unlink()  # e.g. a resume stitched onto a part of an older upstream file
+        raise RuntimeError(f"corrupt gzip from {url}; deleted, run again to re-download")
     part.replace(dest)
+
+
+def gzip_ok(path: Path) -> bool:
+    """Whether a .gz file decompresses to the end without error (streamed)."""
+    import zlib
+
+    dec = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        with path.open("rb") as f:
+            while chunk := f.read(1 << 20):
+                dec.decompress(chunk)
+    except zlib.error:
+        return False
+    return dec.eof
 
 
 def ensure(src: Source, raw_dir: Path, *, prefix_mb: int | None = None, update_lock: bool = False,
