@@ -1,18 +1,13 @@
-"""Local folders used by the AI layer. Overridable via env (tests set LLA_DATA_DIR / LLA_MODELS_DIR)."""
+"""Local folders used by the AI layer, all under the one app data dir (store.paths). Tests set LLA_DATA_DIR / LLA_MODELS_DIR."""
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
 
+from app.store.paths import data_dir
 
-def data_dir() -> Path:
-    """App data folder (LLA_DATA_DIR or the XDG data dir)."""
-    env = os.environ.get("LLA_DATA_DIR")
-    if env:
-        return Path(env).expanduser()
-    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / "language-learning-app"
+__all__ = ["data_dir", "models_dir", "nearest_existing"]
 
 
 def models_dir() -> Path:

@@ -31,6 +31,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--runtime-dir", type=Path, default=None)
     args = parser.parse_args(argv)
 
+    if args.data_dir is None:
+        paths.migrate_legacy_data_dir()
     config = EngineConfig.from_env(args.data_dir)
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)

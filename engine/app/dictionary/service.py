@@ -24,7 +24,7 @@ def default_db_path() -> Path:
     env = os.environ.get("LLA_DICT_DB")
     if env:
         return Path(env).expanduser()
-    from app.ai.paths import data_dir  # runtime asset convention ($LLA_DATA_DIR)
+    from app.store.paths import data_dir
 
     return data_dir() / "dict.db"
 

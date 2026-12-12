@@ -21,6 +21,26 @@ def data_dir() -> Path:
     return Path(base) / APP_DIR_NAME
 
 
+LEGACY_DATA_DIR_NAME = "language-learning-app"  # models/dict.db lived here before everything moved under "lla"
+
+
+def migrate_legacy_data_dir() -> None:
+    """One-time move of `$XDG_DATA_HOME/language-learning-app/*` into the app data dir (skips names that exist)."""
+    if os.environ.get("LLA_DATA_DIR"):
+        return
+    base = Path(os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share"))
+    old = base / LEGACY_DATA_DIR_NAME
+    if not old.is_dir():
+        return
+    new = data_dir()
+    new.mkdir(parents=True, exist_ok=True)
+    for item in old.iterdir():
+        if not (new / item.name).exists():
+            item.rename(new / item.name)
+    with contextlib.suppress(OSError):
+        old.rmdir()  # only if now empty
+
+
 def runtime_dir() -> Path:
     """Runtime dir holding engine.json (`$LLA_RUNTIME_DIR` or `$XDG_RUNTIME_DIR/lla`)."""
     env = os.environ.get("LLA_RUNTIME_DIR")

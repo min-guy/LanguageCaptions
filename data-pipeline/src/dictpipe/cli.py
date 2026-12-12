@@ -24,13 +24,11 @@ from .sources import (
 )
 
 
-def data_dir() -> Path:  # same convention as engine/app/ai/paths.py
+def data_dir() -> Path:  # same convention as engine/app/store/paths.py
     env = os.environ.get("LLA_DATA_DIR")
     if env:
         return Path(env).expanduser()
-    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / (
-        "language-learning-app"
-    )
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "lla"
 
 
 def default_raw_dir() -> Path:
