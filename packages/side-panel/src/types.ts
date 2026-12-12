@@ -1,0 +1,115 @@
+import type { ComponentType } from "react";
+import type { Cue, Lang, LookupResult, MediaRef, SubtitleTrack, Token, WordState } from "@lla/shared-types";
+import type { EngineClient, SessionSnapshot, SessionView } from "@lla/engine-client";
+import type { PlayerControls } from "@lla/adapters-core";
+
+/** The subset of EngineClient the panel uses (so hosts/tests can pass fakes). */
+export type PanelEngine = Pick<EngineClient, "lookup" | "setWordState" | "createCard" | "explain" | "uploadTrack">;
+
+export type PanelHost = "chrome" | "inpage" | "desktop";
+
+export interface PanelSettings {
+  /** Multiplier for transcript font size. */
+  fontScale: number;
+  /** Panel width in px. */
+  width: number;
+  /** Show translations at all (hotkey T). */
+  translation: boolean;
+  /** Active listening mode id (src/modes/<id>; hotkey H cycles). */
+  mode: string;
+  autoPause: boolean;
+  pauseOnHover: boolean;
+  /** How upcoming lines are shown. */
+  upcoming: "show" | "hide";
+  /** Study layout (hotkey F): only current line + past context. */
+  study: boolean;
+}
+
+export const DEFAULT_SETTINGS: PanelSettings = {
+  fontScale: 1, width: 380, translation: true, mode: "show", autoPause: false, pauseOnHover: false, upcoming: "show", study: false,
+};
+
+/** Props beyond A3.3's four. All optional. */
+export interface PanelExtras {
+  media?: MediaRef;
+  helpLang?: Lang;
+  theme?: "light" | "dark" | "auto";
+  /** Override the locally computed comprehension (0-100). */
+  comprehension?: number;
+  initialSettings?: Partial<PanelSettings>;
+  onSettingsChange?(s: PanelSettings): void;
+  onThisIsTheVideo?(): void;
+  onStartWhisper?(): void;
+  onStartOcr?(): void;
+  /** Called with a dropped/picked subtitle file. Default: read it and engine.uploadTrack(). */
+  onSubtitleFile?(file: File): void;
+  /** Where hotkeys are listened for. Default "panel" (focus inside the panel). */
+  hotkeyScope?: "panel" | "document";
+}
+
+export interface SidePanelProps extends PanelExtras {
+  session: SessionView;
+  engine: EngineClient | PanelEngine;
+  host: PanelHost;
+  controls: PlayerControls;
+}
+
+/** Listening mode (src/modes/<mode>/index.ts default export). Controls how a translation is presented. */
+export interface ModeDefinition {
+  id: string;
+  label: string;
+  order: number;
+  /** CSS class applied to the translation text. */
+  className?: string;
+  /** Translation is replaced by a reveal button until clicked. */
+  hidden?: boolean;
+  /** Hovering/focusing the translation reveals it (blur). */
+  revealOnHover?: boolean;
+}
+
+export interface PanelStats {
+  words: number;
+  known: number;
+  unknownLemmas: number;
+  /** 0-100 */
+  comprehension: number;
+}
+
+/** Everything a tab needs. */
+export interface PanelContext {
+  session: SessionView;
+  engine: EngineClient | PanelEngine;
+  host: PanelHost;
+  controls: PlayerControls;
+  snapshot: SessionSnapshot;
+  track: SubtitleTrack | null;
+  cues: readonly Cue[];
+  /** Cue containing the current time, -1 in gaps. */
+  activeIndex: number;
+  /** Last cue that has started (== activeIndex unless in a gap), -1 before the first. */
+  anchorIndex: number;
+  settings: PanelSettings;
+  updateSettings(patch: Partial<PanelSettings>): void;
+  mode: ModeDefinition;
+  stats: PanelStats;
+  helpLang: Lang;
+  mined: ReadonlySet<string>;
+  selected: { cueId: string; tokenIndex: number } | null;
+  translationFor(cue: Cue): string | undefined;
+  wordState(token: Token): WordState;
+  openLookup(cue: Cue, tokenIndex: number): void;
+  seekToCue(cue: Cue): void;
+  replay(cue: Cue): void;
+  mine(cue: Cue): void;
+  explain(cue: Cue): void;
+}
+
+export interface TabDefinition {
+  id: string;
+  label: string;
+  order: number;
+  badge?(ctx: PanelContext): string | number | undefined;
+  component: ComponentType<{ ctx: PanelContext }>;
+}
+
+export type { LookupResult };

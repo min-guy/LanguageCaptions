@@ -1,0 +1,82 @@
+import { useRef, useState } from "react";
+import type { Lang, SubtitleTrack } from "@lla/shared-types";
+import { Button, Field, Popover, ProgressBar, Switch } from "@lla/ui-kit";
+import type { PanelSettings, PanelStats } from "./types.js";
+import { LANG_NAMES } from "./utils.js";
+
+export interface HeaderProps {
+  title: string;
+  targetLang: Lang | "und";
+  helpLang: Lang;
+  stats: PanelStats;
+  comprehension: number;
+  tracks: readonly SubtitleTrack[];
+  targetId: string | null;
+  translationId: string | null;
+  settings: PanelSettings;
+  onTarget(id: string): void;
+  onTranslation(id: string | null): void;
+  onSettings(p: Partial<PanelSettings>): void;
+  onThisIsTheVideo?: (() => void) | undefined;
+  onStartWhisper?: (() => void) | undefined;
+  onStartOcr?: (() => void) | undefined;
+  onFile(file: File): void;
+}
+
+export function Header(p: HeaderProps) {
+  const [open, setOpen] = useState(false);
+  const [drag, setDrag] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const label = (t: SubtitleTrack) => `${t.label ?? t.id} (${LANG_NAMES[t.lang] ?? t.lang}, ${t.kind})`;
+  return (
+    <header className="lla-header">
+      <div className="lla-header-row">
+        <span className="lla-title" title={p.title}>▣ {p.title}</span>
+        <span className="lla-pair" data-testid="lang-pair">{LANG_NAMES[p.targetLang] ?? p.targetLang} → {LANG_NAMES[p.helpLang] ?? p.helpLang}</span>
+        <span className="lla-comp" data-testid="comprehension" title="Words you know in this video">{Math.round(p.comprehension)}%</span>
+        <div className="lla-comp-bar"><ProgressBar value={p.comprehension} label="Comprehension" /></div>
+        <Button variant="ghost" size="sm" aria-label="Source and display settings" aria-expanded={open} data-lla-popover-trigger="" onClick={() => setOpen((o) => !o)}>⚙</Button>
+      </div>
+      <Popover open={open} onClose={() => setOpen(false)} label="Source picker" style={{ right: 8, top: 40, width: "min(340px, calc(100% - 16px))" }}>
+        <div className="lla-settings">
+          <Field label="Target subtitles">
+            <select aria-label="Target track" value={p.targetId ?? ""} onChange={(e) => p.onTarget(e.target.value)}>
+              {p.tracks.map((t) => <option key={t.id} value={t.id}>{label(t)}</option>)}
+            </select>
+          </Field>
+          <Field label="Translation">
+            <select aria-label="Translation track" value={p.translationId ?? ""} onChange={(e) => p.onTranslation(e.target.value || null)}>
+              <option value="">Embedded translations</option>
+              {p.tracks.filter((t) => t.id !== p.targetId).map((t) => <option key={t.id} value={t.id}>{label(t)}</option>)}
+            </select>
+          </Field>
+          <div className="lla-btn-row">
+            <Button size="sm" disabled={!p.onThisIsTheVideo} onClick={p.onThisIsTheVideo}>This is the video</Button>
+            <Button size="sm" disabled={!p.onStartWhisper} onClick={p.onStartWhisper}>Start Whisper</Button>
+            <Button size="sm" disabled={!p.onStartOcr} onClick={p.onStartOcr}>Start OCR</Button>
+          </div>
+          <div
+            className="lla-drop"
+            data-drag={drag ? "true" : undefined}
+            data-testid="drop-zone"
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer?.files?.[0]; if (f) p.onFile(f); }}
+            onClick={() => input.current?.click()}
+          >
+            Drop a subtitle file here or click to choose
+            <input ref={input} type="file" hidden aria-label="Subtitle file" accept=".srt,.vtt,.ass,.ssa,.ttml,.xml,.json3,.srv3,.lrc,.sbv" onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onFile(f); e.target.value = ""; }} />
+          </div>
+          <Field label={`Font size ${Math.round(p.settings.fontScale * 100)}%`}>
+            <input type="range" aria-label="Font size" min={0.8} max={1.8} step={0.1} value={p.settings.fontScale} onChange={(e) => p.onSettings({ fontScale: Number(e.target.value) })} />
+          </Field>
+          <Field label={`Width ${p.settings.width}px`}>
+            <input type="range" aria-label="Panel width" min={300} max={640} step={10} value={p.settings.width} onChange={(e) => p.onSettings({ width: Number(e.target.value) })} />
+          </Field>
+          <Switch checked={p.settings.pauseOnHover} onChange={(v) => p.onSettings({ pauseOnHover: v })}>Pause while hovering the panel</Switch>
+          <Switch checked={p.settings.upcoming === "hide"} onChange={(v) => p.onSettings({ upcoming: v ? "hide" : "show" })}>Hide upcoming lines</Switch>
+        </div>
+      </Popover>
+    </header>
+  );
+}

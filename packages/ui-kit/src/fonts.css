@@ -1,0 +1,14 @@
+/* Locally bundled fonts (no CDN): Latin/Cyrillic/Vietnamese + JP/KR/SC subsets. Imported by the host bundler (not inlined into the lib css). */
+@import "@fontsource/noto-sans/latin-400.css";
+@import "@fontsource/noto-sans/latin-700.css";
+@import "@fontsource/noto-sans/latin-ext-400.css";
+@import "@fontsource/noto-sans/cyrillic-400.css";
+@import "@fontsource/noto-sans/cyrillic-700.css";
+@import "@fontsource/noto-sans/vietnamese-400.css";
+@import "@fontsource/noto-sans/vietnamese-700.css";
+@import "@fontsource/noto-sans-jp/japanese-400.css";
+@import "@fontsource/noto-sans-jp/japanese-700.css";
+@import "@fontsource/noto-sans-kr/korean-400.css";
+@import "@fontsource/noto-sans-kr/korean-700.css";
+@import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
+@import "@fontsource/noto-sans-sc/chinese-simplified-700.css";

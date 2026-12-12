@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kanjidic2>
+<character><literal>猫</literal><reading_meaning><rmgroup>
+<reading r_type="ja_on">ビョウ</reading><reading r_type="ja_kun">ねこ</reading>
+<meaning>cat</meaning><meaning m_lang="fr">chat</meaning></rmgroup></reading_meaning></character>
+<character><literal>食</literal><reading_meaning><rmgroup>
+<reading r_type="ja_on">ショク</reading><reading r_type="ja_kun">た.べる</reading>
+<meaning>eat</meaning><meaning>food</meaning></rmgroup></reading_meaning></character>
+</kanjidic2>

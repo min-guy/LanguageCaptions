@@ -1,0 +1,309 @@
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { Cue, Lang, SubtitleTrack, Token, WordState } from "@lla/shared-types";
+import { findActiveCueIndex } from "@lla/engine-client";
+import { Tabs, ThemeProvider } from "@lla/ui-kit";
+import { ControlsBar } from "./ControlsBar.js";
+import { Header } from "./Header.js";
+import { ExplainDrawer, LookupDrawer, type ExplainData, type LookupData } from "./LookupDrawer.js";
+import { matchHotkey, type HotkeyAction } from "./hotkeys.js";
+import { MODES, TABS } from "./registry.js";
+import { DEFAULT_SETTINGS, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
+import { lastStartedIndex, subtitleFormatFor } from "./utils.js";
+
+const EMPTY_CUES: readonly Cue[] = [];
+
+export function SidePanel(props: SidePanelProps) {
+  const { session, engine, host, controls, media, theme = "auto", hotkeyScope = "panel" } = props;
+  const helpLang: Lang = props.helpLang ?? "en";
+  const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
+
+  // ---- settings
+  const [settings, setSettings] = useState<PanelSettings>({ ...DEFAULT_SETTINGS, ...props.initialSettings });
+  const onSettingsChange = props.onSettingsChange;
+  const updateSettings = useCallback((patch: Partial<PanelSettings>) => {
+    setSettings((s) => { const next = { ...s, ...patch }; onSettingsChange?.(next); return next; });
+  }, [onSettingsChange]);
+
+  // ---- tracks
+  const withCues = useMemo(() => snapshot.tracks.filter((t) => t.cues && t.cues.length > 0), [snapshot.tracks]);
+  const [targetPick, setTargetPick] = useState<string | null>(null);
+  const [translationId, setTranslationId] = useState<string | null>(null);
+  const track: SubtitleTrack | null = withCues.find((t) => t.id === targetPick) ?? withCues.find((t) => t.kind !== "mt") ?? withCues[0] ?? null;
+  const cues = track?.cues ?? EMPTY_CUES;
+  const trTrack = translationId ? snapshot.tracks.find((t) => t.id === translationId) : undefined;
+
+  // ---- word state
+  const [overrides, setOverrides] = useState<Record<number, WordState>>({});
+  const wordState = useCallback((t: Token): WordState => {
+    if (t.lemmaId !== undefined) {
+      const o = overrides[t.lemmaId] ?? snapshot.vocabStates[String(t.lemmaId)];
+      if (o) return o;
+    }
+    return t.state ?? "unknown";
+  }, [overrides, snapshot.vocabStates]);
+
+  const stats: PanelStats = useMemo(() => {
+    let words = 0, known = 0;
+    const unknown = new Set<string | number>();
+    for (const c of cues) {
+      if (!c.tokens) continue;
+      for (const t of c.tokens) {
+        if (!t.isWord) continue;
+        words++;
+        const s = wordState(t);
+        if (s === "known" || s === "ignored") known++;
+        else if (s === "unknown") unknown.add(t.lemmaId ?? t.lemma);
+      }
+    }
+    return { words, known, unknownLemmas: unknown.size, comprehension: words ? (known / words) * 100 : 0 };
+  }, [cues, wordState]);
+
+  // ---- clock -> active/anchor cue
+  const [{ activeIndex, anchorIndex }, setIdx] = useState({ activeIndex: -1, anchorIndex: -1 });
+  const compute = useCallback(() => {
+    const t = session.currentTimeMs();
+    const a = findActiveCueIndex(cues, t);
+    const b = lastStartedIndex(cues, t);
+    setIdx((p) => (p.activeIndex === a && p.anchorIndex === b ? p : { activeIndex: a, anchorIndex: b }));
+  }, [session, cues]);
+  useEffect(() => { compute(); }, [compute, snapshot]);
+  useEffect(() => {
+    const id = setInterval(compute, 100);
+    return () => clearInterval(id);
+  }, [compute]);
+
+  // ---- translation
+  const translationFor = useCallback((cue: Cue): string | undefined => {
+    if (trTrack?.cues) {
+      const mid = (cue.startMs + cue.endMs) / 2;
+      const i = findActiveCueIndex(trTrack.cues, mid);
+      return i >= 0 ? trTrack.cues[i]!.text : undefined;
+    }
+    return cue.translation;
+  }, [trTrack]);
+
+  // ---- actions
+  const [mined, setMined] = useState<ReadonlySet<string>>(new Set());
+  const [status, setStatus] = useState<string | null>(null);
+  const pausedFor = useRef(-1);
+  const playing = snapshot.playback ? !snapshot.playback.paused : false;
+  const rate = snapshot.playback?.rate ?? 1;
+
+  const seekToCue = useCallback((cue: Cue) => { controls.seek((cue.startMs + session.offsetMs) / 1000); }, [controls, session]);
+  const replay = useCallback((cue: Cue) => { pausedFor.current = -1; seekToCue(cue); controls.play(); }, [controls, seekToCue]);
+
+  const mine = useCallback((cue: Cue) => {
+    const tr = translationFor(cue);
+    engine.createCard({
+      template: "sentence",
+      sentence: cue.text,
+      ...(tr ? { translation: tr } : {}),
+      media: media ?? { mediaId: session.sessionId, source: "generic" },
+      startMs: cue.startMs,
+      endMs: cue.endMs,
+    }).then(
+      () => { setMined((m) => new Set(m).add(cue.id)); setStatus("Line mined"); },
+      (e: unknown) => setStatus(`Mining failed: ${(e as Error)?.message ?? e}`),
+    );
+  }, [engine, media, session, translationFor]);
+
+  // ---- drawers
+  const [lookup, setLookup] = useState<LookupData | null>(null);
+  const [explainData, setExplainData] = useState<ExplainData | null>(null);
+  const lookupSeq = useRef(0);
+  const openLookup = useCallback((cue: Cue, tokenIndex: number) => {
+    const seq = ++lookupSeq.current;
+    setExplainData(null);
+    setLookup({ cue, tokenIndex, status: "loading", result: null });
+    engine.lookup({ lang: (track?.lang && track.lang !== "und" ? track.lang : helpLang) as Lang, cueText: cue.text, tokenIndex, helpLang, sessionId: session.sessionId }).then(
+      (result) => { if (seq === lookupSeq.current) setLookup({ cue, tokenIndex, status: "ok", result }); },
+      (e: unknown) => { if (seq === lookupSeq.current) setLookup({ cue, tokenIndex, status: "error", result: null, error: (e as Error)?.message ?? String(e) }); },
+    );
+  }, [engine, track, helpLang, session.sessionId]);
+
+  const explainAbort = useRef<AbortController | null>(null);
+  const explain = useCallback((cue: Cue) => {
+    explainAbort.current?.abort();
+    const ac = new AbortController();
+    explainAbort.current = ac;
+    lookupSeq.current++;
+    setLookup(null);
+    setExplainData({ cue, status: "loading", text: "" });
+    (async () => {
+      try {
+        let text = "";
+        for await (const piece of engine.explain({ lang: (track?.lang && track.lang !== "und" ? track.lang : helpLang) as Lang, cueText: cue.text, helpLang, mode: "explain", sessionId: session.sessionId }, ac.signal)) {
+          text += piece;
+          if (!ac.signal.aborted) setExplainData({ cue, status: "loading", text });
+        }
+        if (!ac.signal.aborted) setExplainData({ cue, status: "ok", text });
+      } catch (e) {
+        if (!ac.signal.aborted) setExplainData({ cue, status: "error", text: "", error: (e as Error)?.message ?? String(e) });
+      }
+    })();
+  }, [engine, track, helpLang, session.sessionId]);
+  useEffect(() => () => explainAbort.current?.abort(), []);
+
+  const closeDrawers = useCallback(() => { explainAbort.current?.abort(); lookupSeq.current++; setLookup(null); setExplainData(null); }, []);
+
+  const lookupToken = lookup?.result?.token;
+  const setWord = useCallback((state: WordState) => {
+    const id = lookupToken?.lemmaId;
+    if (id === undefined) return;
+    const prev = overrides[id];
+    setOverrides((o) => ({ ...o, [id]: state }));
+    engine.setWordState(id, state).catch((e: unknown) => {
+      setOverrides((o) => { const n = { ...o }; if (prev) n[id] = prev; else delete n[id]; return n; });
+      setStatus(`Could not save word state: ${(e as Error)?.message ?? e}`);
+    });
+  }, [engine, lookupToken, overrides]);
+  const lookupState: WordState | null = lookupToken ? wordState(lookupToken) : null;
+
+  // ---- mode
+  const mode = MODES.find((m) => m.id === settings.mode) ?? MODES[0] ?? { id: "show", label: "Show", order: 0 };
+
+  // ---- navigation
+  const prev = useCallback(() => {
+    const t = session.currentTimeMs();
+    let i = anchorIndex;
+    if (i >= 0 && t - cues[i]!.startMs <= 1000) i -= 1;
+    pausedFor.current = -1;
+    const c = cues[Math.max(0, i)];
+    if (c) seekToCue(c);
+  }, [anchorIndex, cues, session, seekToCue]);
+  const next = useCallback(() => {
+    const c = cues[anchorIndex + 1];
+    pausedFor.current = -1;
+    if (c) seekToCue(c);
+  }, [anchorIndex, cues, seekToCue]);
+  const playPause = useCallback(() => { if (playing) controls.pause(); else controls.play(); }, [playing, controls]);
+  const setOffset = useCallback((d: number) => session.setOffset(session.offsetMs + d), [session]);
+
+  // ---- auto-pause at the end of a line
+  useEffect(() => {
+    if (!settings.autoPause) return;
+    const id = setInterval(() => {
+      const pb = session.getSnapshot().playback;
+      if (!pb || pb.paused) return;
+      const t = session.currentTimeMs();
+      const i = findActiveCueIndex(cues, t);
+      const c = i >= 0 ? cues[i] : undefined;
+      if (c && t >= c.endMs - 60 && pausedFor.current !== i) { pausedFor.current = i; controls.pause(); }
+    }, 40);
+    return () => clearInterval(id);
+  }, [settings.autoPause, session, cues, controls]);
+
+  // ---- pause on hover
+  const hoverPaused = useRef(false);
+  const onEnter = () => { if (settings.pauseOnHover && playing) { hoverPaused.current = true; controls.pause(); } };
+  const onLeave = () => { if (hoverPaused.current) { hoverPaused.current = false; controls.play(); } };
+
+  // ---- hotkeys
+  const [selected, setSelected] = useState<{ cueId: string; tokenIndex: number } | null>(null);
+  useEffect(() => { setSelected(lookup ? { cueId: lookup.cue.id, tokenIndex: lookup.tokenIndex } : null); }, [lookup]);
+  const currentCue = activeIndex >= 0 ? cues[activeIndex] : anchorIndex >= 0 ? cues[anchorIndex] : undefined;
+  const run = useRef<(a: HotkeyAction) => void>(() => {});
+  run.current = (a) => {
+    switch (a) {
+      case "playPause": playPause(); break;
+      case "prev": prev(); break;
+      case "next": next(); break;
+      case "replay": if (currentCue) replay(currentCue); break;
+      case "autoPause": updateSettings({ autoPause: !settings.autoPause }); break;
+      case "explain": if (currentCue) explain(currentCue); break;
+      case "mine": if (currentCue) mine(currentCue); break;
+      case "word1": setWord("unknown"); break;
+      case "word2": setWord("learning"); break;
+      case "word3": setWord("known"); break;
+      case "word4": setWord("ignored"); break;
+      case "toggleTranslation": updateSettings({ translation: !settings.translation }); break;
+      case "cycleMode": { const i = MODES.findIndex((m) => m.id === mode.id); const n = MODES[(i + 1) % MODES.length]; if (n) updateSettings({ mode: n.id }); break; }
+      case "offsetMinus": setOffset(-50); break;
+      case "offsetPlus": setOffset(50); break;
+      case "study": updateSettings({ study: !settings.study }); break;
+    }
+  };
+  const onKey = (e: KeyboardEvent | React.KeyboardEvent) => {
+    const a = matchHotkey(e);
+    if (!a) return;
+    e.preventDefault();
+    run.current(a);
+  };
+  useEffect(() => {
+    if (hotkeyScope !== "document") return;
+    const h = (e: KeyboardEvent) => onKey(e);
+    document.addEventListener("keydown", h);
+    return () => document.removeEventListener("keydown", h);
+  }, [hotkeyScope]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ---- subtitle file
+  const onFile = useCallback((file: File) => {
+    if (props.onSubtitleFile) { props.onSubtitleFile(file); return; }
+    file.text().then((body) => engine.uploadTrack(session.sessionId, {
+      format: subtitleFormatFor(file.name), kind: "user_file", body, label: file.name,
+      ...(track && track.lang !== "und" ? { lang: track.lang } : {}),
+    })).then(() => setStatus(`Uploaded ${file.name}`), (e: unknown) => setStatus(`Upload failed: ${(e as Error)?.message ?? e}`));
+  }, [props, engine, session.sessionId, track]);
+
+  // ---- tabs
+  const ctx: PanelContext = {
+    session, engine, host, controls, snapshot, track, cues, activeIndex, anchorIndex, settings, updateSettings, mode, stats, helpLang,
+    mined, selected, translationFor, wordState, openLookup, seekToCue, replay, mine, explain,
+  };
+  const [tabId, setTabId] = useState("transcript");
+  const tab = TABS.find((t) => t.id === tabId) ?? TABS[0];
+  const Active = tab?.component;
+  const tabItems = TABS.map((t) => { const b = t.badge?.(ctx); return b === undefined ? { id: t.id, label: t.label } : { id: t.id, label: t.label, badge: b }; });
+
+  return (
+    <ThemeProvider
+      theme={theme}
+      className="lla-panel"
+      data-host={host}
+      tabIndex={-1}
+      style={{ width: settings.width, maxWidth: "100%" }}
+      onKeyDown={hotkeyScope === "panel" ? onKey : undefined}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+    >
+      <Header
+        title={media?.title ?? track?.label ?? "Untitled"}
+        targetLang={track?.lang ?? "und"}
+        helpLang={helpLang}
+        stats={stats}
+        comprehension={props.comprehension ?? stats.comprehension}
+        tracks={withCues.length ? withCues : snapshot.tracks}
+        targetId={track?.id ?? null}
+        translationId={translationId}
+        settings={settings}
+        onTarget={setTargetPick}
+        onTranslation={setTranslationId}
+        onSettings={updateSettings}
+        onThisIsTheVideo={props.onThisIsTheVideo}
+        onStartWhisper={props.onStartWhisper}
+        onStartOcr={props.onStartOcr}
+        onFile={onFile}
+      />
+      <Tabs tabs={tabItems} value={tab?.id ?? ""} onChange={setTabId} label="Panel tabs" idPrefix="lla" />
+      <div className="lla-body" role="tabpanel" id={`lla-panel-${tab?.id}`} aria-labelledby={`lla-tab-${tab?.id}`}>
+        {Active && <Active ctx={ctx} />}
+        <LookupDrawer data={lookup} ctx={ctx} currentState={lookupState} onSetState={setWord} onClose={closeDrawers} />
+        <ExplainDrawer data={explainData} onClose={closeDrawers} />
+      </div>
+      {status && <div className="lla-status" role="status" onClick={() => setStatus(null)}>{status}</div>}
+      <ControlsBar
+        playing={playing}
+        rate={rate}
+        autoPause={settings.autoPause}
+        offsetMs={snapshot.offsetMs}
+        track={track}
+        onPrev={prev}
+        onNext={next}
+        onPlayPause={playPause}
+        onAutoPause={() => updateSettings({ autoPause: !settings.autoPause })}
+        onRate={(r) => controls.setRate(r)}
+        onOffset={setOffset}
+      />
+    </ThemeProvider>
+  );
+}

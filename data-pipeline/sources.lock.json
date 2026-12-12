@@ -1,0 +1,122 @@
+{
+  "JMdict.gz": {
+    "bytes": 22273748,
+    "sha256": "89089c2e88390989350b85dc6beea57c6261c837232c32113b3231e33bf59e13",
+    "url": "https://www.edrdg.org/pub/Nihongo/JMdict.gz"
+  },
+  "cedict_1_0_ts_utf-8_mdbg.zip": {
+    "bytes": 3991016,
+    "sha256": "c1a03e2a1260007e10be0f90a6d4ee25aa6e790ab8fdf891eafce4bf0790bbce",
+    "url": "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip"
+  },
+  "freq_de.txt": {
+    "bytes": 662497,
+    "sha256": "d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/de/de_50k.txt"
+  },
+  "freq_en.txt": {
+    "bytes": 622749,
+    "sha256": "5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/en/en_50k.txt"
+  },
+  "freq_ja.txt": {
+    "bytes": 402792,
+    "sha256": "581dd106a134ff9f2706e23cde9fe95cd24d96ead6357cd3bd3bba9e166a764e",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ja/ja_full.txt"
+  },
+  "freq_ko.txt": {
+    "bytes": 695053,
+    "sha256": "8d00401b6728c8d6feeaa5455583c1a33408dd020aae4aa55609b25004d1d99d",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ko/ko_50k.txt"
+  },
+  "freq_ru.txt": {
+    "bytes": 998861,
+    "sha256": "6095f507cc167488ec66ada5a85ac50433503a08ad24a07c6eabdf54352c4e7f",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/ru/ru_50k.txt"
+  },
+  "freq_vi.txt": {
+    "bytes": 487058,
+    "sha256": "3f5b112e4324136c2ba82d3151038607e3dd1dfa0911c226929d7544cc11adf3",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/vi/vi_50k.txt"
+  },
+  "freq_zh.txt": {
+    "bytes": 565895,
+    "sha256": "25599e00347b893e55c3058a748819b3fe19403291cd12f7c03af128e7f3fe45",
+    "url": "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018/zh_cn/zh_cn_50k.txt"
+  },
+  "handedict.u8": {
+    "bytes": 61781703,
+    "sha256": "a76697d98fad32769c57ddca203ca369d6dcc643c3e79d88f7506d3abaa90745",
+    "url": "https://github.com/gugray/HanDeDict/raw/master/handedict.u8"
+  },
+  "kaikki-de.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "24ce4f16ed5f2bdfcb21e7e13c2945b200e1b927ea337627bb7b1c99ef6d2ee5",
+    "url": "https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz"
+  },
+  "kaikki-en-de.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "cd16b5a78a39a8e28eb8bdef510163b1cd8e73b8852a0bf2da12ac067bba2328",
+    "url": "https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl.gz"
+  },
+  "kaikki-en-en.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "9e25863a76cee55a65941d934f0a38043494359917d05984e0b57f353641c07e",
+    "url": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
+  },
+  "kaikki-en-ja.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "73c13fdc117a1871a241c11a8bfaa6cea5b303fca039f9b760a18b14e65d4fb6",
+    "url": "https://kaikki.org/dictionary/Japanese/kaikki.org-dictionary-Japanese.jsonl.gz"
+  },
+  "kaikki-en-ko.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "d9c991ddce2a3f02037299e2933563f499c578b1db5d76c3e56457b724f1835a",
+    "url": "https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl.gz"
+  },
+  "kaikki-en-ru.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "42bb6fd15793f2826f63763914c73361776a416f3429255703aa648aa0b8e247",
+    "url": "https://kaikki.org/dictionary/Russian/kaikki.org-dictionary-Russian.jsonl.gz"
+  },
+  "kaikki-en-vi.jsonl.gz.prefix15mb": {
+    "bytes": 12799713,
+    "sha256": "6adcb83f6a00e17ee2f3f658f7da61e38fd90ceabaa8a5f9bd4d2500cc40d309",
+    "url": "https://kaikki.org/dictionary/Vietnamese/kaikki.org-dictionary-Vietnamese.jsonl.gz"
+  },
+  "kaikki-en-zh.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "1eea48962793749ea7f159c7808aa0e9fd08fcd9c938b6cbb3f17015b136727b",
+    "url": "https://kaikki.org/dictionary/Chinese/kaikki.org-dictionary-Chinese.jsonl.gz"
+  },
+  "kaikki-ja.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "2a8a892d9a464e43594bf26aa87f8c1270352bd59cc897f9a76e83f3569fc5f5",
+    "url": "https://kaikki.org/dictionary/downloads/ja/ja-extract.jsonl.gz"
+  },
+  "kaikki-ko.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "00269697c4f2e1913a4d49a908134fcb9912fc541aa71ea5b25771ca1c6a21a2",
+    "url": "https://kaikki.org/dictionary/downloads/ko/ko-extract.jsonl.gz"
+  },
+  "kaikki-ru.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "ce06cf04025f2b01b5b1353e8d5ff45eb05a27af2b49f29281ad5058bfbdfc3d",
+    "url": "https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz"
+  },
+  "kaikki-vi.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "90d13e607978c1865181248fb7ad244a7d5a8486ca7bc5cb4d47977a66336082",
+    "url": "https://kaikki.org/dictionary/downloads/vi/vi-extract.jsonl.gz"
+  },
+  "kaikki-zh.jsonl.gz.prefix15mb": {
+    "bytes": 15000000,
+    "sha256": "b8ef816b12f29360c40ef6752baa1398409c363f2efc76da44ea87d9e02da4d1",
+    "url": "https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz"
+  },
+  "kanjidic2.xml.gz": {
+    "bytes": 1488582,
+    "sha256": "83811f7b60556feb39a1462e6a1a30df966f9f25b119ea754140a4238da4b15a",
+    "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
+  }
+}

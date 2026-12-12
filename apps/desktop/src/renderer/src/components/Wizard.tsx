@@ -1,0 +1,123 @@
+import type { AssetsDownloadAllResponse, HardwareProfile, ModelInfo, OfflineStatus } from "@lla/shared-types";
+import { useEffect, useState } from "react";
+import { useEngine, useJobs } from "../lib/engine";
+import { KIND_LABEL } from "../lib/availability";
+import { applySelections, recommendedModels, startModelDownloads, summarizeJobs } from "../lib/setup";
+import { ProgressBar } from "./ProgressBar";
+
+export const STEPS = ["Hardware", "Models", "Download", "Dictionaries", "Browser"] as const;
+
+/** Setup wizard: hardware probe -> recommended models -> download -> dictionaries -> pair extension (A9.3). */
+export function Wizard({ onDone }: { onDone(): void }) {
+  const { client, info } = useEngine();
+  const jobs = useJobs(client);
+  const [step, setStep] = useState(0);
+  const [hw, setHw] = useState<HardwareProfile>();
+  const [models, setModels] = useState<ModelInfo[]>([]);
+  const [modelJobs, setModelJobs] = useState<string[]>([]);
+  const [assetJobs, setAssetJobs] = useState<AssetsDownloadAllResponse>();
+  const [offline, setOffline] = useState<OfflineStatus>();
+  const [error, setError] = useState<string>();
+
+  const guard = async (fn: () => Promise<void>) => { try { setError(undefined); await fn(); } catch (e) { setError((e as Error).message); } };
+  const picks = recommendedModels(models);
+
+  useEffect(() => {
+    if (!client) return;
+    void guard(async () => {
+      setHw(await client.hardware());
+      setModels((await client.models()).models);
+    });
+  }, [client]);
+
+  const refreshModels = () => client && guard(async () => setModels((await client.models()).models));
+  const modelSum = summarizeJobs(modelJobs, jobs);
+  const assetSum = summarizeJobs(assetJobs?.jobIds ?? [], jobs);
+
+  const startModels = () => client && guard(async () => { setModelJobs(await startModelDownloads(client, picks)); setStep(2); });
+  useEffect(() => {
+    if (step === 2 && client && modelSum.finished && modelSum.failed === 0) {
+      void guard(async () => { await refreshModels(); });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, modelSum.finished]);
+
+  const finishModels = () => client && guard(async () => {
+    const fresh = (await client.models()).models;
+    setModels(fresh);
+    await applySelections(client, recommendedModels(fresh).filter((m) => m.installed));
+    setStep(3);
+  });
+  const startAssets = () => client && guard(async () => {
+    setAssetJobs(await client.downloadAllAssets());
+    setOffline(await client.offlineStatus());
+  });
+  useEffect(() => {
+    if (client && assetJobs && assetSum.finished) void client.offlineStatus().then(setOffline).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assetSum.finished]);
+
+  if (!client) return <p>Waiting for the engine ({info.status})...</p>;
+
+  return (
+    <div className="wizard">
+      <ol className="steps">{STEPS.map((s, i) => <li key={s} aria-current={i === step ? "step" : undefined} className={i < step ? "done" : ""}>{s}</li>)}</ol>
+      {error && <p role="alert" className="error">{error}</p>}
+
+      {step === 0 && (
+        <section aria-label="Hardware">
+          <h2>Hardware check</h2>
+          {!hw ? <p>Probing...</p> : (
+            <dl>
+              <dt>GPU</dt><dd>{hw.gpu ? `${hw.gpu.name} (${hw.gpu.vramTotalGb} GB VRAM)` : "none"}</dd>
+              <dt>RAM</dt><dd>{hw.ramTotalGb} GB ({hw.ramBudgetGb} GB usable for models)</dd>
+              <dt>Disk free</dt><dd>{hw.diskFreeGb} GB</dd>
+              <dt>Profile</dt><dd data-testid="profile">{hw.profile}</dd>
+            </dl>
+          )}
+          <button disabled={!hw} onClick={() => setStep(1)}>Next</button>
+        </section>
+      )}
+
+      {step === 1 && (
+        <section aria-label="Recommended models">
+          <h2>Recommended models</h2>
+          <ul>{picks.map((m) => <li key={m.entry.id}>{KIND_LABEL[m.entry.kind]}: <b>{m.entry.label ?? m.entry.id}</b> {m.installed ? "(installed)" : `(${m.entry.file?.sizeGb ?? "?"} GB)`}</li>)}</ul>
+          <button onClick={() => setStep(0)}>Back</button>
+          <button onClick={() => void startModels()} disabled={!picks.length}>{picks.some((m) => !m.installed) ? "Download" : "Continue"}</button>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section aria-label="Download">
+          <h2>Downloading models</h2>
+          <ProgressBar value={modelSum.progress} label="Model download progress" />
+          <p>{modelSum.done}/{modelSum.total} finished{modelSum.failed ? `, ${modelSum.failed} failed` : ""}</p>
+          <button disabled={!modelSum.finished} onClick={() => void finishModels()}>Next</button>
+        </section>
+      )}
+
+      {step === 3 && (
+        <section aria-label="Dictionaries">
+          <h2>Dictionaries and offline assets</h2>
+          {!assetJobs ? <button onClick={() => void startAssets()}>Download everything for offline use</button> : (
+            <>
+              <ProgressBar value={assetSum.progress} label="Asset download progress" />
+              <p>{assetSum.done}/{assetSum.total} finished{assetJobs.totalSizeGb ? ` (${assetJobs.totalSizeGb} GB)` : ""}</p>
+            </>
+          )}
+          {offline && <p data-testid="offline-status">{offline.fullyOffline ? "Everything works offline." : `${offline.features.filter((f) => f.available).length}/${offline.features.length} features work offline.`}</p>}
+          <button onClick={() => setStep(4)} disabled={!!assetJobs && !assetSum.finished}>{assetJobs ? "Next" : "Skip"}</button>
+        </section>
+      )}
+
+      {step === 4 && (
+        <section aria-label="Browser connection">
+          <h2>Connect your browser</h2>
+          <p>Install the browser extension; it finds this app automatically through the native messaging host, so no code is needed. You can also do this later from Settings.</p>
+          <button onClick={onDone}>Finish</button>
+        </section>
+      )}
+    </div>
+  );
+}

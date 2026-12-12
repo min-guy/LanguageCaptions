@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE JMdict [
+<!ENTITY n "noun (common) (futsuumeishi)">
+<!ENTITY v1 "Ichidan verb">
+<!ENTITY vt "transitive verb">
+]>
+<JMdict>
+<entry>
+<ent_seq>1358280</ent_seq>
+<k_ele><keb>食べる</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>たべる</reb><re_pri>ichi1</re_pri></r_ele>
+<sense><pos>&v1;</pos><pos>&vt;</pos><gloss>to eat</gloss><gloss xml:lang="ger">essen</gloss><gloss xml:lang="rus">есть</gloss></sense>
+<sense><gloss>to live on</gloss><gloss xml:lang="ger">sich ernähren von</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1000001</ent_seq>
+<k_ele><keb>今日</keb><ke_pri>ichi1</ke_pri></k_ele>
+<r_ele><reb>きょう</reb></r_ele>
+<r_ele><reb>こんにち</reb></r_ele>
+<sense><pos>&n;</pos><gloss>today</gloss><gloss xml:lang="ger">heute</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1000002</ent_seq>
+<k_ele><keb>日本</keb><ke_pri>spec1</ke_pri></k_ele>
+<r_ele><reb>にほん</reb></r_ele>
+<r_ele><reb>にっぽん</reb></r_ele>
+<sense><pos>&n;</pos><gloss>Japan</gloss><gloss xml:lang="ger">Japan</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1000003</ent_seq>
+<k_ele><keb>私</keb></k_ele><k_ele><keb>わたし</keb></k_ele>
+<r_ele><reb>わたし</reb></r_ele>
+<sense><pos>&n;</pos><gloss>I</gloss><gloss>me</gloss><gloss xml:lang="rus">я</gloss></sense>
+</entry>
+<entry>
+<ent_seq>1000004</ent_seq>
+<k_ele><keb>猫</keb></k_ele>
+<r_ele><reb>ねこ</reb></r_ele>
+<r_ele><reb>ネコ</reb></r_ele>
+<sense><pos>&n;</pos><gloss>cat</gloss></sense>
+</entry>
+</JMdict>

@@ -1,0 +1,33 @@
+.lla-btn { font: inherit; font-size: 13px; line-height: 1; padding: 7px 11px; border-radius: var(--lla-radius-sm); border: 1px solid var(--lla-border); background: var(--lla-bg-elev); color: var(--lla-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.lla-btn:hover:not(:disabled) { background: var(--lla-bg-hover); }
+.lla-btn:focus-visible { outline: none; box-shadow: var(--lla-focus); }
+.lla-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lla-btn[data-variant="primary"] { background: var(--lla-accent); color: var(--lla-accent-fg); border-color: transparent; }
+.lla-btn[data-variant="ghost"] { background: transparent; border-color: transparent; }
+.lla-btn[data-variant="ghost"]:hover:not(:disabled) { background: var(--lla-bg-hover); }
+.lla-btn[data-size="sm"] { padding: 4px 8px; font-size: 12px; }
+.lla-btn[data-pressed="true"] { background: var(--lla-accent-soft); border-color: var(--lla-accent); color: var(--lla-fg); }
+.lla-badge { display: inline-block; min-width: 1.6em; padding: 1px 6px; border-radius: 999px; font-size: 11px; line-height: 1.5; text-align: center; background: var(--lla-bg-hover); color: var(--lla-fg-dim); }
+.lla-badge[data-tone="accent"] { background: var(--lla-accent-soft); color: var(--lla-accent); }
+.lla-badge[data-tone="ok"] { background: color-mix(in srgb, var(--lla-ok) 18%, transparent); color: var(--lla-ok); }
+.lla-badge[data-tone="warn"] { background: color-mix(in srgb, var(--lla-warn) 20%, transparent); color: var(--lla-warn); }
+.lla-badge[data-tone="danger"] { background: color-mix(in srgb, var(--lla-danger) 18%, transparent); color: var(--lla-danger); }
+.lla-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--lla-border); padding: 0 6px; }
+.lla-tab { font: inherit; font-size: 13px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; color: var(--lla-fg-dim); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.lla-tab[aria-selected="true"] { color: var(--lla-fg); border-bottom-color: var(--lla-accent); }
+.lla-tab:focus-visible { outline: none; box-shadow: var(--lla-focus); }
+.lla-drawer { position: absolute; left: 0; right: 0; bottom: 0; background: var(--lla-bg); border-top: 1px solid var(--lla-border); box-shadow: var(--lla-shadow); border-radius: var(--lla-radius) var(--lla-radius) 0 0; max-height: 70%; overflow: auto; z-index: 20; }
+.lla-drawer-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; position: sticky; top: 0; background: var(--lla-bg); border-bottom: 1px solid var(--lla-border); font-weight: 600; }
+.lla-drawer-head > .lla-grow { flex: 1; min-width: 0; }
+.lla-drawer-body { padding: 10px 12px; }
+.lla-tooltip-wrap { position: relative; display: inline-flex; }
+.lla-tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--lla-fg); color: var(--lla-bg); padding: 4px 8px; border-radius: var(--lla-radius-sm); font-size: 12px; white-space: nowrap; pointer-events: none; z-index: 40; }
+.lla-progress { height: 6px; border-radius: 999px; background: var(--lla-bg-hover); overflow: hidden; }
+.lla-progress > span { display: block; height: 100%; background: var(--lla-accent); }
+.lla-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--lla-fg-dim); }
+.lla-field select, .lla-field input[type="range"] { font: inherit; color: var(--lla-fg); }
+.lla-field select { background: var(--lla-bg-elev); border: 1px solid var(--lla-border); border-radius: var(--lla-radius-sm); padding: 4px 6px; }
+.lla-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.lla-popover { position: absolute; z-index: 30; background: var(--lla-bg); border: 1px solid var(--lla-border); border-radius: var(--lla-radius); box-shadow: var(--lla-shadow); padding: 12px; }
+.lla-chip { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 0; background: var(--lla-accent); color: var(--lla-accent-fg); cursor: pointer; box-shadow: var(--lla-shadow); }
+.lla-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

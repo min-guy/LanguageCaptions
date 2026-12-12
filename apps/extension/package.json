@@ -1,0 +1,34 @@
+{
+  "name": "@lla/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LLA browser extension (Chromium MV3 / Brave): background worker, content scripts, side panel, offscreen host.",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build",
+    "zip": "wxt zip",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lla/adapters-core": "workspace:*",
+    "@lla/engine-client": "workspace:*",
+    "@lla/shared-types": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@lla/side-panel": "workspace:*",
+    "@lla/ui-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@lla/mock-engine": "workspace:*",
+    "@types/chrome": "^0.0.300",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@wxt-dev/module-react": "^1.1.3",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "wxt": "^0.20.0"
+  }
+}

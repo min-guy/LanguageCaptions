@@ -1,0 +1,17 @@
+:root { color-scheme: light dark; font-family: system-ui, "Noto Sans CJK JP", sans-serif; }
+body { margin: 0; }
+.shell { display: grid; grid-template-columns: 180px 1fr; height: 100vh; }
+nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-right: 1px solid #8884; }
+nav a { padding: 6px 10px; border-radius: 6px; text-decoration: none; color: inherit; }
+nav a.active { background: #3b6edc33; }
+main { padding: 16px 24px; overflow: auto; }
+.badge { padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #8883; }
+.badge.recommended { background: #2e9e5b44; } .badge.ok { background: #3b6edc33; } .badge.warn { background: #e6a70055; } .badge.off { background: #8886; }
+ul.models { list-style: none; padding: 0; } .model { display: flex; gap: 12px; align-items: center; padding: 6px 0; }
+.model.off { opacity: .5; }
+.progress { height: 8px; background: #8883; border-radius: 4px; } .progress > div { height: 100%; background: #3b6edc; border-radius: 4px; }
+.steps { display: flex; gap: 16px; list-style: none; padding: 0; } .steps [aria-current] { font-weight: 700; }
+.error { color: #d33; } .log { font-size: 11px; max-height: 160px; overflow: auto; }
+.player { display: grid; grid-template-columns: 1fr 340px; gap: 12px; height: 100%; } .player video { width: 100%; background: #000; aspect-ratio: 16/9; }
+.panel-slot { border: 1px dashed #8886; padding: 8px; }
+section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }

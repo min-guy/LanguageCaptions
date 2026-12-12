@@ -1,0 +1,65 @@
+/* Theme tokens. Light is the default; dark via [data-lla-theme="dark"] or prefers-color-scheme when data-lla-theme="auto". */
+.lla-root, [data-lla-theme] {
+  --lla-font-latin: "Noto Sans", system-ui, sans-serif;
+  --lla-font-ja: "Noto Sans JP", "Noto Sans", sans-serif;
+  --lla-font-ko: "Noto Sans KR", "Noto Sans", sans-serif;
+  --lla-font-zh: "Noto Sans SC", "Noto Sans", sans-serif;
+  --lla-font: var(--lla-font-latin), var(--lla-font-ja), var(--lla-font-ko), var(--lla-font-zh);
+  --lla-bg: #ffffff;
+  --lla-bg-elev: #f5f6f8;
+  --lla-bg-hover: #eceef2;
+  --lla-border: #d9dce3;
+  --lla-fg: #1b1e25;
+  --lla-fg-dim: #6b7280;
+  --lla-fg-faint: #9aa1ad;
+  --lla-accent: #3b6cf6;
+  --lla-accent-fg: #ffffff;
+  --lla-accent-soft: #e3ebff;
+  --lla-ok: #1f9d55;
+  --lla-warn: #d98a00;
+  --lla-danger: #d33a3a;
+  --lla-state-unknown: #d33a3a;
+  --lla-state-learning: #d98a00;
+  --lla-state-known: #1f9d55;
+  --lla-state-ignored: #9aa1ad;
+  --lla-radius: 8px;
+  --lla-radius-sm: 5px;
+  --lla-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+  --lla-focus: 0 0 0 2px var(--lla-accent);
+}
+[data-lla-theme="dark"] {
+  --lla-bg: #14161b;
+  --lla-bg-elev: #1d2027;
+  --lla-bg-hover: #272b34;
+  --lla-border: #343945;
+  --lla-fg: #e8eaf0;
+  --lla-fg-dim: #9aa1ad;
+  --lla-fg-faint: #6b7280;
+  --lla-accent: #6b93ff;
+  --lla-accent-fg: #0b1020;
+  --lla-accent-soft: #1f2a4d;
+  --lla-state-unknown: #ff6b6b;
+  --lla-state-learning: #ffb02e;
+  --lla-state-known: #46c37b;
+  --lla-state-ignored: #6b7280;
+  --lla-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  [data-lla-theme="auto"] {
+    --lla-bg: #14161b; --lla-bg-elev: #1d2027; --lla-bg-hover: #272b34; --lla-border: #343945;
+    --lla-fg: #e8eaf0; --lla-fg-dim: #9aa1ad; --lla-fg-faint: #6b7280;
+    --lla-accent: #6b93ff; --lla-accent-fg: #0b1020; --lla-accent-soft: #1f2a4d;
+    --lla-state-unknown: #ff6b6b; --lla-state-learning: #ffb02e; --lla-state-known: #46c37b; --lla-state-ignored: #6b7280;
+    --lla-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+[data-lla-theme] {
+  background: var(--lla-bg);
+  color: var(--lla-fg);
+  font-family: var(--lla-font);
+  box-sizing: border-box;
+}
+[data-lla-theme] *, [data-lla-theme] *::before, [data-lla-theme] *::after { box-sizing: inherit; }
+[lang="ja"] { font-family: var(--lla-font-ja), var(--lla-font-latin); }
+[lang="ko"] { font-family: var(--lla-font-ko), var(--lla-font-latin); }
+[lang="zh"] { font-family: var(--lla-font-zh), var(--lla-font-latin); }

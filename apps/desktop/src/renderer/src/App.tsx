@@ -1,0 +1,24 @@
+import { HashRouter, NavLink, Navigate, Route, Routes } from "react-router";
+import { EngineGate } from "./components/EngineGate";
+import { screens, type ScreenRoute } from "./lib/routes";
+import { SETUP_KEY } from "./screens/setup";
+
+export function App({ routes = screens() }: { routes?: ScreenRoute[] }) {
+  const first = routes.find((r) => !r.hidden);
+  const home = localStorage.getItem(SETUP_KEY) ? first?.path ?? "/" : "/setup";
+  return (
+    <HashRouter>
+      <div className="shell">
+        <nav>{routes.filter((r) => !r.hidden).map((r) => <NavLink key={r.name} to={r.path}>{r.label}</NavLink>)}</nav>
+        <main>
+          <EngineGate>
+            <Routes>
+              {routes.map((r) => <Route key={r.name} path={r.path} element={<r.Component />} />)}
+              <Route path="*" element={<Navigate to={home} replace />} />
+            </Routes>
+          </EngineGate>
+        </main>
+      </div>
+    </HashRouter>
+  );
+}
