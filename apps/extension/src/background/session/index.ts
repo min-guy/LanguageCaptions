@@ -49,6 +49,12 @@ export function setup({ router, engine }: BackgroundContext): void {
     return mgr.command(p.tabId, { op: p.op, ...(p.value !== undefined ? { value: p.value } : {}) });
   });
 
+  router.on("video.pick", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const tabId = (m.payload as { tabId: number }).tabId;
+    for (const frameId of router.framesOf(tabId)) await router.handle(env("video.pick", {}, { kind: "frame", tabId, frameId }), { kind: "background" }).catch(() => undefined);
+    return { ok: true };
+  });
   router.on("yt.hideCaptions", (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };
     const p = m.payload as { tabId: number; on?: boolean };

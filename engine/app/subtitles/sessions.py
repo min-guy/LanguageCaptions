@@ -88,14 +88,26 @@ def queue_translation(engine: Any, media_id: str, tgt: str) -> str | None:
 
 
 def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> list[dict[str, Any]]:
+    from app.media.identity import group
+
     hl = help_lang_for(engine, help_lang)
-    tracks = with_translations(load_tracks(engine.db, media_id), hl)
+    seen: set[str] = set()
+    raw = []
+    for mid in [media_id, *[g for g in group(engine, media_id) if g != media_id]]:
+        for t in load_tracks(engine.db, mid):
+            if t.id not in seen:
+                seen.add(t.id)
+                raw.append(t)
+    tracks = with_translations(raw, hl)
     tracks = order_tracks(tracks, target_langs(engine), hl)
     return [t.model_dump(mode="json", exclude_none=True) for t in tracks]
 
 
 def refresh_sessions(engine: Any, media_id: str) -> None:
-    for session in engine.hub.sessions_for_media(media_id):
+    from app.media.identity import group
+
+    ids = {media_id, *group(engine, media_id)}
+    for session in [s for mid in sorted(ids) for s in engine.hub.sessions_for_media(mid)]:
         session.tracks = session_tracks(engine, media_id, session.help_lang)
         engine.hub.publish(
             {"type": "session.tracks", "payload": {"sessionId": session.id, "tracks": session.tracks}},

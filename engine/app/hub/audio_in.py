@@ -6,7 +6,9 @@ Chunks arrive with the wall-clock time of their first sample. The last `MAX_SECO
 
 from __future__ import annotations
 
+import bisect
 import threading
+import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -30,6 +32,20 @@ class AudioIn:
     chunks: deque[Chunk] = field(default_factory=deque)
     total_bytes: int = 0
     listeners: list[Callable[[Chunk], None]] = field(default_factory=list)
+    # (wall_ms, media_ms, rate, paused), increasing wall time
+    timeline: list[tuple[float, float, float, bool]] = field(default_factory=list)
+
+    def media_at(self, wall_ms: float) -> float | None:
+        """Media time playing at `wall_ms` (None before the first report or while paused)."""
+        if not self.timeline:
+            return None
+        i = bisect.bisect_right(self.timeline, (wall_ms, float("inf"), 0.0, True)) - 1
+        if i < 0:
+            return None
+        w, m, rate, paused = self.timeline[i]
+        if paused:
+            return None
+        return m + (wall_ms - w) * rate
 
     def push(self, chunk: Chunk) -> None:
         self.chunks.append(chunk)
@@ -61,6 +77,14 @@ _streams: dict[str, AudioIn] = {}
 def stream(session_id: str) -> AudioIn:
     with _lock:
         return _streams.setdefault(session_id, AudioIn())
+
+
+def log_playback(session_id: str, media_ms: float, rate: float, paused: bool,
+                 wall_ms: float | None = None) -> None:
+    s = stream(session_id)
+    s.timeline.append((wall_ms if wall_ms is not None else time.time() * 1000, media_ms, rate, paused))
+    if len(s.timeline) > 20000:
+        del s.timeline[:5000]
 
 
 def drop(session_id: str) -> None:

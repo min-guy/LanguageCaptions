@@ -74,5 +74,8 @@ def autosync(id: str, body: AutosyncRequest, request: Request) -> AutosyncRespon
         raise ApiError(404, "unknown_track", f"unknown track {body.trackId}")
     if ctx.hub.autosync_handler is None:
         return not_implemented()  # type: ignore[return-value]
-    result: AutosyncResponse = ctx.hub.autosync_handler(ctx, session, body)
+    try:
+        result: AutosyncResponse = ctx.hub.autosync_handler(ctx, session, body)
+    except ValueError as e:
+        raise ApiError(422, "autosync_failed", str(e)) from e
     return result

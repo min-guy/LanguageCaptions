@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { EngineClient, SessionView } from "@lla/engine-client";
-import { SidePanel } from "@lla/side-panel";
+import { ByoSubtitles, SidePanel } from "@lla/side-panel";
 import type { PlayerControls } from "@lla/adapters-core";
 import type { PlaybackState } from "@lla/shared-types";
 import { request, watchStatus } from "../ui/bg.js";
@@ -17,6 +17,7 @@ export function App() {
   const [info, setInfo] = useState<TabSessionInfo | null>(null);
   const [view, setView] = useState<SessionView | null>(null);
   const [capturing, setCapturing] = useState(false);
+  const [live, setLive] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => watchStatus(setStatus), []);
@@ -83,6 +84,16 @@ export function App() {
     return { seek: (s: number) => cmd("seek", s), play: () => cmd("play"), pause: () => cmd("pause"), setRate: (r: number) => cmd("setRate", r) };
   }, [tabId]);
 
+  const toggleLive = async () => {
+    if (!client || !info?.sessionId || tabId === undefined) return;
+    const on = !live;
+    try {
+      await request("audio.stream", { tabId, on });
+      await client.request("POST", `/sessions/${encodeURIComponent(info.sessionId)}/live`, { body: { on } });
+      setLive(on);
+    } catch (e) { setError((e as Error).message); }
+  };
+
   if (status.state !== "open") return <PairingUi compact />;
   if (!client) return <p style={{ padding: 12 }}>{error || "Connecting…"}</p>;
   if (!info?.hasVideo && !info?.sessionId) return <p style={{ padding: 12 }} data-testid="no-video">No video on this tab yet. Start playing a video.</p>;
@@ -92,6 +103,12 @@ export function App() {
       <div className="lla-host-bar">
         <button onClick={() => void request("activate.toggle", { tabId }).then((r) => setCapturing(!!(r as { active?: boolean })?.active))}
           title="Capture tab audio for mining clips (Alt+L)">{capturing ? "● Capturing" : "Activate"}</button>
+        {capturing && info.sessionId && (
+          <button aria-pressed={live} title="Transcribe the tab audio live with Whisper"
+            onClick={() => void toggleLive()}>{live ? "■ Live subs" : "Live subs"}</button>
+        )}
+        <button title="Pick the right video on the page" onClick={() => void request("video.pick", { tabId })}>Wrong video?</button>
+        {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
         {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} />}
       </div>
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"

@@ -12,3 +12,4 @@ export {
   DEFAULT_SETTINGS, type ModeDefinition, type PanelContext, type PanelEngine, type PanelExtras, type PanelHost, type PanelSettings,
   type PanelStats, type SidePanelProps, type TabDefinition,
 } from "./types.js";
+export { ByoSubtitles, uploadFromFile } from "./dialogs/byo/index.js";

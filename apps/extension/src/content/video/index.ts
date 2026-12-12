@@ -8,6 +8,7 @@ import type { ContentContext } from "../index.js";
  */
 export default function videoModule(ctx: ContentContext): void {
   let video: HTMLVideoElement | null = null;
+  let pinned: HTMLVideoElement | null = null;
   let lastReport = "";
   let timer: ReturnType<typeof setInterval> | null = null;
   const sentTracks = new Set<string>();
@@ -25,8 +26,8 @@ export default function videoModule(ctx: ContentContext): void {
   };
 
   const scan = () => {
-    attach(findMainVideo(document));
-    const r: VideoReport | null = video ? reportOf(video) : null;
+    attach(findMainVideo(document, pinned));
+    const r: VideoReport | null = video ? { ...reportOf(video), ...(video === pinned ? { pinned: true } : {}) } : null;
     const key = r ? `${Math.round(r.area / 1000)}|${r.playing}|${r.visible}|${Math.round(r.duration || 0)}` : "none";
     if (key !== lastReport) { lastReport = key; void ctx.send("frame.video", r); }
     if (video) {
@@ -45,7 +46,24 @@ export default function videoModule(ctx: ContentContext): void {
   ctx.onMain((type, payload) => {
     if (type === "capture.subtitle" || type === "capture.manifest") void ctx.send(type, payload);
   });
+  // 6C: manual "This is the video" picker
+  const pick = () => {
+    const overlays: HTMLElement[] = [];
+    const clear = () => overlays.splice(0).forEach((o) => o.remove());
+    for (const v of Array.from(document.querySelectorAll("video"))) {
+      const r = v.getBoundingClientRect();
+      if (r.width < 60 || r.height < 40) continue;
+      const o = document.createElement("button");
+      o.textContent = "This is the video";
+      Object.assign(o.style, { position: "fixed", left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px`, zIndex: "2147483647", background: "rgba(40,120,255,.35)", color: "#fff", font: "600 16px system-ui", border: "3px solid #2878ff", cursor: "pointer" });
+      o.onclick = (e) => { e.preventDefault(); e.stopPropagation(); pinned = v; lastReport = ""; clear(); scan(); };
+      document.documentElement.append(o);
+      overlays.push(o);
+    }
+    setTimeout(clear, 15000);
+  };
   ctx.onMessage((type, payload) => {
+    if (type === "video.pick") { pick(); return { ok: true }; }
     if (type !== "player.cmd") return undefined;
     const p = payload as { op: string; value?: number };
     if (!video) return { ok: false, error: "no video" };

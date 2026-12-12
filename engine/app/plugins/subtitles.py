@@ -23,6 +23,16 @@ def setup(ctx: Any) -> None:
         return str(job.id)
 
     def on_created(session: Any) -> None:
+        media = session.media
+        if media.source in ("site", "generic") and media.title:
+            from app.subtitles.identity import auto_link
+
+            try:
+                auto_link(ctx, media.mediaId, media.title)
+            except Exception as e:  # noqa: BLE001  (identity is best-effort)
+                import logging
+
+                logging.getLogger(__name__).warning("episode identity failed: %s", e)
         session.tracks = session_tracks(ctx, session.media.mediaId, session.help_lang)
 
     ctx.hub.track_processors.append(on_upload)

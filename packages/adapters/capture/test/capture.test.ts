@@ -51,3 +51,21 @@ describe("main frame", () => {
     expect(pickMainFrame(new Map())).toBeUndefined();
   });
 });
+
+describe("ad resistance (6C)", () => {
+  it("prefers the long main video over a playing pre-roll ad and honours a pinned pick", async () => {
+    const { videoScore } = await import("../src/index.js");
+    const base = { visible: true, rect: { x: 0, y: 0, width: 1, height: 1 } };
+    const ad = { ...base, area: 1280 * 720, playing: true, duration: 15, ad: true };
+    const main = { ...base, area: 1280 * 720, playing: false, duration: 1440 };
+    expect(videoScore(main)).toBeGreaterThan(videoScore(ad));
+    expect(pickMainFrame(new Map([[1, ad], [2, main]]))).toBe(2);
+    expect(pickMainFrame(new Map([[1, { ...ad, pinned: true }], [2, main]]))).toBe(1);
+  });
+  it("detects ad containers", async () => {
+    const { isAdLike } = await import("../src/index.js");
+    document.body.innerHTML = `<div class="video-ads ytp-ad-module"><video id="a"></video></div><div class="player"><video id="b"></video></div>`;
+    expect(isAdLike(document.getElementById("a") as HTMLVideoElement)).toBe(true);
+    expect(isAdLike(document.getElementById("b") as HTMLVideoElement)).toBe(false);
+  });
+});

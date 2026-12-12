@@ -39,3 +39,36 @@ def push_audio(id: str, body: AudioChunk, request: Request) -> AudioAck:
     s = audio_in.stream(id)
     s.push(audio_in.Chunk(body.startWallMs, pcm))
     return AudioAck(bufferedSeconds=round(s.seconds(), 3))
+
+
+class LiveBody(BaseModel):
+    on: bool = True
+    lang: str | None = None
+
+
+class LiveStatus(BaseModel):
+    running: bool
+    cues: int
+
+
+@router.post("/sessions/{id}/live", response_model=LiveStatus, responses=ERRORS)
+def live(id: str, body: LiveBody, request: Request) -> LiveStatus:
+    """6F: start/stop live Whisper subtitles from the tab audio stream."""
+    from app.ai import live_asr, runtime
+    from app.subtitles.sessions import target_langs
+
+    ctx = get_ctx(request)
+    session = ctx.hub.get(id)
+    if session is None:
+        raise ApiError(404, "not_found", "unknown session")
+    if not body.on:
+        n = live_asr.stop(id)
+        return LiveStatus(running=False, cues=n)
+    if "asr" not in runtime._overrides:
+        try:
+            runtime.model_for("asr")
+        except runtime.ModelUnavailable as e:
+            raise ApiError(503, "model_unavailable", str(e)) from e
+    lang = body.lang or next(iter(target_langs(ctx)), None)
+    live_asr.start(ctx, session, lang)
+    return LiveStatus(**live_asr.status(id))

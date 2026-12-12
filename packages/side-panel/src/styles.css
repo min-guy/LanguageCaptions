@@ -64,3 +64,5 @@
 .lla-ask-turn.error .lla-ask-a { color: var(--lla-danger, #d33); }
 .lla-ask form { display: flex; gap: 6px; }
 .lla-ask input { flex: 1; }
+.lla-byo { display: inline-flex; gap: 6px; align-items: center; }
+.lla-byo-pick span { cursor: pointer; text-decoration: underline; }
