@@ -19,6 +19,7 @@ from app.contracts import (
     WsClientEvent,
     WsIngestSegment,
     WsOcrFrame,
+    WsPing,
     WsSessionAttach,
     WsSessionPlayback,
 )
@@ -61,6 +62,8 @@ class WsProtocol:
             await self._on_playback(event)
         elif isinstance(event, WsSessionAttach):
             await self._on_attach(event)
+        elif isinstance(event, WsPing):
+            return  # keepalive
         else:
             await self._on_stream_envelope(event)
 

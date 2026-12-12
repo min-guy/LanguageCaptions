@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsError",
+  "description": "Error report for a client event.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "error",
+      "type": "string"
+    },
+    "payload": {
+      "title": "WsErrorPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

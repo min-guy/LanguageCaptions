@@ -46,7 +46,7 @@ class LocalJobs:
         with self._lock:
             jid = self._by_model.get(model_id)
             job = self._jobs.get(jid) if jid else None
-            return jid if job and job.status in ("queued", "running") else None
+            return jid if job and job.status in ("queued", "running", "waiting_network") else None
 
     def _update(self, job_id: str, **kw: Any) -> None:
         with self._lock:

@@ -1,0 +1,152 @@
+"""Card creation (mining): ffmpeg clip + frame for local media, or base64 uploads (extension)."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+from app.api.common import ApiError, EngineContext
+from app.contracts import Card, CreateCardRequest, MediaRef
+from app.media import clips
+
+MAX_AUDIO_BYTES = 20 * 1024 * 1024
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
+_AUDIO_EXT = {"audio/ogg": ".ogg", "audio/opus": ".opus", "audio/webm": ".webm", "audio/mpeg": ".mp3",
+              "audio/mp4": ".m4a", "audio/wav": ".wav", "audio/x-wav": ".wav"}
+_IMAGE_EXT = {"image/webp": ".webp", "image/png": ".png", "image/jpeg": ".jpg"}
+
+
+def media_dir(ctx: EngineContext) -> Path:
+    d = ctx.settings.get().device
+    raw = d.mediaDir if d and d.mediaDir else None
+    return Path(raw) if raw else ctx.config.data_dir / "media"
+
+
+def cards_dir(ctx: EngineContext) -> Path:
+    d = media_dir(ctx) / "cards"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _decode(data: str, mime: str | None, table: dict[str, str], limit: int, what: str) -> tuple[bytes, str]:
+    base = (mime or "").split(";")[0].strip().lower()
+    if base not in table:
+        raise ApiError(422, "bad_mime", f"unsupported {what} mime type: {mime!r}")
+    if len(data) > limit * 4 // 3 + 8:
+        raise ApiError(413, "payload_too_large", f"{what} too large")
+    try:
+        raw = base64.b64decode(data.split(",", 1)[-1], validate=False)
+    except (binascii.Error, ValueError) as e:
+        raise ApiError(422, "bad_base64", f"invalid base64 {what}") from e
+    if not raw or len(raw) > limit:
+        raise ApiError(422, "bad_payload", f"{what} empty or too large")
+    return raw, table[base]
+
+
+def _media_ref(row: dict[str, Any] | None, fallback: MediaRef) -> MediaRef:
+    if not row:
+        return fallback
+    return MediaRef(
+        mediaId=row["id"], source=row["source"], site=row["site"], title=row["title"],
+        episode=row["episode"], url=row["source_ref"], durationMs=row["duration_ms"],
+    )
+
+
+def card_from_row(ctx: EngineContext, row: Any) -> Card:
+    media = ctx.media.get(row["media_id"]) if row["media_id"] else None
+    ref = _media_ref(media, MediaRef(mediaId=row["media_id"] or "", source="generic"))
+    cid = row["id"]
+    return Card(
+        id=cid, template=row["template"], lemmaId=row["lexeme_id"], sentence=row["sentence"],
+        translation=row["translation"],
+        audioPath=f"/api/v1/cards/{cid}/audio" if row["audio_path"] else None,
+        imagePath=f"/api/v1/cards/{cid}/image" if row["image_path"] else None,
+        media=ref, startMs=row["start_ms"] or 0, endMs=row["end_ms"] or 0,
+    )
+
+
+def get_card_row(ctx: EngineContext, card_id: str) -> Any:
+    row = ctx.db.query_one("SELECT * FROM card WHERE id=?", (card_id,))
+    if row is None:
+        raise ApiError(404, "not_found", f"card {card_id} not found")
+    return row
+
+
+def get_card(ctx: EngineContext, card_id: str) -> Card:
+    return card_from_row(ctx, get_card_row(ctx, card_id))
+
+
+def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
+    if req.endMs < req.startMs:
+        raise ApiError(422, "bad_range", "endMs must be >= startMs")
+    card_id = uuid.uuid4().hex
+    out = cards_dir(ctx)
+    audio: Path | None = None
+    image: Path | None = None
+    media_row = ctx.media.get(req.media.mediaId)
+    if media_row is None:
+        ctx.media.upsert(req.media)
+        media_row = ctx.media.get(req.media.mediaId)
+    local = Path(media_row["local_path"]) if media_row and media_row.get("local_path") else None
+    if local is not None and not local.is_file():
+        local = None
+
+    if req.audioBase64:
+        raw, ext = _decode(req.audioBase64, req.audioMime, _AUDIO_EXT, MAX_AUDIO_BYTES, "audio")
+        audio = out / f"{card_id}{ext}"
+        audio.write_bytes(raw)
+    if req.imageBase64:
+        raw, ext = _decode(req.imageBase64, req.imageMime, _IMAGE_EXT, MAX_IMAGE_BYTES, "image")
+        image = out / f"{card_id}{ext}"
+        image.write_bytes(raw)
+
+    # Local media: cut with ffmpeg whatever was not uploaded (audio and frame run in parallel).
+    if local is not None and (audio is None or image is None):
+        mid = (req.startMs + req.endMs) // 2
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                fa = (pool.submit(clips.cut_audio, local, req.startMs, req.endMs, out / f"{card_id}.opus")
+                      if audio is None else None)
+                fi = (pool.submit(clips.extract_frame, local, mid, out / f"{card_id}.webp")
+                      if image is None else None)
+                audio = fa.result() if fa else audio
+                image = fi.result() if fi else image
+        except clips.ClipError as e:
+            # Card is still useful without media (e.g. audio-only file has no frame).
+            for p in (out / f"{card_id}.opus", out / f"{card_id}.webp"):
+                if p.exists() and p not in (audio, image):
+                    p.unlink()
+            if audio is None and image is None:
+                raise ApiError(422, "clip_failed", str(e)) from e
+
+    lexeme_id = req.lemmaId
+    if lexeme_id is not None and ctx.db.query_one("SELECT 1 FROM lexeme WHERE id=?", (lexeme_id,)) is None:
+        raise ApiError(422, "unknown_lemma", f"lemmaId {lexeme_id} not found")
+    ctx.db.execute(
+        "INSERT INTO card(id, lexeme_id, template, sentence, translation, notes, audio_path, image_path,"
+        " media_id, start_ms, end_ms) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (card_id, lexeme_id, req.template, req.sentence, req.translation, req.notes,
+         str(audio) if audio else None, str(image) if image else None, req.media.mediaId,
+         req.startMs, req.endMs),
+    )
+    if lexeme_id is not None:
+        mark_learning(ctx, lexeme_id)
+    return get_card(ctx, card_id)
+
+
+def set_word_state(ctx: EngineContext, lexeme_id: int, state: str, *, only_from: tuple[str, ...]) -> bool:
+    """Move a word to `state` if it is currently in `only_from` (delegates to app.learning.vocab)."""
+    from app.learning import vocab
+
+    return vocab.set_state(ctx, lexeme_id, state, only_from=only_from)
+
+
+def mark_learning(ctx: EngineContext, lexeme_id: int) -> bool:
+    """Mining moves a word to `learning` (never demotes known/ignored words)."""
+    from app.learning import vocab
+
+    return vocab.promote_mined(ctx, lexeme_id)

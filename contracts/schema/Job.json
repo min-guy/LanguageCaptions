@@ -36,6 +36,10 @@
     },
     "updatedAt": {
       "type": "string"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true
     }
   },
   "required": [

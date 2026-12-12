@@ -10,17 +10,28 @@ from pydantic import Field, RootModel
 from .WsAudioPcm import WsAudioPcm
 from .WsIngestSegment import WsIngestSegment
 from .WsOcrFrame import WsOcrFrame
+from .WsPing import WsPing
 from .WsSessionAttach import WsSessionAttach
 from .WsSessionPlayback import WsSessionPlayback
 
 
 class WsClientEvent(
     RootModel[
-        WsSessionPlayback | WsSessionAttach | WsAudioPcm | WsOcrFrame | WsIngestSegment
+        WsSessionPlayback
+        | WsSessionAttach
+        | WsAudioPcm
+        | WsOcrFrame
+        | WsIngestSegment
+        | WsPing
     ]
 ):
     root: Annotated[
-        WsSessionPlayback | WsSessionAttach | WsAudioPcm | WsOcrFrame | WsIngestSegment,
+        WsSessionPlayback
+        | WsSessionAttach
+        | WsAudioPcm
+        | WsOcrFrame
+        | WsIngestSegment
+        | WsPing,
         Field(discriminator='type', title='WsClientEvent'),
     ]
     """

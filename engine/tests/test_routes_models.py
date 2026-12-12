@@ -50,7 +50,7 @@ def test_download_job_offline_waits(client: TestClient) -> None:
     assert r.status_code == 200
     jid = r.json()["jobId"]
     jobs = client.get("/api/v1/jobs").json()["jobs"]
-    assert any(j["id"] == jid and j["status"] in ("queued", "running") for j in jobs)
+    assert any(j["id"] == jid and j["status"] in ("queued", "running", "waiting_network") for j in jobs)
     m = {x["entry"]["id"]: x for x in client.get("/api/v1/models").json()["models"]}
     assert m["asr-whisper-small-int8"]["downloadJobId"] == jid
     assert local_jobs().active_job_for("asr-whisper-small-int8") is None

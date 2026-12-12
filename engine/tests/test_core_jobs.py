@@ -98,7 +98,7 @@ def test_waiting_for_network(tmp_path: Path) -> None:
         job = q.enqueue("fetch")
         time.sleep(0.3)
         cur = q.get(job.id)
-        assert cur and cur.status == "queued" and cur.message == "Waiting for network"
+        assert cur and cur.status == "waiting_network" and cur.message == "Waiting for network"
         assert calls == []
         gw.set_offline(False)  # back online: runs; first attempt hits a network error, retries
         done = q.wait(job.id)

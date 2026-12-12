@@ -3,6 +3,6 @@
 from . import generated
 from .generated import *
 
-CONTRACT_VERSION = 1
+CONTRACT_VERSION = 2
 
 __all__ = ["CONTRACT_VERSION", *generated.__all__]  # noqa: PLE0604

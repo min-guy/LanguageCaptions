@@ -31,7 +31,7 @@ export type HardwareProfileName = "cpu_only" | "low" | "mid" | "high" | "ultra";
 /**
  * Job status.
  */
-export type JobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
+export type JobStatus = "queued" | "waiting_network" | "running" | "done" | "failed" | "cancelled";
 /**
  * Step of the lookup resolution chain.
  */
@@ -59,16 +59,16 @@ export type SubtitleFormat = "srt" | "vtt" | "ass" | "ssa" | "ttml" | "json3" | 
 /**
  * Client to engine WebSocket events, discriminated by type.
  */
-export type WsClientEvent = WsSessionPlayback | WsSessionAttach | WsAudioPcm | WsOcrFrame | WsIngestSegment;
+export type WsClientEvent = WsSessionPlayback | WsSessionAttach | WsAudioPcm | WsOcrFrame | WsIngestSegment | WsPing;
 /**
  * Engine to client WebSocket events, discriminated by type.
  */
 export type WsServerEvent =
-  WsSessionTracks | WsSessionCueUpdate | WsVocabChanged | WsJobProgress | WsModelsChanged | WsOfflineChanged;
+  WsSessionTracks | WsSessionCueUpdate | WsVocabChanged | WsJobProgress | WsModelsChanged | WsOfflineChanged | WsError;
 /**
  * Contract version. Bump on any contract change (PRODUCTION_PLAN working rule 2).
  */
-export type ContractVersion = 1;
+export type ContractVersion = 2;
 
 /**
  * POST /assets/download-all response.
@@ -346,6 +346,9 @@ export interface Job {
   };
   createdAt?: string;
   updatedAt?: string;
+  result?: {
+    [k: string]: unknown;
+  };
 }
 /**
  * Reference to a created job.
@@ -779,6 +782,23 @@ export interface IngestSegmentPayload {
   byteLength: number;
   last?: boolean;
   dataBase64?: string;
+}
+/**
+ * Keepalive ping (no payload).
+ */
+export interface WsPing {
+  type: "ping";
+}
+/**
+ * Error report for a client event.
+ */
+export interface WsError {
+  type: "error";
+  payload: WsErrorPayload;
+}
+export interface WsErrorPayload {
+  code: string;
+  message: string;
 }
 /**
  * Job progress update.

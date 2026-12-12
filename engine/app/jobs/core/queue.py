@@ -7,7 +7,7 @@
   process, which does all DB writes (single writer, §A12.6 C1).
 * Progress is persisted (throttled) and emitted through `on_event` (-> `job.progress` WS event).
 * Jobs needing the network (kind sets `NEEDS_NETWORK = True`, or the handler raises
-  `NetworkUnavailable`) wait with message "waiting for network" and are retried when Offline
+  `NetworkUnavailable`) wait with status `waiting_network` and are retried when Offline
   mode is switched off or after `retry_interval` seconds (§A13.2 rule 5).
 """
 
@@ -142,14 +142,14 @@ class JobQueue:
                 continue
             needs_net = self._opts[kind].needs_network
             if needs_net and self.gateway.offline:
-                if self.repo.meta(jid).get("message") != WAITING_MESSAGE:
-                    self._set(jid, message=WAITING_MESSAGE, waiting=True)
+                if row["status"] != "waiting_network":
+                    self._set(jid, status="waiting_network", message=WAITING_MESSAGE)
                 continue
             if self._retry_at.get(jid, 0.0) > now:
                 continue
             self._retry_at.pop(jid, None)
             self._cancel[jid] = CancelFlag()
-            self._set(jid, status="running", message="Running", waiting=False)
+            self._set(jid, status="running", message="Running")
             return str(jid)
         return None
 
@@ -204,7 +204,7 @@ class JobQueue:
         except Exception as exc:  # noqa: BLE001
             if is_network_error(exc) and not isinstance(exc, JobCancelled):
                 self._retry_at[jid] = time.monotonic() + self.retry_interval
-                self._set(jid, status="queued", message=WAITING_MESSAGE, waiting=True)
+                self._set(jid, status="waiting_network", message=WAITING_MESSAGE)
             else:
                 log.warning("job %s (%s) failed: %s", jid, kind, exc)
                 self._set(jid, status="failed", error=f"{type(exc).__name__}: {exc}",

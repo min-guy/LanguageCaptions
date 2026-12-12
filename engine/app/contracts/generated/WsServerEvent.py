@@ -7,6 +7,7 @@ from typing import Annotated
 
 from pydantic import Field, RootModel
 
+from .WsError import WsError
 from .WsJobProgress import WsJobProgress
 from .WsModelsChanged import WsModelsChanged
 from .WsOfflineChanged import WsOfflineChanged
@@ -23,6 +24,7 @@ class WsServerEvent(
         | WsJobProgress
         | WsModelsChanged
         | WsOfflineChanged
+        | WsError
     ]
 ):
     root: Annotated[
@@ -31,7 +33,8 @@ class WsServerEvent(
         | WsVocabChanged
         | WsJobProgress
         | WsModelsChanged
-        | WsOfflineChanged,
+        | WsOfflineChanged
+        | WsError,
         Field(discriminator='type', title='WsServerEvent'),
     ]
     """

@@ -36,7 +36,7 @@ def build_models_response(hw: HardwareProfile | None = None, reg: Registry | Non
 
 def _queue_job_for(ctx: Any, model_id: str) -> str | None:
     try:
-        for job in ctx.job_repo.list(("queued", "running"), 200):
+        for job in ctx.job_repo.list(("queued", "running", "waiting_network"), 200):
             if job.kind == "model.download" and (job.payload or {}).get("modelId") == model_id:
                 return str(job.id)
     except Exception:

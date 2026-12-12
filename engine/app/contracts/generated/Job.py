@@ -20,7 +20,7 @@ class Job(BaseModel):
     kind: str
     mediaId: str | None = None
     status: Annotated[
-        Literal['queued', 'running', 'done', 'failed', 'cancelled'],
+        Literal['queued', 'waiting_network', 'running', 'done', 'failed', 'cancelled'],
         Field(title='JobStatus'),
     ]
     """
@@ -32,3 +32,4 @@ class Job(BaseModel):
     payload: dict[str, Any] | None = None
     createdAt: str | None = None
     updatedAt: str | None = None
+    result: dict[str, Any] | None = None

@@ -3,17 +3,7 @@
 from __future__ import annotations
 
 from app.contracts import Cue, SubtitleTrack, Token, WordTiming
-from app.langpacks.base import LanguagePack
-from app.langpacks.echo import EchoLanguagePack
-from app.langpacks.registry import get_pack
 from app.subtitles.stage import StageContext
-
-
-def _pack_for(lang: str) -> LanguagePack:
-    try:
-        return get_pack(lang)
-    except KeyError:
-        return EchoLanguagePack()
 
 
 def remap_words(cue: Cue, tokens: list[Token], texts: list[str]) -> list[WordTiming] | None:
@@ -43,14 +33,21 @@ class TokenizeStage:
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:
         if not track.cues:
             return track
-        pack = _pack_for(track.lang)
+        from app.dictionary.resolve import tokenize_text
+
+        engine = ctx.data.get("engine")
+        overrides = ctx.data.get("overrides")
+        if overrides is None and engine is not None:  # user's token merge/split overrides (3C)
+            from app.learning.vocab import list_overrides
+
+            overrides = list_overrides(engine.db, track.lang)
         word_text: dict[str, list[str]] = ctx.data.get("word_text", {})
         cues: list[Cue] = []
         for cue in track.cues:
             if cue.tokens is not None:
                 cues.append(cue)
                 continue
-            tokens = pack.tokenize(pack.normalize(cue.text))
+            tokens = tokenize_text(track.lang, cue.text, overrides)  # + group()
             words = remap_words(cue, tokens, word_text[cue.id]) if cue.id in word_text else None
             cues.append(cue.model_copy(update={"tokens": tokens, "words": words}))
         return track.model_copy(update={"cues": cues})

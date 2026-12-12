@@ -17,6 +17,9 @@
     },
     {
       "$ref": "WsIngestSegment.json"
+    },
+    {
+      "$ref": "WsPing.json"
     }
   ],
   "discriminator": {

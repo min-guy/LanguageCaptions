@@ -57,7 +57,7 @@ def write_discovery(
     *,
     host: str = "127.0.0.1",
     engine_version: str = "0.0.0",
-    contract_version: int = 1,
+    contract_version: int = 2,
     data_directory: Path | None = None,
     directory: Path | None = None,
 ) -> Path:

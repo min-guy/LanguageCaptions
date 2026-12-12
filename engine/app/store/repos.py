@@ -138,6 +138,7 @@ class JobRepo:
             progress=min(1.0, max(0.0, row["progress"])),
             message=meta.get("message"),
             error=row["error"],
+            result=meta.get("result"),
             payload=meta.get("payload"),
             createdAt=row["created_at"],
             updatedAt=row["updated_at"],
@@ -183,7 +184,7 @@ class JobRepo:
         return [self.to_job(r) for r in rows]
 
     def queued_rows(self) -> Sequence[sqlite3.Row]:
-        return self.db.query("SELECT * FROM job WHERE status='queued' ORDER BY created_at, rowid")
+        return self.db.query("SELECT * FROM job WHERE status IN ('queued','waiting_network') ORDER BY created_at, rowid")
 
     def update(
         self,

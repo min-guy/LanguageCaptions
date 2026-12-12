@@ -69,7 +69,7 @@ def _lookup(ns: argparse.Namespace) -> int:
         return 2
     pack = _get_pack(ns.lang)
     helps = [h for h in ns.help_lang.split(",") if h and h != ns.lang]
-    for tok in pack.tokenize(pack.normalize(ns.sentence)):
+    for tok in pack.group(pack.tokenize(pack.normalize(ns.sentence))):
         if not tok.isWord:
             continue
         reading = pack.reading(tok)

@@ -67,11 +67,13 @@ from .WordStateResponse import WordStateResponse
 from .WordTiming import WordTiming
 from .WsAudioPcm import WsAudioPcm
 from .WsClientEvent import WsClientEvent
+from .WsError import WsError
 from .WsIngestSegment import WsIngestSegment
 from .WsJobProgress import WsJobProgress
 from .WsModelsChanged import WsModelsChanged
 from .WsOcrFrame import WsOcrFrame
 from .WsOfflineChanged import WsOfflineChanged
+from .WsPing import WsPing
 from .WsServerEvent import WsServerEvent
 from .WsSessionAttach import WsSessionAttach
 from .WsSessionCueUpdate import WsSessionCueUpdate
@@ -79,4 +81,4 @@ from .WsSessionPlayback import WsSessionPlayback
 from .WsSessionTracks import WsSessionTracks
 from .WsVocabChanged import WsVocabChanged
 
-__all__ = ["AssetsDownloadAllResponse", "AutosyncRequest", "AutosyncResponse", "Card", "Comprehension", "CreateCardRequest", "CreateCardResponse", "CreateSessionRequest", "CreateSessionResponse", "Cue", "DictEntry", "DictSense", "DownloadRequest", "DownloadResponse", "ErrorResponse", "ExplainChunk", "ExplainRequest", "GpuInfo", "HardwareProfile", "HealthResponse", "ImportMediaRequest", "ImportMediaResponse", "Job", "JobRef", "JobsResponse", "LookupExample", "LookupRequest", "LookupResult", "MediaDetail", "MediaLinkRequest", "MediaLinkResponse", "MediaListResponse", "MediaRef", "MediaSummary", "ModelAvailability", "ModelFile", "ModelInfo", "ModelRegistryEntry", "ModelRequires", "ModelSelectRequest", "ModelSelectResponse", "ModelSpeedHint", "ModelsResponse", "OfflineAsset", "OfflineFeature", "OfflineStatus", "PairRequest", "PairResponse", "PlaybackState", "ReviewAnswerRequest", "ReviewAnswerResponse", "ReviewNextResponse", "Settings", "StatsDay", "StatsResponse", "SubtitleTrack", "TimeRange", "Token", "UploadTrackRequest", "UploadTrackResponse", "VocabItem", "VocabQuery", "VocabResponse", "WordStateRequest", "WordStateResponse", "WordTiming", "WsAudioPcm", "WsClientEvent", "WsIngestSegment", "WsJobProgress", "WsModelsChanged", "WsOcrFrame", "WsOfflineChanged", "WsServerEvent", "WsSessionAttach", "WsSessionCueUpdate", "WsSessionPlayback", "WsSessionTracks", "WsVocabChanged"]
+__all__ = ["AssetsDownloadAllResponse", "AutosyncRequest", "AutosyncResponse", "Card", "Comprehension", "CreateCardRequest", "CreateCardResponse", "CreateSessionRequest", "CreateSessionResponse", "Cue", "DictEntry", "DictSense", "DownloadRequest", "DownloadResponse", "ErrorResponse", "ExplainChunk", "ExplainRequest", "GpuInfo", "HardwareProfile", "HealthResponse", "ImportMediaRequest", "ImportMediaResponse", "Job", "JobRef", "JobsResponse", "LookupExample", "LookupRequest", "LookupResult", "MediaDetail", "MediaLinkRequest", "MediaLinkResponse", "MediaListResponse", "MediaRef", "MediaSummary", "ModelAvailability", "ModelFile", "ModelInfo", "ModelRegistryEntry", "ModelRequires", "ModelSelectRequest", "ModelSelectResponse", "ModelSpeedHint", "ModelsResponse", "OfflineAsset", "OfflineFeature", "OfflineStatus", "PairRequest", "PairResponse", "PlaybackState", "ReviewAnswerRequest", "ReviewAnswerResponse", "ReviewNextResponse", "Settings", "StatsDay", "StatsResponse", "SubtitleTrack", "TimeRange", "Token", "UploadTrackRequest", "UploadTrackResponse", "VocabItem", "VocabQuery", "VocabResponse", "WordStateRequest", "WordStateResponse", "WordTiming", "WsAudioPcm", "WsClientEvent", "WsError", "WsIngestSegment", "WsJobProgress", "WsModelsChanged", "WsOcrFrame", "WsOfflineChanged", "WsPing", "WsServerEvent", "WsSessionAttach", "WsSessionCueUpdate", "WsSessionPlayback", "WsSessionTracks", "WsVocabChanged"]

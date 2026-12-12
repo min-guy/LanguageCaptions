@@ -28,6 +28,7 @@ dependencies = [
   "numpy>=2.5.5",
   "compound-split>=1.0.2",
   "lingua-language-detector>=2.2.0",
+  "fsrs>=6.3.4",
 ]
 
 [dependency-groups]
@@ -51,6 +52,7 @@ packages = ["app"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-m \"not download\""
 markers = ["download: needs the network; deselected by scripts/offline-test.sh"]
 
 [tool.ruff]

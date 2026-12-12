@@ -31,7 +31,7 @@ def _token() -> dict:
 
 
 def test_contract_version_matches_schema() -> None:
-    assert CONTRACT_VERSION == 1
+    assert CONTRACT_VERSION == 2
     assert json.loads((SCHEMA_DIR / "version.json").read_text())["const"] == CONTRACT_VERSION
 
 

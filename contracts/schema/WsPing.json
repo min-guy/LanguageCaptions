@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsPing",
+  "description": "Keepalive ping (no payload).",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ping",
+      "type": "string"
+    }
+  },
+  "required": [
+    "type"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

@@ -5,6 +5,7 @@
   "type": "string",
   "enum": [
     "queued",
+    "waiting_network",
     "running",
     "done",
     "failed",
