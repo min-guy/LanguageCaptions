@@ -15,7 +15,7 @@ describe("OffscreenHost", () => {
     expect(host.isActive("echo")).toBe(true);
     expect(await host.handle(env("offscreen.start", { module: "echo" }))).toMatchObject({ ok: false });
     expect(await host.handle(env("offscreen.message", { module: "echo", message: { a: 1 } }))).toEqual({ ok: true, result: { a: 1 } });
-    expect(await host.handle(env("offscreen.list"))).toMatchObject({ modules: ["echo"], active: ["echo"] });
+    expect(await host.handle(env("offscreen.list"))).toMatchObject({ modules: ["echo", "tabcapture"], active: ["echo"] });
     expect(await host.handle(env("offscreen.stop", { module: "echo" }))).toEqual({ ok: true, wasActive: true });
     expect(host.isActive("echo")).toBe(false);
     expect(echo.id).toBe("echo");

@@ -180,3 +180,18 @@ def test_real_models_in_worker(tmp_path: Path) -> None:
         assert runtime.transcribe(str(wav), "ja")["segments"] == []  # no hallucinated lines on a tone
     finally:
         runtime.shutdown()
+
+
+def test_session_audio_in(tmp_path: Path) -> None:
+    import base64
+
+    from app.hub import audio_in
+
+    client, _ = make_test_client(tmp_path / "data")
+    with client:
+        sid = client.post("/api/v1/sessions", json={"media": {"mediaId": "youtube:abc", "source": "youtube"}}).json()["sessionId"]
+        pcm = (b"\x01\x00" * 8000)  # 0.5 s
+        r = client.post(f"/api/v1/sessions/{sid}/audio", json={"pcm16kB64": base64.b64encode(pcm).decode(), "startWallMs": 1000})
+        assert r.status_code == 200 and r.json()["bufferedSeconds"] == 0.5
+        assert len(audio_in.stream(sid).pcm_between(1100, 1300)) == 2 * 3200
+        assert client.post("/api/v1/sessions/nope/audio", json={"pcm16kB64": "", "startWallMs": 0}).status_code == 404

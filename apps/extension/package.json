@@ -18,7 +18,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@lla/side-panel": "workspace:*",
-    "@lla/ui-kit": "workspace:*"
+    "@lla/ui-kit": "workspace:*",
+    "@lla/adapters-capture": "workspace:*",
+    "@lla/adapter-youtube": "workspace:*"
   },
   "devDependencies": {
     "@lla/mock-engine": "workspace:*",

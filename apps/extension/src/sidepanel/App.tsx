@@ -2,47 +2,100 @@ import { useEffect, useMemo, useState } from "react";
 import { EngineClient, SessionView } from "@lla/engine-client";
 import { SidePanel } from "@lla/side-panel";
 import type { PlayerControls } from "@lla/adapters-core";
+import type { PlaybackState } from "@lla/shared-types";
 import { request, watchStatus } from "../ui/bg.js";
 import type { EngineStatus } from "../shared/protocol.js";
 import { PairingUi } from "../ui/PairingUi.js";
+import { connectTab, watchActiveTab, type TabSessionInfo } from "../ui/tabSession.js";
+import { SaveOffline } from "./SaveOffline.js";
 
-/**
- * Side panel host (5D owns src/sidepanel from here on). Opens a fixture session (first library item) on the
- * paired engine and renders <SidePanel/>. TODO(5B/5D): bind to the active tab's real session and route
- * `controls` through the background router to the player frame (no-op here).
- */
-const noopControls: PlayerControls = { seek() {}, play() {}, pause() {}, setRate() {} };
-
+/** 5D: side panel host bound to the active tab's session; player controls go through the background bridge. */
 export function App() {
   const [status, setStatus] = useState<EngineStatus>({ state: "unconfigured" });
-  const [live, setLive] = useState<{ client: EngineClient; view: SessionView } | null>(null);
+  const [client, setClient] = useState<EngineClient | null>(null);
+  const [tabId, setTabId] = useState<number>();
+  const [info, setInfo] = useState<TabSessionInfo | null>(null);
+  const [view, setView] = useState<SessionView | null>(null);
+  const [capturing, setCapturing] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => watchStatus(setStatus), []);
+  useEffect(() => watchActiveTab(setTabId), []);
 
   useEffect(() => {
     if (status.state !== "open") return;
-    let view: SessionView | null = null;
-    let client: EngineClient | null = null;
+    let c: EngineClient | null = null;
     let off = false;
-    void (async () => {
-      try {
-        const cfg = await request<{ baseUrl: string; token?: string } | null>("engine.getConfig");
-        if (!cfg?.token) return;
-        client = new EngineClient({ baseUrl: cfg.baseUrl, token: cfg.token, keepaliveMs: 20_000 });
-        const first = (await client.listMedia()).items[0];
-        if (!first) return setError("Engine library is empty");
-        const { sessionId } = await client.createSession({ media: first.media });
-        if (off) return;
-        view = new SessionView(client, sessionId, { host: "chrome", clientKind: "extension" });
-        setLive({ client, view });
-      } catch (e) { setError((e as Error).message); }
-    })();
-    return () => { off = true; setLive(null); view?.dispose(); client?.close(); };
+    void request<{ baseUrl: string; token?: string } | null>("engine.getConfig").then((cfg) => {
+      if (off || !cfg?.token) return;
+      c = new EngineClient({ baseUrl: cfg.baseUrl, token: cfg.token, keepaliveMs: 20_000 });
+      c.connect();
+      setClient(c);
+    }, (e: Error) => setError(e.message));
+    return () => { off = true; setClient(null); c?.close(); };
   }, [status.state]);
 
-  const controls = useMemo(() => noopControls, []);
+  // follow the tab: session info + pushes
+  useEffect(() => {
+    if (tabId === undefined) return;
+    setInfo(null);
+    void request<TabSessionInfo | null>("session.get", { tabId }).then((i) => setInfo(i ?? { tabId, hasVideo: false }));
+    void request<{ active?: boolean }>("activate.status", { tabId }).then((s) => setCapturing(!!s?.active), () => setCapturing(false));
+    return connectTab(tabId, (type, payload) => {
+      if (type === "session.changed") setInfo(payload as TabSessionInfo);
+      else if (type === "player.state") viewRef.current?.updatePlayback(payload as PlaybackState);
+      else if (type === "activate.changed") setCapturing(!!(payload as { active?: boolean })?.active);
+    });
+  }, [tabId]);
+
+  const viewRef = useMemo(() => ({ current: null as SessionView | null }), []);
+  useEffect(() => {
+    if (!client || !info?.sessionId) { setView(null); return; }
+    const v = new SessionView(client, info.sessionId, { host: "chrome", clientKind: "extension" });
+    viewRef.current = v;
+    setView(v);
+    if (tabId !== undefined) void request("yt.hideCaptions", { tabId, on: true });
+    return () => { viewRef.current = null; v.dispose(); };
+  }, [client, info?.sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // mining in the browser: add the tab's audio clip + video screenshot to the card (5E)
+  const panelEngine = useMemo(() => {
+    if (!client) return null;
+    return new Proxy(client, {
+      get(target, prop, recv) {
+        if (prop === "createCard") {
+          return async (body: Parameters<EngineClient["createCard"]>[0]) => {
+            let extra = {};
+            if (tabId !== undefined && body.startMs !== undefined && body.endMs !== undefined && !body.audioBase64) {
+              extra = (await request<Record<string, string>>("mine.media", { tabId, startMs: body.startMs, endMs: body.endMs }).catch(() => ({}))) ?? {};
+            }
+            return target.createCard({ ...body, ...extra });
+          };
+        }
+        const v = Reflect.get(target, prop, recv) as unknown;
+        return typeof v === "function" ? (v as (...a: unknown[]) => unknown).bind(target) : v;
+      },
+    });
+  }, [client, tabId]);
+
+  const controls = useMemo<PlayerControls>(() => {
+    const cmd = (op: string, value?: number) => { if (tabId !== undefined) void request("player.command", { tabId, op, ...(value !== undefined ? { value } : {}) }); };
+    return { seek: (s: number) => cmd("seek", s), play: () => cmd("play"), pause: () => cmd("pause"), setRate: (r: number) => cmd("setRate", r) };
+  }, [tabId]);
+
   if (status.state !== "open") return <PairingUi compact />;
-  if (!live) return <p style={{ padding: 12 }}>{error || "Opening session..."}</p>;
-  return <SidePanel session={live.view} engine={live.client} host="chrome" controls={controls} />;
+  if (!client) return <p style={{ padding: 12 }}>{error || "Connecting…"}</p>;
+  if (!info?.hasVideo && !info?.sessionId) return <p style={{ padding: 12 }} data-testid="no-video">No video on this tab yet. Start playing a video.</p>;
+  if (!view) return <p style={{ padding: 12 }}>Opening session…</p>;
+  return (
+    <div className="lla-host">
+      <div className="lla-host-bar">
+        <button onClick={() => void request("activate.toggle", { tabId }).then((r) => setCapturing(!!(r as { active?: boolean })?.active))}
+          title="Capture tab audio for mining clips (Alt+L)">{capturing ? "● Capturing" : "Activate"}</button>
+        {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} />}
+      </div>
+      <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
+        media={info.media as never} />
+    </div>
+  );
 }

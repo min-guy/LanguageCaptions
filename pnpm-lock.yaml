@@ -99,6 +99,12 @@ importers:
 
   apps/extension:
     dependencies:
+      '@lla/adapter-youtube':
+        specifier: workspace:*
+        version: link:../../packages/adapters/sites/youtube
+      '@lla/adapters-capture':
+        specifier: workspace:*
+        version: link:../../packages/adapters/capture
       '@lla/adapters-core':
         specifier: workspace:*
         version: link:../../packages/adapters/core
@@ -149,11 +155,46 @@ importers:
         specifier: ^0.20.0
         version: 0.20.27(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(rolldown@1.4.0)(rollup@4.70.2)(tsx@4.23.15)
 
+  packages/adapters/capture:
+    dependencies:
+      '@lla/shared-types':
+        specifier: workspace:*
+        version: link:../../shared-types
+    devDependencies:
+      happy-dom:
+        specifier: ^15.0.0
+        version: 15.11.7
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@24.19.5)(happy-dom@15.11.7)(lightningcss@1.33.0)
+
   packages/adapters/core:
     dependencies:
       '@lla/shared-types':
         specifier: workspace:*
         version: link:../../shared-types
+    devDependencies:
+      happy-dom:
+        specifier: ^15.0.0
+        version: 15.11.7
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@24.19.5)(happy-dom@15.11.7)(lightningcss@1.33.0)
+
+  packages/adapters/sites/youtube:
+    dependencies:
+      '@lla/adapters-capture':
+        specifier: workspace:*
+        version: link:../../capture
+      '@lla/shared-types':
+        specifier: workspace:*
+        version: link:../../../shared-types
     devDependencies:
       happy-dom:
         specifier: ^15.0.0
