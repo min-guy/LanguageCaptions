@@ -140,3 +140,55 @@ def test_live_whisper_cues(tmp_path: Path) -> None:
             assert r == {"running": False, "cues": 2}
     finally:
         runtime.set_override("asr", None)
+
+
+def test_captured_stream_download_with_headers(tmp_path: Path) -> None:
+    """6J strategy 2: an HLS stream that needs the captured Referer downloads and links to the online item."""
+    import functools
+    import http.server
+    import subprocess
+    import threading
+    import time
+
+    src = tmp_path / "hls"
+    src.mkdir()
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=160x120:r=10",
+                    "-f", "lavfi", "-i", "sine=d=4", "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+                    "-f", "hls", "-hls_time", "1", "-hls_list_size", "0", str(src / "index.m3u8")], check=True)
+
+    class H(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.headers.get("Referer") != "https://mirror.example/ep3":
+                self.send_error(403)
+                return
+            super().do_GET()
+
+        def log_message(self, *a: object) -> None:
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(src)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/index.m3u8"
+    try:
+        client, _ = make_test_client(tmp_path / "data")
+        with client:
+            client.post("/api/v1/sessions", json={"media": {"mediaId": "site:ep3", "source": "site", "title": "Show EP 3"}})
+            r = client.post("/api/v1/downloads", json={"strategy": "captured", "streamUrl": url, "pageUrl": "https://mirror.example/ep3",
+                                                       "headers": {"Referer": "https://mirror.example/ep3"}, "mediaId": "site:ep3"})
+            assert r.status_code == 200, r.text
+            job_id = r.json()["jobId"]
+            for _ in range(600):
+                j = next(x for x in client.get("/api/v1/jobs").json()["jobs"] if x["id"] == job_id)
+                if j["status"] in ("done", "failed"):
+                    break
+                time.sleep(0.1)
+            assert j["status"] == "done", j
+            engine = client.app.state.engine  # type: ignore[attr-defined]
+            from app.media.identity import canonical
+
+            mid = r.json()["mediaId"]
+            assert canonical(engine, mid) == canonical(engine, "site:ep3")
+            row = engine.db.query_one("SELECT local_path FROM media WHERE id=?", (mid,))
+            assert row and Path(row["local_path"]).stat().st_size > 1000
+    finally:
+        srv.shutdown()

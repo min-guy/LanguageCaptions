@@ -44,7 +44,7 @@ export default function videoModule(ctx: ContentContext): void {
   };
 
   ctx.onMain((type, payload) => {
-    if (type === "capture.subtitle" || type === "capture.manifest") void ctx.send(type, payload);
+    if (type === "capture.subtitle" || type === "capture.manifest" || type === "page.drm") void ctx.send(type, payload);
   });
   // 6C: manual "This is the video" picker
   const pick = () => {

@@ -55,7 +55,7 @@ export function App() {
     const v = new SessionView(client, info.sessionId, { host: "chrome", clientKind: "extension" });
     viewRef.current = v;
     setView(v);
-    if (tabId !== undefined) void request("yt.hideCaptions", { tabId, on: true });
+    if (tabId !== undefined) { void request("yt.hideCaptions", { tabId, on: true }); void request("subs.hideNative", { tabId, on: true }); }
     return () => { viewRef.current = null; v.dispose(); };
   }, [client, info?.sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -107,9 +107,10 @@ export function App() {
           <button aria-pressed={live} title="Transcribe the tab audio live with Whisper"
             onClick={() => void toggleLive()}>{live ? "■ Live subs" : "Live subs"}</button>
         )}
+        <button title="Study layout: fullscreen video + panel (Alt+Shift+F)" onClick={() => void request("layout.toggle", { tabId })}>Study</button>
         <button title="Pick the right video on the page" onClick={() => void request("video.pick", { tabId })}>Wrong video?</button>
         {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
-        {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} />}
+        {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
       </div>
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
         media={info.media as never} />

@@ -148,11 +148,42 @@ def run_ytdlp(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
     return path
 
 
+def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
+    """Strategy 2 fallback: ffmpeg with the captured request headers, stream-copied into MP4."""
+    import subprocess
+
+    from app.media.transcode import ffmpeg_bin
+
+    engine.net.guard()
+    out = downloads_dir(engine) / f"{payload['mediaId']}.mp4"
+    headers = "".join(f"{k}: {v}\r\n" for k, v in (payload.get("headers") or {}).items()
+                      if k.lower() not in ("range", "content-length", "host"))
+    args = [ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+            "-protocol_whitelist", "file,http,https,tcp,tls,crypto,data"]
+    if headers:
+        args += ["-headers", headers]
+    args += ["-i", payload["url"], "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy",
+             "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", str(out)]
+    progress(0.1, "Downloading stream (ffmpeg)")
+    r = subprocess.run(args, capture_output=True, text=True, timeout=6 * 3600, check=False)
+    if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
+        out.unlink(missing_ok=True)
+        raise RuntimeError(f"stream download failed: {r.stderr[-300:]}")
+    return out
+
+
 def download_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[str, Any]:
     from app.media.identity import link
     from app.media.library import process_media
 
-    path = run_ytdlp(engine, payload, progress)
+    try:
+        path = run_ytdlp(engine, payload, progress)
+    except Exception as e:
+        from app.net import NetworkUnavailable
+
+        if payload.get("strategy") != "captured" or isinstance(e, NetworkUnavailable) or "DRM" in str(e):
+            raise
+        path = run_ffmpeg_capture(engine, payload, progress)  # 6J fallback (403/410, odd players)
     media_id = payload["mediaId"]
     engine.db.execute("UPDATE media SET local_path=? WHERE id=?", (str(path), media_id))
     if payload.get("linkTo") and engine.media.get(payload["linkTo"]):

@@ -43,7 +43,7 @@ export default defineConfig({
     // Study layout / pop-out / injected panel assets are served from the extension origin to page frames.
     web_accessible_resources: [
       {
-        resources: ["layout/*", "assets/*", "chunks/*", "*.css", "icon/*"],
+        resources: ["layout/*", "assets/*", "chunks/*", "*.css", "icon/*", "sidepanel.html"],
         matches: ["<all_urls>"],
         // Pages (including opaque about:/blob: frames) may load these.
         use_dynamic_url: false,

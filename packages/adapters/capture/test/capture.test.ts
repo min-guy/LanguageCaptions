@@ -69,3 +69,14 @@ describe("ad resistance (6C)", () => {
     expect(isAdLike(document.getElementById("b") as HTMLVideoElement)).toBe(false);
   });
 });
+
+describe("players (6A)", () => {
+  it("detects players and builds hide-native-subs CSS", async () => {
+    const { detectPlayers, HIDE_NATIVE_SUBS_CSS } = await import("../src/index.js");
+    document.body.innerHTML = `<div class="video-js"><video></video><div class="vjs-text-track-display"></div></div><div class="plyr"></div>`;
+    expect(detectPlayers(document)).toEqual(["videojs", "plyr"]);
+    document.body.innerHTML = `<video></video>`;
+    expect(detectPlayers(document)).toEqual(["html5"]);
+    expect(HIDE_NATIVE_SUBS_CSS).toContain(".jw-captions");
+  });
+});

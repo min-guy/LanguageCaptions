@@ -1,8 +1,9 @@
 import type { EngineClient } from "@lla/engine-client";
 import { useEffect, useState } from "react";
+import { request } from "../ui/bg.js";
 
 /** 5F: "Save for offline" (yt-dlp by page URL) with a quality picker and live job progress. */
-export function SaveOffline({ client, pageUrl, mediaId }: { client: EngineClient; pageUrl: string; mediaId: string }) {
+export function SaveOffline({ client, mediaId, tabId }: { client: EngineClient; pageUrl: string; mediaId: string; tabId?: number }) {
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState("720");
   const [job, setJob] = useState<{ id: string; status: string; progress?: number; message?: string } | null>(null);
@@ -13,7 +14,10 @@ export function SaveOffline({ client, pageUrl, mediaId }: { client: EngineClient
   const start = async () => {
     setError("");
     try {
-      const r = await client.request<{ jobId: string }>("POST", "/downloads", { body: { strategy: "url", pageUrl, quality, mediaId } });
+      const plan = await request<{ ok: boolean; error?: string; strategy?: string; pageUrl?: string; streamUrl?: string; headers?: Record<string, string> }>("download.plan", { tabId });
+      if (!plan?.ok) { setError(plan?.error ?? "Can't save this video"); return; }
+      const body = { strategy: plan.strategy, pageUrl: plan.pageUrl, quality, mediaId, ...(plan.streamUrl ? { streamUrl: plan.streamUrl, headers: plan.headers ?? {} } : {}) };
+      const r = await client.request<{ jobId: string }>("POST", "/downloads", { body });
       setJob({ id: r.jobId, status: "queued" });
     } catch (e) { setError((e as Error).message); }
   };
