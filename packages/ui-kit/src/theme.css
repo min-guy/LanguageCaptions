@@ -12,9 +12,9 @@
   --lla-fg: #1b1e25;
   --lla-fg-dim: #6b7280;
   --lla-fg-faint: #9aa1ad;
-  --lla-accent: #3b6cf6;
+  --lla-accent: #e8650c;
   --lla-accent-fg: #ffffff;
-  --lla-accent-soft: #e3ebff;
+  --lla-accent-soft: #fdeadc;
   --lla-ok: #1f9d55;
   --lla-warn: #d98a00;
   --lla-danger: #d33a3a;
@@ -35,9 +35,9 @@
   --lla-fg: #e8eaf0;
   --lla-fg-dim: #9aa1ad;
   --lla-fg-faint: #6b7280;
-  --lla-accent: #6b93ff;
-  --lla-accent-fg: #0b1020;
-  --lla-accent-soft: #1f2a4d;
+  --lla-accent: #ff8a3d;
+  --lla-accent-fg: #1a0e05;
+  --lla-accent-soft: #3a2414;
   --lla-state-unknown: #ff6b6b;
   --lla-state-learning: #ffb02e;
   --lla-state-known: #46c37b;
@@ -48,7 +48,7 @@
   [data-lla-theme="auto"] {
     --lla-bg: #14161b; --lla-bg-elev: #1d2027; --lla-bg-hover: #272b34; --lla-border: #343945;
     --lla-fg: #e8eaf0; --lla-fg-dim: #9aa1ad; --lla-fg-faint: #6b7280;
-    --lla-accent: #6b93ff; --lla-accent-fg: #0b1020; --lla-accent-soft: #1f2a4d;
+    --lla-accent: #ff8a3d; --lla-accent-fg: #1a0e05; --lla-accent-soft: #3a2414;
     --lla-state-unknown: #ff6b6b; --lla-state-learning: #ffb02e; --lla-state-known: #46c37b; --lla-state-ignored: #6b7280;
     --lla-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   }

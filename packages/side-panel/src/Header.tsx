@@ -32,11 +32,13 @@ export function Header(p: HeaderProps) {
   return (
     <header className="lla-header">
       <div className="lla-header-row">
-        <span className="lla-title" title={p.title}>▣ {p.title}</span>
-        <span className="lla-pair" data-testid="lang-pair">{LANG_NAMES[p.targetLang] ?? p.targetLang} → {LANG_NAMES[p.helpLang] ?? p.helpLang}</span>
-        <span className="lla-comp" data-testid="comprehension" title="Words you know in this video">{Math.round(p.comprehension)}%</span>
-        <div className="lla-comp-bar"><ProgressBar value={p.comprehension} label="Comprehension" /></div>
+        <span className="lla-title" title={p.title}>{p.title}</span>
         <Button variant="ghost" size="sm" aria-label="Source and display settings" aria-expanded={open} data-lla-popover-trigger="" onClick={() => setOpen((o) => !o)}>⚙</Button>
+      </div>
+      <div className="lla-header-meta">
+        <span className="lla-pair" data-testid="lang-pair">{LANG_NAMES[p.targetLang] ?? p.targetLang} → {LANG_NAMES[p.helpLang] ?? p.helpLang}</span>
+        <div className="lla-comp-bar" title="Words you already know in this video"><ProgressBar value={p.comprehension} label="Comprehension" /></div>
+        <span className="lla-comp" data-testid="comprehension">{Math.round(p.comprehension)}% known</span>
       </div>
       <Popover open={open} onClose={() => setOpen(false)} label="Source picker" style={{ right: 8, top: 40, width: "min(340px, calc(100% - 16px))" }}>
         <div className="lla-settings">

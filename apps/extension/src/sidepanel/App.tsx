@@ -99,36 +99,46 @@ export function App() {
   };
 
   if (status.state !== "open") return <PairingUi compact />;
-  if (!client) return <p style={{ padding: 12 }}>{error || "Connecting…"}</p>;
-  if (!info?.hasVideo && !info?.sessionId) return <p style={{ padding: 12 }} data-testid="no-video">No video on this tab yet. Start playing a video.</p>;
-  if (!view) return <p style={{ padding: 12 }}>Opening session…</p>;
+  if (!client) return <p className="lla-host-msg">{error || "Connecting…"}</p>;
+  if (!info?.hasVideo && !info?.sessionId) return <p className="lla-host-msg" data-testid="no-video">No video on this tab yet. Start playing a video.</p>;
+  if (!view) return <p className="lla-host-msg">Opening session…</p>;
+  const toggleOcr = () => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr })
+    .then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")));
   return (
     <div className="lla-host">
-      <div className="lla-host-bar">
-        <button onClick={() => void request("activate.toggle", { tabId }).then((r) => setCapturing(!!(r as { active?: boolean })?.active))}
-          title="Capture tab audio for mining clips (Alt+L)">{capturing ? "● Capturing" : "Activate"}</button>
+      <div className="lla-host-bar" role="toolbar" aria-label="Capture tools">
+        <button className="lla-pill" aria-pressed={capturing} title="Capture tab audio for live subtitles and mining clips (Alt+L)"
+          onClick={() => void request("activate.toggle", { tabId }).then((r) => setCapturing(!!(r as { active?: boolean })?.active))}>
+          <span className="lla-dot" />{capturing ? "Capturing" : "Capture"}
+        </button>
         {capturing && info.sessionId && (
-          <button aria-pressed={live} title="Transcribe the tab audio live with Whisper"
-            onClick={() => void toggleLive()}>{live ? "■ Live subs" : "Live subs"}</button>
+          <button className="lla-pill" aria-pressed={live} title="Transcribe the tab audio live with Whisper" onClick={() => void toggleLive()}>Live subs</button>
         )}
-        <button title="Study layout: fullscreen video + panel (Alt+Shift+F)" onClick={() => void request("layout.toggle", { tabId })}>Study</button>
-        <button title="Pick the right video on the page" onClick={() => void request("video.pick", { tabId })}>Wrong video?</button>
         {capturing && info.sessionId && (
-          <button aria-pressed={ocr} title="Read burned-in subtitles from the video (OCR)"
-            onClick={() => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr }).then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")))}>{ocr ? "■ OCR subs" : "OCR subs"}</button>
+          <button className="lla-pill" aria-pressed={ocr} title="Read subtitles burned into the video (OCR)" onClick={toggleOcr}>OCR subs</button>
         )}
+        <span className="lla-grow" />
+        <button className="lla-icon-btn" title="Study layout: big video + panel (Alt+Shift+F)" aria-label="Study layout"
+          onClick={() => void request("layout.toggle", { tabId })}>⛶</button>
         {tabId !== undefined && !pinnedTab && (
-          <button title="Open the panel in its own window (e.g. on a second monitor)"
-            onClick={() => void chrome.windows.create({ url: chrome.runtime.getURL(`sidepanel.html?tab=${tabId}`), type: "popup", width: 460, height: 900 })}>Pop out</button>
+          <button className="lla-icon-btn" title="Open the panel in its own window" aria-label="Pop out"
+            onClick={() => void chrome.windows.create({ url: chrome.runtime.getURL(`sidepanel.html?tab=${tabId}`), type: "popup", width: 460, height: 900 })}>⧉</button>
         )}
-        {info.sessionId && (
-          <button aria-pressed={blur} title="Blur the subtitles burned into the video"
-            onClick={() => void request("blurmask.set", { tabId, on: !blur }).then(() => setBlur(!blur))}>{blur ? "Unblur subs" : "Blur subs"}</button>
-        )}
-        {tabId !== undefined && <CorpusTools tabId={tabId} />}
-        {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
-        {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
+        <details className="lla-menu">
+          <summary className="lla-icon-btn" title="More" aria-label="More tools">⋯</summary>
+          <div className="lla-menu-body">
+            <button onClick={() => void request("video.pick", { tabId })}>Wrong video? Pick another</button>
+            {info.sessionId && (
+              <button aria-pressed={blur} onClick={() => void request("blurmask.set", { tabId, on: !blur }).then(() => setBlur(!blur))}>
+                {blur ? "Unblur subtitles in the video" : "Blur subtitles in the video"}</button>
+            )}
+            {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
+            {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
+            {tabId !== undefined && <CorpusTools tabId={tabId} />}
+          </div>
+        </details>
       </div>
+      {error && <div className="lla-host-error" role="alert" onClick={() => setError("")}>{error}</div>}
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
         media={info.media as never} />
     </div>
@@ -148,7 +158,7 @@ function CorpusTools({ tabId }: { tabId: number }) {
     a.click();
   };
   return (
-    <details className="lla-dev"><summary>Developer</summary>
+    <details className="lla-dev"><summary>Developer tools</summary>
       <label><input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); void chrome.storage.local.set({ "lla.corpusMode": e.target.checked }); }} /> Test corpus mode</label>
       {on && <button onClick={() => void save()}>Save test bundle</button>}
     </details>

@@ -29,9 +29,9 @@ const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, onS
       tabIndex={-1}
       style={{ transform: `translateY(${top}px)`, height }}
       onClick={() => onSeek(cue)}
-      title={kind === "past" ? "Seek to this line" : undefined}
+      title={`${fmtTime(cue.startMs)}: jump to this line`}
     >
-      <span className="lla-row-time">{fmtTime(cue.startMs)}</span>
+      <span className="lla-row-play" aria-hidden="true">▶</span>
       <span className={hidden ? "lla-row-text lla-row-hidden" : "lla-row-text"}>{hidden ? "░".repeat(Math.min(24, Math.max(4, cue.text.length))) : cue.text}</span>
       {dots > 0 && <span className="lla-dots" aria-label={`${dots} unknown words`}>{"•".repeat(Math.min(dots, 5))}</span>}
       {mined && <span className="lla-star" aria-label="Mined">★</span>}
@@ -61,7 +61,6 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
   return (
     <div ref={ref} className="lla-current" data-cue-id={cue.id} aria-current="true" style={{ transform: `translateY(${top}px)` }}>
       <div className="lla-current-main">
-        <span className="lla-row-time">{fmtTime(cue.startMs)}</span>
         {mode.listen && ctx.cues[ctx.activeIndex]?.id === cue.id && !isRevealed ? (
           <button className="lla-listen-hidden" aria-label="Reveal line" onClick={() => setRevealed(cue.id)}>listen…</button>
         ) : (
@@ -89,9 +88,9 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
         )
       )}
       <div className="lla-current-actions">
-        <Button size="sm" variant="ghost" onClick={() => ctx.replay(cue)} aria-label="Replay line">↻ replay</Button>
-        <Button size="sm" variant="ghost" onClick={() => ctx.mine(cue)} aria-label="Mine line" pressed={ctx.mined.has(cue.id)}>★ mine</Button>
-        <Button size="sm" variant="ghost" onClick={() => ctx.explain(cue)} aria-label="Explain line">? explain</Button>
+        <Button size="sm" variant="ghost" onClick={() => ctx.replay(cue)} aria-label="Replay line" title="Replay line (R)">↻ Replay</Button>
+        <Button size="sm" variant="ghost" onClick={() => ctx.mine(cue)} aria-label="Mine line" title="Save line as a flashcard (M)" pressed={ctx.mined.has(cue.id)}>{ctx.mined.has(cue.id) ? "★ Saved" : "☆ Save"}</Button>
+        <Button size="sm" variant="ghost" onClick={() => ctx.explain(cue)} aria-label="Explain line" title="Explain the grammar (E)">💡 Explain</Button>
       </div>
     </div>
   );
@@ -100,7 +99,7 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
 function Transcript({ ctx }: { ctx: PanelContext }) {
   const { cues, activeIndex, anchorIndex, settings } = ctx;
   const scroller = useRef<HTMLDivElement>(null);
-  const rowH = Math.round(30 * settings.fontScale);
+  const rowH = Math.round(40 * settings.fontScale);
   const [viewH, setViewH] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
   const [curH, setCurH] = useState(Math.round(150 * settings.fontScale));

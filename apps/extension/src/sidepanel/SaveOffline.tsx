@@ -40,7 +40,7 @@ export function SaveOffline({ client, mediaId, tabId }: { client: EngineClient; 
       setFallback(plan.strategy === "captured" && /\.m3u8/i.test(plan.streamUrl ?? ""));
     } catch (e) { setError((e as Error).message); }
   };
-  if (!open) return <button onClick={() => setOpen(true)} title="Download this video for offline study">Save</button>;
+  if (!open) return <button onClick={() => setOpen(true)} title="Download this video for offline study">Save video for offline study</button>;
   return (
     <span className="lla-save" role="dialog" aria-label="Save for offline">
       {fetchPct !== null ? <span>Fetching in the page… {fetchPct}%</span> : job ? (

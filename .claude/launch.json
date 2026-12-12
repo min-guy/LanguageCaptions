@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "panel-demo",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "pnpm@10", "--filter", "@lla/side-panel", "demo"],
+      "port": 5175
+    }
+  ]
+}
