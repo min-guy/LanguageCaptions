@@ -18,6 +18,7 @@ export function App() {
   const [view, setView] = useState<SessionView | null>(null);
   const [capturing, setCapturing] = useState(false);
   const [live, setLive] = useState(false);
+  const [ocr, setOcr] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => watchStatus(setStatus), []);
@@ -109,6 +110,10 @@ export function App() {
         )}
         <button title="Study layout: fullscreen video + panel (Alt+Shift+F)" onClick={() => void request("layout.toggle", { tabId })}>Study</button>
         <button title="Pick the right video on the page" onClick={() => void request("video.pick", { tabId })}>Wrong video?</button>
+        {capturing && info.sessionId && (
+          <button aria-pressed={ocr} title="Read burned-in subtitles from the video (OCR)"
+            onClick={() => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr }).then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")))}>{ocr ? "■ OCR subs" : "OCR subs"}</button>
+        )}
         {info.sessionId && <ByoSubtitles engine={client} sessionId={info.sessionId} method="captured_audio" onOffset={(ms) => view.setOffset(ms)} />}
         {info.media?.url && <SaveOffline client={client} pageUrl={info.media.url} mediaId={info.media.mediaId} tabId={tabId} />}
       </div>

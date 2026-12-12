@@ -1,0 +1,104 @@
+"""6G: build an `ocr` track from sampled video frames of burned-in subtitles.
+
+Frames (cropped to the subtitle band by the extension) arrive ~1/s with their wall-clock time; text that stays
+the same across frames extends the current cue, a change closes it. Cues go to panels live
+(`session.cueUpdate`) and are stored as an `ocr` track (normally the help-language translation, aligned by
+time to the Whisper/target track).
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+import threading
+from typing import Any
+
+from app.hub import audio_in
+
+
+def same_text(a: str, b: str) -> bool:
+    return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
+
+
+class OcrTrack:
+    def __init__(self, engine: Any, session: Any, lang: str | None) -> None:
+        self.engine, self.session, self.lang = engine, session, lang
+        self.track_id = f"ocr-{session.id}"
+        self.cues: list[dict[str, Any]] = []
+        self.cur: dict[str, Any] | None = None
+        self.lock = threading.Lock()
+
+    def add_frame(self, media_ms: float, lines: list[dict[str, Any]]) -> dict[str, Any] | None:
+        """Feed one frame's OCR lines; returns a finished cue when the text changed."""
+        text = "\n".join(line["text"].strip() for line in lines).strip()
+        with self.lock:
+            done = None
+            if self.cur and (not text or not same_text(self.cur["text"], text)):
+                done = self._close(media_ms)
+            if text and self.cur is None:
+                self.cur = {"startMs": round(media_ms), "endMs": round(media_ms) + 500, "text": text}
+            elif text and self.cur is not None:
+                self.cur["endMs"] = round(media_ms) + 500
+                if len(text) > len(self.cur["text"]):
+                    self.cur["text"] = text  # keep the most complete reading
+            return done
+
+    def _close(self, at_ms: float) -> dict[str, Any] | None:
+        c = self.cur
+        self.cur = None
+        if c is None:
+            return None
+        c["endMs"] = max(c["startMs"] + 300, min(c["endMs"], round(at_ms)))
+        c["id"] = f"{self.track_id}-{len(self.cues)}"
+        self.cues.append(c)
+        self.engine.hub.publish({"type": "session.cueUpdate", "payload": {
+            "sessionId": self.session.id, "trackId": self.track_id, "cues": [c], "live": True}},
+            session_id=self.session.id)
+        return c
+
+    def save(self) -> None:
+        with self.lock:
+            if self.cur:
+                self._close(self.cur["endMs"])
+            cues = list(self.cues)
+        if not cues:
+            return
+        from app.subtitles.sessions import ingest_and_store, refresh_sessions
+
+        events = [{"tStartMs": c["startMs"], "dDurationMs": c["endMs"] - c["startMs"],
+                   "segs": [{"utf8": c["text"]}]} for c in cues]
+        ingest_and_store(self.engine, self.session.media.mediaId,
+                         {"format": "json3", "lang": self.lang, "kind": "ocr", "label": "OCR (burned-in)",
+                          "body": json.dumps({"events": events}, ensure_ascii=False)}, self.track_id)
+        refresh_sessions(self.engine, self.session.media.mediaId)
+
+
+_tracks: dict[str, OcrTrack] = {}
+
+
+def track_for(engine: Any, session: Any, lang: str | None) -> OcrTrack:
+    t = _tracks.get(session.id)
+    if t is None:
+        t = _tracks[session.id] = OcrTrack(engine, session, lang)
+    return t
+
+
+def frame(engine: Any, session: Any, image: bytes, wall_ms: float | None, media_ms: float | None,
+          lang: str | None) -> dict[str, Any]:
+    from app.ai import runtime
+
+    if media_ms is None and wall_ms is not None:
+        media_ms = audio_in.stream(session.id).media_at(wall_ms)
+    if media_ms is None:
+        return {"skipped": "no playback position for this frame"}
+    lines = runtime.ocr(image, lang)
+    done = track_for(engine, session, lang).add_frame(media_ms, lines)
+    return {"text": "\n".join(x["text"] for x in lines), "closed": done}
+
+
+def stop(session_id: str) -> int:
+    t = _tracks.pop(session_id, None)
+    if t is None:
+        return 0
+    t.save()
+    return len(t.cues)

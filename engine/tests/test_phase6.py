@@ -192,3 +192,35 @@ def test_captured_stream_download_with_headers(tmp_path: Path) -> None:
             assert row and Path(row["local_path"]).stat().st_size > 1000
     finally:
         srv.shutdown()
+
+
+def test_ocr_track_from_frames(tmp_path: Path) -> None:
+    import base64
+    import subprocess
+
+    from app.hub import audio_in
+    from app.subtitles.ocr_track import OcrTrack
+
+    def png(text: str) -> bytes:
+        out = tmp_path / "f.png"
+        vf = f"drawtext=text='{text}':fontcolor=white:fontsize=36:x=(w-tw)/2:y=40" if text else "null"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=640x120",
+                        "-vf", vf, "-frames:v", "1", str(out)], check=True)
+        return out.read_bytes()
+
+    client, _ = make_test_client(tmp_path / "data")
+    with client:
+        sid = client.post("/api/v1/sessions", json={"media": {"mediaId": "site:hs", "source": "site"}}).json()["sessionId"]
+        audio_in.log_playback(sid, 10_000, 1.0, False, wall_ms=5_000_000)
+        frames = [("I like cats", 0), ("I like cats", 1000), ("It is raining today", 2000), ("It is raining today", 3000), ("", 4000)]
+        cache: dict[str, str] = {}
+        for text, dt in frames:
+            b64 = cache.setdefault(text, base64.b64encode(png(text)).decode())
+            r = client.post(f"/api/v1/sessions/{sid}/ocr-frame", json={"imageB64": b64, "wallMs": 5_000_000 + dt, "lang": "en"})
+            assert r.status_code == 200, r.text
+        assert client.post(f"/api/v1/sessions/{sid}/ocr-stop").json()["cues"] == 2
+    t = OcrTrack.__new__(OcrTrack)
+    assert t is not None
+    from app.subtitles.ocr_track import same_text
+
+    assert same_text("I like cats.", "I like cats") and not same_text("I like cats", "It is raining")

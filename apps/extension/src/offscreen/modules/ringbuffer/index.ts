@@ -5,7 +5,9 @@ type Msg =
   | { op: "clip"; fromWallMs: number; toWallMs: number }
   | { op: "pcm.start"; sessionId: string }
   | { op: "pcm.stop" }
-  | { op: "status" };
+  | { op: "status" }
+  | { op: "ocr.start"; sessionId: string; crop: { x: number; y: number; w: number; h: number } }
+  | { op: "ocr.stop" };
 
 /**
  * 5E: owns the tab-capture stream. Keeps the tab audible (AudioContext → speakers, E2), keeps the last 60 s of
@@ -21,6 +23,51 @@ export class TabCaptureModule extends BaseOffscreenModule {
   private pcmPending: Float32Array[] = [];
   private pcmStartWall = 0;
   stream: MediaStream | null = null;
+  private ocrTimer: ReturnType<typeof setInterval> | null = null;
+  private ocrVideo: HTMLVideoElement | null = null;
+  private ocrLastSig = "";
+  private ocrLastSent = 0;
+
+  /** 6G: sample the subtitle band of the tab video at ~1 fps; send changed frames to the background. */
+  private startOcr(sessionId: string, crop: { x: number; y: number; w: number; h: number }): void {
+    this.stopOcr();
+    const track = this.stream?.getVideoTracks()[0];
+    if (!track) throw new Error("no video track in the capture");
+    const v = document.createElement("video");
+    v.muted = true;
+    v.srcObject = new MediaStream([track]);
+    void v.play();
+    this.ocrVideo = v;
+    const canvas = document.createElement("canvas");
+    const small = document.createElement("canvas");
+    small.width = 32; small.height = 8;
+    this.ocrTimer = setInterval(() => {
+      if (!v.videoWidth) return;
+      const sx = crop.x * v.videoWidth, sy = crop.y * v.videoHeight, sw = crop.w * v.videoWidth, sh = crop.h * v.videoHeight;
+      const scale = Math.min(1, 960 / sw);
+      canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const sctx = small.getContext("2d")!;
+      sctx.drawImage(canvas, 0, 0, 32, 8);
+      const px = sctx.getImageData(0, 0, 32, 8).data;
+      let sig = "";
+      for (let i = 0; i < px.length; i += 4) sig += ((px[i]! + px[i + 1]! + px[i + 2]!) > 600 ? "1" : "0");
+      const now = Date.now();
+      if (sig === this.ocrLastSig && now - this.ocrLastSent < 3000) return;
+      this.ocrLastSig = sig;
+      this.ocrLastSent = now;
+      const b64 = canvas.toDataURL("image/jpeg", 0.85).split(",")[1] ?? "";
+      void chrome.runtime.sendMessage({ lla: 1, type: "ocr.frame", payload: { sessionId, wallMs: now, b64 } }).catch(() => undefined);
+    }, 1000);
+  }
+
+  private stopOcr(): void {
+    if (this.ocrTimer) clearInterval(this.ocrTimer);
+    this.ocrTimer = null;
+    if (this.ocrVideo) { this.ocrVideo.pause(); this.ocrVideo.srcObject = null; this.ocrVideo = null; }
+    this.ocrLastSig = "";
+  }
 
   override async onStart(stream: MediaStream | null): Promise<void> {
     if (!stream) throw new Error("tabcapture needs a stream");
@@ -66,6 +113,8 @@ export class TabCaptureModule extends BaseOffscreenModule {
     if (m.op === "status") return { running: this.running, bufferedMs: this.ring ? this.ring.endMs - this.ring.startMs : 0, pcm: !!this.pcmSession };
     if (m.op === "pcm.start") { this.pcmSession = m.sessionId; this.pcmPending = []; return { ok: true }; }
     if (m.op === "pcm.stop") { this.pcmSession = null; this.pcmPending = []; return { ok: true }; }
+    if (m.op === "ocr.start") { this.startOcr(m.sessionId, m.crop); return { ok: true }; }
+    if (m.op === "ocr.stop") { this.stopOcr(); return { ok: true }; }
     if (m.op === "clip") {
       if (!this.ring || !this.ctx) return { ok: false, error: "not capturing" };
       // wait until the clip end has been captured (cue just ended)
@@ -79,6 +128,7 @@ export class TabCaptureModule extends BaseOffscreenModule {
   }
 
   override async onStop(): Promise<void> {
+    this.stopOcr();
     this.node?.disconnect();
     await this.ctx?.close().catch(() => undefined);
     this.ctx = null; this.node = null; this.ring = null; this.pcmSession = null; this.stream = null;

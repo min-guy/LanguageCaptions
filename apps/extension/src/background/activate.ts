@@ -84,6 +84,37 @@ export function setup({ router, engine, offscreen }: BackgroundContext): void {
       return { ok: true };
     } catch { return { ok: false }; }
   });
+  // ---- OCR frames (offscreen → engine) and on/off from the panel (6G)
+  router.on("ocr.frame", async (m, from) => {
+    if (from.kind !== "offscreen") return { ok: false, error: "forbidden" };
+    const p = m.payload as { sessionId: string; wallMs: number; b64: string };
+    const client = engine.status.state === "open" ? engine.client : null;
+    if (!client) return { ok: false };
+    try { await client.request("POST", `/sessions/${encodeURIComponent(p.sessionId)}/ocr-frame`, { body: { imageB64: p.b64, wallMs: p.wallMs } }); return { ok: true }; } catch { return { ok: false }; }
+  });
+  router.on("ocr.toggle", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const p = m.payload as { tabId: number; on: boolean };
+    const mgr = sessions();
+    const sid = mgr?.info(p.tabId).sessionId;
+    if (activeTab !== p.tabId || !sid) return { ok: false, error: "activate the tab first" };
+    if (!p.on) {
+      await toOffscreen("offscreen.message", { module: "tabcapture", message: { op: "ocr.stop" } });
+      await engine.client?.request("POST", `/sessions/${encodeURIComponent(sid)}/ocr-stop`, { body: {} }).catch(() => undefined);
+      return { ok: true, on: false };
+    }
+    // crop: the bottom 30% of the video (top-frame videos), else the bottom band of the tab
+    let crop = { x: 0, y: 0.7, w: 1, h: 0.3 };
+    const main = mgr?.mainRect(p.tabId);
+    const tab = await chrome.tabs.get(p.tabId).catch(() => undefined);
+    if (main && main.frameId === 0 && tab?.width && tab.height) {
+      const r = main.rect;
+      crop = { x: Math.max(0, r.x / tab.width), y: Math.max(0, (r.y + r.height * 0.7) / tab.height), w: Math.min(1, r.width / tab.width), h: Math.min(1, (r.height * 0.3) / tab.height) };
+    }
+    const r = await toOffscreen("offscreen.message", { module: "tabcapture", message: { op: "ocr.start", sessionId: sid, crop } });
+    return { ok: (r as { ok?: boolean })?.ok !== false, on: true };
+  });
+
   router.on("audio.stream", async (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };
     const p = m.payload as { tabId: number; on: boolean };

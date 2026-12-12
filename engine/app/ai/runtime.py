@@ -154,14 +154,26 @@ def translate(texts: list[str], src: str, tgt: str, *, timeout: float = 1800) ->
     return list(worker().run(item.entry, job, placement_for(item), timeout=timeout))
 
 
+_ocr_engine: Any = None
+_ocr_lock = threading.Lock()
+
+
 def ocr(image: bytes, lang: str | None = None, *, timeout: float = 30) -> list[dict[str, Any]]:
+    """Burned-in subtitle OCR. RapidOCR runs on the CPU in-process (§A12.4 M8: cropped band at ~1 fps);
+    its PP-OCR models ship with the package, so it works offline without a separate download."""
     if "ocr" in _overrides:
         return list(_overrides["ocr"](image, lang))
-    import base64
+    global _ocr_engine
+    from app.ai.backends.ocr import recognize
 
-    item = model_for("ocr")
-    job = {"image_b64": base64.b64encode(image).decode(), "lang": lang}
-    return list(worker().run(item.entry, job, placement_for(item), timeout=timeout))
+    with _ocr_lock:
+        if _ocr_engine is None:
+            try:
+                from rapidocr_onnxruntime import RapidOCR
+            except ImportError as e:
+                raise ModelUnavailable("ocr", None, "RapidOCR is not installed") from e
+            _ocr_engine = RapidOCR()
+        return recognize(_ocr_engine, image)
 
 
 def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,

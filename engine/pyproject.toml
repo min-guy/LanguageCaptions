@@ -33,6 +33,7 @@ dependencies = [
   "faster-whisper>=1.2.1",
   "sentencepiece>=0.2.3",
   "genanki>=0.13.1",
+  "rapidocr-onnxruntime>=1.4.4",
 ]
 
 [project.optional-dependencies]

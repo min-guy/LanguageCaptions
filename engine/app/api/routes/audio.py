@@ -72,3 +72,46 @@ def live(id: str, body: LiveBody, request: Request) -> LiveStatus:
     lang = body.lang or next(iter(target_langs(ctx)), None)
     live_asr.start(ctx, session, lang)
     return LiveStatus(**live_asr.status(id))
+
+
+class OcrFrame(BaseModel):
+    imageB64: str
+    wallMs: float | None = None
+    mediaMs: float | None = None
+    lang: str | None = None
+
+
+class OcrFrameResult(BaseModel):
+    text: str = ""
+    skipped: str | None = None
+
+
+@router.post("/sessions/{id}/ocr-frame", response_model=OcrFrameResult, responses=ERRORS)
+def ocr_frame(id: str, body: OcrFrame, request: Request) -> OcrFrameResult:
+    """6G: one cropped video frame of burned-in subtitles."""
+    from app.ai import runtime
+    from app.subtitles import ocr_track
+    from app.subtitles.sessions import help_lang_for
+
+    ctx = get_ctx(request)
+    session = ctx.hub.get(id)
+    if session is None:
+        raise ApiError(404, "not_found", "unknown session")
+    try:
+        image = base64.b64decode(body.imageB64, validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise ApiError(422, "bad_image", "imageB64 is not base64") from e
+    if len(image) > 4_000_000:
+        raise ApiError(422, "bad_image", "frame too large")
+    try:
+        r = ocr_track.frame(ctx, session, image, body.wallMs, body.mediaMs, body.lang or help_lang_for(ctx))
+    except runtime.ModelUnavailable as e:
+        raise ApiError(503, "model_unavailable", str(e)) from e
+    return OcrFrameResult(text=str(r.get("text", "")), skipped=r.get("skipped"))
+
+
+@router.post("/sessions/{id}/ocr-stop", response_model=LiveStatus, responses=ERRORS)
+def ocr_stop(id: str, request: Request) -> LiveStatus:
+    from app.subtitles import ocr_track
+
+    return LiveStatus(running=False, cues=ocr_track.stop(id))
