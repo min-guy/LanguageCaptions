@@ -42,6 +42,7 @@ export function LookupDrawer({ data, ctx, currentState, onSetState, onClose }: L
       {r && (
         <div data-testid="lookup-result">
           {tok?.inflection && <p className="lla-dim">{tok.inflection}</p>}
+          {!r.entries.length && <p className="lla-dim">No definition in the offline dictionary for this word.</p>}
           {r.entries.map((e, i) => (
             <ol key={i} className="lla-senses">
               {e.senses.map((s, j) => (

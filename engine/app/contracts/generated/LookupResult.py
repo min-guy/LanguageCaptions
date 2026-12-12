@@ -22,6 +22,6 @@ class LookupResult(BaseModel):
     )
     token: Token
     entries: list[DictEntry]
-    sourceChain: list[Literal['dict', 'wiktionary', 'pivot_llm', 'llm']]
+    sourceChain: list[Literal['dict', 'wiktionary', 'pivot_llm', 'llm', 'compound']]
     seenCount: Annotated[int, Field(ge=0)]
     examples: list[LookupExample]

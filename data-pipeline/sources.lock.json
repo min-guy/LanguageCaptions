@@ -49,65 +49,130 @@
     "sha256": "a76697d98fad32769c57ddca203ca369d6dcc643c3e79d88f7506d3abaa90745",
     "url": "https://github.com/gugray/HanDeDict/raw/master/handedict.u8"
   },
+  "kaikki-de.jsonl.gz": {
+    "bytes": 310139416,
+    "sha256": "39ea559834e4cbcd2f1cc686037fc6ddc4590f29af94fd143292146ad9bf24c5",
+    "url": "https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz"
+  },
   "kaikki-de.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "24ce4f16ed5f2bdfcb21e7e13c2945b200e1b927ea337627bb7b1c99ef6d2ee5",
     "url": "https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz"
+  },
+  "kaikki-en-de.jsonl.gz": {
+    "bytes": 99294210,
+    "sha256": "b4089bac80ba376cfe781796ca3925bab4883d3844bc8d22057344a5132d50b4",
+    "url": "https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl.gz"
   },
   "kaikki-en-de.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "cd16b5a78a39a8e28eb8bdef510163b1cd8e73b8852a0bf2da12ac067bba2328",
     "url": "https://kaikki.org/dictionary/German/kaikki.org-dictionary-German.jsonl.gz"
   },
+  "kaikki-en-en.jsonl.gz": {
+    "bytes": 534186395,
+    "sha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99",
+    "url": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
+  },
   "kaikki-en-en.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "9e25863a76cee55a65941d934f0a38043494359917d05984e0b57f353641c07e",
     "url": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
+  },
+  "kaikki-en-ja.jsonl.gz": {
+    "bytes": 48618944,
+    "sha256": "1e0b1e48498e5af6665bad258c5b713b824ff6cc8f6b7d8d9e33c2ad89838158",
+    "url": "https://kaikki.org/dictionary/Japanese/kaikki.org-dictionary-Japanese.jsonl.gz"
   },
   "kaikki-en-ja.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "73c13fdc117a1871a241c11a8bfaa6cea5b303fca039f9b760a18b14e65d4fb6",
     "url": "https://kaikki.org/dictionary/Japanese/kaikki.org-dictionary-Japanese.jsonl.gz"
   },
+  "kaikki-en-ko.jsonl.gz": {
+    "bytes": 21576381,
+    "sha256": "2bf0aeac466458f2621e0ecfdd72b7b5b00a90c0e775443d55d369d6dab5ea83",
+    "url": "https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl.gz"
+  },
   "kaikki-en-ko.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "d9c991ddce2a3f02037299e2933563f499c578b1db5d76c3e56457b724f1835a",
     "url": "https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl.gz"
+  },
+  "kaikki-en-ru.jsonl.gz": {
+    "bytes": 90794686,
+    "sha256": "49bd34b09d74e6efa9a03b7ebc2bd4e2ff71a005ffcc9b745e1a0e2b7ee45d6f",
+    "url": "https://kaikki.org/dictionary/Russian/kaikki.org-dictionary-Russian.jsonl.gz"
   },
   "kaikki-en-ru.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "42bb6fd15793f2826f63763914c73361776a416f3429255703aa648aa0b8e247",
     "url": "https://kaikki.org/dictionary/Russian/kaikki.org-dictionary-Russian.jsonl.gz"
   },
+  "kaikki-en-vi.jsonl.gz": {
+    "bytes": 12799713,
+    "sha256": "6adcb83f6a00e17ee2f3f658f7da61e38fd90ceabaa8a5f9bd4d2500cc40d309",
+    "url": "https://kaikki.org/dictionary/Vietnamese/kaikki.org-dictionary-Vietnamese.jsonl.gz"
+  },
   "kaikki-en-vi.jsonl.gz.prefix15mb": {
     "bytes": 12799713,
     "sha256": "6adcb83f6a00e17ee2f3f658f7da61e38fd90ceabaa8a5f9bd4d2500cc40d309",
     "url": "https://kaikki.org/dictionary/Vietnamese/kaikki.org-dictionary-Vietnamese.jsonl.gz"
+  },
+  "kaikki-en-zh.jsonl.gz": {
+    "bytes": 155996429,
+    "sha256": "9663c01322014cea417fbe4812cc073ca2d6a6998946edb244bf4f26853819c9",
+    "url": "https://kaikki.org/dictionary/Chinese/kaikki.org-dictionary-Chinese.jsonl.gz"
   },
   "kaikki-en-zh.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "1eea48962793749ea7f159c7808aa0e9fd08fcd9c938b6cbb3f17015b136727b",
     "url": "https://kaikki.org/dictionary/Chinese/kaikki.org-dictionary-Chinese.jsonl.gz"
   },
+  "kaikki-ja.jsonl.gz": {
+    "bytes": 64975000,
+    "sha256": "cf8d3f8e35b87d9c94fe61baa0dd9bf5abbe84a2bc4b656c9465a15538c3394d",
+    "url": "https://kaikki.org/dictionary/downloads/ja/ja-extract.jsonl.gz"
+  },
   "kaikki-ja.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "2a8a892d9a464e43594bf26aa87f8c1270352bd59cc897f9a76e83f3569fc5f5",
     "url": "https://kaikki.org/dictionary/downloads/ja/ja-extract.jsonl.gz"
+  },
+  "kaikki-ko.jsonl.gz": {
+    "bytes": 26869664,
+    "sha256": "7ce75eec9ac9d198a510eb9db57e1831810bba941099d3580ae59a7b026aaec1",
+    "url": "https://kaikki.org/dictionary/downloads/ko/ko-extract.jsonl.gz"
   },
   "kaikki-ko.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "00269697c4f2e1913a4d49a908134fcb9912fc541aa71ea5b25771ca1c6a21a2",
     "url": "https://kaikki.org/dictionary/downloads/ko/ko-extract.jsonl.gz"
   },
+  "kaikki-ru.jsonl.gz": {
+    "bytes": 308932274,
+    "sha256": "fdcb978c76b660e0e43977bbf7487c812e6d42e965b0a73e3f5b4ba6981174c4",
+    "url": "https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz"
+  },
   "kaikki-ru.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "ce06cf04025f2b01b5b1353e8d5ff45eb05a27af2b49f29281ad5058bfbdfc3d",
     "url": "https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz"
   },
+  "kaikki-vi.jsonl.gz": {
+    "bytes": 34424532,
+    "sha256": "f2139c262f45cbe32dbc8e7478369fbc936ff6640deec0d2b6e7ad647d58f273",
+    "url": "https://kaikki.org/dictionary/downloads/vi/vi-extract.jsonl.gz"
+  },
   "kaikki-vi.jsonl.gz.prefix15mb": {
     "bytes": 15000000,
     "sha256": "90d13e607978c1865181248fb7ad244a7d5a8486ca7bc5cb4d47977a66336082",
     "url": "https://kaikki.org/dictionary/downloads/vi/vi-extract.jsonl.gz"
+  },
+  "kaikki-zh.jsonl.gz": {
+    "bytes": 234450611,
+    "sha256": "30f175aa641b204c43755e942a6e97d38cf5e93d7815ce1e2475e68c068b82c0",
+    "url": "https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz"
   },
   "kaikki-zh.jsonl.gz.prefix15mb": {
     "bytes": 15000000,

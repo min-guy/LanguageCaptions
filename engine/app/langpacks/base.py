@@ -35,6 +35,10 @@ class BaseLanguagePack(ABC):
     def inflection_note(self, tok: Token, help_lang: str) -> str | None:
         return None
 
+    def compound_parts(self, word: str) -> list[str] | None:
+        """Parts of a compound word to look up when the whole word has no dictionary entry."""
+        return None
+
     def normalize(self, text: str) -> str:
         return unicodedata.normalize("NFC", text)
 

@@ -73,7 +73,7 @@ export function App() {
     try {
       const r = await c.lookup({ lang: p.lang as never, cueText: p.text, tokenIndex: p.tokenIndex, helpLang: "en", ...(sessionId ? { sessionId } : {}) });
       const glosses = r.entries.flatMap((e) => e.senses.map((x) => x.gloss)).slice(0, 2);
-      const text = glosses.length ? glosses.join("; ") : "no dictionary entry";
+      const text = glosses.length ? glosses.join("; ") : (r.token.inflection ?? "not in the dictionary yet");
       await request("overlay.push", { tabId: tab, gloss: { cueId: p.cueId, tokenIndex: p.tokenIndex, text } });
     } catch { /* the popup keeps its placeholder */ }
   };

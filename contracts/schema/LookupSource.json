@@ -7,6 +7,7 @@
     "dict",
     "wiktionary",
     "pivot_llm",
-    "llm"
+    "llm",
+    "compound"
   ]
 }

@@ -84,6 +84,27 @@ def find_examples(ctx: EngineContext, lang: str, tok: Token, exclude_text: str) 
     return out
 
 
+def compound_entries(
+    ctx: EngineContext, pack: LanguagePack, lang: str, word: str, help_lang: str
+) -> tuple[list[Any], list[str]]:
+    """No entry for a compound (German Stromrechnung): one entry glossing each part (Strom + Rechnung)."""
+    from app.contracts import DictEntry, DictSense
+
+    parts_of = getattr(pack, "compound_parts", None)
+    parts = parts_of(word) if parts_of else None
+    if not parts:
+        return [], []
+    glosses: list[str] = []
+    for part in parts:
+        hit = get_dictionary(ctx).lookup(lang, part, help_lang, surface=part)
+        senses = [s.gloss for e in hit.entries for s in e.senses][:2]
+        if not senses:
+            return [], []  # a part we can't explain would make the whole gloss misleading
+        glosses.append(f"{part}: {'; '.join(senses)}")
+    sense = DictSense(gloss=" + ".join(glosses), glossLang=help_lang, source="compound")  # type: ignore[arg-type]
+    return [DictEntry(lemma=word, senses=[sense])], ["compound"]
+
+
 def lookup(ctx: EngineContext, req: LookupRequest) -> LookupResult | None:
     """None when `tokenIndex` is out of range."""
     from app.learning import vocab
@@ -117,6 +138,8 @@ def lookup(ctx: EngineContext, req: LookupRequest) -> LookupResult | None:
             ctx, hit, lang=req.lang, lemma=tok.lemma, surface=tok.surface, sentence=req.cueText,
             help_lang=help_lang, reading=reading,
         )
+        if not entries:
+            entries, chain = compound_entries(ctx, pack, req.lang, tok.lemma or tok.surface, help_lang)
         examples = find_examples(ctx, req.lang, tok, req.cueText)
         note = pack.inflection_note(tok, help_lang)
         tok = tok.model_copy(update={"reading": tok.reading or reading, "inflection": note or tok.inflection})

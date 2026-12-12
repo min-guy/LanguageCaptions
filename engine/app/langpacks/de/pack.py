@@ -152,6 +152,18 @@ class GermanPack(BaseLanguagePack):
             return None
         return [left, right]
 
+    def compound_parts(self, word: str) -> list[str] | None:
+        """Recursive split (Hundefutterdose -> Hund + Futter + Dose), parts capitalised as nouns."""
+        if len(word) < 8:
+            return None
+        split = self._compound(word)
+        if not split:
+            return None
+        left, right = split
+        out = [left]
+        out += self.compound_parts(right) or [right]
+        return [p[:1].upper() + p[1:] for p in out]
+
     # -- LanguagePack ------------------------------------------------------
     def reading(self, tok: Token) -> str | None:
         return tok.reading

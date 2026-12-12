@@ -35,7 +35,7 @@ export type JobStatus = "queued" | "waiting_network" | "running" | "done" | "fai
 /**
  * Step of the lookup resolution chain.
  */
-export type LookupSource = "dict" | "wiktionary" | "pivot_llm" | "llm";
+export type LookupSource = "dict" | "wiktionary" | "pivot_llm" | "llm" | "compound";
 /**
  * Origin kind of a subtitle track.
  */
