@@ -1,3 +1,4 @@
+import { AnkiExport } from "../../components/AnkiExport";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VocabItem, WordState } from "@lla/shared-types";
 import { useEngine } from "../../lib/engine";
@@ -86,7 +87,7 @@ export default function Vocabulary() {
 
   return (
     <div className="vocab">
-      <h1>Vocabulary</h1>
+      <h1>Vocabulary <AnkiExport {...(filter.lang !== "all" ? { lang: filter.lang } : {})} /></h1>
       <nav className="tabs" role="tablist">
         {["all", ...LANGS].map((l) => (
           <button key={l} role="tab" aria-selected={filter.lang === l} className={filter.lang === l ? "active" : ""}

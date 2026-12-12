@@ -32,6 +32,7 @@ dependencies = [
   "yt-dlp>=2026.12.6",
   "faster-whisper>=1.2.1",
   "sentencepiece>=0.2.3",
+  "genanki>=0.13.1",
 ]
 
 [project.optional-dependencies]
@@ -69,7 +70,7 @@ line-length = 100
 extend-exclude = ["app/contracts/generated"]
 
 [[tool.mypy.overrides]]
-module = ["ctranslate2", "ctranslate2.*", "sentencepiece", "faster_whisper", "faster_whisper.*", "rapidocr", "rapidocr.*", "rapidocr_onnxruntime", "yt_dlp", "yt_dlp.*"]
+module = ["genanki", "ctranslate2", "ctranslate2.*", "sentencepiece", "faster_whisper", "faster_whisper.*", "rapidocr", "rapidocr.*", "rapidocr_onnxruntime", "yt_dlp", "yt_dlp.*"]
 ignore_missing_imports = true
 
 [tool.mypy]

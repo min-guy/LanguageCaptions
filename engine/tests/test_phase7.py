@@ -46,3 +46,28 @@ def test_seed_known_words(tmp_path: Path) -> None:
         assert r["marked"] > 500 and time.time() - t < 180
         look = client.post("/api/v1/lookup", json={"lang": "ja", "cueText": "何ですか", "tokenIndex": 0, "helpLang": "en"}).json()
         assert look["token"]["state"] == "known"
+
+
+def test_anki_apkg_export(tmp_path: Path) -> None:
+    import base64
+    import sqlite3
+    import zipfile
+
+    client, _ = make_test_client(tmp_path / "data")
+    with client:
+        look = client.post("/api/v1/lookup", json={"lang": "ja", "cueText": "猫が好き", "tokenIndex": 0, "helpLang": "en"}).json()
+        wav = base64.b64encode(b"RIFF" + b"\0" * 100).decode()
+        c = client.post("/api/v1/cards", json={"template": "sentence", "sentence": "猫が好き", "translation": "I like cats",
+                                               "lemmaId": look["token"]["lemmaId"], "audioBase64": wav, "audioMime": "audio/wav",
+                                               "media": {"mediaId": "m1", "source": "local", "title": "Show"}, "startMs": 1000, "endMs": 2000})
+        assert c.status_code == 200, c.text
+        r = client.post("/api/v1/export/anki.apkg", json={})
+        assert r.status_code == 200
+        apkg = tmp_path / "x.apkg"
+        apkg.write_bytes(r.content)
+        with zipfile.ZipFile(apkg) as z:
+            names = z.namelist()
+            assert "collection.anki2" in names and "media" in names and "0" in names
+            z.extract("collection.anki2", tmp_path)
+        flds = sqlite3.connect(tmp_path / "collection.anki2").execute("SELECT flds FROM notes").fetchall()
+        assert len(flds) == 1 and "猫が好き" in flds[0][0] and "[sound:lla_" in flds[0][0]
