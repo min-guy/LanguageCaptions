@@ -50,9 +50,11 @@ function WordsTab({ ctx }: { ctx: PanelContext }) {
             <button className="lla-word-lemma" onClick={() => ctx.openLookup(r.first.cue, r.first.tokenIndex)}>
               {r.lemma}{r.reading && r.reading !== r.lemma ? <span className="lla-dim"> {r.reading}</span> : null}
             </button>
-            <span className="lla-dim">×{r.count}</span>
-            <button aria-label={`Mark ${r.lemma} learning`} onClick={() => set(r, "learning")} disabled={r.state === "learning"}>L</button>
-            <button aria-label={`Mark ${r.lemma} known`} onClick={() => set(r, "known")}>✓</button>
+            <span className="lla-word-count" title={`Appears ${r.count} times in this video`}>{r.count}×</span>
+            <button className="lla-word-state" data-state="learning" aria-pressed={r.state === "learning"} aria-label={`Mark ${r.lemma} as learning`}
+              title="I'm learning this word (highlighted orange)" onClick={() => set(r, "learning")}>Learning</button>
+            <button className="lla-word-state" data-state="known" aria-pressed={r.state === "known"} aria-label={`Mark ${r.lemma} as known`}
+              title="I already know this word (no highlight)" onClick={() => set(r, "known")}>Known</button>
           </li>
         ))}
       </ol>

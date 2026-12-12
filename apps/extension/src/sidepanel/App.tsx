@@ -22,6 +22,7 @@ export function App() {
   const [blur, setBlur] = useState(false);
   const [error, setError] = useState("");
   const [overlay, setOverlay] = useState(true);
+  const [overlayTr, setOverlayTr] = useState(true);
   const [spoken, setSpoken] = useState<string | null>(null);
   const panelApi = useRef<SidePanelApi | null>(null);
   const lookupCtx = useRef<{ client: EngineClient | null; sessionId?: string | undefined }>({ client: null });
@@ -62,7 +63,9 @@ export function App() {
   }, [tabId]);
 
   // ---- on-video overlay (content/overlay): on by default, remembered across sessions
-  useEffect(() => { void chrome.storage.local.get("lla.overlay").then((v) => setOverlay(v["lla.overlay"] !== false)); }, []);
+  useEffect(() => {
+    void chrome.storage.local.get(["lla.overlay", "lla.overlayTr"]).then((v) => { setOverlay(v["lla.overlay"] !== false); setOverlayTr(v["lla.overlayTr"] !== false); });
+  }, []);
   lookupCtx.current = { client, sessionId: info?.sessionId };
   const glossFor = async (tab: number, p: { cueId: string; tokenIndex: number; text: string; lang: string }) => {
     const { client: c, sessionId } = lookupCtx.current;
@@ -75,15 +78,21 @@ export function App() {
     } catch { /* the popup keeps its placeholder */ }
   };
   const lastLine = useRef<ActiveLine | null>(null);
+  const forOverlay = useCallback((line: ActiveLine | null) => {
+    if (!line || overlayTr) return line;
+    const { translation: _drop, ...rest } = line;
+    return rest;
+  }, [overlayTr]);
   const onActiveLine = useCallback((line: ActiveLine | null) => {
     lastLine.current = line;
-    if (tabId !== undefined && overlay) void request("overlay.push", { tabId, enabled: true, line });
-  }, [tabId, overlay]);
+    if (tabId !== undefined && overlay) void request("overlay.push", { tabId, enabled: true, line: forOverlay(line) });
+  }, [tabId, overlay, forOverlay]);
   useEffect(() => {
     if (tabId === undefined || !view) return;
-    void request("overlay.push", { tabId, enabled: overlay, line: overlay ? lastLine.current : null });
+    void request("overlay.push", { tabId, enabled: overlay, line: overlay ? forOverlay(lastLine.current) : null });
     if (overlay) void request("subs.hideNative", { tabId, on: true });
-  }, [tabId, view, overlay]);
+  }, [tabId, view, overlay, forOverlay]);
+  const toggleOverlayTr = () => { const on = !overlayTr; setOverlayTr(on); void chrome.storage.local.set({ "lla.overlayTr": on }); };
   // ---- language spoken in the video (per media; drives live Whisper, OCR and lookups)
   const mediaId = info?.media?.mediaId;
   useEffect(() => {
@@ -168,10 +177,10 @@ export function App() {
           <button className="lla-pill" aria-pressed={live} title="Transcribe the tab audio live with Whisper" onClick={() => void toggleLive()}>Live subs</button>
         )}
         {capturing && info.sessionId && (
-          <button className="lla-pill" aria-pressed={ocr} title="Read subtitles burned into the video (OCR)" onClick={toggleOcr}>OCR subs</button>
+          <button className="lla-pill" aria-pressed={ocr} title="Read subtitles burned into the video (OCR)" onClick={toggleOcr}>OCR</button>
         )}
         <button className="lla-pill" aria-pressed={overlay} title="Show the subtitles on the video, with word colours and hover translations"
-          onClick={toggleOverlay}>On-video subs</button>
+          onClick={toggleOverlay}>On-video</button>
         <span className="lla-grow" />
         <button className="lla-icon-btn" title="Study layout: big video + panel (Alt+Shift+F)" aria-label="Study layout"
           onClick={() => void request("layout.toggle", { tabId })}>⛶</button>
@@ -182,6 +191,8 @@ export function App() {
         <details className="lla-menu">
           <summary className="lla-icon-btn" title="More" aria-label="More tools">⋯</summary>
           <div className="lla-menu-body">
+            <label className="lla-menu-check"><input type="checkbox" checked={overlayTr} onChange={toggleOverlayTr} disabled={!overlay} />
+              Translation under on-video subtitles</label>
             <button onClick={() => void request("video.pick", { tabId })}>Wrong video? Pick another</button>
             {info.sessionId && (
               <button aria-pressed={blur} onClick={() => void request("blurmask.set", { tabId, on: !blur }).then(() => setBlur(!blur))}>

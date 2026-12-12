@@ -5,9 +5,9 @@ body { background: var(--lla-bg); color: var(--lla-fg); font-family: var(--lla-f
 .lla-host > .lla-panel { flex: 1 1 auto; min-height: 0; border: 0; width: 100% !important; }
 .lla-host-msg { padding: 24px 16px; color: var(--lla-fg-dim); text-align: center; }
 .lla-host-error { padding: 6px 12px; font-size: 12px; color: var(--lla-danger); background: color-mix(in srgb, var(--lla-danger) 12%, transparent); cursor: pointer; }
-.lla-host-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--lla-border); background: var(--lla-bg-elev); }
+.lla-host-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--lla-border); background: var(--lla-bg-elev); }
 .lla-grow { flex: 1; }
-.lla-pill { font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+.lla-pill { font: inherit; font-size: 12px; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
   border: 1px solid var(--lla-border); background: transparent; color: var(--lla-fg-dim); cursor: pointer; }
 .lla-pill:hover { background: var(--lla-bg-hover); color: var(--lla-fg); }
 .lla-pill[aria-pressed="true"] { background: var(--lla-accent-soft); border-color: var(--lla-accent); color: var(--lla-fg); }
@@ -27,3 +27,5 @@ body { background: var(--lla-bg); color: var(--lla-fg); font-family: var(--lla-f
 .lla-menu-body .lla-byo, .lla-menu-body .lla-save { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .lla-menu-body input, .lla-menu-body select { font: inherit; font-size: 12px; background: var(--lla-bg); color: var(--lla-fg); border: 1px solid var(--lla-border); border-radius: 6px; padding: 4px 6px; }
 .lla-dev { border-top: 1px solid var(--lla-border); margin-top: 2px; padding-top: 2px; color: var(--lla-fg-dim); }
+.lla-menu-check { display: flex; align-items: center; gap: 8px; }
+.lla-menu-check input { accent-color: var(--lla-accent); }
