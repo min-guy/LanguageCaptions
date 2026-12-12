@@ -1,3 +1,4 @@
+import { siteFor } from "@lla/adapter-official";
 import type { ContentContext } from "../content/index.js";
 
 /**
@@ -8,11 +9,10 @@ import type { ContentContext } from "../content/index.js";
 const PANEL_W = 420;
 const SITE_TARGETS: Record<string, string> = {
   "www.youtube.com": "#movie_player",
-  "www.bilibili.com": ".bpx-player-container, #bilibili-player",
 };
 
 export function pickTarget(doc: Document = document): HTMLElement | null {
-  const site = SITE_TARGETS[location.hostname];
+  const site = SITE_TARGETS[location.hostname] ?? siteFor(location.href)?.player;
   if (site) { const el = doc.querySelector<HTMLElement>(site); if (el) return el; }
   let best: HTMLElement | null = null;
   let area = 0;

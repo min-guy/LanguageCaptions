@@ -6,6 +6,7 @@
  */
 import type { CapturedSubtitle, VideoReport } from "@lla/adapters-capture";
 import { langFromUrl, pickMainFrame } from "@lla/adapters-capture";
+import { siteFor } from "@lla/adapter-official";
 import { isTimedText, isYouTube, timedTextInfo, wantedTracks, type CaptionTrack } from "@lla/adapter-youtube";
 import type { EngineClient } from "@lla/engine-client";
 import type { MediaRef, PlaybackState, UploadTrackRequest } from "@lla/shared-types";
@@ -85,7 +86,7 @@ export class SessionManager {
     if (t.mainFrame !== undefined && !t.media) {
       const tab = await this.deps.getTab(tabId);
       // pages with a site adapter announce their own identity (page.media)
-      if (tab?.url && !t.media && !t.adapter && !isYouTube(tab.url)) await this.setMedia(tabId, genericMediaRef(tab.url, tab.title), false);
+      if (tab?.url && !t.media && !t.adapter && !isYouTube(tab.url) && !officialWatchPage(tab.url)) await this.setMedia(tabId, genericMediaRef(tab.url, tab.title), false);
     }
   }
 
@@ -233,4 +234,10 @@ export function uploadFor(sub: CapturedSubtitle): UploadTrackRequest {
   }
   const lang = sub.lang ?? langFromUrl(sub.url);
   return { format: sub.format === "json" ? "other" : sub.format, body: sub.body, kind: "human", ...(lang ? { lang } : {}) } as UploadTrackRequest;
+}
+
+/** 6I: official site watch pages get their identity from the site adapter, not a generic one. */
+function officialWatchPage(url: string): boolean {
+  const s = siteFor(url);
+  try { return !!s && !!s.videoId(new URL(url)); } catch { return false; }
 }

@@ -20,7 +20,8 @@
     "@lla/side-panel": "workspace:*",
     "@lla/ui-kit": "workspace:*",
     "@lla/adapters-capture": "workspace:*",
-    "@lla/adapter-youtube": "workspace:*"
+    "@lla/adapter-youtube": "workspace:*",
+    "@lla/adapter-official": "workspace:*"
   },
   "devDependencies": {
     "@lla/mock-engine": "workspace:*",
