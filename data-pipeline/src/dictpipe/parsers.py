@@ -244,7 +244,27 @@ def _kaikki_reading(lang: str, rec: dict) -> str | None:
         for fm in forms:
             if "pinyin" in (fm.get("tags") or []):
                 return fm.get("form")
+    elif lang == "ru":  # 8F: stressed canonical form (ко́шка) as the reading
+        for fm in forms:
+            f = fm.get("form") or ""
+            if "canonical" in (fm.get("tags") or []) and "\u0301" in f:
+                return f
+        for fm in forms:
+            f = fm.get("form") or ""
+            if "\u0301" in f and f.replace("\u0301", "") == word:
+                return f
+    elif lang == "vi":  # 8F: Hán-Việt characters (Sino-Vietnamese etymology / chữ Hán forms)
+        m = _SINO_VI.search(rec.get("etymology_text") or "")
+        if m:
+            return m.group(1)
+        han = [fm.get("form") for fm in forms if _HAN.fullmatch(fm.get("form") or "")]
+        if han and len(han) <= 3 and len(han[0]) == len(word.split()):
+            return han[0]
     return None
+
+
+_SINO_VI = re.compile(r"Sino-Vietnamese word from ([\u3400-\u9fff\U00020000-\U0002ffff]+)")
+_HAN = re.compile(r"[\u3400-\u9fff\U00020000-\U0002ffff]+")
 
 
 def parse_kaikki(path: Path, edition: str, targets: set[str], *, only_target: str | None = None,
