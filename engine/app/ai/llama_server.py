@@ -34,7 +34,7 @@ def binary() -> str:
         if cand and (shutil.which(cand) or Path(cand).is_file()):
             return shutil.which(cand) or cand
     raise LlamaServerError(
-        "llama-server is not installed (install `llama.cpp-cuda` from the AUR, or set LLA_LLAMA_SERVER)"
+        "llama-server is not installed (Arch/CachyOS: `sudo pacman -S llama-cpp ggml-cuda`, or set LLA_LLAMA_SERVER)"
     )
 
 
