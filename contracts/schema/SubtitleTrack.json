@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SubtitleTrack",
+  "description": "A subtitle track; cues may be omitted in listings.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "lang": {
+      "anyOf": [
+        {
+          "$ref": "Lang.json"
+        },
+        {
+          "const": "und",
+          "type": "string"
+        }
+      ]
+    },
+    "kind": {
+      "$ref": "SubtitleKind.json"
+    },
+    "label": {
+      "type": "string"
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "$ref": "Cue.json"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "lang",
+    "kind"
+  ],
+  "additionalProperties": false
+}

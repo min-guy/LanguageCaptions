@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsOfflineChanged",
+  "description": "Offline status changed.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "offline.changed",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "OfflineStatus.json"
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

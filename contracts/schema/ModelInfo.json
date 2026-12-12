@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelInfo",
+  "description": "Registry entry plus availability and install state.",
+  "type": "object",
+  "properties": {
+    "entry": {
+      "$ref": "ModelRegistryEntry.json"
+    },
+    "availability": {
+      "$ref": "ModelAvailability.json"
+    },
+    "installed": {
+      "type": "boolean"
+    },
+    "selected": {
+      "type": "boolean"
+    },
+    "downloadJobId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "entry",
+    "availability",
+    "installed",
+    "selected"
+  ],
+  "additionalProperties": false
+}

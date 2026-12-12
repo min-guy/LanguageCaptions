@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JobStatus",
+  "description": "Job status.",
+  "type": "string",
+  "enum": [
+    "queued",
+    "running",
+    "done",
+    "failed",
+    "cancelled"
+  ]
+}

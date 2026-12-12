@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelBackendName",
+  "description": "Model backend.",
+  "type": "string",
+  "enum": [
+    "faster_whisper",
+    "ctranslate2",
+    "llamacpp",
+    "rapidocr",
+    "none"
+  ]
+}

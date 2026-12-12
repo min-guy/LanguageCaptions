@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewAnswerResponse",
+  "description": "POST /review/{cardId} response.",
+  "type": "object",
+  "properties": {
+    "cardId": {
+      "type": "string"
+    },
+    "nextDueAt": {
+      "type": "string"
+    },
+    "next": {
+      "anyOf": [
+        {
+          "$ref": "Card.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "cardId",
+    "nextDueAt"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OfflineFeature",
+  "description": "Whether a feature works offline right now.",
+  "type": "object",
+  "properties": {
+    "feature": {
+      "type": "string"
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "missingAssets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "feature",
+    "available"
+  ],
+  "additionalProperties": false
+}

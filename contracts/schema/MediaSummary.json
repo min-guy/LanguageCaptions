@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaSummary",
+  "description": "Library entry.",
+  "type": "object",
+  "properties": {
+    "media": {
+      "$ref": "MediaRef.json"
+    },
+    "lang": {
+      "$ref": "Lang.json"
+    },
+    "addedAt": {
+      "type": "string"
+    },
+    "lastPositionMs": {
+      "type": "integer"
+    },
+    "localPath": {
+      "type": "string"
+    },
+    "comprehension": {
+      "$ref": "Comprehension.json"
+    }
+  },
+  "required": [
+    "media",
+    "addedAt"
+  ],
+  "additionalProperties": false
+}

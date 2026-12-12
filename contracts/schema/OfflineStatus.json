@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OfflineStatus",
+  "description": "GET /offline/status response.",
+  "type": "object",
+  "properties": {
+    "offlineMode": {
+      "type": "boolean"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "OfflineAsset.json"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "OfflineFeature.json"
+      }
+    },
+    "fullyOffline": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "offlineMode",
+    "assets",
+    "features"
+  ],
+  "additionalProperties": false
+}

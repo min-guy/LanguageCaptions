@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JobsResponse",
+  "description": "GET /jobs response.",
+  "type": "object",
+  "properties": {
+    "jobs": {
+      "type": "array",
+      "items": {
+        "$ref": "Job.json"
+      }
+    }
+  },
+  "required": [
+    "jobs"
+  ],
+  "additionalProperties": false
+}

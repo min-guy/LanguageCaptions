@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ImportMediaRequest",
+  "description": "POST /media/import body (local path or URL via yt-dlp).",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "lang": {
+      "$ref": "Lang.json"
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

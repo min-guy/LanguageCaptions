@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PairResponse",
+  "description": "POST /pair response.",
+  "type": "object",
+  "properties": {
+    "token": {
+      "type": "string"
+    },
+    "contractVersion": {
+      "type": "integer"
+    },
+    "engineVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "token",
+    "contractVersion",
+    "engineVersion"
+  ],
+  "additionalProperties": false
+}

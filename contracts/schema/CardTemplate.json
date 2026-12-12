@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CardTemplate",
+  "description": "Card template.",
+  "type": "string",
+  "enum": [
+    "sentence",
+    "listening",
+    "word",
+    "cloze"
+  ]
+}

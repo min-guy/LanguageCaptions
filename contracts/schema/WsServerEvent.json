@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsServerEvent",
+  "description": "Engine to client WebSocket events, discriminated by type.",
+  "oneOf": [
+    {
+      "$ref": "WsSessionTracks.json"
+    },
+    {
+      "$ref": "WsSessionCueUpdate.json"
+    },
+    {
+      "$ref": "WsVocabChanged.json"
+    },
+    {
+      "$ref": "WsJobProgress.json"
+    },
+    {
+      "$ref": "WsModelsChanged.json"
+    },
+    {
+      "$ref": "WsOfflineChanged.json"
+    }
+  ],
+  "discriminator": {
+    "propertyName": "type"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AutosyncRequest",
+  "description": "POST /sessions/{id}/autosync body.",
+  "type": "object",
+  "properties": {
+    "trackId": {
+      "type": "string"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "captured_audio",
+        "whisper"
+      ]
+    }
+  },
+  "required": [
+    "trackId",
+    "method"
+  ],
+  "additionalProperties": false
+}

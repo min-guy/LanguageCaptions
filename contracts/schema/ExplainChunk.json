@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExplainChunk",
+  "description": "One chunk of the streamed /explain response (newline-delimited JSON or SSE data).",
+  "type": "object",
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "done": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "text",
+    "done"
+  ],
+  "additionalProperties": false
+}

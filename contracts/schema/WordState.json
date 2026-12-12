@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WordState",
+  "description": "User's state for a word.",
+  "type": "string",
+  "enum": [
+    "unknown",
+    "learning",
+    "known",
+    "ignored"
+  ]
+}

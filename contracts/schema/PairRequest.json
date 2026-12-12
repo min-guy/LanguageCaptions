@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PairRequest",
+  "description": "POST /pair body.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "clientName": {
+      "type": "string"
+    },
+    "clientKind": {
+      "type": "string",
+      "enum": [
+        "extension",
+        "desktop",
+        "other"
+      ]
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}

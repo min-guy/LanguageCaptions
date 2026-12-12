@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreateCardRequest",
+  "description": "POST /cards body. Audio/image as base64, or paths for local media.",
+  "type": "object",
+  "properties": {
+    "template": {
+      "$ref": "CardTemplate.json"
+    },
+    "lemmaId": {
+      "type": "integer"
+    },
+    "sentence": {
+      "type": "string"
+    },
+    "translation": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "media": {
+      "$ref": "MediaRef.json"
+    },
+    "startMs": {
+      "type": "integer"
+    },
+    "endMs": {
+      "type": "integer"
+    },
+    "audioBase64": {
+      "type": "string"
+    },
+    "audioMime": {
+      "type": "string"
+    },
+    "imageBase64": {
+      "type": "string"
+    },
+    "imageMime": {
+      "type": "string"
+    },
+    "audioPath": {
+      "type": "string"
+    },
+    "imagePath": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "template",
+    "sentence",
+    "media",
+    "startMs",
+    "endMs"
+  ],
+  "additionalProperties": false
+}

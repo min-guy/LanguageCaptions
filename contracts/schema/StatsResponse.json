@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StatsResponse",
+  "description": "GET /stats response.",
+  "type": "object",
+  "properties": {
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "StatsDay.json"
+      }
+    },
+    "totals": {
+      "type": "object",
+      "properties": {
+        "knownWords": {
+          "type": "integer"
+        },
+        "learningWords": {
+          "type": "integer"
+        },
+        "cards": {
+          "type": "integer"
+        },
+        "watchedMs": {
+          "type": "integer"
+        },
+        "reviewStreakDays": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "days",
+    "totals"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreateSessionResponse",
+  "description": "POST /sessions response.",
+  "type": "object",
+  "properties": {
+    "sessionId": {
+      "type": "string"
+    },
+    "mediaId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "sessionId",
+    "mediaId"
+  ],
+  "additionalProperties": false
+}

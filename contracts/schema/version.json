@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContractVersion",
+  "description": "Contract version. Bump on any contract change (PRODUCTION_PLAN working rule 2).",
+  "type": "integer",
+  "const": 1
+}

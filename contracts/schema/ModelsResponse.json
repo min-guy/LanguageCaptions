@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelsResponse",
+  "description": "GET /models response.",
+  "type": "object",
+  "properties": {
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "ModelInfo.json"
+      }
+    },
+    "hardware": {
+      "$ref": "HardwareProfile.json"
+    }
+  },
+  "required": [
+    "models",
+    "hardware"
+  ],
+  "additionalProperties": false
+}

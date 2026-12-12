@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsSessionCueUpdate",
+  "description": "Late translations and live ASR lines.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "session.cueUpdate",
+      "type": "string"
+    },
+    "payload": {
+      "title": "SessionCueUpdatePayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "trackId": {
+          "type": "string"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "Cue.json"
+          }
+        },
+        "live": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sessionId",
+        "trackId",
+        "cues"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LookupSource",
+  "description": "Step of the lookup resolution chain.",
+  "type": "string",
+  "enum": [
+    "dict",
+    "wiktionary",
+    "pivot_llm",
+    "llm"
+  ]
+}

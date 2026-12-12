@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TimeRange",
+  "description": "Time range in ms.",
+  "type": "object",
+  "properties": {
+    "startMs": {
+      "type": "integer"
+    },
+    "endMs": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "startMs",
+    "endMs"
+  ],
+  "additionalProperties": false
+}

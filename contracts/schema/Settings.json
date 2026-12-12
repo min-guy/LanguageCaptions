@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "description": "GET/PUT /settings. User prefs (portable) plus device profile (per device).",
+  "type": "object",
+  "properties": {
+    "helpLang": {
+      "$ref": "Lang.json"
+    },
+    "targetLangs": {
+      "type": "array",
+      "items": {
+        "$ref": "Lang.json"
+      }
+    },
+    "offlineMode": {
+      "type": "boolean"
+    },
+    "user": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "selectedModels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "modelsDir": {
+          "type": "string"
+        },
+        "mediaDir": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

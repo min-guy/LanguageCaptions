@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsSessionTracks",
+  "description": "Processed tracks with tokens/translations.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "session.tracks",
+      "type": "string"
+    },
+    "payload": {
+      "title": "SessionTracksPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "$ref": "SubtitleTrack.json"
+          }
+        }
+      },
+      "required": [
+        "sessionId",
+        "tracks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

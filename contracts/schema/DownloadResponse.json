@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DownloadResponse",
+  "description": "POST /downloads response.",
+  "type": "object",
+  "properties": {
+    "jobId": {
+      "type": "string"
+    },
+    "mediaId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "jobId"
+  ],
+  "additionalProperties": false
+}

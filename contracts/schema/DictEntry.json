@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DictEntry",
+  "description": "Dictionary entry.",
+  "type": "object",
+  "properties": {
+    "lemma": {
+      "type": "string"
+    },
+    "reading": {
+      "type": "string"
+    },
+    "pos": {
+      "type": "string"
+    },
+    "freqRank": {
+      "type": "integer"
+    },
+    "senses": {
+      "type": "array",
+      "items": {
+        "$ref": "DictSense.json"
+      }
+    }
+  },
+  "required": [
+    "lemma",
+    "senses"
+  ],
+  "additionalProperties": false
+}

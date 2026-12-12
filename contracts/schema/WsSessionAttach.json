@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsSessionAttach",
+  "description": "Attach a client to a session.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "session.attach",
+      "type": "string"
+    },
+    "payload": {
+      "title": "SessionAttachPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "clientKind": {
+          "type": "string",
+          "enum": [
+            "extension",
+            "desktop",
+            "other"
+          ]
+        },
+        "host": {
+          "type": "string",
+          "enum": [
+            "chrome",
+            "inpage",
+            "desktop"
+          ]
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

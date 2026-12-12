@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewAnswerRequest",
+  "description": "POST /review/{cardId} body.",
+  "type": "object",
+  "properties": {
+    "rating": {
+      "$ref": "ReviewRating.json"
+    },
+    "durationMs": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "rating"
+  ],
+  "additionalProperties": false
+}

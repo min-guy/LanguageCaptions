@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsSessionPlayback",
+  "description": "Playback state, ~4 Hz.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "session.playback",
+      "type": "string"
+    },
+    "payload": {
+      "$ref": "PlaybackState.json"
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

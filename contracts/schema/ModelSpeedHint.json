@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelSpeedHint",
+  "description": "Speed hints in tokens/s (or realtime factor for asr).",
+  "type": "object",
+  "properties": {
+    "fullGpuTps": {
+      "type": "number"
+    },
+    "offloadTps": {
+      "type": "number"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OfflineAsset",
+  "description": "Installed state of an asset.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "ModelKind.json"
+    },
+    "installed": {
+      "type": "boolean"
+    },
+    "sizeGb": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "installed"
+  ],
+  "additionalProperties": false
+}

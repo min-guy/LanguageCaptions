@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GpuInfo",
+  "description": "GPU details.",
+  "type": "object",
+  "properties": {
+    "vendor": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "vramTotalGb": {
+      "type": "number"
+    },
+    "vramFreeGb": {
+      "type": "number"
+    },
+    "driver": {
+      "type": "string"
+    },
+    "cudaUsable": {
+      "type": "boolean"
+    },
+    "computeCapability": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "vramTotalGb",
+    "cudaUsable"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UploadTrackRequest",
+  "description": "POST /sessions/{id}/tracks body.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "$ref": "SubtitleFormat.json"
+    },
+    "lang": {
+      "$ref": "Lang.json"
+    },
+    "kind": {
+      "$ref": "SubtitleKind.json"
+    },
+    "body": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "kind",
+    "body"
+  ],
+  "additionalProperties": false
+}

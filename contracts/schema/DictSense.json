@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DictSense",
+  "description": "One dictionary sense.",
+  "type": "object",
+  "properties": {
+    "gloss": {
+      "type": "string"
+    },
+    "glossLang": {
+      "$ref": "Lang.json"
+    },
+    "source": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "gloss",
+    "glossLang",
+    "source"
+  ],
+  "additionalProperties": false
+}

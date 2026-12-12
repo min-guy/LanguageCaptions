@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsVocabChanged",
+  "description": "Vocabulary changed.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "vocab.changed",
+      "type": "string"
+    },
+    "payload": {
+      "title": "VocabChangedPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "lemmaIds": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "WordState.json"
+          }
+        }
+      },
+      "required": [
+        "lemmaIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

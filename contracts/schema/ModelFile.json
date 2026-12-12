@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelFile",
+  "description": "Downloadable file of a model.",
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "sizeGb": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "url",
+    "sizeGb"
+  ],
+  "additionalProperties": false
+}

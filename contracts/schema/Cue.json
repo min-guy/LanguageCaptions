@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cue",
+  "description": "A subtitle cue.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "startMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "endMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "text": {
+      "type": "string"
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "$ref": "Token.json"
+      }
+    },
+    "translation": {
+      "type": "string"
+    },
+    "words": {
+      "type": "array",
+      "items": {
+        "$ref": "WordTiming.json"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "startMs",
+    "endMs",
+    "text"
+  ],
+  "additionalProperties": false
+}

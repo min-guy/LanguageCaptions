@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreateSessionRequest",
+  "description": "POST /sessions body.",
+  "type": "object",
+  "properties": {
+    "media": {
+      "$ref": "MediaRef.json"
+    },
+    "helpLang": {
+      "$ref": "Lang.json"
+    }
+  },
+  "required": [
+    "media"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaRef",
+  "description": "Reference to a media item.",
+  "type": "object",
+  "properties": {
+    "mediaId": {
+      "type": "string"
+    },
+    "source": {
+      "$ref": "MediaSource.json"
+    },
+    "site": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "episode": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "mediaId",
+    "source"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LookupExample",
+  "description": "An example sentence the word was seen in.",
+  "type": "object",
+  "properties": {
+    "cueText": {
+      "type": "string"
+    },
+    "mediaTitle": {
+      "type": "string"
+    },
+    "mediaId": {
+      "type": "string"
+    },
+    "startMs": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "cueText",
+    "mediaTitle",
+    "mediaId",
+    "startMs"
+  ],
+  "additionalProperties": false
+}

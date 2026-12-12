@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SubtitleKind",
+  "description": "Origin kind of a subtitle track.",
+  "type": "string",
+  "enum": [
+    "human",
+    "auto",
+    "whisper",
+    "mt",
+    "user_file",
+    "ocr"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LookupResult",
+  "description": "Result of a word lookup.",
+  "type": "object",
+  "properties": {
+    "token": {
+      "$ref": "Token.json"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "DictEntry.json"
+      }
+    },
+    "sourceChain": {
+      "type": "array",
+      "items": {
+        "$ref": "LookupSource.json"
+      }
+    },
+    "seenCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "$ref": "LookupExample.json"
+      }
+    }
+  },
+  "required": [
+    "token",
+    "entries",
+    "sourceChain",
+    "seenCount",
+    "examples"
+  ],
+  "additionalProperties": false
+}

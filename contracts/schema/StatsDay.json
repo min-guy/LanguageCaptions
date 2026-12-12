@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StatsDay",
+  "description": "Daily aggregate.",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string"
+    },
+    "watchedMs": {
+      "type": "integer"
+    },
+    "lookups": {
+      "type": "integer"
+    },
+    "reviews": {
+      "type": "integer"
+    },
+    "newWords": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "date",
+    "watchedMs",
+    "lookups",
+    "reviews",
+    "newWords"
+  ],
+  "additionalProperties": false
+}

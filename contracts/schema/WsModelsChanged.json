@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsModelsChanged",
+  "description": "Model install/selection/availability changed.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "models.changed",
+      "type": "string"
+    },
+    "payload": {
+      "title": "ModelsChangedPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "modelIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "download",
+            "select",
+            "hardware",
+            "availability"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "server"
+}

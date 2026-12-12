@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsOcrFrame",
+  "description": "Metadata envelope for a cropped subtitle-region frame. Bytes follow as a binary frame (or in dataBase64).",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ocr.frame",
+      "type": "string"
+    },
+    "payload": {
+      "title": "OcrFramePayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestampMs": {
+          "type": "integer"
+        },
+        "mime": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/webp"
+          ]
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataBase64": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "seq",
+        "timestampMs",
+        "mime"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewRating",
+  "description": "FSRS rating.",
+  "type": "string",
+  "enum": [
+    "again",
+    "hard",
+    "good",
+    "easy"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Comprehension",
+  "description": "Comprehension score for a media item.",
+  "type": "object",
+  "properties": {
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "knownTokens": {
+      "type": "integer"
+    },
+    "totalTokens": {
+      "type": "integer"
+    },
+    "unknownLemmas": {
+      "type": "integer"
+    },
+    "computedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "score"
+  ],
+  "additionalProperties": false
+}

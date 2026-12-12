@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsIngestSegment",
+  "description": "Metadata envelope for a downloaded stream segment (download strategy 3). Bytes follow as a binary frame.",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "ingest.segment",
+      "type": "string"
+    },
+    "payload": {
+      "title": "IngestSegmentPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "video",
+            "audio",
+            "init",
+            "muxed"
+          ]
+        },
+        "mime": {
+          "type": "string"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last": {
+          "type": "boolean"
+        },
+        "dataBase64": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId",
+        "seq",
+        "kind",
+        "byteLength"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

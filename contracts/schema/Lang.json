@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lang",
+  "description": "Language code.",
+  "type": "string",
+  "enum": [
+    "ja",
+    "ko",
+    "zh",
+    "vi",
+    "de",
+    "ru",
+    "en"
+  ]
+}

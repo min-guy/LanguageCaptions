@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReviewNextResponse",
+  "description": "GET /review/next response; card is null when nothing is due.",
+  "type": "object",
+  "properties": {
+    "card": {
+      "anyOf": [
+        {
+          "$ref": "Card.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dueCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "newCount": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "card",
+    "dueCount"
+  ],
+  "additionalProperties": false
+}

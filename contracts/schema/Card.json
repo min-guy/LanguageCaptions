@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card",
+  "description": "A study card.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "template": {
+      "$ref": "CardTemplate.json"
+    },
+    "lemmaId": {
+      "type": "integer"
+    },
+    "sentence": {
+      "type": "string"
+    },
+    "translation": {
+      "type": "string"
+    },
+    "audioPath": {
+      "type": "string"
+    },
+    "imagePath": {
+      "type": "string"
+    },
+    "media": {
+      "$ref": "MediaRef.json"
+    },
+    "startMs": {
+      "type": "integer"
+    },
+    "endMs": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "template",
+    "sentence",
+    "media",
+    "startMs",
+    "endMs"
+  ],
+  "additionalProperties": false
+}

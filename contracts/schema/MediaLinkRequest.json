@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaLinkRequest",
+  "description": "POST /media/{id}/link body.",
+  "type": "object",
+  "properties": {
+    "otherMediaId": {
+      "type": "string"
+    },
+    "relation": {
+      "type": "string",
+      "enum": [
+        "mirror",
+        "offline_copy"
+      ]
+    }
+  },
+  "required": [
+    "otherMediaId"
+  ],
+  "additionalProperties": false
+}

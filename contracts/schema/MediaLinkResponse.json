@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaLinkResponse",
+  "description": "POST /media/{id}/link response.",
+  "type": "object",
+  "properties": {
+    "mediaId": {
+      "type": "string"
+    },
+    "linkedMediaId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "mediaId",
+    "linkedMediaId"
+  ],
+  "additionalProperties": false
+}

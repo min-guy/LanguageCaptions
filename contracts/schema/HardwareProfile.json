@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HardwareProfile",
+  "description": "GET /hardware response; saved per device (A4.1).",
+  "type": "object",
+  "properties": {
+    "machineId": {
+      "type": "string"
+    },
+    "os": {
+      "type": "string"
+    },
+    "gpu": {
+      "anyOf": [
+        {
+          "$ref": "GpuInfo.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ramTotalGb": {
+      "type": "number"
+    },
+    "ramAvailableGb": {
+      "type": "number"
+    },
+    "ramBudgetGb": {
+      "type": "number"
+    },
+    "cpuCores": {
+      "type": "integer"
+    },
+    "avx2": {
+      "type": "boolean"
+    },
+    "avx512": {
+      "type": "boolean"
+    },
+    "diskFreeGb": {
+      "type": "number"
+    },
+    "profile": {
+      "$ref": "HardwareProfileName.json"
+    },
+    "benchmark": {
+      "type": "object",
+      "properties": {
+        "whisperSmallSec": {
+          "type": "number"
+        },
+        "llmTokensPerSec": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "detectedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "machineId",
+    "gpu",
+    "ramTotalGb",
+    "ramBudgetGb",
+    "cpuCores",
+    "diskFreeGb",
+    "profile"
+  ],
+  "additionalProperties": false
+}

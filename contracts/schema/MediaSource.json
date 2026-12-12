@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaSource",
+  "description": "Where media comes from.",
+  "type": "string",
+  "enum": [
+    "local",
+    "youtube",
+    "youtube_saved",
+    "site",
+    "generic"
+  ]
+}

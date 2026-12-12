@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelRegistryEntry",
+  "description": "One entry of engine/app/ai/registry.yaml (A4.3).",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "ModelKind.json"
+    },
+    "backend": {
+      "$ref": "ModelBackendName.json"
+    },
+    "file": {
+      "$ref": "ModelFile.json"
+    },
+    "langs": {
+      "type": "array",
+      "items": {
+        "$ref": "Lang.json"
+      }
+    },
+    "requires": {
+      "$ref": "ModelRequires.json"
+    },
+    "quality": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "speedHint": {
+      "$ref": "ModelSpeedHint.json"
+    },
+    "label": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "backend",
+    "langs",
+    "requires",
+    "quality"
+  ],
+  "additionalProperties": false
+}

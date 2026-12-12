@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelAvailability",
+  "description": "Result of ModelBackend.estimate (A4.4).",
+  "type": "object",
+  "properties": {
+    "status": {
+      "$ref": "AvailabilityStatus.json"
+    },
+    "recommended": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "estimatedTps": {
+      "type": "number"
+    },
+    "placement": {
+      "type": "string",
+      "enum": [
+        "gpu",
+        "cpu_offload",
+        "cpu",
+        "none"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "recommended"
+  ],
+  "additionalProperties": false
+}

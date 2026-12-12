@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModelKind",
+  "description": "Model registry kind.",
+  "type": "string",
+  "enum": [
+    "asr",
+    "mt",
+    "llm",
+    "ocr",
+    "asset"
+  ]
+}

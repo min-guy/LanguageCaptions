@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AssetsDownloadAllResponse",
+  "description": "POST /assets/download-all response.",
+  "type": "object",
+  "properties": {
+    "jobIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "totalSizeGb": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "jobIds"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WordStateResponse",
+  "description": "PUT /words/{lemmaId} response.",
+  "type": "object",
+  "properties": {
+    "lemmaId": {
+      "type": "integer"
+    },
+    "state": {
+      "$ref": "WordState.json"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "lemmaId",
+    "state",
+    "updatedAt"
+  ],
+  "additionalProperties": false
+}

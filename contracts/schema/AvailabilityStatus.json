@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AvailabilityStatus",
+  "description": "Availability status (A4.4).",
+  "type": "string",
+  "enum": [
+    "recommended",
+    "full_gpu",
+    "slower",
+    "unavailable"
+  ]
+}

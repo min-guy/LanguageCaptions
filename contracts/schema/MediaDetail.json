@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediaDetail",
+  "description": "GET /media/{id} response.",
+  "type": "object",
+  "properties": {
+    "media": {
+      "$ref": "MediaRef.json"
+    },
+    "lang": {
+      "$ref": "Lang.json"
+    },
+    "addedAt": {
+      "type": "string"
+    },
+    "lastPositionMs": {
+      "type": "integer"
+    },
+    "localPath": {
+      "type": "string"
+    },
+    "subOffsetMs": {
+      "type": "integer"
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "SubtitleTrack.json"
+      }
+    },
+    "comprehension": {
+      "$ref": "Comprehension.json"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "media",
+    "tracks"
+  ],
+  "additionalProperties": false
+}

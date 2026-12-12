@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsAudioPcm",
+  "description": "Metadata envelope for a 16 kHz mono PCM chunk. Bytes follow as a binary frame (or in dataBase64 if the transport cannot send binary).",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "audio.pcm",
+      "type": "string"
+    },
+    "payload": {
+      "title": "AudioPcmPayload",
+      "description": "",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timestampMs": {
+          "type": "integer"
+        },
+        "sampleRate": {
+          "type": "integer",
+          "const": 16000
+        },
+        "channels": {
+          "type": "integer",
+          "const": 1
+        },
+        "format": {
+          "const": "s16le",
+          "type": "string"
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataBase64": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "seq",
+        "timestampMs",
+        "sampleRate",
+        "channels",
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "x-direction": "client"
+}

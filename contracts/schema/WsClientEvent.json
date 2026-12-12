@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WsClientEvent",
+  "description": "Client to engine WebSocket events, discriminated by type.",
+  "oneOf": [
+    {
+      "$ref": "WsSessionPlayback.json"
+    },
+    {
+      "$ref": "WsSessionAttach.json"
+    },
+    {
+      "$ref": "WsAudioPcm.json"
+    },
+    {
+      "$ref": "WsOcrFrame.json"
+    },
+    {
+      "$ref": "WsIngestSegment.json"
+    }
+  ],
+  "discriminator": {
+    "propertyName": "type"
+  }
+}

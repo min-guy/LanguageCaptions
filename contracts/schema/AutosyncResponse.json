@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AutosyncResponse",
+  "description": "POST /sessions/{id}/autosync response.",
+  "type": "object",
+  "properties": {
+    "trackId": {
+      "type": "string"
+    },
+    "offsetMs": {
+      "type": "integer"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "jobId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "trackId"
+  ],
+  "additionalProperties": false
+}

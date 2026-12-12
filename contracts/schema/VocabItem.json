@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VocabItem",
+  "description": "Vocabulary row.",
+  "type": "object",
+  "properties": {
+    "lemmaId": {
+      "type": "integer"
+    },
+    "lang": {
+      "$ref": "Lang.json"
+    },
+    "lemma": {
+      "type": "string"
+    },
+    "reading": {
+      "type": "string"
+    },
+    "pos": {
+      "type": "string"
+    },
+    "state": {
+      "$ref": "WordState.json"
+    },
+    "seenCount": {
+      "type": "integer"
+    },
+    "lookupCount": {
+      "type": "integer"
+    },
+    "firstSeenAt": {
+      "type": "string"
+    },
+    "updatedAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "lemmaId",
+    "lang",
+    "lemma",
+    "state",
+    "seenCount"
+  ],
+  "additionalProperties": false
+}

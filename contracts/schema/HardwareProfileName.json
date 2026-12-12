@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HardwareProfileName",
+  "description": "Hardware profile tier (A4.2).",
+  "type": "string",
+  "enum": [
+    "cpu_only",
+    "low",
+    "mid",
+    "high",
+    "ultra"
+  ]
+}

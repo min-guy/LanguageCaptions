@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DownloadRequest",
+  "description": "POST /downloads body.",
+  "type": "object",
+  "properties": {
+    "strategy": {
+      "type": "string",
+      "enum": [
+        "url",
+        "captured",
+        "ingest"
+      ]
+    },
+    "pageUrl": {
+      "type": "string"
+    },
+    "streamUrl": {
+      "type": "string"
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "quality": {
+      "type": "string"
+    },
+    "mediaId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "strategy"
+  ],
+  "additionalProperties": false
+}

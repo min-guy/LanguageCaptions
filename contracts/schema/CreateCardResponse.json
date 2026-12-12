@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CreateCardResponse",
+  "description": "POST /cards response.",
+  "type": "object",
+  "properties": {
+    "card": {
+      "$ref": "Card.json"
+    }
+  },
+  "required": [
+    "card"
+  ],
+  "additionalProperties": false
+}
