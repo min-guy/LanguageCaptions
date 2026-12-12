@@ -15,9 +15,9 @@
     "codegen:check": "node contracts/codegen/check.mjs"
   },
   "devDependencies": {
-    "json-schema-to-typescript": "^15.0.4",
-    "typescript": "^5.6.0",
-    "@types/node": "^22.0.0"
+    "@types/node": "^26.6.12",
+    "json-schema-to-typescript": "^16.0.0",
+    "typescript": "^7.0.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

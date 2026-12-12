@@ -7,8 +7,8 @@ export function watchActiveTab(onTab: (tabId: number | undefined) => void): () =
   let winId: number | undefined;
   const refresh = () => void chrome.tabs.query({ active: true, ...(winId !== undefined ? { windowId: winId } : { currentWindow: true }) }).then((t) => onTab(t[0]?.id));
   void chrome.windows?.getCurrent?.().then((w) => { winId = w.id; refresh(); }, refresh);
-  const onAct = (i: chrome.tabs.TabActiveInfo) => { if (winId === undefined || i.windowId === winId) onTab(i.tabId); };
-  const onUpd = (_id: number, c: chrome.tabs.TabChangeInfo) => { if (c.status === "complete") refresh(); };
+  const onAct = (i: chrome.tabs.OnActivatedInfo) => { if (winId === undefined || i.windowId === winId) onTab(i.tabId); };
+  const onUpd = (_id: number, c: chrome.tabs.OnUpdatedInfo) => { if (c.status === "complete") refresh(); };
   chrome.tabs.onActivated.addListener(onAct);
   chrome.tabs.onUpdated.addListener(onUpd);
   return () => { chrome.tabs.onActivated.removeListener(onAct); chrome.tabs.onUpdated.removeListener(onUpd); };

@@ -3,7 +3,7 @@ import type { BackgroundContext } from "../../context.js";
 
 /** 6H: study-layout hotkey (Alt+Shift+F) → browser-window fullscreen + page layout; native subtitle hiding. */
 export function setup({ router }: BackgroundContext): void {
-  const prev = new Map<number, `${chrome.windows.windowStateEnum}`>();
+  const prev = new Map<number, `${chrome.windows.WindowState}`>();
   const toTop = (tabId: number, type: string, payload?: unknown) =>
     router.handle(env(type, payload, { kind: "frame", tabId, frameId: 0 }), { kind: "background" }) as Promise<{ active?: boolean } | undefined>;
 
