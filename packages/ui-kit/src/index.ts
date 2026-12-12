@@ -1,3 +1,4 @@
+/** Shared UI primitives and theme for the desktop app, extension pages and side panel. */
 import "./styles.css";
 
 export { ThemeProvider, type Theme, type ThemeProviderProps } from "./ThemeProvider.js";

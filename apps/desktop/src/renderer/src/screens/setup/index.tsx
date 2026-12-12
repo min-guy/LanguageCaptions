@@ -1,3 +1,4 @@
+/** First-run setup wizard: hardware → models → downloads → dictionaries → finish. */
 import { useNavigate } from "react-router";
 import { Wizard } from "../../components/Wizard";
 

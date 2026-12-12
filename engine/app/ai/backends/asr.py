@@ -66,6 +66,7 @@ def load_audio(path: str) -> Any:
 
 
 class FasterWhisperBackend(BaseModelBackend):
+    """Batch ASR with faster-whisper (CTranslate2); word timestamps + hallucination filter."""
     def __init__(self) -> None:
         super().__init__()
         self._model: Any = None

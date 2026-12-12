@@ -1,3 +1,4 @@
+/** Settings → General: theme and when untouched words count as "probably known". */
 import { useSettings } from "../../../lib/settings";
 
 export const section = { id: "general", label: "General", order: 1 };

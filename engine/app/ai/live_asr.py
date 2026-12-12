@@ -79,6 +79,7 @@ class Segmenter:
 
 
 class LiveTranscriber:
+    """Transcribes a session's live tab audio utterance by utterance and publishes cues."""
     def __init__(self, engine: Any, session: Any, lang: str | None) -> None:
         self.engine, self.session, self.lang = engine, session, lang
         self.track_id = f"live-{session.id}"
@@ -179,6 +180,7 @@ _lock = threading.Lock()
 
 
 def start(engine: Any, session: Any, lang: str | None) -> LiveTranscriber:
+    """Start (or return the running) live transcriber for a session."""
     with _lock:
         cur = _live.get(session.id)
         if cur and cur.running:
@@ -190,6 +192,7 @@ def start(engine: Any, session: Any, lang: str | None) -> LiveTranscriber:
 
 
 def stop(session_id: str) -> int:
+    """Stop live transcription for a session; returns how many cues it produced."""
     with _lock:
         lt = _live.pop(session_id, None)
     if lt is None:
@@ -199,5 +202,6 @@ def stop(session_id: str) -> int:
 
 
 def status(session_id: str) -> dict[str, Any]:
+    """Whether live transcription runs for a session, and its cue count."""
     lt = _live.get(session_id)
     return {"running": bool(lt and lt.running), "cues": len(lt.cues) if lt else 0}

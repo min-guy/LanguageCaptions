@@ -23,6 +23,7 @@ from app.subtitles.markup import parse_clock, strip_markup
 
 @dataclass
 class ParseResult:
+    """Parsed cues plus detected format and language hint."""
     cues: list[Cue]
     word_text: dict[str, list[str]] = field(default_factory=dict)
     lang_hint: str | None = None
@@ -138,11 +139,13 @@ def _vtt_segments(raw: str, start: int, end: int) -> list[tuple[str, int, int]] 
 
 
 def parse_srt(body: str) -> ParseResult:
+    """Parse SubRip."""
     raws, _ = _timed_blocks(body, vtt=False)
     return _finish(raws, "srt")
 
 
 def parse_vtt(body: str) -> ParseResult:
+    """Parse WebVTT (including inline word timing)."""
     raws, meta = _timed_blocks(body, vtt=True)
     return _finish(raws, "vtt", meta.get("language"))
 
@@ -153,6 +156,7 @@ _SBV = re.compile(r"^(\d+:\d\d:\d\d[.,]\d+),(\d+:\d\d:\d\d[.,]\d+)\s*$")
 
 
 def parse_sbv(body: str) -> ParseResult:
+    """Parse YouTube SBV."""
     lines = _lines(body)
     raws: list[_Raw] = []
     i = 0
@@ -180,6 +184,7 @@ def _lrc_ms(mm: str, ss: str) -> int:
 
 
 def parse_lrc(body: str) -> ParseResult:
+    """Parse LRC lyrics (line and enhanced word timing)."""
     offset = 0
     entries: list[tuple[int, str]] = []
     for line in _lines(body):
@@ -222,6 +227,7 @@ def _ass_time(s: str) -> int:
 
 
 def parse_ass(body: str) -> ParseResult:
+    """Parse ASS/SSA (dialogue lines, karaoke timing)."""
     section = ""
     fmt: list[str] = []
     raws: list[_Raw] = []
@@ -311,6 +317,7 @@ def _ttml_text(el: ET.Element) -> str:
 
 
 def parse_ttml(body: str) -> ParseResult:
+    """Parse TTML / DFXP / EBU-TT-D."""
     root = _safe_xml(body)
     xml_lang = root.get("{http://www.w3.org/XML/1998/namespace}lang")
     attrs = {_local(k): v for k, v in root.attrib.items()}
@@ -366,6 +373,7 @@ def _load_json(body: str) -> Any:
 
 
 def parse_json3(body: str) -> ParseResult:
+    """Parse YouTube json3."""
     data = _load_json(body)
     events = data.get("events") if isinstance(data, dict) else None
     if not isinstance(events, list):
@@ -423,6 +431,7 @@ PARSERS: dict[str, Callable[[str], ParseResult]] = {
 
 
 def sniff_format(body: str) -> str | None:
+    """Guess the subtitle format from the content."""
     head = body.lstrip("\ufeff \t\r\n")[:4096]
     if head.startswith("WEBVTT"):
         return "vtt"

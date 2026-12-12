@@ -10,10 +10,12 @@ from app.contracts import StatsDay, StatsResponse
 
 
 def today() -> str:
+    """Today's date in local time (YYYY-MM-DD)."""
     return datetime.now(UTC).astimezone().date().isoformat()
 
 
 def bump(db: Any, kind: str, amount: int = 1, day: str | None = None) -> None:
+    """Add to a daily counter (lookups, mined, reviews, watch ms…)."""
     db.execute(
         "INSERT INTO activity_day(day, kind, amount) VALUES (?,?,?) "
         "ON CONFLICT(day, kind) DO UPDATE SET amount=amount+excluded.amount",
@@ -46,6 +48,7 @@ def _local_day(iso: str) -> str:
 
 
 def stats(db: Any, days: int = 90) -> StatsResponse:
+    """Daily activity for the last `days` days plus totals."""
     start = date.fromisoformat(today()) - timedelta(days=days - 1)
     by: dict[str, dict[str, int]] = {}
     for r in db.query("SELECT day, kind, amount FROM activity_day WHERE day >= ?", (start.isoformat(),)):

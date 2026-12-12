@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Command:
+    """A registered CLI sub-command."""
     name: str
     help: str
     configure: Callable[[argparse.ArgumentParser], None]
@@ -32,6 +33,7 @@ def command(
     help: str = "",
     args: Callable[[argparse.ArgumentParser], None] = lambda p: None,
 ) -> Callable[[Callable[[argparse.Namespace], int]], Callable[[argparse.Namespace], int]]:
+    """Decorator registering a CLI sub-command."""
     def deco(fn: Callable[[argparse.Namespace], int]) -> Callable[[argparse.Namespace], int]:
         COMMANDS[name] = Command(name, help, args, fn)
         return fn
@@ -90,6 +92,7 @@ def _lookup(ns: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Entry point of `engine-cli`."""
     ap = argparse.ArgumentParser(prog="python -m app.cli")
     sub = ap.add_subparsers(dest="command", required=True)
     for cmd in COMMANDS.values():

@@ -18,6 +18,7 @@ MAX_EXAMPLES = 5
 
 
 def pack_for(lang: str) -> LanguagePack:
+    """Language pack for a code, with the whitespace pack as fallback."""
     try:
         return get_pack(lang)
     except KeyError:
@@ -40,6 +41,7 @@ def tokenize_text(
 
 
 def get_dictionary(ctx: EngineContext) -> DictionaryService:
+    """The shared DictionaryService for the engine."""
     svc = ctx.extras.get("dictionary")
     if svc is None or (not svc.available and svc.path.is_file()):
         svc = DictionaryService()
@@ -48,6 +50,7 @@ def get_dictionary(ctx: EngineContext) -> DictionaryService:
 
 
 def effective_help_lang(ctx: EngineContext, requested: str | None) -> str:
+    """Help language for a request: the requested one or the settings default."""
     return requested or ctx.settings.get().helpLang or "en"
 
 

@@ -56,6 +56,7 @@ def _dir(engine: Any, ingest_id: str) -> Path:
 
 def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str | None, segments: int,
           has_init: bool) -> tuple[str, str]:
+    """Start an in-frame download; returns (ingest_id, media_id)."""
     from app.media.downloads import url_media_id
 
     if not 0 < segments <= MAX_SEGMENTS:
@@ -84,6 +85,7 @@ def put(engine: Any, ingest_id: str, index: int, data: bytes) -> int:
 
 
 def missing(engine: Any, ingest_id: str) -> list[int]:
+    """Segment indexes not received yet (-1 = init segment)."""
     d = _dir(engine, ingest_id)
     meta = json.loads((d / "meta.json").read_text())
     out = [i for i in range(meta["segments"]) if not (d / f"{i:06d}.seg").exists()]
@@ -93,6 +95,7 @@ def missing(engine: Any, ingest_id: str) -> list[int]:
 
 
 def abort(engine: Any, ingest_id: str) -> None:
+    """Throw away a partial in-frame download."""
     shutil.rmtree(_dir(engine, ingest_id), ignore_errors=True)
 
 
@@ -111,6 +114,7 @@ def finish(engine: Any, ingest_id: str) -> tuple[str, str]:
 
 
 def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
+    """Join the segments and remux them into an MP4."""
     from app.media.transcode import ffmpeg_bin
 
     d = _dir(engine, ingest_id)
@@ -133,6 +137,7 @@ def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
 
 
 def ingest_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[str, Any]:
+    """Ingest job: assemble, store, link to the online item, process."""
     from app.media.downloads import downloads_dir
     from app.media.identity import link
     from app.media.library import process_media
@@ -148,4 +153,5 @@ def ingest_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[str,
 
 
 def start_ingest(engine: Any, req: Any) -> tuple[str, str]:
+    """DownloadRequest strategy "ingest" is driven by the extension, not this endpoint."""
     raise ValueError("strategy 'ingest' is driven by the extension: use POST /downloads/ingest")

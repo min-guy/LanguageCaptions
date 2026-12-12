@@ -21,12 +21,14 @@ _IMAGE_EXT = {"image/webp": ".webp", "image/png": ".png", "image/jpeg": ".jpg"}
 
 
 def media_dir(ctx: EngineContext) -> Path:
+    """Folder for card media (settings override or data dir)."""
     d = ctx.settings.get().device
     raw = d.mediaDir if d and d.mediaDir else None
     return Path(raw) if raw else ctx.config.data_dir / "media"
 
 
 def cards_dir(ctx: EngineContext) -> Path:
+    """Folder where card audio/images are saved."""
     d = media_dir(ctx) / "cards"
     d.mkdir(parents=True, exist_ok=True)
     return d
@@ -57,6 +59,7 @@ def _media_ref(row: dict[str, Any] | None, fallback: MediaRef) -> MediaRef:
 
 
 def card_from_row(ctx: EngineContext, row: Any) -> Card:
+    """Card model from a database row."""
     media = ctx.media.get(row["media_id"]) if row["media_id"] else None
     ref = _media_ref(media, MediaRef(mediaId=row["media_id"] or "", source="generic"))
     cid = row["id"]
@@ -70,6 +73,7 @@ def card_from_row(ctx: EngineContext, row: Any) -> Card:
 
 
 def get_card_row(ctx: EngineContext, card_id: str) -> Any:
+    """Raw card row (404 if missing)."""
     row = ctx.db.query_one("SELECT * FROM card WHERE id=?", (card_id,))
     if row is None:
         raise ApiError(404, "not_found", f"card {card_id} not found")
@@ -77,10 +81,12 @@ def get_card_row(ctx: EngineContext, card_id: str) -> Any:
 
 
 def get_card(ctx: EngineContext, card_id: str) -> Card:
+    """One card by id."""
     return card_from_row(ctx, get_card_row(ctx, card_id))
 
 
 def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
+    """Create a card (saves its audio/image, links the word, schedules review)."""
     if req.endMs < req.startMs:
         raise ApiError(422, "bad_range", "endMs must be >= startMs")
     card_id = uuid.uuid4().hex

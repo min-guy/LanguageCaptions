@@ -1,3 +1,4 @@
+/** Desktop app shell: sidebar of auto-discovered screens, engine connection state, first-run setup redirect. */
 import { HashRouter, NavLink, Navigate, Route, Routes } from "react-router";
 import { EngineGate } from "./components/EngineGate";
 import { screens, type ScreenRoute } from "./lib/routes";

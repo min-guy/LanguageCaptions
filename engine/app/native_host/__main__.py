@@ -16,6 +16,7 @@ from app.native_host import (
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Run the native messaging host (stdin/stdout loop) or install/uninstall it."""
     p = argparse.ArgumentParser(prog="app.native_host")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run", help="serve native messaging requests on stdin/stdout")

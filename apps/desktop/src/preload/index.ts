@@ -1,3 +1,4 @@
+/** Preload: exposes the small, typed bridge (engine info/restart, pairing, launch settings, system info, relaunch, open paths) to the renderer via contextBridge. */
 import { contextBridge, ipcRenderer } from "electron";
 import { IPC, type EngineInfo, type LlaBridge } from "../shared/ipc.js";
 

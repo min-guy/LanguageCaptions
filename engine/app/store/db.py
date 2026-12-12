@@ -18,6 +18,7 @@ from app.store.migrate import connect, migrate
 
 
 class Database:
+    """SQLite connection with WAL, migrations and simple query helpers."""
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)

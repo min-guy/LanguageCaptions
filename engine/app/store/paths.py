@@ -33,6 +33,7 @@ def runtime_dir() -> Path:
 
 
 def private_dir(path: Path) -> Path:
+    """Create a folder only the user can read."""
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     with contextlib.suppress(OSError):
         path.chmod(0o700)
@@ -49,6 +50,7 @@ def write_private(path: Path, text: str) -> None:
 
 
 def discovery_path(directory: Path | None = None) -> Path:
+    """Path of the engine discovery file (address + pid for clients)."""
     return (directory or runtime_dir()) / "engine.json"
 
 
@@ -78,6 +80,7 @@ def write_discovery(
 
 
 def remove_discovery(directory: Path | None = None) -> None:
+    """Delete the discovery file."""
     path = discovery_path(directory)
     with contextlib.suppress(OSError, ValueError, KeyError):
         if json.loads(path.read_text()).get("pid") == os.getpid():
@@ -85,6 +88,7 @@ def remove_discovery(directory: Path | None = None) -> None:
 
 
 def pid_alive(pid: int) -> bool:
+    """Whether a process id is alive."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

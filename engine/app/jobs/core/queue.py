@@ -35,6 +35,7 @@ PROGRESS_WRITE_INTERVAL_S = 0.2
 
 
 class JobQueue:
+    """Persistent job queue: worker threads, retries, cancel, waiting for network."""
     def __init__(
         self,
         repo: JobRepo,

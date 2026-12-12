@@ -1,3 +1,4 @@
+/** Dictionary drawer for a clicked word: senses, state buttons, mining and AI definition. */
 import type { LookupResult, WordState } from "@lla/shared-types";
 import { Badge, Button, Drawer } from "@lla/ui-kit";
 import { CueText } from "./CueText.js";

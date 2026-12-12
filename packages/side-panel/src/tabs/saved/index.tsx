@@ -1,3 +1,4 @@
+/** Saved tab: lines mined from this media item. */
 import type { PanelContext, TabDefinition } from "../../types.js";
 
 function SavedTab(_props: { ctx: PanelContext }) {

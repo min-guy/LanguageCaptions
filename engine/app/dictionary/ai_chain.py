@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 
 
 def llm_ready() -> bool:
+    """Whether a local LLM is available for dictionary fallbacks."""
     from app.ai import runtime
 
     if "llm" in runtime._overrides:

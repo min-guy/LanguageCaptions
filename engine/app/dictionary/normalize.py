@@ -29,6 +29,7 @@ def _pinyin_numeric(s: str) -> str:
 
 
 def reading_norm(lang: str, reading: str | None) -> str | None:
+    """Normalized reading used for matching (kana/pinyin forms folded per language)."""
     if not reading:
         return None
     s = unicodedata.normalize("NFKC", reading).lower()
@@ -43,8 +44,10 @@ def reading_norm(lang: str, reading: str | None) -> str | None:
 
 
 def strip_tones(norm: str) -> str:
+    """Pinyin without tone marks/numbers."""
     return re.sub(r"[0-9]", "", norm)
 
 
 def key_norm(text: str) -> str:
+    """NFKC + case-folded key for headword matching."""
     return unicodedata.normalize("NFKC", text).casefold().strip()

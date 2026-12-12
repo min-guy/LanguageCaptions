@@ -1,3 +1,4 @@
+/** Labelled form field wrapper. */
 import type { ReactNode } from "react";
 
 export interface FieldProps {

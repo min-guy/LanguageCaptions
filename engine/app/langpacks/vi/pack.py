@@ -38,11 +38,13 @@ _TAG_RE = re.compile(r"<[^>]+>|\{\\[^}]*\}")
 
 
 def asset_dir() -> Path:
+    """Folder of the VnCoreNLP asset."""
     base = os.environ.get("LLA_ASSET_DIR") or str(Path.home() / ".local/share/lla/assets")
     return Path(base) / "vncorenlp"
 
 
 def vncorenlp_available(path: Path | None = None) -> bool:
+    """Whether VnCoreNLP (Java word segmenter) is installed."""
     d = path or asset_dir()
     return all((d / rel).is_file() for rel in _FILES) and shutil.which("java") is not None
 
@@ -66,6 +68,7 @@ def setup_vncorenlp(path: Path | None = None) -> Path:
 
 
 class VietnamesePack(BaseLanguagePack):
+    """Vietnamese: syllables joined into words (VnCoreNLP or dictionary longest match)."""
     code = "vi"
 
     def __init__(self, asset_path: Path | None = None, backend: str | None = None) -> None:

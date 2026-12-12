@@ -1,3 +1,4 @@
+/** Settings → Compatibility: Electron launch flags for Linux (X11/XWayland, GPU compositing, VA-API) and GPU-crash hints. */
 import { useEffect, useState } from "react";
 import { useEngine } from "../../../lib/engine";
 import type { LaunchSettings, SystemInfo } from "../../../../../shared/ipc";

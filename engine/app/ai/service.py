@@ -16,6 +16,7 @@ from .state import selected_models
 
 def build_models_response(hw: HardwareProfile | None = None, reg: Registry | None = None,
                           ctx: Any = None) -> ModelsResponse:
+    """Models list for the UI: registry entries with availability and selection."""
     hw = hw or get_profile()
     reg = reg or get_registry()
     defaults = choose_defaults(hw, reg)

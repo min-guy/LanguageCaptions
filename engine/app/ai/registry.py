@@ -38,6 +38,7 @@ _OPAQUE_KEYS = {"options"}
 
 @dataclass(frozen=True)
 class FileSpec:
+    """One file of a model: URL, size, checksum, optional archive kind."""
     name: str
     url: str
     sha256: str | None
@@ -46,6 +47,7 @@ class FileSpec:
 
 @dataclass
 class RegistryItem:
+    """A model registry entry plus its install state on disk."""
     entry: ModelRegistryEntry
     files: list[FileSpec]
     dir: str
@@ -80,6 +82,7 @@ class RegistryItem:
 
 @dataclass
 class Registry:
+    """All known models, from registry.yaml plus fragments."""
     items: dict[str, RegistryItem]
     errors: list[str] = field(default_factory=list)
 
@@ -138,6 +141,7 @@ _FRAGMENT_OPTION_KEYS = ("required", "needs", "installer", "source", "upgrade", 
 def parse_entry(
     raw_in: dict[str, Any], source: str = "registry.yaml", language: str | None = None
 ) -> RegistryItem:
+    """Validate one raw YAML entry into a RegistryItem."""
     if raw_in.get("kind") in ("python-package", "code"):
         raise SkipEntry(str(raw_in.get("id")))
     raw_in = dict(raw_in)
@@ -215,6 +219,7 @@ def _load_file(path: Path, reg: Registry) -> None:
 
 
 def load_registry(*, fragments: bool = True) -> Registry:
+    """Read the bundled registry (and fragment files)."""
     reg = Registry(items={})
     _load_file(REGISTRY_YAML, reg)
     if fragments:
@@ -229,6 +234,7 @@ _cache: Registry | None = None
 
 
 def get_registry(reload: bool = False) -> Registry:
+    """Cached registry; reload=True re-reads it from disk."""
     global _cache
     if _cache is None or reload:
         _cache = load_registry()
@@ -236,6 +242,7 @@ def get_registry(reload: bool = False) -> Registry:
 
 
 def get_item(model_id: str) -> RegistryItem | None:
+    """Registry item by id, or None."""
     return get_registry().get(model_id)
 
 
@@ -249,6 +256,7 @@ def asset_path(model_id: str, name: str | None = None) -> Path | None:
 
 
 def extract_archive(archive: Path, dest: Path, kind: str) -> None:
+    """Unpack a downloaded archive (zip/tar) into the model folder, refusing unsafe paths."""
     dest.mkdir(parents=True, exist_ok=True)
     root = dest.resolve()
     if kind == "zip":

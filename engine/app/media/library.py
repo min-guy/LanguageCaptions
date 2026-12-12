@@ -30,14 +30,17 @@ _EP = re.compile(r"(?:\b[Ss](\d{1,2})[ ._-]?[Ee](\d{1,3})\b|\b(?:ep?|episode)[ .
 
 
 def is_media_file(p: Path) -> bool:
+    """Whether a path looks like a video/audio file."""
     return p.is_file() and p.suffix.lower() in VIDEO_EXTS | AUDIO_EXTS
 
 
 def local_media_id(path: Path) -> str:
+    """Stable media id for a local file."""
     return "local-" + hashlib.sha1(str(path.resolve()).encode()).hexdigest()[:16]
 
 
 def parse_title(path: Path) -> tuple[str, str | None]:
+    """Title (and episode) guessed from a file name."""
     stem = re.sub(r"[._]+", " ", path.stem)
     stem = re.sub(r"\[[^\]]*\]|\([^)]*(?:1080|720|x26|hevc|web)[^)]*\)", "", stem, flags=re.IGNORECASE)
     m = _EP.search(stem)
@@ -69,12 +72,14 @@ def sidecar_subtitles(video: Path) -> list[tuple[Path, str, str | None]]:
 
 
 def media_dirs(engine: Any) -> tuple[Path, Path]:
+    """Library folders (media, cache)."""
     base = Path(engine.config.data_dir) / "media"
     return base, base / "cache"
 
 
 # -- import -------------------------------------------------------------------------------------
 def register_file(engine: Any, path: Path, lang: str | None = None, title: str | None = None) -> str:
+    """Add a local file to the library; returns its media id."""
     path = path.resolve()
     media_id = local_media_id(path)
     t, episode = parse_title(path)
@@ -170,6 +175,7 @@ def process_media(engine: Any, media_id: str, path: Path, progress: Any = None) 
 
 
 def playable_path(engine: Any, media_id: str) -> Path | None:
+    """File to play for a media item (transcoded cache if needed)."""
     p = engine.prefs.get(f"playable:{media_id}")
     if p and Path(p).is_file():
         return Path(p)
@@ -181,6 +187,7 @@ def playable_path(engine: Any, media_id: str) -> Path | None:
 
 # -- comprehension (A8) -------------------------------------------------------------------------
 def compute_comprehension(engine: Any, media_id: str) -> Comprehension | None:
+    """Share of a media item's words that are known."""
     from app.subtitles.sessions import help_lang_for
 
     help_lang = help_lang_for(engine)
@@ -219,6 +226,7 @@ def compute_comprehension(engine: Any, media_id: str) -> Comprehension | None:
 
 
 def update_comprehension(engine: Any, media_id: str) -> Comprehension | None:
+    """Recompute and store comprehension."""
     c = compute_comprehension(engine, media_id)
     if c is not None:
         engine.prefs.set(f"comprehension:{media_id}", c.model_dump(mode="json", exclude_none=True))
@@ -226,6 +234,7 @@ def update_comprehension(engine: Any, media_id: str) -> Comprehension | None:
 
 
 def cached_comprehension(engine: Any, media_id: str) -> Comprehension | None:
+    """Stored comprehension, if any."""
     raw = engine.prefs.get(f"comprehension:{media_id}")
     return Comprehension(**raw) if raw else None
 

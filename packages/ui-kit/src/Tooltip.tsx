@@ -1,3 +1,4 @@
+/** Hover/focus tooltip. */
 import { cloneElement, useId, useState, type ReactElement } from "react";
 
 export interface TooltipProps {

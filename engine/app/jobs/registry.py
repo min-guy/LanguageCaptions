@@ -23,6 +23,7 @@ class KindOptions:
 
 
 def kind_options(kind: str) -> KindOptions:
+    """Options of a job kind (needs network, runs in a process…)."""
     for info in pkgutil.iter_modules(kinds_pkg.__path__):
         if info.name.startswith("_"):
             continue
@@ -36,6 +37,7 @@ def kind_options(kind: str) -> KindOptions:
 
 
 def discover_kinds() -> dict[str, JobHandler]:
+    """Import app/jobs/kinds/* and collect KIND → handler."""
     registry: dict[str, JobHandler] = {}
     for info in sorted(pkgutil.iter_modules(kinds_pkg.__path__), key=lambda i: i.name):
         if info.name.startswith("_"):

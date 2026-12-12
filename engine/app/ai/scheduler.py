@@ -28,10 +28,11 @@ log = logging.getLogger(__name__)
 
 
 class InsufficientVram(RuntimeError):
-    pass
+    """A model doesn't fit the free VRAM even after evicting idle models."""
 
 
 class VramProbe(Protocol):
+    """Anything that can report free VRAM in GB."""
     def free_gb(self) -> float: ...
 
 
@@ -61,6 +62,7 @@ class NvmlVramProbe:
 
 
 def estimate_vram_gb(spec: ModelRegistryEntry, placement: Placement, budget_gb: float) -> float:
+    """Expected VRAM use of a model for a placement (0 on CPU)."""
     if placement == Placement.CPU:
         return 0.0
     need = spec.requires.weightsGb + (spec.requires.kvGbPer4kCtx or 0.0)
@@ -71,6 +73,7 @@ def estimate_vram_gb(spec: ModelRegistryEntry, placement: Placement, budget_gb: 
 
 @dataclass
 class Loaded:
+    """A loaded model with its backend, VRAM charge and last use."""
     spec: ModelRegistryEntry
     backend: ModelBackend
     placement: Placement
@@ -84,6 +87,7 @@ BackendFactory = Callable[[ModelRegistryEntry], ModelBackend]
 
 
 class GPUScheduler:
+    """Loads models on demand and evicts least-recently-used ones to stay within the VRAM budget."""
     def __init__(
         self,
         total_vram_gb: float,

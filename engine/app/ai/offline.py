@@ -59,6 +59,7 @@ def _role_choice(role: str, reg: Registry) -> str | None:
 
 
 def build_offline_status(reg: Registry | None = None) -> OfflineStatus:
+    """Which features work offline right now and which downloads each one is missing."""
     reg = reg or get_registry()
     assets = [
         OfflineAsset(id=i.id, kind=i.entry.kind, installed=i.is_installed(),

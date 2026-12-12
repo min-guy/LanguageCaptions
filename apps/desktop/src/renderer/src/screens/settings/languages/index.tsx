@@ -1,3 +1,4 @@
+/** Settings → Languages: help language, target languages, per-language help overrides, known-word seeding. */
 import { SeedWords } from "../../../components/SeedWords";
 import type { Lang } from "@lla/shared-types";
 import { useSettings } from "../../../lib/settings";

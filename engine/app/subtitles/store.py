@@ -63,6 +63,7 @@ def _cue(row: Any, track_id: str) -> Cue:
 
 
 def load_tracks(db: Any, media_id: str) -> list[SubtitleTrack]:
+    """All stored tracks of a media item."""
     tracks = db.query(
         "SELECT id, lang, kind, origin FROM subtitle_track WHERE media_id=? ORDER BY created_at, id",
         (media_id,),
@@ -86,6 +87,7 @@ def load_tracks(db: Any, media_id: str) -> list[SubtitleTrack]:
 
 
 def pick_translation(tracks: list[SubtitleTrack], help_lang: str) -> SubtitleTrack | None:
+    """Best translation track for the help language."""
     cands = [t for t in tracks if t.lang == help_lang and t.cues]
     return min(cands, key=lambda t: KIND_PRIORITY.get(t.kind, 9)) if cands else None
 

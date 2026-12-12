@@ -11,6 +11,7 @@ from app.contracts import Token
 
 @runtime_checkable
 class LanguagePack(Protocol):
+    """Per-language tokenizer, lemmatizer, readings and inflection notes."""
     code: str
 
     def tokenize(self, text: str) -> list[Token]: ...

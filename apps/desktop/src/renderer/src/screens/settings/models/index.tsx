@@ -1,3 +1,4 @@
+/** Settings → Models: AI model picker per role with availability badges and downloads. */
 import type { ModelInfo } from "@lla/shared-types";
 import { useEffect, useState } from "react";
 import { ModelList } from "../../../components/ModelList";

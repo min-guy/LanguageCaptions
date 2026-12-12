@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 
 
 def setup_plugins(ctx: Any) -> list[str]:
+    """Run setup(ctx) of every module in app/plugins; returns their names."""
     loaded: list[str] = []
     for info in sorted(pkgutil.iter_modules(__path__), key=lambda m: m.name):
         if info.name.startswith("_"):

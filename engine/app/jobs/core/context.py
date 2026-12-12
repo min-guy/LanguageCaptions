@@ -1,3 +1,5 @@
+"""What a running job sees: progress reporting, cancellation, the engine context."""
+
 from __future__ import annotations
 
 import threading
@@ -38,6 +40,7 @@ class JobContext:
 
 
 def accepts_context(fn: Callable[..., Any]) -> bool:
+    """Whether a job handler takes the JobContext argument."""
     import inspect
 
     try:
@@ -51,6 +54,7 @@ def accepts_context(fn: Callable[..., Any]) -> bool:
 
 
 class CancelFlag:
+    """Thread-safe cancel flag checked by running jobs."""
     def __init__(self) -> None:
         self._ev = threading.Event()
 

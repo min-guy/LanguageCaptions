@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 def data_dir() -> Path:
+    """App data folder (LLA_DATA_DIR or the XDG data dir)."""
     env = os.environ.get("LLA_DATA_DIR")
     if env:
         return Path(env).expanduser()
@@ -15,11 +16,13 @@ def data_dir() -> Path:
 
 
 def models_dir() -> Path:
+    """Folder that holds downloaded models."""
     env = os.environ.get("LLA_MODELS_DIR")
     return Path(env).expanduser() if env else data_dir() / "models"
 
 
 def nearest_existing(path: Path) -> Path:
+    """The path itself or its closest existing parent (for disk-space checks)."""
     p = path
     while not p.exists() and p.parent != p:
         p = p.parent

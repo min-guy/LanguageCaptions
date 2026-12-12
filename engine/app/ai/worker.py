@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 
 
 class WorkerError(RuntimeError):
-    pass
+    """The AI worker reported an error for a request."""
 
 
 def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
@@ -80,6 +80,7 @@ def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
 
 
 class WorkerClient:
+    """Parent-side handle of the AI worker process: request/response over queues."""
     def __init__(self, vram_gb: float = 0.0, reserve_gb: float = 0.5) -> None:
         self._config = {"vram_gb": vram_gb, "reserve_gb": reserve_gb}
         self._ctx = mp.get_context("spawn")

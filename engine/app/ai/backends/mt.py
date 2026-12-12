@@ -19,6 +19,7 @@ NLLB_CODES = {"ja": "jpn_Jpan", "ko": "kor_Hang", "zh": "zho_Hans", "zh-Hant": "
 
 
 class NllbBackend(BaseModelBackend):
+    """NLLB-200 translation through CTranslate2 + SentencePiece."""
     def __init__(self) -> None:
         super().__init__()
         self._tr: Any = None

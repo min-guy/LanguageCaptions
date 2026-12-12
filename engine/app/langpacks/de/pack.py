@@ -42,6 +42,7 @@ class _DeToken(Token):
 
 
 class GermanPack(BaseLanguagePack):
+    """German: spaCy tokens + lemmas, separable-verb grouping, compound hints, article as reading."""
     code = "de"
 
     def __init__(self, model: str | None = None) -> None:

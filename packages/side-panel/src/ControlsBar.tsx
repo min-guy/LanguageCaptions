@@ -1,3 +1,4 @@
+/** Playback toolbar: previous/next line, play/pause, auto-pause, loop, rate, subtitle offset, track source. */
 import type { SubtitleTrack } from "@lla/shared-types";
 import { Button } from "@lla/ui-kit";
 

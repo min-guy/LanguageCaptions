@@ -33,5 +33,6 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
 
 
 def due(engine: Any) -> bool:
+    """Whether the weekly yt-dlp update is due."""
     last = engine.prefs.get(PREF)
     return not isinstance(last, (int, float)) or time.time() - last > WEEK_S

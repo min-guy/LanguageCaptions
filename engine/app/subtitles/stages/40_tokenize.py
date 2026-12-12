@@ -28,6 +28,7 @@ def remap_words(cue: Cue, tokens: list[Token], texts: list[str]) -> list[WordTim
 
 
 class TokenizeStage:
+    """Split cue text into tokens with lemmas."""
     name = "tokenize"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

@@ -24,6 +24,7 @@ from app.store import paths
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Start the engine server (writes the discovery file, runs uvicorn)."""
     parser = argparse.ArgumentParser(prog="engine")
     parser.add_argument("--port", type=int, default=0, help="0 = ephemeral port")
     parser.add_argument("--data-dir", type=Path, default=None)

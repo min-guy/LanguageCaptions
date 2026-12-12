@@ -1,3 +1,4 @@
+/** Side panel package: the subtitle/study panel shared by the extension and the desktop player. */
 import "@lla/ui-kit/styles.css";
 import "@lla/ui-kit/fonts.css";
 import "./styles.css";

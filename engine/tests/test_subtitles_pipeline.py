@@ -167,7 +167,8 @@ def test_whisper_hook() -> None:
     try:
         import pytest
 
-        with pytest.raises(NotImplementedError):
+        register_whisper_aligner(None)  # the AI plugin installs one when an app is created
+        with pytest.raises(ValueError):
             autosync("t", [], np.zeros(10), SR, "whisper")
         register_whisper_aligner(Fake())
         assert autosync("t", [], np.zeros(10), SR, "whisper").offsetMs == 123

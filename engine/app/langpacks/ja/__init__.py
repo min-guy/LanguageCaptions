@@ -154,6 +154,7 @@ class _Morph:
 
 
 class JapanesePack(BaseLanguagePack):
+    """Japanese: SudachiPy tokens, kana readings, conjugation notes."""
     code = "ja"
 
     # -- engine access ----------------------------------------------------------------------

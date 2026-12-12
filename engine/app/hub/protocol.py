@@ -33,10 +33,12 @@ POSITION_PERSIST_INTERVAL_S = 5.0
 
 
 def error_event(code: str, message: str) -> dict[str, Any]:
+    """WebSocket error event."""
     return {"type": "error", "payload": {"code": code, "message": message}}
 
 
 class WsProtocol:
+    """Parses and validates incoming WebSocket frames (JSON + binary pairs)."""
     def __init__(self, engine: Any, ws: WebSocket, conn: Connection) -> None:
         self.engine = engine
         self.hub: SessionHub = engine.hub

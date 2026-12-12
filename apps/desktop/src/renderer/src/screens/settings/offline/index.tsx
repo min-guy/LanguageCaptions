@@ -1,3 +1,4 @@
+/** Settings → Offline: Offline mode switch and what each feature still needs to work offline. */
 import type { OfflineStatus } from "@lla/shared-types";
 import { useEffect, useState } from "react";
 import { useEngine, useJobs } from "../../../lib/engine";

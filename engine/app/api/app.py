@@ -46,6 +46,7 @@ _STATUS_CODES = {
 
 
 def discover_routers() -> list[tuple[str, APIRouter]]:
+    """Find every `app/api/routes/<name>.py` that exposes `router`."""
     import importlib
     import pkgutil
 
@@ -129,6 +130,7 @@ def _preflight(cors: list[tuple[bytes, bytes]]) -> ASGIApp:
 
 
 def create_app(config: EngineConfig | None = None) -> FastAPI:
+    """Build the FastAPI app: context, routers, auth, error handlers, plugins."""
     from app.ai.offline import setup_offline_env
 
     setup_offline_env(force=False)  # §A13.2 rule 3: no library downloads at runtime

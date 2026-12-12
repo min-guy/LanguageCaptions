@@ -102,6 +102,7 @@ def _fill(tokens: list[Token]) -> str:
 
 
 class KoreanPack(BaseLanguagePack):
+    """Korean: Kiwi morphemes grouped into words, particles and endings noted."""
     code = "ko"
 
     @cached_property

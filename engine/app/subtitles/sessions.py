@@ -18,6 +18,7 @@ _service = SubtitleService()
 
 
 def help_lang_for(engine: Any, session_help: str | None = None) -> str:
+    """Help language for a session (session override or settings)."""
     if session_help:
         return session_help
     try:
@@ -27,6 +28,7 @@ def help_lang_for(engine: Any, session_help: str | None = None) -> str:
 
 
 def target_langs(engine: Any) -> list[str]:
+    """Languages the user is learning."""
     try:
         return [str(x) for x in engine.settings.get().targetLangs or []]
     except Exception:  # noqa: BLE001
@@ -42,6 +44,7 @@ def ingest_and_store(
     help_lang: str | None = None,
     record_seen: bool = True,
 ) -> SubtitleTrack:
+    """Parse, process and store an uploaded/captured track; returns the stored track."""
     ctx = StageContext(help_lang=help_lang_for(engine, help_lang))
     ctx.data["engine"] = engine
     ctx.data["record_seen"] = record_seen
@@ -78,6 +81,7 @@ def auto_translate(engine: Any) -> bool:
 
 
 def queue_translation(engine: Any, media_id: str, tgt: str) -> str | None:
+    """Queue machine translation of a media item into tgt (once)."""
     running = engine.db.query_one(
         "SELECT id FROM job WHERE kind='translate' AND media_id=? AND status IN ('queued','running')",
         (media_id,),
@@ -88,6 +92,7 @@ def queue_translation(engine: Any, media_id: str, tgt: str) -> str | None:
 
 
 def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> list[dict[str, Any]]:
+    """Tracks to show for a media item (its whole identity group), best first."""
     from app.media.identity import group
 
     hl = help_lang_for(engine, help_lang)
@@ -104,6 +109,7 @@ def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> 
 
 
 def refresh_sessions(engine: Any, media_id: str) -> None:
+    """Push updated tracks to every open session of a media item."""
     from app.media.identity import group
 
     ids = {media_id, *group(engine, media_id)}

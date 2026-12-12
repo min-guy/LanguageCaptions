@@ -20,6 +20,7 @@ _MAX_SENSES = 8
 
 
 def default_db_path() -> Path:
+    """Location of dict.db (env override, else the app data folder)."""
     env = os.environ.get("LLA_DICT_DB")
     if env:
         return Path(env).expanduser()
@@ -30,6 +31,7 @@ def default_db_path() -> Path:
 
 @dataclass
 class LookupHit:
+    """One dictionary match with its senses."""
     entries: list[DictEntry] = field(default_factory=list)
     source_chain: list[str] = field(default_factory=list)  # LookupSource values: dict, wiktionary
     help_lang: str = ""
@@ -41,10 +43,11 @@ class LookupHit:
 
 
 class DictionaryUnavailable(RuntimeError):
-    pass
+    """dict.db is missing or unreadable."""
 
 
 class DictionaryService:
+    """Read-only access to the offline dictionary (dict.db)."""
     def __init__(self, path: Path | str | None = None):
         self.path = Path(path) if path else default_db_path()
         self._local = threading.local()

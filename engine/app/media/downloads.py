@@ -22,10 +22,12 @@ DEFAULT_QUALITY = "bestvideo[height<=1080][vcodec!*=hevc]+bestaudio/best[height<
 
 
 def url_media_id(url: str) -> str:
+    """Stable media id for a URL."""
     return "url-" + hashlib.sha1(url.strip().encode()).hexdigest()[:16]
 
 
 def downloads_dir(engine: Any) -> Path:
+    """Folder for downloaded videos."""
     d = Path(engine.config.data_dir) / "media" / "downloads"
     d.mkdir(parents=True, exist_ok=True)
     return d
@@ -35,6 +37,7 @@ def start_url_download(
     engine: Any, url: str, *, lang: str | None = None, title: str | None = None,
     quality: str | None = None, link_to: str | None = None,
 ) -> tuple[str, str]:
+    """Queue a yt-dlp download of a page URL (strategy 1)."""
     media_id = url_media_id(url)
     yt = "youtube.com" in url or "youtu.be" in url
     ref = MediaRef(mediaId=media_id, source="youtube_saved" if yt else "local", url=url,
@@ -173,6 +176,7 @@ def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> P
 
 
 def download_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[str, Any]:
+    """Download job: yt-dlp, falling back to ffmpeg with captured headers; then import."""
     from app.media.identity import link
     from app.media.library import process_media
 

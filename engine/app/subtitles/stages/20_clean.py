@@ -8,6 +8,7 @@ from app.subtitles.stage import StageContext
 
 
 class CleanStage:
+    """Strip markup, speaker labels and sound-effect notes."""
     name = "clean"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

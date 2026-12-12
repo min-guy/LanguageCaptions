@@ -38,10 +38,12 @@ PROFILE_DEFAULTS: dict[str, dict[str, str]] = {
 
 
 def default_models(profile: str) -> dict[str, str]:
+    """Default model id per role for a hardware profile (Low/Mid/High/Ultra)."""
     return dict(PROFILE_DEFAULTS[profile])
 
 
 def vram_budget_gb(hw: HardwareProfile) -> float:
+    """VRAM the models may use: detected VRAM minus the safety reserve (0 without a usable GPU)."""
     if hw.gpu is None or not hw.gpu.cudaUsable:
         return 0.0
     return max(0.0, round(hw.gpu.vramTotalGb - VRAM_RESERVE_GB, 3))
@@ -135,6 +137,7 @@ def estimate_availability(
     installed: bool = False,
     defaults: dict[str, str] | None = None,
 ) -> ModelAvailability:
+    """Availability of one registry entry on this machine (status, placement, reason)."""
     av = base_availability(spec, hw, installed=installed)
     if av.status != "unavailable" and spec.kind != "asset":
         defaults = defaults if defaults is not None else default_models(hw.profile)

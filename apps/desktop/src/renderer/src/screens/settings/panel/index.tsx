@@ -1,3 +1,4 @@
+/** Settings → Panel: side-panel defaults (font size, width, translation, upcoming lines). */
 import { DEFAULT_SETTINGS, type PanelSettings } from "@lla/side-panel";
 import { useSettings } from "../../../lib/settings";
 

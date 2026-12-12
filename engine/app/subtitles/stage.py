@@ -15,6 +15,7 @@ _STAGE_RE = re.compile(r"^(\d+)_[a-z0-9_]+$")
 
 @dataclass
 class StageContext:
+    """Data passed through the subtitle pipeline stages."""
     help_lang: str | None = None
     data: dict[str, Any] = field(default_factory=dict)
     trace: list[str] = field(default_factory=list)
@@ -22,6 +23,7 @@ class StageContext:
 
 @runtime_checkable
 class PipelineStage(Protocol):
+    """One step of the subtitle pipeline (parse, clean, detect, tokenize…)."""
     name: str
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack: ...
@@ -39,6 +41,7 @@ class EchoStage:
 
 
 def discover_stages() -> list[tuple[int, str, PipelineStage]]:
+    """Load app/subtitles/stages/NN_name.py in order."""
     from app.subtitles import stages as stages_pkg
 
     found: list[tuple[int, str, PipelineStage]] = []
@@ -57,6 +60,7 @@ def discover_stages() -> list[tuple[int, str, PipelineStage]]:
 def run_pipeline(
     track: SubtitleTrack, ctx: StageContext, stages: list[PipelineStage] | None = None
 ) -> SubtitleTrack:
+    """Run all stages over a raw track."""
     if stages is None:
         stages = [s for _, _, s in discover_stages()]
     for stage in stages:

@@ -59,6 +59,7 @@ def _media_name(card_id: str, path: str | None) -> str | None:
 
 def export_apkg(engine: Any, out: Path, *, lang: str | None = None, card_ids: list[str] | None = None,
                 deck_name: str | None = None) -> dict[str, Any]:
+    """Write cards to an .apkg file with media; returns path and counts."""
     import genanki
 
     model = genanki.Model(MODEL_ID, "LLA Sentence", fields=[{"name": f} for f in FIELDS],

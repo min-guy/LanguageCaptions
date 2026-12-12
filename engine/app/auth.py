@@ -26,6 +26,7 @@ LOCKOUT_SECONDS = 30.0
 
 
 class PairingError(Exception):
+    """Pairing failed (wrong/expired code, too many attempts)."""
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
@@ -37,6 +38,7 @@ def _hash(token: str) -> str:
 
 
 class AuthManager:
+    """Issues and checks the bearer tokens clients use; handles pairing codes."""
     def __init__(self, data_directory: Path, dev_token: str | None = None) -> None:
         self.dir = private_dir(data_directory)
         self.code_path = self.dir / "pairing_code"

@@ -11,6 +11,7 @@ from .base import LanguagePack
 
 @lru_cache(maxsize=1)
 def discover() -> dict[str, LanguagePack]:
+    """Import every language pack and index them by code."""
     from app import langpacks
 
     packs: dict[str, LanguagePack] = {}
@@ -25,6 +26,7 @@ def discover() -> dict[str, LanguagePack]:
 
 
 def get_pack(code: str) -> LanguagePack:
+    """Language pack for a code (KeyError if none)."""
     try:
         return discover()[code]
     except KeyError:
@@ -32,4 +34,5 @@ def get_pack(code: str) -> LanguagePack:
 
 
 def reset() -> None:
+    """Forget loaded packs (tests)."""
     discover.cache_clear()

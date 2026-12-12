@@ -1,3 +1,4 @@
+/** Review screen: SRS session over due cards with 1–4 keyboard ratings and daily progress. */
 import { useEngine } from "../../lib/engine";
 import { ReviewView } from "./ReviewView";
 

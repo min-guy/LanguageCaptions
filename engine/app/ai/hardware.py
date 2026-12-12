@@ -58,6 +58,7 @@ def classify_profile(vram_gb: float | None, cuda_usable: bool) -> ProfileName:
 
 
 def ram_budget_gb(total_gb: float) -> float:
+    """RAM the engine may use for CPU models (total minus room for the OS and browser)."""
     return round(max(0.0, total_gb - RAM_RESERVE_GB), 2)
 
 
@@ -172,6 +173,7 @@ def cuda_usable() -> bool:
 
 
 def detect_gpu() -> GpuInfo | None:
+    """The first NVIDIA GPU (name, VRAM, CUDA usability), or None."""
     gpu = _nvml_gpu() or _nvidia_smi_gpu()
     if gpu is None:
         return None
@@ -181,6 +183,7 @@ def detect_gpu() -> GpuInfo | None:
 # ---------------------------------------------------------------- CPU / RAM / disk
 
 def cpu_flags() -> set[str]:
+    """CPU feature flags (avx2, avx512…) from /proc/cpuinfo."""
     flags: set[str] = set()
     try:
         with open("/proc/cpuinfo", encoding="utf-8") as f:
@@ -201,6 +204,7 @@ def cpu_flags() -> set[str]:
 
 
 def machine_id() -> str:
+    """Stable anonymous id of this machine (hash of /etc/machine-id)."""
     for p in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
         try:
             raw = Path(p).read_text().strip()
@@ -236,6 +240,7 @@ def run_benchmark() -> Benchmark:
 
 
 def probe_real(*, benchmark: bool = False) -> HardwareProfile:
+    """Probe the real hardware and classify it into a profile; optionally run the benchmark."""
     import psutil
 
     vm = psutil.virtual_memory()
@@ -344,6 +349,7 @@ def get_profile(refresh: bool = False) -> HardwareProfile:
 
 
 def reset_cache() -> None:
+    """Forget the cached hardware profile (tests, re-probe after driver changes)."""
     global _cached
     with _lock:
         _cached = None

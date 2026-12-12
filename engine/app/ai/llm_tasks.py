@@ -17,6 +17,7 @@ LANG_NAMES = {"ja": "Japanese", "ko": "Korean", "zh": "Chinese", "vi": "Vietname
 
 
 def name(code: str | None) -> str:
+    """English name of a language code, for prompts."""
     return LANG_NAMES.get(code or "", code or "the language")
 
 
@@ -25,6 +26,7 @@ _db: Any = None
 
 
 def bind_cache(db: Any) -> None:
+    """Use the engine database for the AI answer cache."""
     global _db
     _db = db
 
@@ -39,11 +41,13 @@ def _model_tag() -> str:
 
 
 def cache_key(task: str, *parts: Any) -> str:
+    """Cache key for an LLM task: task name + hashed inputs + model id."""
     raw = json.dumps([task, _model_tag(), *parts], ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def cache_get(key: str) -> Any:
+    """Cached LLM result, or None."""
     if _db is None:
         return None
     row = _db.query_one("SELECT value FROM ai_cache WHERE key=?", (key,))
@@ -51,6 +55,7 @@ def cache_get(key: str) -> Any:
 
 
 def cache_put(key: str, value: Any) -> None:
+    """Store an LLM result in the cache."""
     if _db is not None:
         _db.execute(
             "INSERT INTO ai_cache(key, value, created_at) VALUES (?,?,strftime('%Y-%m-%dT%H:%M:%fZ','now')) "
@@ -61,6 +66,7 @@ def cache_put(key: str, value: Any) -> None:
 
 # -- prompts ------------------------------------------------------------------------------------
 def explain_messages(lang: str, line: str, help_lang: str, context: list[str] | None = None) -> list[dict[str, str]]:
+    """Chat messages asking the LLM to explain a subtitle line in the help language."""
     ctx = "\n".join(context or [])
     return [
         {"role": "system", "content": (
@@ -74,6 +80,7 @@ def explain_messages(lang: str, line: str, help_lang: str, context: list[str] | 
 
 def ask_messages(lang: str, line: str, help_lang: str, question: str,
                  context: list[str] | None = None) -> list[dict[str, str]]:
+    """Chat messages for a free-form question about a subtitle line."""
     ctx = "\n".join(context or [])
     return [
         {"role": "system", "content": (

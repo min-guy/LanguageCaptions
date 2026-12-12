@@ -20,6 +20,7 @@ DEFAULT_MAX_OFFSET_MS = 60_000
 
 @dataclass
 class SyncResult:
+    """Best subtitle offset and how confident the match is."""
     offset_ms: int  # add this to cue times to line them up with the speech
     confidence: float  # 0..1
 
@@ -35,6 +36,7 @@ _whisper_aligner: WhisperAligner | None = None
 
 
 def register_whisper_aligner(aligner: WhisperAligner | None) -> None:
+    """Install the aligner used by method "whisper"."""
     global _whisper_aligner
     _whisper_aligner = aligner
 
@@ -80,6 +82,7 @@ def energy_vad(
 
 
 def cue_signal(cues: list[Cue], n_frames: int, frame_ms: int = FRAME_MS) -> NDArray[np.float32]:
+    """1/0 per frame: where the cues say someone speaks."""
     sig = np.zeros(n_frames, dtype=np.float32)
     for c in cues:
         a, b = c.startMs // frame_ms, -(-c.endMs // frame_ms)
@@ -123,6 +126,7 @@ def autosync_from_pcm(
     sample_rate: int,
     max_offset_ms: int = DEFAULT_MAX_OFFSET_MS,
 ) -> SyncResult:
+    """Offset from raw audio: energy VAD vs cue timing."""
     speech = energy_vad(pcm, sample_rate)
     if not len(speech) or not cues:
         return SyncResult(0, 0.0)
@@ -140,6 +144,7 @@ def autosync(
     sample_rate: int,
     method: str = "captured_audio",
 ) -> AutosyncResponse:
+    """Auto-sync a track against audio with the chosen method."""
     if method == "whisper":
         if _whisper_aligner is None:
             raise ValueError("Whisper alignment needs the AI plugin")

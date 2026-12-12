@@ -18,6 +18,7 @@ def _canon_row(engine: Any, media_id: str) -> str:
 
 
 def canonical(engine: Any, media_id: str) -> str:
+    """The id a media item's identity group resolves to."""
     seen = {media_id}
     cur = media_id
     while True:

@@ -13,6 +13,7 @@ MAX_SHIFT_MS = 120_000
 
 
 def activity_from_pcm(pcm16: bytes | np.ndarray, rate: int = 16000, frame_ms: int = FRAME_MS) -> np.ndarray:
+    """Speech activity per frame from 16-bit PCM."""
     x = np.frombuffer(pcm16, dtype=np.int16) if isinstance(pcm16, bytes) else pcm16
     hop = rate * frame_ms // 1000
     n = len(x) // hop
@@ -30,6 +31,7 @@ def activity_from_pcm(pcm16: bytes | np.ndarray, rate: int = 16000, frame_ms: in
 
 def activity_from_spans(spans: list[tuple[float, float]], n: int, start_ms: float = 0,
                         frame_ms: int = FRAME_MS) -> np.ndarray:
+    """Activity array from (start, end) spans in ms."""
     a = np.zeros(n, dtype=bool)
     for s, e in spans:
         i, j = int((s - start_ms) // frame_ms), int((e - start_ms) // frame_ms)
@@ -71,6 +73,7 @@ def _cue_spans(track: dict[str, Any]) -> list[tuple[float, float]]:
 
 
 def sync_local(engine: Any, media_id: str, track: dict[str, Any], method: str) -> tuple[int, float]:
+    """Auto-sync a track against the local file's audio; returns (offset ms, confidence)."""
     from app.media.audio import extract_wav
     from app.media.library import media_dirs, playable_path
 
@@ -123,6 +126,7 @@ def sync_captured(session_id: str, track: dict[str, Any]) -> tuple[int, float]:
 
 
 def handle(engine: Any, session: Any, req: Any) -> Any:
+    """Autosync request handler: local file or captured tab audio."""
     from app.contracts import AutosyncResponse
 
     track = next((t for t in session.tracks if t.get("id") == req.trackId), None)

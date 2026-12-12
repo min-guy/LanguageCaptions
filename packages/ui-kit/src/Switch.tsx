@@ -1,3 +1,4 @@
+/** Accessible on/off switch (checkbox with role=switch). */
 import type { ReactNode } from "react";
 
 export interface SwitchProps {

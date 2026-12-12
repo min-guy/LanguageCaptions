@@ -56,6 +56,7 @@ def cuda_lib_dirs() -> list[str]:
 
 
 def setup_cuda_env() -> None:
+    """Put the CUDA libraries from the nvidia pip wheels on LD_LIBRARY_PATH for the worker."""
     dirs = cuda_lib_dirs()
     if dirs:
         cur = os.environ.get("LD_LIBRARY_PATH", "")
@@ -90,6 +91,7 @@ def model_for(role: str) -> RegistryItem:
 
 
 def placement_for(item: RegistryItem) -> Placement:
+    """Where to run a model: GPU if it fits the VRAM budget, else CPU."""
     from app.ai.availability import base_availability
     from app.ai.hardware import get_profile
 
@@ -105,6 +107,7 @@ def placement_for(item: RegistryItem) -> Placement:
 
 
 def worker() -> Any:
+    """The AI worker process (started on first use)."""
     global _worker
     with _lock:
         if _worker is None or not _worker.alive:
@@ -119,6 +122,7 @@ def worker() -> Any:
 
 
 def shutdown() -> None:
+    """Stop the AI worker and llama-server."""
     global _worker
     with _lock:
         if _worker is not None:
@@ -141,6 +145,7 @@ def transcribe(audio_path: str, lang: str | None, *, word_timestamps: bool = Tru
 
 
 def translate(texts: list[str], src: str, tgt: str, *, timeout: float = 1800) -> list[str]:
+    """Translate a list of texts from src to tgt with the MT model."""
     if "mt" in _overrides:
         return list(_overrides["mt"](texts, src, tgt))
     if not texts:
@@ -190,4 +195,5 @@ def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,
 
 
 def chat(messages: list[dict[str, str]], **kw: Any) -> str:
+    """Non-streaming chat: the whole LLM answer as one string."""
     return "".join(chat_stream(messages, **kw))

@@ -35,6 +35,7 @@ def merge_sentences(cues: list[Cue], *, max_gap_ms: int = 1500, max_cues: int = 
 
 
 def join_texts(texts: list[str], lang: str) -> str:
+    """Join texts with the language's separator (no spaces for ja/zh)."""
     sep = "" if lang in NO_SPACE_LANGS else " "
     return sep.join(t.strip().replace("\n", sep) for t in texts if t.strip())
 

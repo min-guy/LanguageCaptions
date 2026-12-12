@@ -19,6 +19,7 @@ MAX_SECONDS = 600
 
 @dataclass
 class Chunk:
+    """One block of tab audio with its wall-clock start."""
     start_wall_ms: float
     pcm: bytes
 
@@ -29,6 +30,7 @@ class Chunk:
 
 @dataclass
 class AudioIn:
+    """Per-session ring of recent tab audio plus the playback timeline (wall time → media time)."""
     chunks: deque[Chunk] = field(default_factory=deque)
     total_bytes: int = 0
     listeners: list[Callable[[Chunk], None]] = field(default_factory=list)
@@ -75,12 +77,14 @@ _streams: dict[str, AudioIn] = {}
 
 
 def stream(session_id: str) -> AudioIn:
+    """The AudioIn of a session (created on first use)."""
     with _lock:
         return _streams.setdefault(session_id, AudioIn())
 
 
 def log_playback(session_id: str, media_ms: float, rate: float, paused: bool,
                  wall_ms: float | None = None) -> None:
+    """Record a playback position so wall-clock audio can be mapped to media time."""
     s = stream(session_id)
     s.timeline.append((wall_ms if wall_ms is not None else time.time() * 1000, media_ms, rate, paused))
     if len(s.timeline) > 20000:
@@ -88,5 +92,6 @@ def log_playback(session_id: str, media_ms: float, rate: float, paused: bool,
 
 
 def drop(session_id: str) -> None:
+    """Forget a session's audio and timeline."""
     with _lock:
         _streams.pop(session_id, None)

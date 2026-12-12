@@ -32,6 +32,7 @@ def is_network_error(exc: BaseException) -> bool:
 
 
 class NetGateway:
+    """Single gate for outgoing network use: blocks it in Offline mode, tracks reachability."""
     def __init__(self, offline: bool = False) -> None:
         self._offline = offline
         self._lock = threading.Lock()
@@ -87,6 +88,7 @@ gateway = NetGateway()
 
 
 def get_gateway() -> NetGateway:
+    """The process-wide NetGateway."""
     return gateway
 
 

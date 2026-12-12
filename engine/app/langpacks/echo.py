@@ -10,6 +10,7 @@ from .base import BaseLanguagePack
 
 
 class EchoLanguagePack(BaseLanguagePack):
+    """Fallback pack: whitespace tokens, surface = lemma."""
     code = "echo"
 
     def tokenize(self, text: str) -> list[Token]:

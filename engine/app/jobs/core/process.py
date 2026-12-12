@@ -12,6 +12,7 @@ from app.jobs.core.context import JobCancelled, JobContext, accepts_context
 
 
 def child_main(kind: str, payload: dict[str, Any], q: Any) -> None:
+    """Entry point of a job that runs in its own process."""
     from app.jobs.registry import discover_kinds
     from app.net import is_network_error
 

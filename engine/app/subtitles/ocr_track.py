@@ -17,10 +17,12 @@ from app.hub import audio_in
 
 
 def same_text(a: str, b: str) -> bool:
+    """Whether two OCR readings are the same line (tolerates OCR noise)."""
     return a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
 
 
 class OcrTrack:
+    """Builds cues from OCR'd frames of one session."""
     def __init__(self, engine: Any, session: Any, lang: str | None) -> None:
         self.engine, self.session, self.lang = engine, session, lang
         self.track_id = f"ocr-{session.id}"
@@ -77,6 +79,7 @@ _tracks: dict[str, OcrTrack] = {}
 
 
 def track_for(engine: Any, session: Any, lang: str | None) -> OcrTrack:
+    """The OCR track of a session (created on first frame)."""
     t = _tracks.get(session.id)
     if t is None:
         t = _tracks[session.id] = OcrTrack(engine, session, lang)
@@ -85,6 +88,7 @@ def track_for(engine: Any, session: Any, lang: str | None) -> OcrTrack:
 
 def frame(engine: Any, session: Any, image: bytes, wall_ms: float | None, media_ms: float | None,
           lang: str | None) -> dict[str, Any]:
+    """OCR one frame and feed it to the session's OCR track."""
     from app.ai import runtime
 
     if media_ms is None and wall_ms is not None:
@@ -97,6 +101,7 @@ def frame(engine: Any, session: Any, image: bytes, wall_ms: float | None, media_
 
 
 def stop(session_id: str) -> int:
+    """Stop OCR for a session and save its track; returns the cue count."""
     t = _tracks.pop(session_id, None)
     if t is None:
         return 0

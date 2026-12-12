@@ -26,10 +26,11 @@ BITMAP_SUBTITLE_CODECS = {"hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle", "
 
 
 class MediaToolError(RuntimeError):
-    pass
+    """ffmpeg/ffprobe failed or is missing."""
 
 
 def ffmpeg_bin() -> str:
+    """ffmpeg binary path."""
     path = shutil.which("ffmpeg")
     if not path:
         raise MediaToolError("ffmpeg is not installed (needed for local media)")
@@ -37,6 +38,7 @@ def ffmpeg_bin() -> str:
 
 
 def ffprobe_bin() -> str:
+    """ffprobe binary path."""
     path = shutil.which("ffprobe")
     if not path:
         raise MediaToolError("ffprobe is not installed (needed for local media)")
@@ -45,6 +47,7 @@ def ffprobe_bin() -> str:
 
 @dataclass
 class SubtitleStream:
+    """An embedded subtitle stream of a media file."""
     index: int  # absolute stream index
     sub_index: int  # index among subtitle streams (for -map 0:s:N)
     codec: str
@@ -57,6 +60,7 @@ class SubtitleStream:
 
 @dataclass
 class MediaProbe:
+    """What ffprobe found: duration, codecs, subtitle streams."""
     path: Path
     duration_ms: int | None
     container: str
@@ -69,6 +73,7 @@ class MediaProbe:
 
 @dataclass
 class PlaybackPlan:
+    """How to play a file: direct, remux or transcode."""
     action: str  # "direct" | "remux" | "transcode"
     video: str  # "copy" | "h264_nvenc" | "libx264" | "none"
     audio: str  # "copy" | "aac" | "none"
@@ -87,6 +92,7 @@ def _lang(tags: dict[str, Any]) -> str | None:
 
 
 def probe(path: Path, timeout: float = 30.0) -> MediaProbe:
+    """Run ffprobe on a file."""
     args = [
         ffprobe_bin(), "-v", "error", "-protocol_whitelist", "file",
         "-print_format", "json", "-show_format", "-show_streams", str(path),
@@ -134,6 +140,7 @@ _NVENC: bool | None = None
 
 
 def nvenc_available() -> bool:
+    """Whether ffmpeg can use NVENC."""
     global _NVENC
     if _NVENC is None:
         try:
@@ -148,6 +155,7 @@ def nvenc_available() -> bool:
 
 
 def plan_playback(p: MediaProbe, *, nvenc: bool | None = None) -> PlaybackPlan:
+    """Decide direct play / remux / transcode for the Electron player."""
     v_ok = p.video_codec is None or p.video_codec in PLAYABLE_VIDEO
     a_ok = p.audio_codec is None or p.audio_codec in PLAYABLE_AUDIO
     video = "none" if p.video_codec is None else "copy"
@@ -167,6 +175,7 @@ def plan_playback(p: MediaProbe, *, nvenc: bool | None = None) -> PlaybackPlan:
 
 
 def cache_path(cache_dir: Path, media_id: str) -> Path:
+    """Cache file for a transcoded media item."""
     return cache_dir / f"{media_id}.mp4"
 
 

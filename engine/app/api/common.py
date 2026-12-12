@@ -32,6 +32,7 @@ DEFAULT_TEST_TOKEN = "test-token"
 
 
 class EventStreamResponse(StreamingResponse):
+    """Server-sent events response (text/event-stream)."""
     media_type = "text/event-stream"
 
 
@@ -61,6 +62,7 @@ def error_response(
     details: dict[str, Any] | None = None,
     headers: Mapping[str, str] | None = None,
 ) -> JSONResponse:
+    """JSON error body in the API's ErrorResponse shape."""
     body = ErrorResponse(code=code, message=message, details=details)
     return JSONResponse(
         status_code=status_code, content=body.model_dump(exclude_none=True), headers=headers
@@ -82,6 +84,7 @@ ERRORS: dict[int | str, dict[str, Any]] = {
 
 @dataclass
 class EngineConfig:
+    """Engine start-up options (port, data dir, runtime dir…)."""
     data_dir: Path
     dev_token: str | None = None  # always-valid token (tests / dev); env LLA_DEV_TOKEN
     workers: int = 2
@@ -125,6 +128,7 @@ class EngineContext:
 
 
 def build_context(config: EngineConfig, gateway: NetGateway | None = None) -> EngineContext:
+    """Create the EngineContext: database, settings, hub, jobs, media repo."""
     from app.auth import AuthManager
     from app.hub import SessionHub
     from app.jobs.core import JobQueue
@@ -184,11 +188,13 @@ def publish_offline_changed(ctx: EngineContext, flag: bool) -> None:
 
 
 def get_ctx(conn: HTTPConnection) -> EngineContext:
+    """The EngineContext of the running app."""
     ctx: EngineContext = conn.app.state.engine
     return ctx
 
 
 def require_auth(conn: HTTPConnection) -> None:
+    """Reject requests without a valid bearer token (401; clients pair first)."""
     from app.auth import extract_token
 
     if not get_ctx(conn).auth.verify(extract_token(conn)):

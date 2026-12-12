@@ -77,6 +77,7 @@ class ZhOverride:
 
 
 class ChinesePack(BaseLanguagePack):
+    """Chinese: jieba words, pinyin readings."""
     code = "zh"
 
     def __init__(

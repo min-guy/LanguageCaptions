@@ -57,6 +57,7 @@ def read_message(stream: BinaryIO) -> dict[str, Any] | None:
 
 
 def write_message(stream: BinaryIO, msg: dict[str, Any]) -> None:
+    """Write one native-messaging message (length-prefixed JSON)."""
     data = json.dumps(msg, separators=(",", ":")).encode("utf-8")
     if len(data) > MAX_OUT_BYTES:
         data = json.dumps({"ok": False, "error": "response_too_large"}).encode("utf-8")
@@ -83,6 +84,7 @@ def _public(info: dict[str, Any]) -> dict[str, Any]:
 
 
 def handle(msg: dict[str, Any], runtime_dir: Path | None = None) -> dict[str, Any]:
+    """Answer one message from the extension (ping, discover the engine's address…)."""
     kind = msg.get("type")
     if kind == "ping":
         return {"ok": True, "type": "pong"}
@@ -137,10 +139,12 @@ def run(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None,
 
 # -- install --------------------------------------------------------------------------------
 def launcher_path() -> Path:
+    """Path of the native host launcher script."""
     return Path(__file__).resolve().parents[2] / "native-host" / "lla-native-host.sh"
 
 
 def manifest(ext_ids: list[str], path: Path) -> dict[str, Any]:
+    """Native messaging host manifest for the given extension ids."""
     return {
         "name": HOST_NAME,
         "description": "Language Learning engine: discovery and pairing",
@@ -155,6 +159,7 @@ def install(
     browsers: tuple[str, ...] = DEFAULT_BROWSERS,
     home: Path | None = None,
 ) -> list[Path]:
+    """Install the native host manifest for Chromium-based browsers."""
     ids = ext_ids or [os.environ.get("LLA_EXTENSION_ID", PLACEHOLDER_EXT_ID)]
     launcher = launcher_path()
     if launcher.exists():
@@ -171,6 +176,7 @@ def install(
 
 
 def uninstall(browsers: tuple[str, ...] = tuple(BROWSER_DIRS), home: Path | None = None) -> list[Path]:
+    """Remove the native host manifests."""
     home = home or Path.home()
     removed: list[Path] = []
     for b in browsers:

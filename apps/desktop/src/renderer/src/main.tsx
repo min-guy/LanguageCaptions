@@ -1,3 +1,4 @@
+/** Renderer entry: mounts the app inside the engine provider. */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";

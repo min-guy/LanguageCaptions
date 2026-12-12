@@ -10,6 +10,7 @@ from .backend import BaseModelBackend, Placement
 
 
 class EchoBackend(BaseModelBackend):
+    """Test backend: echoes its input; lets the scheduler be tested without real models."""
     def __init__(self) -> None:
         super().__init__()
         self.calls: list[str] = []

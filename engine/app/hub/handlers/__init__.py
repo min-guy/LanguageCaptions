@@ -29,6 +29,7 @@ BINARY_EVENTS = ("audio.pcm", "ocr.frame", "ingest.segment")
 
 @dataclass
 class WsContext:
+    """What a WebSocket handler gets: engine, connection, session lookup."""
     engine: Any  # app.api.common.EngineContext
     hub: SessionHub
     connection: Connection
@@ -46,11 +47,13 @@ _discovered = False
 
 
 def register(event_type: str, fn: Handler) -> Handler:
+    """Register a handler for a WebSocket event type."""
     _handlers.setdefault(event_type, []).append(fn)
     return fn
 
 
 def handler(event_type: str) -> Callable[[Handler], Handler]:
+    """Decorator form of register()."""
     def deco(fn: Handler) -> Handler:
         return register(event_type, fn)
 
@@ -59,11 +62,13 @@ def handler(event_type: str) -> Callable[[Handler], Handler]:
 
 
 def handlers_for(event_type: str) -> list[Handler]:
+    """Handlers registered for an event type."""
     discover()
     return list(_handlers.get(event_type, []))
 
 
 def discover() -> None:
+    """Import every module in app/hub/handlers so their decorators run."""
     global _discovered
     if _discovered:
         return

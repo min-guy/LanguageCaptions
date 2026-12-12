@@ -39,6 +39,7 @@ def day_start(now: datetime) -> datetime:
 
 @dataclass
 class Limits:
+    """Daily review limits."""
     new_per_day: int
     reviews_per_day: int
 
@@ -90,12 +91,14 @@ def _today_counts(ctx: EngineContext, since: datetime) -> dict[str, dict[str, in
 
 @dataclass
 class Queue:
+    """Today's review queue: due and new cards."""
     due: list[tuple[datetime, str, str]]  # (due, card id, lang)
     new: list[tuple[str, str]]  # (card id, lang)
     progress: dict[str, dict[str, int]]
 
 
 def build_queue(ctx: EngineContext, now: datetime | None = None) -> Queue:
+    """Collect due and new cards within today's limits."""
     t = _now(now)
     start = day_start(t)
     today = _today_counts(ctx, start)

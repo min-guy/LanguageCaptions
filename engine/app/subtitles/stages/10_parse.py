@@ -8,6 +8,7 @@ from app.subtitles.stage import StageContext
 
 
 class ParseStage:
+    """Parse the raw file into cues."""
     name = "parse"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** `mock-engine` CLI: runs the fake engine for UI development and tests. */
 import { startMockEngine } from "./server.js";
 
 function arg(name: string): string | undefined {

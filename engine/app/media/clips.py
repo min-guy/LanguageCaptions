@@ -21,6 +21,7 @@ class ClipError(RuntimeError):
 
 
 def ffmpeg_path() -> str:
+    """ffmpeg binary path."""
     path = shutil.which("ffmpeg")
     if not path:
         raise ClipError("ffmpeg not found on PATH")

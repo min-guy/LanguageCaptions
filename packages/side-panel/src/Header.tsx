@@ -1,3 +1,4 @@
+/** Panel header: media title, comprehension, source/display popover (track pickers, "This is the video", Whisper/OCR starts). */
 import { useRef, useState } from "react";
 import type { Lang, SubtitleTrack } from "@lla/shared-types";
 import { Button, Field, Popover, ProgressBar, Switch } from "@lla/ui-kit";

@@ -27,6 +27,7 @@ Listener = Callable[[Job], None]
 
 
 class LocalJobs:
+    """In-process tracker of model download jobs when no engine job queue is bound."""
     def __init__(self, max_workers: int = 2) -> None:
         self._jobs: dict[str, Job] = {}
         self._cancel: dict[str, threading.Event] = {}
@@ -120,6 +121,7 @@ _local = LocalJobs()
 
 
 def local_jobs() -> LocalJobs:
+    """The process-wide LocalJobs instance."""
     return _local
 
 

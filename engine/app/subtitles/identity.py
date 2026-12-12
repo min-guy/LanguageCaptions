@@ -38,6 +38,7 @@ NOISE = re.compile(
 
 @dataclass(frozen=True)
 class TitleInfo:
+    """What a title says: series, season, episode, language hints."""
     series: str
     season: int | None
     episode: int | None
@@ -50,6 +51,7 @@ def _norm(s: str) -> str:
 
 
 def parse_title(title: str) -> TitleInfo:
+    """Parse series/season/episode out of a title (several languages)."""
     t = unicodedata.normalize("NFKC", title)
     # site suffixes: "Show Ep 3 - SiteName" / "… | SiteName"
     parts = re.split(r"\s+[|–—]\s+|\s+-\s+(?=[^-]*$)", t)
@@ -78,6 +80,7 @@ def parse_title(title: str) -> TitleInfo:
 
 
 def episode_key(title: str) -> str | None:
+    """Key shared by all copies of one episode, or None."""
     info = parse_title(title)
     if not info.series or info.episode is None:
         return None

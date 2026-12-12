@@ -1,3 +1,5 @@
+"""Session hub: study sessions, WebSocket connections and event routing between engine and clients."""
+
 from __future__ import annotations
 
 import asyncio
@@ -18,6 +20,7 @@ SESSION_IDLE_TTL_S = 6 * 3600
 
 
 def to_event(event: BaseModel | Event) -> Event:
+    """Event model or dict → plain dict for sending."""
     if isinstance(event, BaseModel):
         return event.model_dump(mode="json", exclude_none=True)
     return event
@@ -25,6 +28,7 @@ def to_event(event: BaseModel | Event) -> Event:
 
 @dataclass
 class PendingBinary:
+    """A WebSocket event waiting for its binary attachment."""
     type: str
     payload: Any
     expected: int
@@ -80,6 +84,7 @@ class Connection:
 
 @dataclass
 class Session:
+    """A study session: one media item open in a tab or player, with its tracks and subscribers."""
     id: str
     media: MediaRef
     help_lang: str | None = None
@@ -100,6 +105,7 @@ AutosyncHandler = Callable[[Any, Session, Any], Any]
 
 
 class SessionHub:
+    """Holds sessions and WebSocket connections; routes events to subscribers."""
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._sessions: dict[str, Session] = {}

@@ -8,6 +8,7 @@ from app.subtitles.stage import StageContext
 
 
 class DetectLanguageStage:
+    """Detect the track language when it isn't known."""
     name = "detect_language"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

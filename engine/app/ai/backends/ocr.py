@@ -16,6 +16,7 @@ BACKEND_NAME = "rapidocr"
 
 
 class RapidOcrBackend(BaseModelBackend):
+    """RapidOCR (ONNX) for burned-in subtitles; usually run in-process via runtime.ocr."""
     def __init__(self) -> None:
         super().__init__()
         self._engine: Any = None
@@ -36,6 +37,7 @@ class RapidOcrBackend(BaseModelBackend):
 
 
 def recognize(engine: Any, image: bytes) -> list[dict[str, Any]]:
+    """OCR one image: confident text lines sorted top-to-bottom."""
     result, _ = engine(image)
     out = [{"text": str(t), "score": float(s), "box": [[float(x), float(y)] for x, y in box]}
            for box, t, s in (result or []) if float(s) >= 0.6 and str(t).strip()]

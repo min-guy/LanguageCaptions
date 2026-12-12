@@ -25,10 +25,11 @@ from app.ai.registry import RegistryItem
 
 
 class LlamaServerError(RuntimeError):
-    pass
+    """llama-server is missing, failed to start, or returned an error."""
 
 
 def binary() -> str:
+    """Path of the llama-server binary (env override, models dir, then PATH)."""
     for cand in (os.environ.get("LLA_LLAMA_SERVER"), "llama-server", "llama.cpp-server"):
         if cand and (shutil.which(cand) or Path(cand).is_file()):
             return shutil.which(cand) or cand
@@ -38,6 +39,7 @@ def binary() -> str:
 
 
 def gpu_layers(item: RegistryItem, placement: Placement, vram_budget_gb: float, n_layers: int = 48) -> int:
+    """How many layers to offload to the GPU for the given placement and VRAM budget."""
     if placement == Placement.GPU:
         return 999
     if placement == Placement.CPU:
@@ -54,6 +56,7 @@ def _free_port() -> int:
 
 
 class LlamaServer:
+    """One llama-server child process serving a GGUF model over localhost HTTP."""
     def __init__(self, item: RegistryItem, placement: Placement, *, ctx_size: int = 4096) -> None:
         self.item, self.placement, self.ctx_size = item, placement, ctx_size
         self.port = _free_port()
@@ -140,6 +143,7 @@ def ensure(item: RegistryItem, placement: Placement) -> LlamaServer:
 
 
 def stop() -> None:
+    """Stop the running llama-server, if any."""
     global _server
     with _lock:
         if _server:
@@ -148,6 +152,7 @@ def stop() -> None:
 
 
 def status() -> dict[str, Any]:
+    """Whether llama-server runs, and which model it serves."""
     s = _server
     return {"running": bool(s and s.alive()), "model": s.item.id if s else None,
             "placement": s.placement.value if s else None}

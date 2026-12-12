@@ -33,10 +33,12 @@ _NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
 
 # -- lexemes ----------------------------------------------------------------------------
 def token_key(tok: Token, reading: str | None = None) -> tuple[str, str, str]:
+    """Identity of a word: (lemma, reading, pos)."""
     return (tok.lemma, tok.reading or reading or "", tok.pos or "")
 
 
 def upsert_lexeme(db: Database, lang: str, lemma: str, reading: str = "", pos: str = "") -> int:
+    """Id of a lexeme, inserting it if new."""
     row = db.query_one(
         "SELECT id FROM lexeme WHERE lang=? AND lemma=? AND reading=? AND pos=?",
         (lang, lemma, reading, pos),
@@ -56,6 +58,7 @@ def upsert_lexeme(db: Database, lang: str, lemma: str, reading: str = "", pos: s
 
 
 def get_states(db: Database, lemma_ids: Iterable[int]) -> dict[int, str]:
+    """Known/learning/unknown/ignored state of many lexemes."""
     ids = list(dict.fromkeys(lemma_ids))
     out: dict[int, str] = {}
     for i in range(0, len(ids), 500):
@@ -69,10 +72,12 @@ def get_states(db: Database, lemma_ids: Iterable[int]) -> dict[int, str]:
 
 
 def get_state(db: Database, lemma_id: int) -> str:
+    """State of one lexeme ("unknown" if never set)."""
     return get_states(db, [lemma_id]).get(lemma_id, "unknown")
 
 
 def lexeme_exists(db: Database, lemma_id: int) -> bool:
+    """Whether a lexeme id exists."""
     return db.query_one("SELECT 1 FROM lexeme WHERE id=?", (lemma_id,)) is not None
 
 
@@ -113,6 +118,7 @@ def set_states(
 def set_state(
     ctx: EngineContext, lemma_id: int, state: str, *, only_from: tuple[str, ...] | None = None
 ) -> bool:
+    """Change a word's state; only_from limits which current states may change."""
     return bool(set_states(ctx, {lemma_id: state}, only_from=only_from))
 
 
@@ -140,6 +146,7 @@ def mark_line_known(ctx: EngineContext, lang: str, tokens: list[Token]) -> dict[
 
 
 def implicit_known_after(ctx: EngineContext) -> int:
+    """Seen-count after which an untouched word counts as known (0 = off)."""
     user = ctx.prefs.get("user", {}) or {}
     try:
         return int(user.get("implicitKnownSightings", DEFAULT_IMPLICIT_KNOWN_AFTER))
@@ -175,6 +182,7 @@ def record_sightings(ctx: EngineContext, counts: dict[int, int]) -> dict[int, st
 
 
 def record_lookup(ctx: EngineContext, lemma_id: int) -> None:
+    """Note a dictionary lookup (word history + daily stats)."""
     ctx.db.execute(
         "INSERT INTO user_word(lexeme_id, lookup_count, first_seen_at) VALUES (?,1," + _NOW + ") "
         "ON CONFLICT(lexeme_id) DO UPDATE SET lookup_count=lookup_count+1",
@@ -186,6 +194,7 @@ def record_lookup(ctx: EngineContext, lemma_id: int) -> None:
 
 
 def seen_count(db: Database, lemma_id: int) -> int:
+    """How often a word has appeared in watched lines."""
     row = db.query_one("SELECT seen_count FROM user_word WHERE lexeme_id=?", (lemma_id,))
     return int(row["seen_count"]) if row else 0
 
@@ -200,6 +209,7 @@ _SORTS = {
 
 
 def list_vocab(db: Database, q: VocabQuery) -> VocabResponse:
+    """Paged, filtered vocabulary list."""
     where, args = ["1=1"], []  # type: list[str], list[Any]
     if q.lang:
         where.append("l.lang=?")
@@ -251,10 +261,12 @@ def add_override(db: Database, lang: str, text: str, pieces: list[str]) -> int:
 
 
 def delete_override(db: Database, override_id: int) -> bool:
+    """Delete a user dictionary override."""
     return db.execute("DELETE FROM token_override WHERE id=?", (override_id,)) > 0
 
 
 def list_overrides(db: Database, lang: str | None = None) -> list[dict[str, Any]]:
+    """User dictionary overrides, optionally for one language."""
     rows = db.query(
         "SELECT id, lang, text, split_json FROM token_override"
         + (" WHERE lang=?" if lang else "") + " ORDER BY id",

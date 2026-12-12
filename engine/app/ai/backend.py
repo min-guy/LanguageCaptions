@@ -10,6 +10,7 @@ from app.contracts import HardwareProfile, ModelAvailability, ModelRegistryEntry
 
 
 class Placement(StrEnum):
+    """Where a model runs: GPU, CPU, or split between them."""
     GPU = "gpu"
     CPU = "cpu"
     OFFLOAD = "offload"
@@ -17,6 +18,7 @@ class Placement(StrEnum):
 
 @runtime_checkable
 class ModelBackend(Protocol):
+    """Interface every AI backend plug-in implements (load/unload/run/estimate)."""
     def load(self, spec: ModelRegistryEntry, placement: Placement) -> None: ...
     def unload(self) -> None: ...
     def run(self, job: Any) -> Any: ...

@@ -10,6 +10,7 @@ BANDS = [100, 250, 500, 1000, 2000, 3000, 5000, 8000, 12000, 20000]
 
 
 def frequent_headwords(ctx: Any, lang: str, limit: int) -> list[str]:
+    """Most frequent dictionary headwords of a language."""
     from app.dictionary.resolve import get_dictionary
 
     svc = get_dictionary(ctx)
@@ -38,6 +39,7 @@ def lemma_ids_for(ctx: Any, lang: str, words: list[str]) -> list[int]:
 
 
 def seed_top(ctx: Any, lang: str, n: int) -> int:
+    """Mark the n most frequent words known; returns how many lexemes changed."""
     from app.learning import vocab
 
     ids = lemma_ids_for(ctx, lang, frequent_headwords(ctx, lang, max(0, min(n, 30000))))
@@ -46,6 +48,7 @@ def seed_top(ctx: Any, lang: str, n: int) -> int:
 
 
 def quiz(ctx: Any, lang: str, per_band: int = 4, seed: int | None = None) -> list[dict[str, Any]]:
+    """Placement quiz: a few words from each frequency band."""
     words = frequent_headwords(ctx, lang, BANDS[-1])
     rng = random.Random(seed)
     out: list[dict[str, Any]] = []

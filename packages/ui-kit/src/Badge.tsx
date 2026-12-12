@@ -1,3 +1,4 @@
+/** Small status badge (neutral/accent/ok/warn/danger tones). */
 import type { HTMLAttributes } from "react";
 import { cx } from "./cx.js";
 

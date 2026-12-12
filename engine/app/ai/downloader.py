@@ -30,7 +30,7 @@ CHUNK = 1024 * 1024
 
 
 class DownloadError(Exception):
-    pass
+    """A model/asset download failed (network, checksum, disk)."""
 
 
 class OfflineError(DownloadError, NetworkUnavailable):
@@ -38,7 +38,7 @@ class OfflineError(DownloadError, NetworkUnavailable):
 
 
 class Cancelled(DownloadError):
-    pass
+    """The download was cancelled by the user."""
 
 
 _tofu_lock = threading.Lock()
@@ -78,12 +78,14 @@ def _check_allowed(url: str) -> None:
 
 
 def make_client() -> httpx.Client:
+    """HTTP client for downloads (redirects, timeouts, routed through the net gateway)."""
     from app.net import get_gateway
 
     return get_gateway().client(follow_redirects=True, timeout=httpx.Timeout(30.0, read=60.0))
 
 
 def file_sha256(path: Path) -> str:
+    """SHA-256 hex digest of a file, read in chunks."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         while chunk := f.read(CHUNK):

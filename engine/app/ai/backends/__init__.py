@@ -23,6 +23,7 @@ BackendFactory = Callable[[], ModelBackend]
 
 
 def discover_backends(errors: dict[str, str] | None = None) -> dict[str, BackendFactory]:
+    """Import every module in this package and collect its BACKEND_NAME → create factory."""
     found: dict[str, BackendFactory] = {}
     for info in sorted(pkgutil.iter_modules(__path__), key=lambda i: i.name):
         if info.name.startswith("_"):

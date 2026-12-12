@@ -21,6 +21,7 @@ _ctx: Any = None
 
 
 def bind_engine(ctx: Any) -> None:
+    """Give the AI layer access to the engine's settings (selected models, offline mode)."""
     global _ctx
     _ctx = ctx
 
@@ -39,6 +40,7 @@ def _read() -> dict[str, Any]:
 
 
 def selected_models() -> dict[str, str]:
+    """Selected model id per role."""
     with _lock:
         if _ctx is not None:
             return {str(k): str(v) for k, v in _ctx.device.get_selected_models().items()}
@@ -47,6 +49,7 @@ def selected_models() -> dict[str, str]:
 
 
 def select_model(role: str, model_id: str) -> dict[str, str]:
+    """Select a model for a role and persist it; returns the new selection."""
     with _lock:
         sel = selected_models()
         sel[role] = model_id
@@ -60,6 +63,7 @@ def select_model(role: str, model_id: str) -> dict[str, str]:
 
 
 def offline_mode() -> bool:
+    """Whether Offline mode is on."""
     env = os.environ.get("LLA_OFFLINE")
     if env is not None:
         return env.strip().lower() in ("1", "true", "yes", "on")

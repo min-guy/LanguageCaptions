@@ -33,6 +33,7 @@ def machine_id(data_directory: Path) -> str:
 
 
 class SettingsService:
+    """Reads and writes the settings document, with change listeners."""
     def __init__(self, prefs: SettingsRepo, device: DeviceProfileRepo, data_directory: Path) -> None:
         self.prefs = prefs
         self.device = device

@@ -15,6 +15,7 @@ _NOW = "strftime('%Y-%m-%dT%H:%M:%fZ','now')"
 
 
 class MediaRepo:
+    """Database access for media items."""
     def __init__(self, db: Database) -> None:
         self.db = db
 

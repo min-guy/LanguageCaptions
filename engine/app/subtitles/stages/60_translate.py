@@ -13,6 +13,7 @@ from app.subtitles.stage import StageContext
 
 
 class TranslateStage:
+    """Flag tracks that need a machine translation into the help language."""
     name = "translate"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

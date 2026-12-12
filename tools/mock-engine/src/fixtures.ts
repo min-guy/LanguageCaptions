@@ -1,3 +1,4 @@
+/** Loads the JSON fixtures the mock engine serves. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FIXTURES_DIR } from "./paths.js";

@@ -17,6 +17,7 @@ from app.subtitles.stage import StageContext
 
 
 class AnnotateStage:
+    """Attach word ids and known/unknown state to tokens."""
     name = "annotate"
 
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:

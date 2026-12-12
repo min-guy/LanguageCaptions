@@ -57,6 +57,7 @@ def fold_yo(text: str) -> str:
 
 
 class RussianPack(BaseLanguagePack):
+    """Russian: pymorphy3 lemmas, case/aspect notes."""
     code = "ru"
 
     def __init__(self, use_spacy: bool | None = None, model: str | None = None) -> None:
