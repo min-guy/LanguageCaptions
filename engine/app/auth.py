@@ -117,12 +117,22 @@ class AuthManager:
             self._save()
 
 
+MEDIA_SUFFIXES = ("/stream", "/audio", "/image")
+
+
 def extract_token(conn: HTTPConnection) -> str | None:
     """Bearer token from the Authorization header; for WebSockets also `?token=` and the
     `bearer.<token>` subprotocol (browsers cannot set headers on WebSocket)."""
     auth = conn.headers.get("authorization", "")
     if auth[:7].lower() == "bearer " and auth[7:].strip():
         return auth[7:].strip()
+    if conn.scope["type"] == "http" and conn.scope.get("method") == "GET" and str(
+        conn.url.path
+    ).endswith(MEDIA_SUFFIXES):
+        # <video>/<audio>/<img> cannot send headers: media GETs may carry ?token=.
+        q = conn.query_params.get("token")
+        if q:
+            return q
     if conn.scope["type"] == "websocket":
         q = conn.query_params.get("token")
         if q:

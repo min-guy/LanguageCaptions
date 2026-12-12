@@ -17,8 +17,10 @@ class JobContext:
         job_id: str,
         report: Callable[[float, str | None], None],
         cancelled: Callable[[], bool],
+        engine: Any = None,
     ) -> None:
         self.job_id = job_id
+        self.engine = engine  # EngineContext (None in process-isolated children)
         self._report = report
         self._cancelled = cancelled
 

@@ -1,0 +1,29 @@
+"""Wire the subtitle pipeline into sessions: uploads become `process_track` jobs, and new
+sessions start with every stored track of their media."""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def setup(ctx: Any) -> None:
+    from app.subtitles.sessions import session_tracks
+
+    def on_upload(engine: Any, session: Any, body: Any, track_id: str) -> str | None:
+        job = engine.jobs.enqueue(
+            "process_track",
+            {
+                "mediaId": session.media.mediaId,
+                "trackId": track_id,
+                "upload": body.model_dump(mode="json", exclude_none=True),
+                "helpLang": session.help_lang,
+            },
+            media_id=session.media.mediaId,
+        )
+        return str(job.id)
+
+    def on_created(session: Any) -> None:
+        session.tracks = session_tracks(ctx, session.media.mediaId, session.help_lang)
+
+    ctx.hub.track_processors.append(on_upload)
+    ctx.hub.on_session_created.append(on_created)

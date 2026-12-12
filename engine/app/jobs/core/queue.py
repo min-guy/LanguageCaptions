@@ -49,6 +49,7 @@ class JobQueue:
         self.on_event = on_event or (lambda job: None)
         self.kinds = kinds if kinds is not None else discover_kinds()
         self.workers = workers
+        self.engine: Any = None  # EngineContext, set by build_context
         self.retry_interval = retry_interval
         self._cv = threading.Condition()
         self._stop = False
@@ -195,7 +196,7 @@ class JobQueue:
                 result = self._run_process(kind, payload, flag, report)
             else:
                 fn = self.kinds[kind]
-                result = fn(payload, JobContext(jid, report, flag.is_set)) \
+                result = fn(payload, JobContext(jid, report, flag.is_set, self.engine)) \
                     if accepts_context(fn) else fn(payload)
                 if flag.is_set():
                     raise JobCancelled()

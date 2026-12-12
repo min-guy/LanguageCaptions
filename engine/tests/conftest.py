@@ -6,3 +6,4 @@ import tempfile
 os.environ.setdefault("LLA_DATA_DIR", tempfile.mkdtemp(prefix="lla-test-data-"))
 os.environ.setdefault("LLA_RUNTIME_DIR", tempfile.mkdtemp(prefix="lla-test-run-"))
 os.environ.setdefault("LLA_DEV_TOKEN", "test-token")
+os.environ.setdefault("LLA_WATCH_FOLDERS", "0")

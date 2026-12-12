@@ -160,7 +160,11 @@ def build_context(config: EngineConfig, gateway: NetGateway | None = None) -> En
         device=device,
         settings=settings,
     )
+    jobs.engine = ctx  # job handlers get it as JobContext.engine
     gw.add_listener(lambda flag: publish_offline_changed(ctx, flag))
+    from app.plugins import setup_plugins
+
+    setup_plugins(ctx)
     return ctx
 
 

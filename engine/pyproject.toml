@@ -29,6 +29,7 @@ dependencies = [
   "compound-split>=1.0.2",
   "lingua-language-detector>=2.2.0",
   "fsrs>=6.3.4",
+  "yt-dlp>=2026.12.6",
 ]
 
 [dependency-groups]

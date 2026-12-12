@@ -139,9 +139,13 @@ def create_app(config: EngineConfig | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         ctx.hub.bind_loop(asyncio.get_running_loop())
         ctx.jobs.start()
+        for hook in list(ctx.extras.get("on_start", [])):
+            hook()
         try:
             yield
         finally:
+            for hook in list(ctx.extras.get("on_stop", [])):
+                hook()
             ctx.jobs.stop()
 
     app = FastAPI(title="Language Learning Engine", version=ENGINE_VERSION, lifespan=lifespan)
