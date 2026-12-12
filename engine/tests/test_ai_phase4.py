@@ -196,3 +196,30 @@ def test_session_audio_in(tmp_path: Path) -> None:
         assert r.status_code == 200 and r.json()["bufferedSeconds"] == 0.5
         assert len(audio_in.stream(sid).pcm_between(1100, 1300)) == 2 * 3200
         assert client.post("/api/v1/sessions/nope/audio", json={"pcm16kB64": "", "startWallMs": 0}).status_code == 404
+
+
+def test_gpu_falls_back_to_cpu_when_cuda_libs_missing() -> None:
+    from app.ai.backend import BaseModelBackend, Placement
+
+    class B(BaseModelBackend):
+        def _load(self, spec: Any, placement: Placement) -> None:
+            self.where = placement
+
+        def _unload(self) -> None:
+            pass
+
+        def _run(self, job: Any) -> Any:
+            if self.where == Placement.GPU:
+                raise RuntimeError("Library libcublas.so.12 is not found or cannot be loaded")
+            return "ok"
+
+        def estimate(self, spec: Any, hw: Any) -> Any:
+            raise NotImplementedError
+
+    class Spec:
+        id = "m"
+
+    b = B()
+    b.load(Spec(), Placement.GPU)  # type: ignore[arg-type]
+    assert b.run({}) == "ok"
+    assert b.placement == Placement.CPU

@@ -114,7 +114,9 @@ def download_file(
     try:
         for attempt in range(max_restarts + 1):
             offset = part.stat().st_size if part.exists() else 0
-            headers = {"Range": f"bytes={offset}-"} if offset else {}
+            # identity: Content-Length must describe the bytes we write (httpx decodes gzip, so a compressed
+            # length would never match), and byte ranges only make sense on the uncompressed file.
+            headers = {"Accept-Encoding": "identity", **({"Range": f"bytes={offset}-"} if offset else {})}
             with http.stream("GET", url, headers=headers) as r:
                 if r.status_code == 416:  # nothing left to fetch, or stale part
                     if offset and _verify_ok(part, sha256, url):
@@ -125,7 +127,8 @@ def download_file(
                     raise DownloadError(f"HTTP {r.status_code} for {url}")
                 if r.status_code == 200 and offset:  # server ignored Range: start over
                     offset = 0
-                length = int(r.headers.get("content-length", 0)) or None
+                encoded = r.headers.get("content-encoding", "identity") != "identity"
+                length = None if encoded else int(r.headers.get("content-length", 0)) or None
                 total = (offset + length) if length else None
                 done = offset
                 with open(part, "ab" if offset else "wb") as f:
