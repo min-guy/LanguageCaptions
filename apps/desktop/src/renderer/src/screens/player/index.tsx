@@ -61,6 +61,22 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const { settings, user, save } = useSettings();
   const targetLang = detail?.tracks[0]?.lang ?? detail?.lang;
   const helpLang = helpLangFor(settings, targetLang);
+  const [aiJobId, setAiJobId] = useState<string>();
+  const aiJob = aiJobId ? jobs[aiJobId] : undefined;
+  useEffect(() => {
+    if (!aiJob || !["done", "failed", "cancelled"].includes(aiJob.status)) return;
+    if (aiJob.status === "failed") setError(aiJob.error ?? "AI job failed");
+    setAiJobId(undefined);
+    void client?.getMedia(mediaId).then(setDetail);
+  }, [aiJob?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const runAi = async (what: "transcribe" | "translate") => {
+    if (!client) return;
+    try {
+      const body = what === "transcribe" ? { lang: targetLang } : { tgt: helpLang, force: true };
+      const r = await client.request<{ jobId: string }>("POST", `/media/${encodeURIComponent(mediaId)}/${what}`, { body });
+      setAiJobId(r.jobId);
+    } catch (e) { setError((e as Error).message); }
+  };
 
   // media detail + playback info (re-check while processing)
   useEffect(() => {
@@ -150,6 +166,15 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
           </div>
         )}
         {error && <p className="error" onClick={() => setError(undefined)}>{error}</p>}
+        {detail && (
+          <div className="player-ai" data-testid="player-ai">
+            <button title="Transcribe the audio with Whisper (offline)" disabled={!!aiJob}
+              onClick={() => void runAi("transcribe")}>{detail.tracks.length ? "Re-generate subtitles" : "Generate subtitles"}</button>
+            <button title={`Machine-translate into ${helpLang}`} disabled={!!aiJob || !detail.tracks.length}
+              onClick={() => void runAi("translate")}>Translate to {helpLang}</button>
+            {aiJob && <ProgressBar value={aiJob.progress} label={aiJob.message ?? aiJob.kind} />}
+          </div>
+        )}
       </div>
       <aside className="panel-slot" data-testid="panel-slot">
         {session && settings ? (

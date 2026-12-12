@@ -108,7 +108,12 @@ def lookup(ctx: EngineContext, req: LookupRequest) -> LookupResult | None:
         hit = get_dictionary(ctx).lookup(
             req.lang, tok.lemma, help_lang, reading=reading, surface=tok.surface
         )
-        entries, chain = hit.entries, hit.source_chain
+        from app.dictionary import ai_chain
+
+        entries, chain = ai_chain.complete(
+            ctx, hit, lang=req.lang, lemma=tok.lemma, surface=tok.surface, sentence=req.cueText,
+            help_lang=help_lang, reading=reading,
+        )
         examples = find_examples(ctx, req.lang, tok, req.cueText)
         note = pack.inflection_note(tok, help_lang)
         tok = tok.model_copy(update={"reading": tok.reading or reading, "inflection": note or tok.inflection})

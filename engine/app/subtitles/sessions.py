@@ -47,11 +47,44 @@ def ingest_and_store(
     ctx.data["record_seen"] = record_seen
     track = _service.ingest(upload, track_id=track_id, ctx=ctx)
     save_track(engine.db, media_id, track)
+    if ctx.data.get("needs_translation") and auto_translate(engine):
+        queue_translation(engine, media_id, str(ctx.data["needs_translation"]))
     if track.lang and track.lang != "und":
         engine.db.execute(
             "UPDATE media SET lang=COALESCE(lang, ?) WHERE id=?", (track.lang, media_id)
         )
     return track
+
+
+def auto_translate(engine: Any) -> bool:
+    """Pre-translate automatically when an MT model is installed (setting `user.autoTranslate`)."""
+    try:
+        user = engine.settings.get().user or {}
+    except Exception:  # noqa: BLE001
+        user = {}
+    if isinstance(user, dict) and user.get("autoTranslate") is False:
+        return False
+    try:
+        from app.ai.runtime import ModelUnavailable, _overrides, model_for
+
+        if "mt" in _overrides:
+            return True
+        model_for("mt")
+        return True
+    except ModelUnavailable:
+        return False
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def queue_translation(engine: Any, media_id: str, tgt: str) -> str | None:
+    running = engine.db.query_one(
+        "SELECT id FROM job WHERE kind='translate' AND media_id=? AND status IN ('queued','running')",
+        (media_id,),
+    )
+    if running:
+        return str(running["id"])
+    return str(engine.jobs.enqueue("translate", {"mediaId": media_id, "tgt": tgt}, media_id=media_id).id)
 
 
 def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> list[dict[str, Any]]:

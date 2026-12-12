@@ -55,3 +55,12 @@
 .lla-rate { background: var(--lla-bg-elev); color: var(--lla-fg); border: 1px solid var(--lla-border); border-radius: var(--lla-radius-sm); padding: 3px; font: inherit; font-size: 12px; }
 .lla-offset { display: inline-flex; align-items: center; gap: 2px; }
 .lla-src { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+
+.lla-ask { display: flex; flex-direction: column; gap: 8px; padding: 8px; height: 100%; }
+.lla-ask-line { font-size: 1.05em; padding: 6px; border-radius: 6px; background: var(--lla-surface-2, rgba(127,127,127,.12)); }
+.lla-ask-turns { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.lla-ask-q { font-weight: 600; }
+.lla-ask-a { white-space: pre-wrap; }
+.lla-ask-turn.error .lla-ask-a { color: var(--lla-danger, #d33); }
+.lla-ask form { display: flex; gap: 6px; }
+.lla-ask input { flex: 1; }

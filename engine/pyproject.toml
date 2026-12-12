@@ -30,6 +30,14 @@ dependencies = [
   "lingua-language-detector>=2.2.0",
   "fsrs>=6.3.4",
   "yt-dlp>=2026.12.6",
+  "faster-whisper>=1.2.1",
+  "sentencepiece>=0.2.3",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "nvidia-cublas-cu12>=12.9.3.13",
+    "nvidia-cudnn-cu12>=9.29.0.40",
 ]
 
 [dependency-groups]
@@ -59,6 +67,10 @@ markers = ["download: needs the network; deselected by scripts/offline-test.sh"]
 [tool.ruff]
 line-length = 100
 extend-exclude = ["app/contracts/generated"]
+
+[[tool.mypy.overrides]]
+module = ["ctranslate2", "ctranslate2.*", "sentencepiece", "faster_whisper", "faster_whisper.*", "rapidocr", "rapidocr.*", "rapidocr_onnxruntime", "yt_dlp", "yt_dlp.*"]
+ignore_missing_imports = true
 
 [tool.mypy]
 python_version = "3.12"

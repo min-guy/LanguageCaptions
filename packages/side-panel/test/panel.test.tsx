@@ -171,10 +171,16 @@ describe("safety (C5) and modes", () => {
     await waitFor(() => expect(t.textContent).toBe("This line is explained <b>as text</b>."));
     expect(within(t).queryByText("as text")).toBeNull();
   });
-  it("words/saved/ask shells exist", async () => {
+  it("words/saved tabs exist; ask streams an answer about the current line", async () => {
     await mountLang("ko");
     for (const n of ["Words", "Saved", "Ask"]) fireEvent.click(screen.getByRole("tab", { name: new RegExp(n) }));
-    expect(screen.getByTestId("tab-ask-shell")).toBeTruthy();
+    expect(screen.getByTestId("tab-ask")).toBeTruthy();
+    const input = screen.getByLabelText("Question") as HTMLInputElement;
+    if (!input.disabled) {
+      fireEvent.change(input, { target: { value: "Why?" } });
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      await waitFor(() => expect(document.querySelector(".lla-ask-a")?.textContent).toContain("explained"));
+    }
   });
 });
 

@@ -149,7 +149,7 @@ def test_import_folder_of_ten_and_watch(tmp_path: Path, mkv: Path) -> None:
 
 def test_phase3_offline_study_loop(tmp_path: Path, mkv: Path) -> None:
     """Phase 3 exit (engine side): watch → look up → mine → review a local file, Offline mode on."""
-    client, app = make_test_client(tmp_path / "data")
+    client, _app = make_test_client(tmp_path / "data")
     with client:
         client.put("/api/v1/settings", json={"offlineMode": True, "helpLang": "en", "targetLangs": ["ja"]})
         assert client.get("/api/v1/health").json()["offlineMode"] is True
