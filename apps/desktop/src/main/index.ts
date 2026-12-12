@@ -78,7 +78,7 @@ async function boot(): Promise<void> {
 
   const createWindow = (): void => {
     win = new BrowserWindow({
-      width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: "Language Learning App",
+      width: 1280, height: 820, minWidth: 900, minHeight: 600, show: false, title: "Language Learning App", autoHideMenuBar: true,
       icon: nativeImage.createFromBuffer(makeIconPng(256)),
       webPreferences: {
         preload: join(here, "../preload/index.cjs"),

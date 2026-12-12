@@ -6,15 +6,16 @@ import json
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
+from test_media_library import _wait_job
 
 from app.ai import runtime
 from app.ai.backends.asr import filter_segments, segments_to_json3
 from app.api.common import make_test_client
 from app.contracts import Cue, SubtitleTrack
 from app.subtitles.translate import merge_sentences, split_translation, translate_track
-from tests.test_media_library import _wait_job
 
 SRT_JA = """1
 00:00:00,500 --> 00:00:01,500
@@ -69,7 +70,7 @@ def video(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_hallucination_filter() -> None:
-    segs = [{"text": "Thanks for watching!"}, {"text": "こんにちは"}, {"text": "こんにちは"},
+    segs: list[dict[str, Any]] = [{"text": "Thanks for watching!"}, {"text": "こんにちは"}, {"text": "こんにちは"},
             {"text": "こんにちは"}, {"text": "  "}, {"text": "x", "compression_ratio": 3.0},
             {"text": "ok", "avg_logprob": -2.0, "no_speech_prob": 0.9}]
     assert [s["text"] for s in filter_segments(segs)] == ["こんにちは", "こんにちは"]

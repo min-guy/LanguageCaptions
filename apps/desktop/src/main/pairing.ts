@@ -70,6 +70,14 @@ export const realPairing: PairingStrategy = {
     const fromLines = () => ctx.lines().map((l) => /pairing code\D*(\d{6})/i.exec(l)?.[1]).find(Boolean);
     const code = ctx.env.LLA_PAIR_CODE ?? ctx.readPairingCode?.() ?? fromLines();
     if (!code) return undefined;
-    try { return await pairWithCode(ctx.baseUrl, code, ctx.fetch); } catch { return undefined; }
+    // The engine prints its address before startup finishes (language packs load for a few seconds),
+    // so retry while it is unreachable or not ready; a 403 (wrong code) or 429 stops immediately.
+    for (let i = 0; i < 120; i++) {
+      try { return await pairWithCode(ctx.baseUrl, code, ctx.fetch); } catch (e) {
+        if (/HTTP 4\d\d/.test(String(e))) return undefined;
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    }
+    return undefined;
   },
 };

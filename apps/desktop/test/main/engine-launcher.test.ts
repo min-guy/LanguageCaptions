@@ -81,6 +81,21 @@ describe("EngineLauncher (spawn mocked)", () => {
     expect(f).toHaveBeenCalledWith("http://h:1/api/v1/pair", expect.objectContaining({ method: "POST" }));
   });
 
+  it("real pairing retries while the engine is still starting, but not on a wrong code", async () => {
+    vi.useRealTimers();
+    let n = 0;
+    const f = vi.fn(async () => {
+      if (n++ < 2) throw new TypeError("fetch failed");
+      return new Response(JSON.stringify({ token: "T2", contractVersion: 1, engineVersion: "x" }));
+    });
+    const ctx = { baseUrl: "http://h:1", lines: () => [], readEngineJson: () => null, env: { LLA_PAIR_CODE: "123456" } };
+    expect(await realPairing.acquireToken({ ...ctx, fetch: f as never })).toBe("T2");
+    expect(f).toHaveBeenCalledTimes(3);
+    const bad = vi.fn(async () => new Response("{}", { status: 403 }));
+    expect(await realPairing.acquireToken({ ...ctx, fetch: bad as never })).toBeUndefined();
+    expect(bad).toHaveBeenCalledTimes(1);
+  });
+
   it("kills an engine that never reports an address", async () => {
     const l = make(); l.start();
     await vi.advanceTimersByTimeAsync(30_001);
