@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import re
+import threading
 import unicodedata
 from dataclasses import dataclass
-from functools import cached_property
 from typing import Any
 
 from app.contracts import Token
@@ -157,17 +157,27 @@ class JapanesePack(BaseLanguagePack):
     code = "ja"
 
     # -- engine access ----------------------------------------------------------------------
-    @cached_property
+    # Sudachi tokenizers must not be used concurrently: one pair per thread.
+    _local = threading.local()
+
+    def _thread_tok(self, mode: str) -> Any:
+        tok = getattr(self._local, mode, None)
+        if tok is None:
+            from sudachipy import Dictionary  # type: ignore[import-untyped]
+
+            dic = getattr(self._local, "dic", None) or Dictionary()
+            self._local.dic = dic
+            tok = dic.create(mode=_mode(mode))
+            setattr(self._local, mode, tok)
+        return tok
+
+    @property
     def _tok_a(self) -> Any:
-        from sudachipy import Dictionary  # type: ignore[import-untyped]
+        return self._thread_tok("A")
 
-        return Dictionary().create(mode=_mode("A"))
-
-    @cached_property
+    @property
     def _tok_c(self) -> Any:
-        from sudachipy import Dictionary  # type: ignore[import-untyped]
-
-        return Dictionary().create(mode=_mode("C"))
+        return self._thread_tok("C")
 
     def _analyze(self, text: str, tok: Any) -> list[_Morph]:
         out: list[_Morph] = []

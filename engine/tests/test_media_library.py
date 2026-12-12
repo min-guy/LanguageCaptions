@@ -123,3 +123,25 @@ def test_upload_track_to_session(tmp_path: Path) -> None:
         assert _wait_job(client, r.json()["jobId"])["status"] == "done"
         detail = client.get("/api/v1/media/web-1").json()
         assert detail["tracks"][0]["cues"][1]["text"] == "It is raining today."
+
+
+def test_import_folder_of_ten_and_watch(tmp_path: Path, mkv: Path) -> None:
+    import shutil
+
+    folder = tmp_path / "season"
+    folder.mkdir()
+    for i in range(1, 11):
+        shutil.copy(mkv, folder / f"Show.S01E{i:02d}.mkv")
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        r = client.post("/api/v1/media/import-folder", json={"path": str(folder)})
+        assert r.status_code == 200, r.text
+        items = r.json()["items"]
+        assert len(items) == 10
+        for it in items:
+            assert _wait_job(client, it["jobId"], timeout=120)["status"] == "done"
+        assert client.get("/api/v1/media").json()["total"] == 10
+        # watch folder picks up a new file
+        shutil.copy(mkv, folder / "Show.S01E11.mkv")
+        client.put("/api/v1/settings", json={"user": {"library": {"watchFolders": [str(folder)]}}})
+        assert app.state.engine.extras["folder_watcher"].scan_once() == 1

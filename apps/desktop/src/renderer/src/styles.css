@@ -20,3 +20,9 @@ ul.models { list-style: none; padding: 0; } .model { display: flex; gap: 12px; a
 .panel-slot { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .panel-slot > * { flex: 1; min-height: 0; }
 section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.library header h1 { margin-right: auto; }
+.library .cards li { cursor: pointer; }
+.library .meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.badge.ideal { background: #2e7d3233; } .badge.warn { background: #f9a82533; } .badge.hard { background: #c6282833; }
+.job { margin: 6px 0; } .note { opacity: .8; cursor: pointer; }
