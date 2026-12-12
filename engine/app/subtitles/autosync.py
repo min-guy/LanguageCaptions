@@ -142,7 +142,7 @@ def autosync(
 ) -> AutosyncResponse:
     if method == "whisper":
         if _whisper_aligner is None:
-            raise NotImplementedError("Whisper alignment is not available yet")
+            raise ValueError("Whisper alignment needs the AI plugin")
         res = _whisper_aligner.align(cues, pcm, sample_rate)
         if res is None:
             return AutosyncResponse(trackId=track_id, offsetMs=None, confidence=0.0)

@@ -1,16 +1,6 @@
 /** 5A: read `<track>` elements / `textTracks` of a video (A6.3 row 8). Runs in the isolated world. */
 import type { CapturedSubtitle } from "./hook.js";
 
-export interface TrackInfo { src?: string; lang?: string; label?: string; kind: string }
-
-export function listTracks(video: HTMLVideoElement): TrackInfo[] {
-  const out: TrackInfo[] = [];
-  for (const el of Array.from(video.querySelectorAll("track"))) {
-    out.push({ src: el.src || undefined, lang: el.srclang || undefined, label: el.label || undefined, kind: el.kind || "subtitles" });
-  }
-  return out.filter((t) => t.kind === "subtitles" || t.kind === "captions");
-}
-
 const ts = (sec: number): string => {
   const ms = Math.max(0, Math.round(sec * 1000));
   const h = Math.floor(ms / 3_600_000), m = Math.floor(ms / 60_000) % 60, s = Math.floor(ms / 1000) % 60;

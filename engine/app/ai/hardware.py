@@ -220,13 +220,13 @@ _benchmark_hook: Callable[[], Benchmark] | None = None
 
 
 def set_benchmark_hook(fn: Callable[[], Benchmark] | None) -> None:
-    """Backends/ASR+LLM workstreams can register the real first-run benchmark (A4.1)."""
+    """Register the first-run benchmark (A4.1); the AI plugin installs one that uses the real models."""
     global _benchmark_hook
     _benchmark_hook = fn
 
 
 def run_benchmark() -> Benchmark:
-    """Optional ~30 s benchmark (Whisper small on a 10 s clip, LLM tokens/s). Stub until backends exist."""
+    """Optional ~30 s benchmark (Whisper on a 10 s clip, LLM tokens/s); empty when no hook/models."""
     if _benchmark_hook is not None:
         try:
             return _benchmark_hook()

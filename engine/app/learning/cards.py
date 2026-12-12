@@ -138,12 +138,6 @@ def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
     return get_card(ctx, card_id)
 
 
-def set_word_state(ctx: EngineContext, lexeme_id: int, state: str, *, only_from: tuple[str, ...]) -> bool:
-    """Move a word to `state` if it is currently in `only_from` (delegates to app.learning.vocab)."""
-    from app.learning import vocab
-
-    return vocab.set_state(ctx, lexeme_id, state, only_from=only_from)
-
 
 def mark_learning(ctx: EngineContext, lexeme_id: int) -> bool:
     """Mining moves a word to `learning` (never demotes known/ignored words)."""

@@ -74,13 +74,6 @@ export interface EngineStatus {
 /** Port names used by extension pages to connect to the background router. */
 export const PORT_PANEL = "lla.panel";
 
-/** Offscreen control messages (A3.3 OffscreenModule). Sent by the background, handled by the offscreen host. */
-export type OffscreenCommand =
-  | { type: "offscreen.start"; payload: { module: string; streamId?: string; constraints?: "tab-audio" | "tab-audio-video" } }
-  | { type: "offscreen.stop"; payload: { module: string } }
-  | { type: "offscreen.message"; payload: { module: string; message: unknown } }
-  | { type: "offscreen.list"; payload?: undefined };
-
 /** postMessage envelope MAIN world <-> isolated content script (E7). Validated + size-limited on receive (5A/5B). */
 export const MAIN_WORLD_CHANNEL = "lla.main";
 export const MAX_MAIN_MESSAGE_BYTES = 1_000_000;

@@ -77,8 +77,6 @@ class AuthManager:
     def code(self) -> str:
         return self._code
 
-    def token_count(self) -> int:
-        return len(self._tokens)
 
     def pair(self, code: str, client_name: str | None = None, client_kind: str | None = None) -> str:
         with self._lock:
@@ -110,11 +108,6 @@ class AuthManager:
         if self._dev_hash and hmac.compare_digest(h, self._dev_hash):
             return True
         return h in self._tokens
-
-    def revoke_all(self) -> None:
-        with self._lock:
-            self._tokens = {}
-            self._save()
 
 
 MEDIA_SUFFIXES = ("/stream", "/audio", "/image")

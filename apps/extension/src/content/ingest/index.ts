@@ -1,12 +1,6 @@
+import { toBase64 } from "../../shared/base64.js";
 import { runIngest } from "../../download/fetcher.js";
 import type { ContentContext } from "../index.js";
-
-function b64(buf: ArrayBuffer): string {
-  const bytes = new Uint8Array(buf);
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-}
 
 /** 6J strategy 3 (any frame): fetch the stream's segments here — same cookies/origin/referer as the player. */
 export default function ingestModule(ctx: ContentContext): void {
@@ -26,7 +20,7 @@ export default function ingestModule(ctx: ContentContext): void {
         return r.ingestId;
       },
       put: async (id, index, data) => {
-        const r = (await ctx.send("ingest.segment", { token, ingestId: id, index, dataB64: b64(data) })) as { ok: boolean; error?: string };
+        const r = (await ctx.send("ingest.segment", { token, ingestId: id, index, dataB64: toBase64(data) })) as { ok: boolean; error?: string };
         if (!r?.ok) throw new Error(r?.error ?? "segment upload failed");
       },
       end: async (id, ok) => (await ctx.send("ingest.end", { token, ingestId: id, ok })) as { jobId: string; mediaId: string } | null,

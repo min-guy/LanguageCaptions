@@ -8,9 +8,9 @@
   pymorphy3's most frequent parse (~0.15 s per 1,000 lines, less accurate on homographs).
 * ё/е: surfaces are kept as written. Lemmas follow the pymorphy3 dictionary (``ёлка``);
   :func:`fold_yo` gives the е-folded key that the dictionary layer should use for matching.
-* Stress marks: reading aid is NOT implemented (TODO: needs an offline stress dictionary, e.g.
-  Wiktionary-derived, registered as an asset). ``reading`` returns None. Combining acute
-  accents in input are stripped by ``normalize``.
+* Stress marks: tokens stay unstressed (``reading`` is part of the lexeme key); the stressed form
+  (ко́шка) comes from the dictionary entry's reading, built from Wiktextract (8F). Combining
+  acute accents in input are stripped by ``normalize``.
 * Aspect pairs are not derivable from pymorphy3; notes state the aspect only.
 """
 
@@ -162,7 +162,7 @@ class RussianPack(BaseLanguagePack):
         return tok
 
     def reading(self, tok: Token) -> str | None:
-        return tok.reading  # stress marks: not implemented offline (see module docstring)
+        return tok.reading  # kept unstressed: readings are part of the lexeme key; stress comes from the dictionary entry (8F)
 
     def inflection_note(self, tok: Token, help_lang: str) -> str | None:
         return tok.inflection  # English only for now

@@ -15,10 +15,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./fonts": {
-      "types": "./dist/fonts.d.ts",
-      "default": "./dist/fonts.js"
-    },
     "./fonts.css": "./src/fonts.css",
     "./styles.css": "./dist/style.css"
   },

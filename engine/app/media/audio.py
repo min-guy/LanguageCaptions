@@ -27,3 +27,15 @@ def extract_wav(src: Path, out: Path, *, start_ms: int | None = None, duration_m
     except subprocess.TimeoutExpired as e:
         raise MediaToolError("audio extraction timed out") from e
     return out
+
+
+def write_wav16(path: Path, pcm16: bytes, sample_rate: int = 16000) -> Path:
+    """Write mono 16-bit PCM bytes as a WAV file (the format the ASR backend reads)."""
+    import wave
+
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(pcm16)
+    return path

@@ -25,10 +25,6 @@ def bind_engine(ctx: Any) -> None:
     _ctx = ctx
 
 
-def unbind_engine() -> None:
-    global _ctx
-    _ctx = None
-
 
 def _file() -> Any:
     return data_dir() / "ai_state.json"

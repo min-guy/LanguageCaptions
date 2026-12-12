@@ -27,13 +27,6 @@ class PipelineStage(Protocol):
     def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack: ...
 
 
-class PassThroughStage:
-    def __init__(self, name: str) -> None:
-        self.name = name
-
-    def run(self, track: SubtitleTrack, ctx: StageContext) -> SubtitleTrack:
-        return track
-
 
 class EchoStage:
     """Returns the track unchanged and records its name in ctx.trace."""

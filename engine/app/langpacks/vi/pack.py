@@ -145,7 +145,7 @@ class VietnamesePack(BaseLanguagePack):
         return out
 
     def reading(self, tok: Token) -> str | None:
-        return tok.reading  # Han-Viet reading intentionally not implemented
+        return tok.reading  # Hán-Việt is shown from the dictionary entry's reading (8F), not per token
 
     def inflection_note(self, tok: Token, help_lang: str) -> str | None:
         n = len(tok.surface.split())

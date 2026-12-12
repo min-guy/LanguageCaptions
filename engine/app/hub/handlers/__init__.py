@@ -57,10 +57,6 @@ def handler(event_type: str) -> Callable[[Handler], Handler]:
     return deco
 
 
-def unregister(event_type: str, fn: Handler) -> None:
-    if fn in _handlers.get(event_type, []):
-        _handlers[event_type].remove(fn)
-
 
 def handlers_for(event_type: str) -> list[Handler]:
     discover()

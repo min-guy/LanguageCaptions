@@ -1,5 +1,6 @@
 import { BaseOffscreenModule } from "@lla/adapters-core";
-import { encodeWav, PcmRing, resample, toBase64, toPcm16 } from "./ring.js";
+import { toBase64 } from "../../../shared/base64.js";
+import { encodeWav, PcmRing, resample, toPcm16 } from "./ring.js";
 
 type Msg =
   | { op: "clip"; fromWallMs: number; toWallMs: number }

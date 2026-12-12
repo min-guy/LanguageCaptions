@@ -71,3 +71,20 @@ def test_anki_apkg_export(tmp_path: Path) -> None:
             z.extract("collection.anki2", tmp_path)
         flds = sqlite3.connect(tmp_path / "collection.anki2").execute("SELECT flds FROM notes").fetchall()
         assert len(flds) == 1 and "猫が好き" in flds[0][0] and "[sound:lla_" in flds[0][0]
+
+
+def test_whisper_aligner_uses_asr_segments() -> None:
+    import numpy as np
+
+    from app.ai import runtime
+    from app.contracts import Cue
+    from app.plugins.ai import _WhisperAligner
+
+    # speech really at 5-7 s and 10-12 s; cues say 3-5 s and 8-10 s → subtitles are 2 s early
+    runtime.set_override("asr", lambda *a, **k: {"language": "en", "segments": [{"start": 5.0, "end": 7.0}, {"start": 10.0, "end": 12.0}]})
+    try:
+        cues = [Cue(id="a", startMs=3000, endMs=5000, text="x"), Cue(id="b", startMs=8000, endMs=10000, text="y")]
+        res = _WhisperAligner().align(cues, np.zeros(16000 * 14, dtype=np.int16), 16000)
+        assert res is not None and abs(res.offset_ms - 2000) <= 50
+    finally:
+        runtime.set_override("asr", None)

@@ -20,7 +20,7 @@ from typing import Any
 from app.contracts import ModelRegistryEntry
 
 from .backend import ModelBackend, Placement
-from .scheduler import GPUScheduler
+from .scheduler import GPUScheduler, NvmlVramProbe
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +36,10 @@ def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
     setup_offline_env()
     errors: dict[str, str] = {}
     factories = discover_backends(errors)
-    sched = GPUScheduler(float(config.get("vram_gb", 0.0)), reserve_gb=float(config.get("reserve_gb", 0.5)))
+    vram = float(config.get("vram_gb", 0.0))
+    probe = NvmlVramProbe() if vram > 0 else None  # measured free VRAM (respects other processes' usage)
+    sched = GPUScheduler(vram, reserve_gb=float(config.get("reserve_gb", 0.5)),
+                         probe=probe if probe is not None and probe.available else None)
 
     def make(spec: ModelRegistryEntry) -> ModelBackend:
         if spec.backend not in factories:

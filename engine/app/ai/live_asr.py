@@ -13,7 +13,6 @@ import logging
 import queue
 import tempfile
 import threading
-import wave
 from pathlib import Path
 from typing import Any
 
@@ -120,15 +119,12 @@ class LiveTranscriber:
 
     def _transcribe(self, start_wall: float, pcm: bytes) -> None:
         from app.ai import runtime
+        from app.media.audio import write_wav16
 
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
             path = Path(f.name)
         try:
-            with wave.open(str(path), "wb") as w:
-                w.setnchannels(1)
-                w.setsampwidth(2)
-                w.setframerate(16000)
-                w.writeframes(pcm)
+            write_wav16(path, pcm)
             result = runtime.transcribe(str(path), self.lang, word_timestamps=False, timeout=60)
         finally:
             path.unlink(missing_ok=True)

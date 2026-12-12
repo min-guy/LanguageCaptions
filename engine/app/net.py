@@ -70,13 +70,6 @@ class NetGateway:
         hooks.setdefault("request", []).insert(0, self._hook)
         return httpx.Client(event_hooks=hooks, **kwargs)
 
-    def async_client(self, **kwargs: Any) -> httpx.AsyncClient:
-        async def hook(request: httpx.Request) -> None:
-            self.guard(str(request.url.host))
-
-        hooks = kwargs.pop("event_hooks", {}) or {}
-        hooks.setdefault("request", []).insert(0, hook)
-        return httpx.AsyncClient(event_hooks=hooks, **kwargs)
 
     def request(self, method: str, url: str, **kwargs: Any) -> httpx.Response:
         self.guard(url)

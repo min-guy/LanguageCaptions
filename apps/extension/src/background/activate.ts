@@ -1,3 +1,4 @@
+import { toBase64 } from "../shared/base64.js";
 import { env } from "../shared/protocol.js";
 import type { BackgroundContext } from "./context.js";
 import { panelEvent } from "./router.js";
@@ -70,10 +71,7 @@ export function setup({ router, engine, offscreen }: BackgroundContext): void {
           const r = await fetch(t.url);
           const blob = await r.blob();
           if (r.ok && blob.type.startsWith("image/") && blob.size < 5_000_000) {
-            const bytes = new Uint8Array(await blob.arrayBuffer());
-            let bin = "";
-            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-            out.imageBase64 = btoa(bin);
+            out.imageBase64 = toBase64(await blob.arrayBuffer());
             out.imageMime = blob.type;
           }
         }
