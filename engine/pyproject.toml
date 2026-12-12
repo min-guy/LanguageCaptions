@@ -8,6 +8,26 @@ dependencies = [
   "uvicorn",
   "pydantic>=2",
   "pyyaml",
+  "sudachipy>=0.7",
+  "sudachidict-core",
+  "kiwipiepy",
+  "jieba",
+  "pypinyin",
+  "opencc-python-reimplemented",
+  "spacy>=3.8.21",
+  "pymorphy3>=2.0.6",
+  "pymorphy3-dicts-ru>=2.4.417150.4580142",
+  "underthesea>=9.5.0",
+  "py-vncorenlp>=0.1.4",
+  "psutil>=7.2.2",
+  "nvidia-ml-py>=13.620.70",
+  "py-cpuinfo>=9.0.0",
+  "httpx>=0.29.0",
+  "de-core-news-md",
+  "ru-core-news-sm",
+  "numpy>=2.5.5",
+  "compound-split>=1.0.2",
+  "lingua-language-detector>=2.2.0",
 ]
 
 [dependency-groups]
@@ -17,6 +37,8 @@ dev = [
   "mypy",
   "datamodel-code-generator",
   "httpx",
+  "types-psutil>=7.2.2.20261206",
+  "types-pyyaml>=6.0.12.20261206",
 ]
 
 [build-system]
@@ -38,6 +60,10 @@ extend-exclude = ["app/contracts/generated"]
 [tool.mypy]
 python_version = "3.12"
 exclude = ["app/contracts/generated"]
+
+[tool.uv.sources]
+de-core-news-md = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_md-3.8.0/de_core_news_md-3.8.0-py3-none-any.whl" }
+ru-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl" }
 
 [tool.ruff.lint.per-file-ignores]
 "app/subtitles/stages/*" = ["N999"]  # numbered module names are the ordering mechanism

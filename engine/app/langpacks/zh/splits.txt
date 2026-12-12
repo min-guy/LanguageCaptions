@@ -1,0 +1,14 @@
+# Forced splits for compounds jieba's default dictionary glues together wrongly in subtitle speech.
+# Format: <wrong merged word> <part> <part> ...
+今天天气 今天 天气
+昨天晚上 昨天 晚上
+喝咖啡 喝 咖啡
+吃辣 吃 辣
+写日记 写 日记
+很滑 很 滑
+不太好 不 太 好
+真不错 真 不错
+真的不 真的 不
+不敢相信 不 敢 相信
+的话 的 话
+道题 道 题

@@ -1,0 +1,12 @@
+# Runtime assets for the German pack (registered by 2E per PRODUCTION_PLAN A13.2).
+language: de
+assets:
+  - id: spacy-de_core_news_md
+    kind: python-package      # installed as a wheel via uv (pyproject), fully local afterwards
+    required: true
+    size_mb: 45
+    source: https://github.com/explosion/spacy-models/releases/download/de_core_news_md-3.8.0/de_core_news_md-3.8.0-py3-none-any.whl
+    upgrade: de_core_news_lg  # plan model; select with LLA_DE_MODEL=de_core_news_lg (~540 MB)
+  - id: compound-split
+    kind: python-package      # char_split n-gram data ships inside the wheel
+    required: false           # only used for compound hints in inflection notes

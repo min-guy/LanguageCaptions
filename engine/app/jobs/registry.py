@@ -5,11 +5,34 @@ from __future__ import annotations
 import importlib
 import pkgutil
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from app.jobs import kinds as kinds_pkg
 
-JobHandler = Callable[[dict[str, Any]], dict[str, Any]]
+# handler(payload) or handler(payload, ctx: app.jobs.core.JobContext); returns a result dict.
+JobHandler = Callable[..., dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class KindOptions:
+    """Optional module-level attributes of a job kind module."""
+
+    needs_network: bool = False  # NEEDS_NETWORK: wait ("waiting for network") while offline
+    isolation: str = "thread"  # ISOLATION: "thread" (default) or "process" (spawned child)
+
+
+def kind_options(kind: str) -> KindOptions:
+    for info in pkgutil.iter_modules(kinds_pkg.__path__):
+        if info.name.startswith("_"):
+            continue
+        mod = importlib.import_module(f"{kinds_pkg.__name__}.{info.name}")
+        if getattr(mod, "KIND", None) == kind:
+            return KindOptions(
+                needs_network=bool(getattr(mod, "NEEDS_NETWORK", False)),
+                isolation=str(getattr(mod, "ISOLATION", "thread")),
+            )
+    return KindOptions()
 
 
 def discover_kinds() -> dict[str, JobHandler]:

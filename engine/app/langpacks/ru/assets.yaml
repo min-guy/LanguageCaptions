@@ -1,0 +1,14 @@
+# Runtime assets for the Russian pack (registered by 2E per PRODUCTION_PLAN A13.2).
+language: ru
+assets:
+  - id: pymorphy3-dicts-ru
+    kind: python-package      # dictionaries ship in the wheel
+    required: true
+    size_mb: 15
+  - id: spacy-ru_core_news_sm
+    kind: python-package      # wheel via uv; used for POS/morph disambiguation only
+    required: false           # without it pymorphy3's most frequent parse is used
+    size_mb: 15
+    source: https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
+    upgrade: ru_core_news_lg  # plan model; select with LLA_RU_MODEL
+  # TODO: stress-mark dictionary (reading aid) is not implemented; would be a new asset.

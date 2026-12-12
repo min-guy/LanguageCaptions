@@ -1,0 +1,25 @@
+# Runtime assets for the Chinese pack (merged into the registry by 2E, PRODUCTION_PLAN A13.2).
+# Asset dir convention: $LLA_ASSET_DIR (default ~/.local/share/lla/assets). Nothing here needs it:
+# everything ships inside Python wheels installed by `uv sync`; no runtime downloads.
+language: zh
+assets:
+  - id: jieba
+    kind: python-package         # bundles dict.txt, POS dict and HMM models
+    required: true
+    package: jieba
+    size_mb: 40
+    note: jieba writes a prefix-dict cache to the system temp dir on first use (not required)
+  - id: pypinyin
+    kind: python-package         # pinyin / zhuyin data inside the wheel
+    required: true
+    package: pypinyin
+    size_mb: 3
+  - id: opencc-python-reimplemented
+    kind: python-package         # pure-Python OpenCC with bundled S<->T dictionaries
+    required: true
+    package: opencc-python-reimplemented
+    size_mb: 2
+  - id: zh-splits
+    kind: code
+    required: true
+    path: app/langpacks/zh/splits.txt    # built-in forced splits for jieba merges

@@ -60,7 +60,9 @@ def test_health() -> None:
 
 
 def test_stub_501() -> None:
-    r = client.get("/api/v1/stats")
+    h = {"Authorization": "Bearer test-token"}
+    r = client.get("/api/v1/stats", headers=h)
     assert r.status_code == 501
-    assert r.json() == {"error": "not implemented"}
-    assert client.get("/api/v1/vocab?lang=ja&limit=5").status_code == 501
+    assert r.json() == {"code": "not_implemented", "message": "not implemented"}
+    assert client.get("/api/v1/vocab?lang=ja&limit=5", headers=h).status_code == 501
+    assert client.get("/api/v1/stats").status_code == 401

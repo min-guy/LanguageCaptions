@@ -12,6 +12,7 @@ uv sync --frozen 2>/dev/null || uv sync
 
 exec unshare -rn -- bash -c '
   set -euo pipefail
+  ip link set lo up 2>/dev/null || true
   # Sanity check: there must be no route out.
   if python3 -c "import socket; socket.create_connection((\"1.1.1.1\", 53), timeout=2)" 2>/dev/null; then
     echo "offline-test: network is reachable inside the namespace, aborting" >&2

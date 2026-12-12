@@ -1,0 +1,18 @@
+# Runtime assets for the Vietnamese pack (registered by 2E per PRODUCTION_PLAN A13.2).
+# Asset dir: $LLA_ASSET_DIR (default ~/.local/share/lla/assets).
+language: vi
+assets:
+  - id: vncorenlp
+    kind: asset
+    required: false          # underthesea fallback works without it (lower accuracy)
+    path: vncorenlp/         # relative to the asset dir
+    size_mb: 30
+    needs: [java]            # JRE on PATH; py_vncorenlp (pyjnius) loads it in-process
+    files:
+      - {path: VnCoreNLP-1.2.jar, url: https://raw.githubusercontent.com/vncorenlp/VnCoreNLP/master/VnCoreNLP-1.2.jar}
+      - {path: models/wordsegmenter/vi-vocab, url: https://raw.githubusercontent.com/vncorenlp/VnCoreNLP/master/models/wordsegmenter/vi-vocab}
+      - {path: models/wordsegmenter/wordsegmenter.rdr, url: https://raw.githubusercontent.com/vncorenlp/VnCoreNLP/master/models/wordsegmenter/wordsegmenter.rdr}
+    installer: app.langpacks.vi.setup_vncorenlp
+  - id: underthesea
+    kind: python-package     # bundled with the wheel, no separate download
+    required: true

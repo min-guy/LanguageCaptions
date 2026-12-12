@@ -1,0 +1,8 @@
+"""Isolate every engine test from the real user data dir; give bare `create_app()` a dev token."""
+
+import os
+import tempfile
+
+os.environ.setdefault("LLA_DATA_DIR", tempfile.mkdtemp(prefix="lla-test-data-"))
+os.environ.setdefault("LLA_RUNTIME_DIR", tempfile.mkdtemp(prefix="lla-test-run-"))
+os.environ.setdefault("LLA_DEV_TOKEN", "test-token")

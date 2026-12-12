@@ -1,0 +1,16 @@
+# Runtime assets for the Japanese pack (merged into the registry by 2E, PRODUCTION_PLAN A13.2).
+# Asset dir convention: $LLA_ASSET_DIR (default ~/.local/share/lla/assets). Nothing here needs it:
+# everything ships inside Python wheels installed by `uv sync`; no runtime downloads.
+language: ja
+assets:
+  - id: sudachipy
+    kind: python-package
+    required: true
+    package: sudachipy>=0.7      # morphological analyzer (mode A split / mode C lookup lemma)
+    size_mb: 5
+  - id: sudachidict-core
+    kind: python-package
+    required: true
+    package: sudachidict_core    # dictionary, resolved by SudachiPy via the installed package
+    size_mb: 70
+    note: use sudachidict_full only if proper nouns matter (not needed by default)

@@ -1,0 +1,58 @@
+{"text": "Ich rufe dich morgen an.", "tokens": [["Ich", "ich"], ["rufe", "anrufen"], ["dich", "dich"], ["morgen", "morgen"], ["an", "anrufen"]]}
+{"text": "Wir haben keine Zeit mehr.", "tokens": [["Wir", "wir"], ["haben", "haben"], ["keine", "kein"], ["Zeit", "Zeit"], ["mehr", "mehr"]]}
+{"text": "Er hat das Fenster aufgemacht.", "tokens": [["Er", "er"], ["hat", "haben"], ["das", "der"], ["Fenster", "Fenster"], ["aufgemacht", "aufmachen"]]}
+{"text": "Die Handynummer steht auf dem Tisch.", "tokens": [["Die", "der"], ["Handynummer", "Handynummer"], ["steht", "stehen"], ["auf", "auf"], ["dem", "der"], ["Tisch", "Tisch"]]}
+{"text": "Wann kommst du zurück?", "tokens": [["Wann", "wann"], ["kommst", "zurückkommen"], ["du", "du"], ["zurück", "zurückkommen"]]}
+{"text": "Das Wetter ist heute wirklich schön.", "tokens": [["Das", "der"], ["Wetter", "Wetter"], ["ist", "sein"], ["heute", "heute"], ["wirklich", "wirklich"], ["schön", "schön"]]}
+{"text": "Ich verstehe nicht, was du meinst.", "tokens": [["Ich", "ich"], ["verstehe", "verstehen"], ["nicht", "nicht"], ["was", "was"], ["du", "du"], ["meinst", "meinen"]]}
+{"text": "Sie wohnt seit zwei Jahren in Berlin.", "tokens": [["Sie", "sie"], ["wohnt", "wohnen"], ["seit", "seit"], ["zwei", "zwei"], ["Jahren", "Jahr"], ["in", "in"], ["Berlin", "Berlin"]]}
+{"text": "Kannst du mir bitte helfen?", "tokens": [["Kannst", "können"], ["du", "du"], ["mir", "mir"], ["bitte", "bitte"], ["helfen", "helfen"]]}
+{"text": "Der Zug fährt um acht Uhr ab.", "tokens": [["Der", "der"], ["Zug", "Zug"], ["fährt", "abfahren"], ["um", "um"], ["acht", "acht"], ["Uhr", "Uhr"], ["ab", "abfahren"]]}
+{"text": "Wir müssen das Licht ausmachen.", "tokens": [["Wir", "wir"], ["müssen", "müssen"], ["das", "der"], ["Licht", "Licht"], ["ausmachen", "ausmachen"]]}
+{"text": "Gestern habe ich einen alten Freund getroffen.", "tokens": [["Gestern", "gestern"], ["habe", "haben"], ["ich", "ich"], ["einen", "ein"], ["alten", "alt"], ["Freund", "Freund"], ["getroffen", "treffen"]]}
+{"text": "Die Kinder spielen im Garten.", "tokens": [["Die", "der"], ["Kinder", "Kind"], ["spielen", "spielen"], ["im", "in"], ["Garten", "Garten"]]}
+{"text": "Ich will nicht mehr darüber reden.", "tokens": [["Ich", "ich"], ["will", "wollen"], ["nicht", "nicht"], ["mehr", "mehr"], ["darüber", "darüber"], ["reden", "reden"]]}
+{"text": "Er steht jeden Morgen früh auf.", "tokens": [["Er", "er"], ["steht", "aufstehen"], ["jeden", "jeder"], ["Morgen", "Morgen"], ["früh", "früh"], ["auf", "aufstehen"]]}
+{"text": "Das Buch liegt auf dem Küchentisch.", "tokens": [["Das", "der"], ["Buch", "Buch"], ["liegt", "liegen"], ["auf", "auf"], ["dem", "der"], ["Küchentisch", "Küchentisch"]]}
+{"text": "Hast du schon gegessen?", "tokens": [["Hast", "haben"], ["du", "du"], ["schon", "schon"], ["gegessen", "essen"]]}
+{"text": "Meine Mutter kocht heute Abend Suppe.", "tokens": [["Meine", "mein"], ["Mutter", "Mutter"], ["kocht", "kochen"], ["heute", "heute"], ["Abend", "Abend"], ["Suppe", "Suppe"]]}
+{"text": "Wir fahren nächste Woche nach Hamburg.", "tokens": [["Wir", "wir"], ["fahren", "fahren"], ["nächste", "nächster"], ["Woche", "Woche"], ["nach", "nach"], ["Hamburg", "Hamburg"]]}
+{"text": "Sie hat mir einen Brief geschrieben.", "tokens": [["Sie", "sie"], ["hat", "haben"], ["mir", "mir"], ["einen", "ein"], ["Brief", "Brief"], ["geschrieben", "schreiben"]]}
+{"text": "Warum bist du so spät nach Hause gekommen?", "tokens": [["Warum", "warum"], ["bist", "sein"], ["du", "du"], ["so", "so"], ["spät", "spät"], ["nach", "nach"], ["Hause", "Haus"], ["gekommen", "kommen"]]}
+{"text": "Der Hund schläft unter dem Tisch.", "tokens": [["Der", "der"], ["Hund", "Hund"], ["schläft", "schlafen"], ["unter", "unter"], ["dem", "der"], ["Tisch", "Tisch"]]}
+{"text": "Ich habe meinen Schlüssel verloren.", "tokens": [["Ich", "ich"], ["habe", "haben"], ["meinen", "mein"], ["Schlüssel", "Schlüssel"], ["verloren", "verlieren"]]}
+{"text": "Er kauft ein neues Auto.", "tokens": [["Er", "er"], ["kauft", "kaufen"], ["ein", "ein"], ["neues", "neu"], ["Auto", "Auto"]]}
+{"text": "Die Frau liest eine Zeitung im Bahnhof.", "tokens": [["Die", "der"], ["Frau", "Frau"], ["liest", "lesen"], ["eine", "ein"], ["Zeitung", "Zeitung"], ["im", "in"], ["Bahnhof", "Bahnhof"]]}
+{"text": "Wir sehen uns morgen im Büro.", "tokens": [["Wir", "wir"], ["sehen", "sehen"], ["uns", "uns"], ["morgen", "morgen"], ["im", "in"], ["Büro", "Büro"]]}
+{"text": "Kommst du heute Abend mit ins Kino?", "tokens": [["Kommst", "kommen"], ["du", "du"], ["heute", "heute"], ["Abend", "Abend"], ["mit", "mit"], ["ins", "in"], ["Kino", "Kino"]]}
+{"text": "Ich brauche dringend einen Kaffee.", "tokens": [["Ich", "ich"], ["brauche", "brauchen"], ["dringend", "dringend"], ["einen", "ein"], ["Kaffee", "Kaffee"]]}
+{"text": "Sie lachen über den Witz.", "tokens": [["Sie", "sie"], ["lachen", "lachen"], ["über", "über"], ["den", "der"], ["Witz", "Witz"]]}
+{"text": "Das war ein sehr langer Tag.", "tokens": [["Das", "der"], ["war", "sein"], ["ein", "ein"], ["sehr", "sehr"], ["langer", "lang"], ["Tag", "Tag"]]}
+{"text": "Mein Bruder arbeitet als Arzt in einem Krankenhaus.", "tokens": [["Mein", "mein"], ["Bruder", "Bruder"], ["arbeitet", "arbeiten"], ["als", "als"], ["Arzt", "Arzt"], ["in", "in"], ["einem", "ein"], ["Krankenhaus", "Krankenhaus"]]}
+{"text": "Ich habe Hunger und Durst.", "tokens": [["Ich", "ich"], ["habe", "haben"], ["Hunger", "Hunger"], ["und", "und"], ["Durst", "Durst"]]}
+{"text": "Bitte nimm Platz.", "tokens": [["Bitte", "bitte"], ["nimm", "nehmen"], ["Platz", "Platz"]]}
+{"text": "Der Lehrer erklärt die Aufgabe noch einmal.", "tokens": [["Der", "der"], ["Lehrer", "Lehrer"], ["erklärt", "erklären"], ["die", "der"], ["Aufgabe", "Aufgabe"], ["noch", "noch"], ["einmal", "einmal"]]}
+{"text": "Wir haben den Zug verpasst.", "tokens": [["Wir", "wir"], ["haben", "haben"], ["den", "der"], ["Zug", "Zug"], ["verpasst", "verpassen"]]}
+{"text": "Sie bringt die Kinder zur Schule.", "tokens": [["Sie", "sie"], ["bringt", "bringen"], ["die", "der"], ["Kinder", "Kind"], ["zur", "zu"], ["Schule", "Schule"]]}
+{"text": "Er hat sein Handy zu Hause vergessen.", "tokens": [["Er", "er"], ["hat", "haben"], ["sein", "sein"], ["Handy", "Handy"], ["zu", "zu"], ["Hause", "Haus"], ["vergessen", "vergessen"]]}
+{"text": "Ich gehe jetzt nach Hause.", "tokens": [["Ich", "ich"], ["gehe", "gehen"], ["jetzt", "jetzt"], ["nach", "nach"], ["Hause", "Haus"]]}
+{"text": "Wo ist die nächste Apotheke?", "tokens": [["Wo", "wo"], ["ist", "sein"], ["die", "der"], ["nächste", "nächster"], ["Apotheke", "Apotheke"]]}
+{"text": "Das Essen schmeckt wirklich gut.", "tokens": [["Das", "der"], ["Essen", "Essen"], ["schmeckt", "schmecken"], ["wirklich", "wirklich"], ["gut", "gut"]]}
+{"text": "Die Straße ist gesperrt.", "tokens": [["Die", "der"], ["Straße", "Straße"], ["ist", "sein"], ["gesperrt", "sperren"]]}
+{"text": "Ihr müsst leise sein.", "tokens": [["Ihr", "ihr"], ["müsst", "müssen"], ["leise", "leise"], ["sein", "sein"]]}
+{"text": "Ich möchte ein Glas Wasser.", "tokens": [["Ich", "ich"], ["möchte", "möchten"], ["ein", "ein"], ["Glas", "Glas"], ["Wasser", "Wasser"]]}
+{"text": "Sie hat gestern lange gearbeitet.", "tokens": [["Sie", "sie"], ["hat", "haben"], ["gestern", "gestern"], ["lange", "lange"], ["gearbeitet", "arbeiten"]]}
+{"text": "Niemand weiß, wo er jetzt ist.", "tokens": [["Niemand", "niemand"], ["weiß", "wissen"], ["wo", "wo"], ["er", "er"], ["jetzt", "jetzt"], ["ist", "sein"]]}
+{"text": "Die Kinder haben die Hausaufgaben gemacht.", "tokens": [["Die", "der"], ["Kinder", "Kind"], ["haben", "haben"], ["die", "der"], ["Hausaufgaben", "Hausaufgabe"], ["gemacht", "machen"]]}
+{"text": "Wir fangen gleich mit dem Film an.", "tokens": [["Wir", "wir"], ["fangen", "anfangen"], ["gleich", "gleich"], ["mit", "mit"], ["dem", "der"], ["Film", "Film"], ["an", "anfangen"]]}
+{"text": "Ich kenne den Mann nicht.", "tokens": [["Ich", "ich"], ["kenne", "kennen"], ["den", "der"], ["Mann", "Mann"], ["nicht", "nicht"]]}
+{"text": "Das Mädchen trägt eine rote Jacke.", "tokens": [["Das", "der"], ["Mädchen", "Mädchen"], ["trägt", "tragen"], ["eine", "ein"], ["rote", "rot"], ["Jacke", "Jacke"]]}
+{"text": "Er hört die Musik sehr laut.", "tokens": [["Er", "er"], ["hört", "hören"], ["die", "der"], ["Musik", "Musik"], ["sehr", "sehr"], ["laut", "laut"]]}
+{"text": "Hier ist dein Geschenk zum Geburtstag.", "tokens": [["Hier", "hier"], ["ist", "sein"], ["dein", "dein"], ["Geschenk", "Geschenk"], ["zum", "zu"], ["Geburtstag", "Geburtstag"]]}
+{"text": "Sie kommen morgen aus dem Urlaub zurück.", "tokens": [["Sie", "sie"], ["kommen", "zurückkommen"], ["morgen", "morgen"], ["aus", "aus"], ["dem", "der"], ["Urlaub", "Urlaub"], ["zurück", "zurückkommen"]]}
+{"text": "Ich lerne seit einem Jahr Deutsch.", "tokens": [["Ich", "ich"], ["lerne", "lernen"], ["seit", "seit"], ["einem", "ein"], ["Jahr", "Jahr"], ["Deutsch", "Deutsch"]]}
+{"text": "Der Arzt sagt, dass ich mehr schlafen soll.", "tokens": [["Der", "der"], ["Arzt", "Arzt"], ["sagt", "sagen"], ["dass", "dass"], ["ich", "ich"], ["mehr", "mehr"], ["schlafen", "schlafen"], ["soll", "sollen"]]}
+{"text": "Meine Schwester hat einen neuen Job gefunden.", "tokens": [["Meine", "mein"], ["Schwester", "Schwester"], ["hat", "haben"], ["einen", "ein"], ["neuen", "neu"], ["Job", "Job"], ["gefunden", "finden"]]}
+{"text": "Es tut mir wirklich leid.", "tokens": [["Es", "es"], ["tut", "tun"], ["mir", "mir"], ["wirklich", "wirklich"], ["leid", "leid"]]}
+{"text": "Wir laden unsere Freunde zum Essen ein.", "tokens": [["Wir", "wir"], ["laden", "einladen"], ["unsere", "unser"], ["Freunde", "Freund"], ["zum", "zu"], ["Essen", "Essen"], ["ein", "einladen"]]}
+{"text": "Das Kind weint, weil es Angst hat.", "tokens": [["Das", "der"], ["Kind", "Kind"], ["weint", "weinen"], ["weil", "weil"], ["es", "es"], ["Angst", "Angst"], ["hat", "haben"]]}

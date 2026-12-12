@@ -1,0 +1,19 @@
+# Runtime assets for the Korean pack (merged into the registry by 2E, PRODUCTION_PLAN A13.2).
+# Asset dir convention: $LLA_ASSET_DIR (default ~/.local/share/lla/assets). Nothing here needs it:
+# everything ships inside Python wheels installed by `uv sync`; no runtime downloads.
+language: ko
+assets:
+  - id: kiwipiepy
+    kind: python-package
+    required: true
+    package: kiwipiepy
+    size_mb: 10
+  - id: kiwipiepy-model
+    kind: python-package
+    required: true
+    package: kiwipiepy_model     # Kiwi language model, loaded from the installed package
+    size_mb: 90
+  - id: ko-romanizer
+    kind: code
+    required: true
+    path: app/langpacks/ko/romanize.py   # Revised Romanization, pure Python, no data files

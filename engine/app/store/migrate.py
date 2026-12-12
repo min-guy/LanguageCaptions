@@ -10,8 +10,11 @@ MIGRATIONS_DIR = Path(__file__).parent / "migrations"
 _NAME_RE = re.compile(r"^(\d{4})_.+\.sql$")
 
 
-def connect(path: str | Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(path), timeout=5.0, isolation_level=None)
+def connect(path: str | Path, *, shared: bool = False) -> sqlite3.Connection:
+    """`shared=True`: usable from any thread (caller serializes access)."""
+    conn = sqlite3.connect(
+        str(path), timeout=5.0, isolation_level=None, check_same_thread=not shared
+    )
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
     conn.execute("PRAGMA foreign_keys=ON")

@@ -1,0 +1,108 @@
+"""Filesystem locations and the engine discovery file (PRODUCTION_PLAN §A12.6 C3)."""
+
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+APP_DIR_NAME = "lla"
+
+
+def data_dir() -> Path:
+    """User data dir (`$LLA_DATA_DIR` or `$XDG_DATA_HOME/lla`)."""
+    env = os.environ.get("LLA_DATA_DIR")
+    if env:
+        return Path(env)
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / APP_DIR_NAME
+
+
+def runtime_dir() -> Path:
+    """Runtime dir holding engine.json (`$LLA_RUNTIME_DIR` or `$XDG_RUNTIME_DIR/lla`)."""
+    env = os.environ.get("LLA_RUNTIME_DIR")
+    if env:
+        return Path(env)
+    base = os.environ.get("XDG_RUNTIME_DIR")
+    if base:
+        return Path(base) / APP_DIR_NAME
+    return Path(f"/tmp/{APP_DIR_NAME}-{os.getuid()}")
+
+
+def private_dir(path: Path) -> Path:
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with contextlib.suppress(OSError):
+        path.chmod(0o700)
+    return path
+
+
+def write_private(path: Path, text: str) -> None:
+    """Atomically write a 0600 file."""
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+    os.replace(tmp, path)
+
+
+def discovery_path(directory: Path | None = None) -> Path:
+    return (directory or runtime_dir()) / "engine.json"
+
+
+def write_discovery(
+    port: int,
+    *,
+    host: str = "127.0.0.1",
+    engine_version: str = "0.0.0",
+    contract_version: int = 1,
+    data_directory: Path | None = None,
+    directory: Path | None = None,
+) -> Path:
+    """Write `engine.json` (host, port, pid, ...). Never contains secrets."""
+    d = private_dir(directory or runtime_dir())
+    info: dict[str, Any] = {
+        "host": host,
+        "port": port,
+        "pid": os.getpid(),
+        "engineVersion": engine_version,
+        "contractVersion": contract_version,
+        "startedAt": time.time(),
+        "dataDir": str(data_directory or data_dir()),
+    }
+    path = d / "engine.json"
+    write_private(path, json.dumps(info))
+    return path
+
+
+def remove_discovery(directory: Path | None = None) -> None:
+    path = discovery_path(directory)
+    with contextlib.suppress(OSError, ValueError, KeyError):
+        if json.loads(path.read_text()).get("pid") == os.getpid():
+            path.unlink()
+
+
+def pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def read_discovery(directory: Path | None = None) -> dict[str, Any] | None:
+    """Return engine.json contents if present and the pid is alive, else None."""
+    try:
+        info = json.loads(discovery_path(directory).read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(info, dict) or not isinstance(info.get("port"), int):
+        return None
+    pid = info.get("pid")
+    if isinstance(pid, int) and not pid_alive(pid):
+        return None
+    return info

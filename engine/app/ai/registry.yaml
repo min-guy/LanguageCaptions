@@ -1,0 +1,544 @@
+# Model & asset registry (PRODUCTION_PLAN A4.3). Loaded by app/ai/registry.py.
+#
+# Local conventions on top of the ModelRegistryEntry contract:
+#   files:   [{name, url, sha256, sizeGb}]  all files of the model (HF repos are multi-file);
+#            the contract `file` is derived (first/largest file url+sha, sizeGb = total).
+#   dir:     install folder under the models dir (entries may share one, e.g. large-v3 int8/fp16).
+#   options: free-form backend options (e.g. compute_type); read via registry.get_item(id).options.
+#   extract: optional "zip" | "tar.gz": archive is unpacked into `dir` after download (assets).
+# sha256 is null for small non-LFS files: those are trust-on-first-use (hash recorded at first
+# download in <models>/.tofu.json and compared on later downloads). LFS files carry the real sha256.
+# sizeGb / weightsGb are GiB. minVramGbFullGpu = free VRAM (after the 0.5 GB reserve) needed to run
+# fully on GPU; weightsGb + KV cache are checked as well.
+# Fragments from engine/app/langpacks/*/assets.yaml and data-pipeline/assets.yaml are merged at load.
+- id: asr-whisper-small-int8
+  kind: asr
+  backend: faster_whisper
+  label: Whisper small (int8)
+  dir: whisper-small
+  langs:
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: Systran/faster-whisper-small
+    compute_type: int8
+  requires:
+    weightsGb: 0.6
+    minVramGbFullGpu: 0.8
+    needsCuda: false
+  quality: 2
+  speedHint:
+    fullGpuTps: 20
+  files:
+  - name: config.json
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/main/model.bin
+    sha256: 3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671
+    sizeGb: 0.4503
+  - name: tokenizer.json
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/main/tokenizer.json
+    sha256: null
+    sizeGb: 0.0021
+  - name: vocabulary.txt
+    url: https://huggingface.co/Systran/faster-whisper-small/resolve/main/vocabulary.txt
+    sha256: null
+    sizeGb: 0.0004
+- id: asr-whisper-medium-int8
+  kind: asr
+  backend: faster_whisper
+  label: Whisper medium (int8)
+  dir: whisper-medium
+  langs:
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: Systran/faster-whisper-medium
+    compute_type: int8
+  requires:
+    weightsGb: 1.2
+    minVramGbFullGpu: 1.5
+    needsCuda: false
+  quality: 3
+  speedHint:
+    fullGpuTps: 10
+  files:
+  - name: config.json
+    url: https://huggingface.co/Systran/faster-whisper-medium/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/Systran/faster-whisper-medium/resolve/main/model.bin
+    sha256: 9b45e1009dcc4ab601eff815b61d80e60ce3fd8c74c1a14f4a282258286b51ae
+    sizeGb: 1.423
+  - name: tokenizer.json
+    url: https://huggingface.co/Systran/faster-whisper-medium/resolve/main/tokenizer.json
+    sha256: null
+    sizeGb: 0.0021
+  - name: vocabulary.txt
+    url: https://huggingface.co/Systran/faster-whisper-medium/resolve/main/vocabulary.txt
+    sha256: null
+    sizeGb: 0.0004
+- id: asr-whisper-large-v3-turbo-int8
+  kind: asr
+  backend: faster_whisper
+  label: Whisper large-v3-turbo (int8)
+  dir: whisper-large-v3-turbo
+  langs:
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: mobiuslabsgmbh/faster-whisper-large-v3-turbo
+    compute_type: int8
+  requires:
+    weightsGb: 1.6
+    minVramGbFullGpu: 2.0
+    needsCuda: false
+  quality: 4
+  speedHint:
+    fullGpuTps: 12
+  files:
+  - name: config.json
+    url: https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/main/model.bin
+    sha256: e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da
+    sizeGb: 1.5068
+  - name: tokenizer.json
+    url: https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/main/tokenizer.json
+    sha256: null
+    sizeGb: 0.0025
+  - name: vocabulary.json
+    url: https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/main/vocabulary.json
+    sha256: null
+    sizeGb: 0.001
+  - name: preprocessor_config.json
+    url: https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo/resolve/main/preprocessor_config.json
+    sha256: null
+    sizeGb: 0.0001
+- id: asr-whisper-large-v3-int8
+  kind: asr
+  backend: faster_whisper
+  label: Whisper large-v3 (int8)
+  dir: whisper-large-v3
+  langs:
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: Systran/faster-whisper-large-v3
+    compute_type: int8
+  requires:
+    weightsGb: 2.2
+    minVramGbFullGpu: 2.6
+    needsCuda: false
+  quality: 5
+  speedHint:
+    fullGpuTps: 6
+  files:
+  - name: config.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/model.bin
+    sha256: 69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1
+    sizeGb: 2.8753
+  - name: tokenizer.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/tokenizer.json
+    sha256: null
+    sizeGb: 0.0023
+  - name: vocabulary.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/vocabulary.json
+    sha256: null
+    sizeGb: 0.001
+  - name: preprocessor_config.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/preprocessor_config.json
+    sha256: null
+    sizeGb: 0.0001
+- id: asr-whisper-large-v3-fp16
+  kind: asr
+  backend: faster_whisper
+  label: Whisper large-v3 (fp16)
+  dir: whisper-large-v3
+  langs:
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: Systran/faster-whisper-large-v3
+    compute_type: float16
+  requires:
+    weightsGb: 3.1
+    minVramGbFullGpu: 5.0
+    needsCuda: true
+  quality: 5
+  speedHint:
+    fullGpuTps: 10
+  files:
+  - name: config.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/model.bin
+    sha256: 69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1
+    sizeGb: 2.8753
+  - name: tokenizer.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/tokenizer.json
+    sha256: null
+    sizeGb: 0.0023
+  - name: vocabulary.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/vocabulary.json
+    sha256: null
+    sizeGb: 0.001
+  - name: preprocessor_config.json
+    url: https://huggingface.co/Systran/faster-whisper-large-v3/resolve/main/preprocessor_config.json
+    sha256: null
+    sizeGb: 0.0001
+- id: mt-nllb-600m-ct2-int8
+  kind: mt
+  backend: ctranslate2
+  label: NLLB-200 distilled 600M (int8)
+  dir: nllb-600m
+  langs: &id001
+  - ja
+  - ko
+  - zh
+  - vi
+  - de
+  - ru
+  - en
+  options:
+    model_repo: JustFrederik/nllb-200-distilled-600M-ct2-int8
+    compute_type: int8
+  requires:
+    weightsGb: 1.0
+    minVramGbFullGpu: 1.2
+  quality: 2
+  speedHint:
+    fullGpuTps: 60
+  files:
+  - name: config.json
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main/model.bin
+    sha256: ed1beaf75134de7505315a5223162f56acff397eff6b50638a500d3936fe707b
+    sizeGb: 0.5798
+  - name: shared_vocabulary.txt
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main/shared_vocabulary.txt
+    sha256: null
+    sizeGb: 0.0024
+  - name: sentencepiece.bpe.model
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main/sentencepiece.bpe.model
+    sha256: 14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a
+    sizeGb: 0.0045
+  - name: tokenizer.json
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-600M-ct2-int8/resolve/main/tokenizer.json
+    sha256: e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665
+    sizeGb: 0.0161
+- id: mt-nllb-1.3b-ct2-int8
+  kind: mt
+  backend: ctranslate2
+  label: NLLB-200 distilled 1.3B (int8)
+  dir: nllb-1.3b
+  langs: *id001
+  options:
+    model_repo: JustFrederik/nllb-200-distilled-1.3B-ct2-int8
+    compute_type: int8
+  requires:
+    weightsGb: 1.8
+    minVramGbFullGpu: 2.2
+  quality: 3
+  speedHint:
+    fullGpuTps: 35
+  files:
+  - name: config.json
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-1.3B-ct2-int8/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-1.3B-ct2-int8/resolve/main/model.bin
+    sha256: 72d7533dc7a0e8f10f19a650d4e90faf9cbfa899db5411ad124bd5802bd91263
+    sizeGb: 1.2869
+  - name: shared_vocabulary.txt
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-1.3B-ct2-int8/resolve/main/shared_vocabulary.txt
+    sha256: null
+    sizeGb: 0.0024
+  - name: sentencepiece.bpe.model
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-1.3B-ct2-int8/resolve/main/sentencepiece.bpe.model
+    sha256: 14bb8dfb35c0ffdea7bc01e56cea38b9e3d5efcdcb9c251d6b40538e1aab555a
+    sizeGb: 0.0045
+  - name: tokenizer.json
+    url: https://huggingface.co/JustFrederik/nllb-200-distilled-1.3B-ct2-int8/resolve/main/tokenizer.json
+    sha256: e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665
+    sizeGb: 0.0161
+- id: mt-nllb-3.3b-ct2-int8
+  kind: mt
+  backend: ctranslate2
+  label: NLLB-200 3.3B (int8)
+  dir: nllb-3.3b
+  langs: *id001
+  options:
+    model_repo: OpenNMT/nllb-200-3.3B-ct2-int8
+    compute_type: int8
+  requires:
+    weightsGb: 3.8
+    minVramGbFullGpu: 4.3
+  quality: 4
+  speedHint:
+    fullGpuTps: 18
+  files:
+  - name: config.json
+    url: https://huggingface.co/OpenNMT/nllb-200-3.3B-ct2-int8/resolve/main/config.json
+    sha256: null
+    sizeGb: 0.0001
+  - name: model.bin
+    url: https://huggingface.co/OpenNMT/nllb-200-3.3B-ct2-int8/resolve/main/model.bin
+    sha256: b7540c4e19aa2a5079c89241ffccb49711705ca8b1d255cea00c3216dc7d5165
+    sizeGb: 3.1256
+  - name: shared_vocabulary.json
+    url: https://huggingface.co/OpenNMT/nllb-200-3.3B-ct2-int8/resolve/main/shared_vocabulary.json
+    sha256: null
+    sizeGb: 0.0055
+  - name: tokenizer.json
+    url: https://huggingface.co/OpenNMT/nllb-200-3.3B-ct2-int8/resolve/main/tokenizer.json
+    sha256: e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665
+    sizeGb: 0.0161
+- id: llm-qwen3-1.7b-q4
+  kind: llm
+  backend: llamacpp
+  label: Qwen3 1.7B (Q4_K_M)
+  dir: llm-qwen3-1.7b-q4
+  langs: *id001
+  requires:
+    weightsGb: 1.03
+    kvGbPer4kCtx: 0.45
+    minVramGbFullGpu: 1.48
+    cpuOffload: true
+  quality: 2
+  speedHint:
+    fullGpuTps: 70
+    offloadTps: 12
+  files:
+  - name: Qwen3-1.7B-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
+    sha256: b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897
+    sizeGb: 1.0314
+- id: llm-qwen3-4b-instruct-q4
+  kind: llm
+  backend: llamacpp
+  label: Qwen3 4B Instruct 2507 (Q4_K_M)
+  dir: llm-qwen3-4b-instruct-q4
+  langs: *id001
+  requires:
+    weightsGb: 2.33
+    kvGbPer4kCtx: 0.56
+    minVramGbFullGpu: 2.89
+    cpuOffload: true
+  quality: 3
+  speedHint:
+    fullGpuTps: 35
+    offloadTps: 6
+  files:
+  - name: Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    sha256: 3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
+    sizeGb: 2.3258
+- id: llm-gemma3-4b-q4
+  kind: llm
+  backend: llamacpp
+  label: Gemma 3 4B (Q4_K_M)
+  dir: llm-gemma3-4b-q4
+  langs: *id001
+  requires:
+    weightsGb: 2.32
+    kvGbPer4kCtx: 0.3
+    minVramGbFullGpu: 2.62
+    cpuOffload: true
+  quality: 3
+  speedHint:
+    fullGpuTps: 35
+    offloadTps: 6
+  files:
+  - name: gemma-3-4b-it-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/gemma-3-4b-it-GGUF/resolve/main/gemma-3-4b-it-Q4_K_M.gguf
+    sha256: 04a43a22e8d2003deda5acc262f68ec1005fa76c735a9962a8c77042a74a7d19
+    sizeGb: 2.3189
+- id: llm-qwen3-8b-q4
+  kind: llm
+  backend: llamacpp
+  label: Qwen3 8B (Q4_K_M)
+  dir: llm-qwen3-8b-q4
+  langs: *id001
+  requires:
+    weightsGb: 4.68
+    kvGbPer4kCtx: 0.56
+    minVramGbFullGpu: 5.24
+    cpuOffload: true
+  quality: 4
+  speedHint:
+    fullGpuTps: 45
+    offloadTps: 6
+  files:
+  - name: Qwen3-8B-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf
+    sha256: 120307ba529eb2439d6c430d94104dabd578497bc7bfe7e322b5d9933b449bd4
+    sizeGb: 4.6825
+- id: llm-gemma3-12b-q4
+  kind: llm
+  backend: llamacpp
+  label: Gemma 3 12B (Q4_K_M)
+  dir: llm-gemma3-12b-q4
+  langs: *id001
+  requires:
+    weightsGb: 6.8
+    kvGbPer4kCtx: 0.6
+    minVramGbFullGpu: 7.4
+    cpuOffload: true
+  quality: 4
+  speedHint:
+    fullGpuTps: 35
+    offloadTps: 3
+  files:
+  - name: gemma-3-12b-it-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/gemma-3-12b-it-GGUF/resolve/main/gemma-3-12b-it-Q4_K_M.gguf
+    sha256: 15b8fd9d8672cd4240c178c217ca781409291f34e353d2e913b29c7602ceb3ff
+    sizeGb: 6.7994
+- id: llm-qwen3-14b-q4
+  kind: llm
+  backend: llamacpp
+  label: Qwen3 14B (Q4_K_M)
+  dir: llm-qwen3-14b-q4
+  langs: *id001
+  requires:
+    weightsGb: 8.38
+    kvGbPer4kCtx: 0.63
+    minVramGbFullGpu: 9.01
+    cpuOffload: true
+  quality: 4
+  speedHint:
+    fullGpuTps: 32
+    offloadTps: 2.5
+  files:
+  - name: Qwen3-14B-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Qwen3-14B-GGUF/resolve/main/Qwen3-14B-Q4_K_M.gguf
+    sha256: 5eaa0870bd81ed3b58a630a271234cfa604e43ffb3a19cd68e54a80dd9d52a66
+    sizeGb: 8.3835
+- id: llm-gemma3-27b-q4
+  kind: llm
+  backend: llamacpp
+  label: Gemma 3 27B (Q4_K_M)
+  dir: llm-gemma3-27b-q4
+  langs: *id001
+  requires:
+    weightsGb: 15.41
+    kvGbPer4kCtx: 0.9
+    minVramGbFullGpu: 16.31
+    cpuOffload: true
+  quality: 5
+  speedHint:
+    fullGpuTps: 22
+    offloadTps: 1.2
+  files:
+  - name: gemma-3-27b-it-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/gemma-3-27b-it-GGUF/resolve/main/gemma-3-27b-it-Q4_K_M.gguf
+    sha256: f1b699659942c777bd3ec0bcb527d6ebf34ae14ca76e3af103d58d0c9cbdadee
+    sizeGb: 15.4103
+- id: llm-qwen3-32b-q4
+  kind: llm
+  backend: llamacpp
+  label: Qwen3 32B (Q4_K_M)
+  dir: llm-qwen3-32b-q4
+  langs: *id001
+  requires:
+    weightsGb: 18.4
+    kvGbPer4kCtx: 1.0
+    minVramGbFullGpu: 19.4
+    cpuOffload: true
+  quality: 5
+  speedHint:
+    fullGpuTps: 20
+    offloadTps: 1.0
+  files:
+  - name: Qwen3-32B-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Qwen3-32B-GGUF/resolve/main/Qwen3-32B-Q4_K_M.gguf
+    sha256: 8df67573b2c23484e02ec7af295e39bed7ee774f3771d5fda2978265b59370e7
+    sizeGb: 18.4049
+- id: ocr-rapidocr-ppocrv4-ch
+  kind: ocr
+  backend: rapidocr
+  label: RapidOCR PP-OCRv4 (Chinese/English/Japanese kanji)
+  dir: rapidocr-ppocrv4-ch
+  langs:
+  - zh
+  - ja
+  - en
+  requires:
+    weightsGb: 0.05
+  quality: 3
+  files:
+  - name: ch_PP-OCRv4_det_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx
+    sha256: d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9
+    sizeGb: 0.0044
+  - name: ch_PP-OCRv4_rec_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_rec_infer.onnx
+    sha256: 48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b
+    sizeGb: 0.0101
+  - name: ch_ppocr_mobile_v2.0_cls_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx
+    sha256: e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c
+    sizeGb: 0.0005
+- id: ocr-rapidocr-korean
+  kind: ocr
+  backend: rapidocr
+  label: RapidOCR Korean recognizer
+  dir: rapidocr-korean
+  langs:
+  - ko
+  requires:
+    weightsGb: 0.05
+  quality: 2
+  files:
+  - name: ch_PP-OCRv4_det_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx
+    sha256: d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9
+    sizeGb: 0.0044
+  - name: korean_mobile_v2.0_rec_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/korean_mobile_v2.0_rec_infer.onnx
+    sha256: b6558500138b43b46a4941957fb8c918546dae5fb0e71718536f1883acc80faf
+    sizeGb: 0.0031
+  - name: ch_ppocr_mobile_v2.0_cls_infer.onnx
+    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx
+    sha256: e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c
+    sizeGb: 0.0005
