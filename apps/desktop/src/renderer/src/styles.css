@@ -1,7 +1,25 @@
 :root { color-scheme: light dark; font-family: system-ui, "Noto Sans CJK JP", sans-serif; }
-body { margin: 0; }
+/* Explicit palette so native controls (which may follow a light GTK theme on Linux) match the app theme. */
+:root {
+  --bg: light-dark(#ffffff, #14161b); --bg-elev: light-dark(#f5f6f8, #1d2027); --bg-hover: light-dark(#eceef2, #272b34);
+  --border: light-dark(#d9dce3, #343945); --fg: light-dark(#1b1e25, #e8eaf0); --accent: light-dark(#3b6cf6, #6b93ff);
+}
+body { margin: 0; background: var(--bg); color: var(--fg); }
+button, input, select, textarea, summary {
+  font: inherit; color: var(--fg); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px;
+}
+button, select { padding: 4px 10px; cursor: pointer; } input, textarea { padding: 4px 8px; }
+input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: var(--accent); padding: 0; }
+button:hover:not(:disabled), select:hover, summary:hover { background: var(--bg-hover); }
+button:disabled { opacity: .5; cursor: default; }
+details { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; margin: 8px 0; }
+summary { border: 0; background: transparent; padding: 4px 0; cursor: pointer; }
+option { background: var(--bg-elev); color: var(--fg); }
+nav.tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+nav.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; background: transparent; }
+nav.tabs button.active { border-bottom-color: var(--accent); font-weight: 700; }
 .shell { display: grid; grid-template-columns: 180px 1fr; height: 100vh; }
-nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-right: 1px solid #8884; }
+.shell > nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-right: 1px solid #8884; }
 nav a { padding: 6px 10px; border-radius: 6px; text-decoration: none; color: inherit; }
 nav a.active { background: #3b6edc33; }
 main { padding: 16px 24px; overflow: auto; }
@@ -27,7 +45,6 @@ section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .badge.ideal { background: #2e7d3233; } .badge.warn { background: #f9a82533; } .badge.hard { background: #c6282833; }
 .job { margin: 6px 0; } .note { opacity: .8; cursor: pointer; }
 .vocab { display: flex; flex-direction: column; height: calc(100vh - 48px); }
-.vocab .tabs button.active { font-weight: 700; border-bottom: 2px solid currentColor; }
 .vt { flex: 1; overflow-y: auto; min-height: 200px; border-top: 1px solid #8884; }
 .vt-row, .vt-head { gap: 8px; flex-wrap: nowrap; padding: 0 6px; }
 .vt-head { font-weight: 600; opacity: .8; }
