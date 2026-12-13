@@ -1,0 +1,73 @@
+/** On-video subtitles for the desktop player (same look as the browser extension's overlay): the current
+ * line with word-state underlines, the translation under it, hover a word for a quick gloss, click it for
+ * the full lookup in the panel. Hovering the line pauses the video; leaving resumes it. */
+import { useEffect, useRef, useState } from "react";
+import type { ActiveLine } from "@lla/side-panel";
+import type { EngineClient } from "@lla/engine-client";
+
+interface Props {
+  line: ActiveLine | null;
+  showTranslation: boolean;
+  client: EngineClient;
+  helpLang: string;
+  video: () => HTMLVideoElement | null;
+  onWord(cueId: string, tokenIndex: number): void;
+}
+
+export function VideoSubs({ line, showTranslation, client, helpLang, video, onWord }: Props) {
+  const [gloss, setGloss] = useState<{ key: string; text: string }>();
+  const [hover, setHover] = useState<number | null>(null);
+  const pausedByUs = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => { setHover(null); setGloss(undefined); }, [line?.cueId]);
+  if (!line) return null;
+
+  const enterLine = () => { const v = video(); if (v && !v.paused) { v.pause(); pausedByUs.current = true; } };
+  const leaveLine = () => {
+    setHover(null);
+    const v = video();
+    if (v && pausedByUs.current) void v.play().catch(() => undefined);
+    pausedByUs.current = false;
+  };
+  const hoverWord = (i: number) => {
+    setHover(i);
+    clearTimeout(timer.current);
+    const key = `${line.cueId}:${i}`;
+    if (gloss?.key === key) return;
+    timer.current = setTimeout(() => {
+      void client.lookup({ lang: line.lang as never, cueText: line.text, tokenIndex: i, helpLang: helpLang as never })
+        .then((r) => {
+          const gs = r.entries.flatMap((e) => e.senses.map((s) => s.gloss)).slice(0, 2);
+          setGloss({ key, text: gs.length ? gs.join("; ") : (r.token.inflection ?? "not in the dictionary yet") });
+        }, () => undefined);
+    }, 180);
+  };
+
+  const parts: React.ReactNode[] = [];
+  let pos = 0;
+  line.tokens.forEach((t, i) => {
+    if (t.start > pos) parts.push(line.text.slice(pos, t.start));
+    if (t.isWord) {
+      const tok = line.tokens[i]!;
+      parts.push(
+        <span key={i} className="vs-w" data-s={tok.state} onMouseEnter={() => hoverWord(i)}
+          onClick={(e) => { e.stopPropagation(); onWord(line.cueId, i); }}>
+          {hover === i && <span className="vs-pop" role="tooltip">
+            <b>{tok.surface}{tok.reading && tok.reading !== tok.surface ? ` (${tok.reading})` : ""}</b>{" "}
+            {gloss?.key === `${line.cueId}:${i}` ? gloss.text : "…"}
+          </span>}
+          {tok.surface}
+        </span>,
+      );
+    } else parts.push(line.text.slice(t.start, t.end));
+    pos = Math.max(pos, t.end);
+  });
+  if (pos < line.text.length) parts.push(line.text.slice(pos));
+
+  return (
+    <div className="vs" data-testid="video-subs" onMouseEnter={enterLine} onMouseLeave={leaveLine}>
+      <div className="vs-line" lang={line.lang}>{parts}</div>
+      {showTranslation && line.translation && <div className="vs-tr">{line.translation}</div>}
+    </div>
+  );
+}

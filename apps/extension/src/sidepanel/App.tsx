@@ -30,6 +30,21 @@ export function App() {
   useEffect(() => watchStatus(setStatus), []);
   // 8G: a popped-out panel window (second monitor) stays bound to the tab it was opened for
   const pinnedTab = Number(new URLSearchParams(location.search).get("tab")) || undefined;
+  // "Hide panel": a minimised copy of the panel (bg=1) keeps driving the on-video subtitles; it closes itself
+  // as soon as a visible panel for the same tab opens again.
+  const bgMode = new URLSearchParams(location.search).get("bg") === "1";
+  useEffect(() => {
+    if (tabId === undefined) return;
+    const ch = new BroadcastChannel("lla-panel");
+    if (bgMode) ch.onmessage = (e) => { if ((e.data as { visible?: number }).visible === tabId) window.close(); };
+    else ch.postMessage({ visible: tabId });
+    return () => ch.close();
+  }, [tabId, bgMode]);
+  const hidePanel = async () => {
+    if (tabId === undefined) return;
+    if (overlay) await chrome.windows.create({ url: chrome.runtime.getURL(`sidepanel.html?tab=${tabId}&bg=1`), type: "popup", state: "minimized" });
+    window.close();
+  };
   useEffect(() => (pinnedTab ? (setTabId(pinnedTab), undefined) : watchActiveTab(setTabId)), [pinnedTab]);
 
   useEffect(() => {
@@ -184,6 +199,10 @@ export function App() {
         <span className="lla-host-icons">
         <button className="lla-icon-btn" title="Study layout: big video + panel (Alt+Shift+F)" aria-label="Study layout"
           onClick={() => void request("layout.toggle", { tabId })}>⛶</button>
+        {tabId !== undefined && !pinnedTab && (
+          <button className="lla-icon-btn" title="Hide the panel and keep the on-video subtitles (reopen with the ⇤ button on the subtitles or the toolbar icon)"
+            aria-label="Hide panel" onClick={() => void hidePanel()}>⇥</button>
+        )}
         {tabId !== undefined && !pinnedTab && (
           <button className="lla-icon-btn" title="Open the panel in its own window" aria-label="Pop out"
             onClick={() => void chrome.windows.create({ url: chrome.runtime.getURL(`sidepanel.html?tab=${tabId}`), type: "popup", width: 460, height: 900 })}>⧉</button>

@@ -50,13 +50,14 @@ def test_add_move_rename(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa:
         r = client.post(f"{api}/move", json={"path": item["path"], "toFolder": "Korean/Dramas", "newName": "Episode 2"})
         assert r.json() == {"path": "Korean/Dramas/Episode 2.mkv"}
         assert (lib / "Korean/Dramas/Episode 2.en.srt").is_file()  # sidecar followed
+        assert client.get(f"/api/v1/media/{mid}").json()["media"]["title"] == "Episode 2"
         assert client.get(api, params={"path": "Korean/Dramas"}).json()["items"][0]["mediaId"] == mid
 
         assert client.post(f"{api}/move", json={"path": "Korean", "newName": "한국어"}).json() == {"path": "한국어"}
         row = app.state.engine.db.query_one("SELECT local_path FROM media WHERE id=?", (mid,))
         assert row["local_path"] == str(lib.resolve() / "한국어/Dramas/Episode 2.mkv")
         assert client.get(f"/api/v1/media/{mid}/stream").status_code in (200, 206)
-        th = client.get(f"/api/v1/media/{mid}/thumb")
+        th = client.get(f"/api/v1/media/{mid}/thumb", params={"token": "test-token"}, headers={"Authorization": ""})
         assert th.status_code == 200 and th.content[:4] == b"RIFF"
         assert client.post(f"{api}/move", json={"path": "한국어", "toFolder": "한국어/Dramas"}).status_code == 422
         assert client.get(api, params={"path": "../etc"}).status_code == 422

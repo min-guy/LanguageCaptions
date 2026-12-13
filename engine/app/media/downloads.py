@@ -177,6 +177,27 @@ def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> P
     return out
 
 
+def _named(engine: Any, media_id: str, path: Path) -> Path:
+    """Rename `<mediaId>.mp4` to the video's title (it sits in the user's Library/Downloads folder)."""
+    import re
+
+    from app.media.folders import unique_dest
+
+    row = engine.media.get(media_id)
+    title = (row or {}).get("title") or ""
+    if row and row.get("episode") and row["episode"] not in title:
+        title = f"{title} {row['episode']}"
+    safe = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", title); safe = re.sub(r"\s+", " ", safe).strip(" .")[:120]
+    if not safe:
+        return path
+    dest = unique_dest(path.parent, safe + path.suffix)
+    try:
+        path.rename(dest)
+    except OSError:
+        return path
+    return dest
+
+
 def download_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[str, Any]:
     """Download job: yt-dlp, falling back to ffmpeg with captured headers; then import."""
     from app.media.identity import link
@@ -191,6 +212,7 @@ def download_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[st
             raise
         path = run_ffmpeg_capture(engine, payload, progress)  # 6J fallback (403/410, odd players)
     media_id = payload["mediaId"]
+    path = _named(engine, media_id, path)
     engine.db.execute("UPDATE media SET local_path=? WHERE id=?", (str(path), media_id))
     if payload.get("linkTo") and engine.media.get(payload["linkTo"]):
         link(engine, media_id, payload["linkTo"], "offline_copy")

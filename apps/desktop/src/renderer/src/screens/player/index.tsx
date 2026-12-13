@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from "react-router";
 import { SessionView, type EngineClient } from "@lla/engine-client";
 import { VideoElementControls } from "@lla/adapters-core";
 import type { MediaDetail, PlaybackState } from "@lla/shared-types";
-import { SidePanel, type HotkeyAction, type PanelSettings } from "@lla/side-panel";
+import { SidePanel, type ActiveLine, type HotkeyAction, type PanelSettings, type SidePanelApi } from "@lla/side-panel";
+import { VideoSubs } from "./VideoSubs";
 import { helpLangFor, useSettings } from "../../lib/settings";
 import { useEngine, useJobs } from "../../lib/engine";
 import { ProgressBar } from "../../components/ProgressBar";
@@ -46,6 +47,18 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const targetLang = detail?.tracks[0]?.lang ?? detail?.lang;
   const helpLang = helpLangFor(settings, targetLang);
   const [aiJobId, setAiJobId] = useState<string>();
+  // view options, remembered across videos
+  const [focus, setFocus] = usePref("focus", true); // hide the app's sidebar: video + panel fill the window
+  const [panelOpen, setPanelOpen] = usePref("panel", true);
+  const [subsOn, setSubsOn] = usePref("subs", true);
+  const [trOn, setTrOn] = usePref("subsTr", true);
+  const [line, setLine] = useState<ActiveLine | null>(null);
+  const panelApi = useRef<SidePanelApi>(undefined);
+  const nav = useNavigate();
+  useEffect(() => {
+    document.body.classList.toggle("lla-focus", focus);
+    return () => document.body.classList.remove("lla-focus");
+  }, [focus]);
   const aiJob = aiJobId ? jobs[aiJobId] : undefined;
   useEffect(() => {
     if (!aiJob || !["done", "failed", "cancelled"].includes(aiJob.status)) return;
@@ -132,6 +145,8 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
       const t = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey || (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.key === "f" || e.key === "F") void toggleFullscreen(wrapRef.current);
+      if (e.key === "p" || e.key === "P") setPanelOpen((o) => !o);
+      if (e.key === "c" || e.key === "C") setSubsOn((o) => !o);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -139,10 +154,30 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
 
   const src = info?.streamPath ? client.mediaUrl(info.streamPath) : undefined;
   return (
-    <div className="player" ref={wrapRef} data-testid="player">
+    <div className={`player${panelOpen ? "" : " panel-closed"}`} ref={wrapRef} data-testid="player">
       <div className="video">
+        <div className="player-bar" role="toolbar" aria-label="Player">
+          <button onClick={() => (focus ? setFocus(false) : nav("/library"))} title={focus ? "Show the app menu" : "Back to the Library"}>{focus ? "☰" : "←"}</button>
+          <span className="player-title" title={detail?.media.title}>{detail?.media.title}{detail?.media.episode && !detail.media.title?.includes(detail.media.episode) ? ` · ${detail.media.episode}` : ""}</span>
+          {detail && <>
+            <button title="Transcribe the audio with Whisper (offline)" disabled={!!aiJob}
+              onClick={() => void runAi("transcribe")}>{detail.tracks.length ? "Re-generate subtitles" : "Generate subtitles"}</button>
+            <button title={`Machine-translate into ${helpLang}`} disabled={!!aiJob || !detail.tracks.length}
+              onClick={() => void runAi("translate")}>Translate to {helpLang}</button>
+          </>}
+          <button aria-pressed={subsOn} title="Subtitles on the video (C)" onClick={() => setSubsOn(!subsOn)}>On-video subs</button>
+          <button aria-pressed={trOn} disabled={!subsOn} title="Translation under the on-video subtitles" onClick={() => setTrOn(!trOn)}>Translation</button>
+          {!focus && <button title="Hide the app menu" onClick={() => setFocus(true)}>Focus</button>}
+          <button title="Fullscreen (F)" onClick={() => void toggleFullscreen(wrapRef.current)}>⛶</button>
+          <button aria-pressed={panelOpen} title={panelOpen ? "Hide the side panel (P)" : "Show the side panel (P)"} onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "⇥" : "⇤"}</button>
+        </div>
+        {aiJob && <ProgressBar value={aiJob.progress} label={aiJob.message ?? aiJob.kind} />}
         {src ? (
-          <video ref={videoRef} data-testid="player-video" src={src} controls preload="auto" onDoubleClick={() => void toggleFullscreen(wrapRef.current)} />
+          <div className="video-box">
+            <video ref={videoRef} data-testid="player-video" src={src} controls preload="auto" onDoubleClick={() => void toggleFullscreen(wrapRef.current)} />
+            {subsOn && <VideoSubs line={line} showTranslation={trOn} client={client} helpLang={helpLang} video={() => videoRef.current}
+              onWord={(cueId, i) => { setPanelOpen(true); panelApi.current?.openLookup(cueId, i); }} />}
+          </div>
         ) : (
           <div className="player-status">
             {info?.status === "missing" ? <p>The file for this media is missing.</p> : <p>Preparing media…</p>}
@@ -150,15 +185,6 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
           </div>
         )}
         {error && <p className="error" onClick={() => setError(undefined)}>{error}</p>}
-        {detail && (
-          <div className="player-ai" data-testid="player-ai">
-            <button title="Transcribe the audio with Whisper (offline)" disabled={!!aiJob}
-              onClick={() => void runAi("transcribe")}>{detail.tracks.length ? "Re-generate subtitles" : "Generate subtitles"}</button>
-            <button title={`Machine-translate into ${helpLang}`} disabled={!!aiJob || !detail.tracks.length}
-              onClick={() => void runAi("translate")}>Translate to {helpLang}</button>
-            {aiJob && <ProgressBar value={aiJob.progress} label={aiJob.message ?? aiJob.kind} />}
-          </div>
-        )}
       </div>
       <aside className="panel-slot" data-testid="panel-slot">
         {session && settings ? (
@@ -176,11 +202,21 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
             theme={user.general?.theme}
             initialSettings={user.panel as Partial<PanelSettings> | undefined}
             onSettingsChange={(p) => void save({}, { panel: p as unknown as Record<string, unknown> })}
+            onActiveLine={setLine}
+            onReady={(api) => { panelApi.current = api; }}
           />
         ) : <p>Loading subtitles…</p>}
       </aside>
     </div>
   );
+}
+
+/** A boolean view option kept in localStorage (lla.player.<key>). */
+function usePref(key: string, initial: boolean): [boolean, (v: boolean | ((o: boolean) => boolean)) => void] {
+  const k = `lla.player.${key}`;
+  const [v, setV] = useState(() => { const x = localStorage.getItem(k); return x == null ? initial : x === "1"; });
+  const set = (n: boolean | ((o: boolean) => boolean)) => setV((o) => { const r = typeof n === "function" ? n(o) : n; localStorage.setItem(k, r ? "1" : "0"); return r; });
+  return [v, set];
 }
 
 async function toggleFullscreen(el: HTMLElement | null): Promise<void> {

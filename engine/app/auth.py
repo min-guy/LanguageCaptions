@@ -112,7 +112,7 @@ class AuthManager:
         return h in self._tokens
 
 
-MEDIA_SUFFIXES = ("/stream", "/audio", "/image")
+MEDIA_SUFFIXES = ("/stream", "/audio", "/image", "/thumb")
 
 
 def extract_token(conn: HTTPConnection) -> str | None:

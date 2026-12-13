@@ -30,10 +30,33 @@ ul.models { list-style: none; padding: 0; } .model { display: flex; gap: 12px; a
 .progress { height: 8px; background: #8883; border-radius: 4px; } .progress > div { height: 100%; background: #3b6edc; border-radius: 4px; }
 .steps { display: flex; gap: 16px; list-style: none; padding: 0; } .steps [aria-current] { font-weight: 700; }
 .error { color: #d33; } .log { font-size: 11px; max-height: 160px; overflow: auto; }
-.player { display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 0; height: calc(100vh - 32px); min-height: 0; background: var(--bg, inherit); }
-.player .video { display: flex; flex-direction: column; justify-content: center; min-width: 0; background: #000; }
-.player video { width: 100%; max-height: 100%; background: #000; }
+.player { display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 0; height: 100%; min-height: 0; background: var(--bg, inherit); }
+main:has(.player) { padding: 0; overflow: hidden; }
+.player.panel-closed { grid-template-columns: 1fr 0; }
+.player.panel-closed .panel-slot { display: none; } /* stays mounted: it drives the on-video subtitles */
+.player .video { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #000; }
+.video-box { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.player video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 .player:fullscreen { height: 100vh; }
+.player-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #111; color: #ddd; font-size: 13px; }
+.player-bar button { background: transparent; color: #ccc; border: 1px solid #333; padding: 3px 9px; font-size: 12px; white-space: nowrap; }
+.player-bar button:hover:not(:disabled) { background: #222; color: #fff; }
+.player-bar button[aria-pressed="true"] { border-color: var(--accent); color: #fff; }
+.player-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eee; }
+body.lla-focus .shell { grid-template-columns: 0 1fr; }
+body.lla-focus .shell > nav { display: none; }
+/* on-video subtitles (same look as the browser extension's overlay) */
+.vs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 90%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 2; }
+.vs-line { font-size: clamp(18px, 2.6vw, 34px); font-weight: 600; line-height: 1.35; color: #fff; background: #000c; padding: 4px 14px; border-radius: 8px; }
+.vs-tr { font-size: clamp(14px, 1.8vw, 24px); color: #ffd166; background: #000a; padding: 3px 12px; border-radius: 6px; }
+.vs-w { position: relative; cursor: pointer; border-bottom: .12em solid transparent; }
+.vs-w:hover { background: #ffffff22; border-radius: 3px; }
+.vs-w[data-s="unknown"] { border-bottom-color: #ff6b6b; }
+.vs-w[data-s="learning"] { border-bottom-color: #ffb02e; }
+.vs-w[data-s="ignored"] { border-bottom: .12em dotted #888; }
+.vs-pop { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 360px; white-space: normal;
+  font-size: 14px; font-weight: 400; text-align: left; color: #eee; background: #1d2027; border: 1px solid #343945; border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px #0008; pointer-events: none; }
+.vs-pop b { color: #ff9a4d; }
 .player-status { color: #ddd; padding: 24px; }
 .panel-slot { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .panel-slot > * { flex: 1; min-height: 0; }
@@ -58,7 +81,7 @@ section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .chart figcaption { font-weight: 600; margin-bottom: 4px; }
 
 /* Library: folder sidebar + grid (Finder/Photos-like, minimal) */
-main:has(> .lib) { padding: 0; overflow: hidden; }
+main:has(.lib) { padding: 0; overflow: hidden; }
 .lib { display: grid; grid-template-columns: 220px 1fr; height: 100%; min-height: 0; }
 .lib-side { display: flex; flex-direction: column; gap: 10px; padding: 14px 10px; border-right: 1px solid var(--border); overflow: auto; }
 .lib-add { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; padding: 7px 10px; }

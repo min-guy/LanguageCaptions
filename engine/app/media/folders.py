@@ -155,6 +155,12 @@ def _repoint(engine: Any, old: str, new: str, *, is_dir: bool) -> None:
         pref = engine.prefs.get(f"playable:{mid}")
         if pref and (pref == old or pref.startswith(old + "/")):
             engine.prefs.set(f"playable:{mid}", new + pref[len(old):])
+    if not is_dir:  # the file name is the title shown everywhere (player header, cards)
+        from app.media.library import parse_title
+
+        title, episode = parse_title(Path(new))
+        for mid, _ in moves:
+            engine.db.execute("UPDATE media SET title=?, episode=? WHERE id=?", (title, episode, mid))
     if not is_dir:  # sidecar subtitles (<stem>.srt, <stem>.ja.srt…) travel with the video
         o, n = Path(old), Path(new)
         for f in o.parent.glob(glob_escape(o.stem) + ".*"):

@@ -27,6 +27,11 @@ export function setup({ router }: BackgroundContext): void {
     const tab = await chrome.tabs.get((m.payload as { tabId: number }).tabId);
     return toggle(tab);
   });
+  // ⇤ on the on-video subtitles: reopen the side panel (a click in the page counts as the user gesture)
+  router.on("panel.open", (_m, from) => {
+    if (from.kind !== "frame" || from.tabId === undefined) return Promise.resolve({ ok: false });
+    return chrome.sidePanel.open({ tabId: from.tabId }).then(() => ({ ok: true }), (e: Error) => ({ ok: false, error: e.message }));
+  });
   router.on("layout.exited", async (_m, from) => {
     if (from.kind !== "frame" || from.tabId === undefined) return { ok: false };
     const tab = await chrome.tabs.get(from.tabId);

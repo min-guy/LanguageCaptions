@@ -27,6 +27,9 @@ const CSS = `
   border-radius: 8px; padding: 6px 10px; font-size: 14px; font-weight: 500; white-space: nowrap; max-width: 360px; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .5); text-shadow: none; }
 .pop b { color: #ff8a3d; margin-right: 6px; }
+.open { pointer-events: auto; position: absolute; right: 0; bottom: 0; font: 600 13px system-ui, sans-serif; color: #fff; background: rgba(12, 12, 14, .7);
+  border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.box:hover .open, .open:focus { opacity: .85; }
 `;
 
 /**
@@ -53,7 +56,10 @@ export default function overlayModule(ctx: ContentContext): void {
     lineEl = document.createElement("div"); lineEl.className = "line";
     trEl = document.createElement("div"); trEl.className = "tr";
     pop = document.createElement("div"); pop.className = "pop"; pop.hidden = true;
-    box.append(pop, lineEl, trEl);
+    const open = document.createElement("button");
+    open.className = "open"; open.textContent = "⇤ panel"; open.title = "Show the study panel";
+    open.addEventListener("click", (e) => { e.stopPropagation(); void ctx.send("panel.open", {}, { kind: "background" }); });
+    box.append(pop, lineEl, trEl, open);
     root.append(style, box);
     reparentForFullscreen(host);
     lineEl.addEventListener("mouseenter", () => { const v = mainVideo(); if (v && !v.paused) { v.pause(); pausedByUs = true; } });
