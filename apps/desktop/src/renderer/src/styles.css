@@ -38,12 +38,12 @@ main:has(.player) { padding: 0; overflow: hidden; }
 .video-box { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .player video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 .player:fullscreen { height: 100vh; }
-.player-bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #111; color: #ddd; font-size: 13px; }
+.player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: #111; color: #ddd; font-size: 13px; }
 .player-bar button { background: transparent; color: #ccc; border: 1px solid #333; padding: 3px 9px; font-size: 12px; white-space: nowrap; }
 .player-bar button:hover:not(:disabled) { background: #222; color: #fff; }
 .player-bar button[aria-pressed="true"] { border-color: var(--accent); color: #fff; }
-.player-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eee; }
-body.lla-focus .shell { grid-template-columns: 0 1fr; }
+.player-title { flex: 1 1 120px; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eee; }
+body.lla-focus .shell { grid-template-columns: 1fr; }
 body.lla-focus .shell > nav { display: none; }
 /* on-video subtitles (same look as the browser extension's overlay) */
 .vs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 90%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 2; }

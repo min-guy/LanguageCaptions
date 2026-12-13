@@ -10,7 +10,7 @@ function csp(dev: boolean): string {
     "default-src 'none'",
     dev ? "script-src 'self' 'unsafe-inline'" : "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: http://127.0.0.1:*", // engine thumbnails
     "font-src 'self' data:",
     "media-src 'self' blob: file: http://127.0.0.1:*",
     `connect-src 'self' ${engine}${dev ? " ws://localhost:* http://localhost:*" : ""}`,
