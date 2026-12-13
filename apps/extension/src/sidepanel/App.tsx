@@ -181,7 +181,7 @@ export function App() {
         )}
         <button className="lla-pill" aria-pressed={overlay} title="Show the subtitles on the video, with word colours and hover translations"
           onClick={toggleOverlay}>On-video</button>
-        <span className="lla-grow" />
+        <span className="lla-host-icons">
         <button className="lla-icon-btn" title="Study layout: big video + panel (Alt+Shift+F)" aria-label="Study layout"
           onClick={() => void request("layout.toggle", { tabId })}>⛶</button>
         {tabId !== undefined && !pinnedTab && (
@@ -203,6 +203,7 @@ export function App() {
             {tabId !== undefined && <CorpusTools tabId={tabId} />}
           </div>
         </details>
+        </span>
       </div>
       {error && <div className="lla-host-error" role="alert" onClick={() => setError("")}>{error}</div>}
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
