@@ -15,6 +15,7 @@ from app.media import folders
 def lib(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "Library"
     monkeypatch.setenv("LLA_LIBRARY_DIR", str(root))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
     return root
 
 
@@ -61,6 +62,16 @@ def test_add_move_rename(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa:
         assert th.status_code == 200 and th.content[:4] == b"RIFF"
         assert client.post(f"{api}/move", json={"path": "한국어", "toFolder": "한국어/Dramas"}).status_code == 422
         assert client.get(api, params={"path": "../etc"}).status_code == 422
+
+        # delete → Trash (with the sidecar), media forgotten, can't delete the root
+        assert client.post(f"{api}/delete", json={"path": ""}).status_code == 422
+        assert client.post(f"{api}/delete", json={"path": "한국어/Dramas/Episode 2.mkv"}).json() == {"removed": 1}
+        assert not (lib / "한국어/Dramas/Episode 2.mkv").exists() and not (lib / "한국어/Dramas/Episode 2.en.srt").exists()
+        assert (tmp_path / "xdg/Trash/files/Episode 2.mkv").is_file()
+        assert (tmp_path / "xdg/Trash/info/Episode 2.mkv.trashinfo").is_file()
+        assert client.get(f"/api/v1/media/{mid}").status_code == 404
+        assert client.post(f"{api}/delete", json={"path": "한국어"}).json() == {"removed": 0}
+        assert client.get(api).json()["folders"] == []
 
 
 def test_files_dropped_in_are_imported(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa: F811

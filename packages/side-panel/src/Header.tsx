@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { Lang, SubtitleTrack } from "@lla/shared-types";
 import { Button, Field, Popover, ProgressBar, Switch } from "@lla/ui-kit";
 import type { PanelSettings, PanelStats } from "./types.js";
-import { LANG_NAMES } from "./utils.js";
+import { langLabel } from "./utils.js";
 
 export interface HeaderProps {
   title: string;
@@ -33,7 +33,7 @@ export function Header(p: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const label = (t: SubtitleTrack) => `${t.label ?? t.id} (${LANG_NAMES[t.lang] ?? t.lang}, ${t.kind})`;
+  const label = (t: SubtitleTrack) => `${t.label ?? t.id} (${langLabel(t.lang, p.helpLang)}, ${t.kind})`;
   return (
     <header className="lla-header">
       <div className="lla-header-row">
@@ -45,11 +45,11 @@ export function Header(p: HeaderProps) {
           {p.onSpokenLang ? (
             <select className="lla-spoken" aria-label="Language spoken in the video" title="Language spoken in the video (used for live subtitles, OCR and lookups)"
               value={p.spokenLang ?? ""} onChange={(e) => p.onSpokenLang?.(e.target.value || null)}>
-              <option value="">{p.targetLang !== "und" ? `${LANG_NAMES[p.targetLang] ?? p.targetLang} (auto)` : "Detect language"}</option>
-              {SPOKEN.map((l) => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
+              <option value="">{p.targetLang !== "und" ? `${langLabel(p.targetLang, p.helpLang)} · auto` : "Detect language"}</option>
+              {SPOKEN.map((l) => <option key={l} value={l}>{langLabel(l, p.helpLang)}</option>)}
             </select>
-          ) : (LANG_NAMES[p.targetLang] ?? p.targetLang)}
-          {" → "}{LANG_NAMES[p.helpLang] ?? p.helpLang}
+          ) : langLabel(p.targetLang, p.helpLang)}
+          {" → "}{langLabel(p.helpLang, p.helpLang)}
         </span>
         <div className="lla-comp-bar" title="Words you already know in this video"><ProgressBar value={p.comprehension} label="Comprehension" /></div>
         <span className="lla-comp" data-testid="comprehension">{Math.round(p.comprehension)}% known</span>

@@ -210,3 +210,54 @@ def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = N
     imported = import_path(engine, dest)
     return {"path": rel_of(dest), "mediaId": imported[0][0] if imported else None,
             "jobId": imported[0][1] if imported else None}
+
+
+def trash(p: Path) -> Path:
+    """Move a file or folder to the desktop Trash (freedesktop spec), so a delete can be undone."""
+    from datetime import datetime
+    from urllib.parse import quote
+
+    base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "Trash"
+    (base / "files").mkdir(parents=True, exist_ok=True)
+    (base / "info").mkdir(parents=True, exist_ok=True)
+    dest = unique_dest(base / "files", p.name)
+    (base / "info" / f"{dest.name}.trashinfo").write_text(
+        f"[Trash Info]\nPath={quote(str(p.resolve()))}\nDeletionDate={datetime.now().strftime('%Y-%m-%dT%H:%M:%S')}\n",
+        encoding="utf-8")
+    shutil.move(str(p), dest)
+    return dest
+
+
+def forget_media(engine: Any, media_id: str) -> None:
+    """Remove a video from the library database (its subtitles go too; saved cards keep their text)."""
+    engine.db.execute("DELETE FROM media WHERE id=?", (media_id,))
+    engine.prefs.delete(f"playable:{media_id}")
+    from app.media.library import media_dirs
+
+    cache = media_dirs(engine)[1]
+    for d in (cache, cache / "thumbs"):  # extracted audio, thumbnails
+        for f in d.glob(f"{glob_escape(media_id)}.*"):
+            if f.is_file():
+                f.unlink(missing_ok=True)
+
+
+def delete(engine: Any, rel: str) -> int:
+    """Move a library video (with its sidecar subtitles) or a whole folder to the Trash and forget its
+    media. Returns how many videos were removed."""
+    p = resolve(rel)
+    if p == library_root():
+        raise LibraryError("can't delete the library itself")
+    if not p.exists():
+        raise LibraryError(f"no such file or folder: {rel}")
+    old = str(p)
+    if p.is_dir():
+        rows = engine.db.query("SELECT id FROM media WHERE local_path LIKE ?", (old + "/%",))
+    else:
+        rows = engine.db.query("SELECT id FROM media WHERE local_path=?", (old,))
+        for f in list(p.parent.glob(glob_escape(p.stem) + ".*")):
+            if f != p and f.suffix.lower() in (".srt", ".vtt", ".ass", ".ssa", ".ttml") and f.is_file():
+                trash(f)
+    trash(p)
+    for r in rows:
+        forget_media(engine, r["id"])
+    return len(rows)

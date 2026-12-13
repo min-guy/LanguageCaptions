@@ -4,6 +4,15 @@ export const LANG_NAMES: Record<string, string> = {
   ja: "日本語", ko: "한국어", zh: "中文", vi: "Tiếng Việt", de: "Deutsch", ru: "Русский", en: "English", und: "?",
 };
 
+/** "Deutsch (German)": the language's own name, then its name in the help language (just one when they match). */
+export function langLabel(code: string, helpLang = "en"): string {
+  const own = LANG_NAMES[code] ?? code;
+  if (code === "und") return own;
+  let inHelp: string | undefined;
+  try { inHelp = new Intl.DisplayNames([helpLang], { type: "language" }).of(code); } catch { inHelp = undefined; }
+  return inHelp && inHelp !== own && inHelp !== code ? `${own} (${inHelp})` : own;
+}
+
 export function fmtTime(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;

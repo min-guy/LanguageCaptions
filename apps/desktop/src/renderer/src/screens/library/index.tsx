@@ -4,7 +4,7 @@ import type { Job, MediaSummary, Settings } from "@lla/shared-types";
 import type { EngineClient } from "@lla/engine-client";
 import { useEngine, useJobs, useLoad } from "../../lib/engine";
 import { ProgressBar } from "../../components/ProgressBar";
-import { NATIVE_NAMES } from "../../lib/langs";
+import { langLabel } from "../../lib/langs";
 
 export const route = { label: "Library", order: 1 };
 
@@ -80,6 +80,13 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
     refresh();
   }
   const move = (path: string, toFolder: string) => act((c) => c.request("POST", "/library/move", { body: { path, toFolder } }));
+  const remove = (path: string | null, mediaId: string | null, name: string, isFolder = false) => {
+    const msg = path
+      ? `Move "${name}"${isFolder ? " and every video in it" : " and its subtitle files"} to the Trash?\nYou can restore it from the Trash.`
+      : `Remove "${name}" from the Library list? The file itself is left where it is.`;
+    if (!window.confirm(msg)) return;
+    void act((c) => path ? c.request("POST", "/library/delete", { body: { path } }) : c.request("DELETE", `/media/${encodeURIComponent(mediaId!)}`));
+  };
   const rename = (path: string, newName: string) => act((c) => c.request("POST", "/library/move", { body: { path, newName } }));
   const mkdir = (name: string) => act((c) => c.request("POST", "/library/folders", { body: { parent: all ? "" : folder, name } }));
   async function addVideos() {
@@ -151,7 +158,8 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
                 ? <NameInput initial={e.name} onDone={(n) => { setRenaming(undefined); if (n && n !== e.name) void rename(e.path, n); }} />
                 : <div className="lib-title">{e.name}</div>}
               <div className="lib-meta"><small>{e.count} video{e.count === 1 ? "" : "s"}</small></div>
-              <CardMenu onRename={() => setRenaming(e.path)} tree={listing?.tree ?? []} self={e.path} onMove={(to) => void move(e.path, to)} />
+              <CardMenu onRename={() => setRenaming(e.path)} tree={listing?.tree ?? []} self={e.path} onMove={(to) => void move(e.path, to)}
+                onDelete={() => remove(e.path, null, e.name, true)} />
             </li>
           ) : (
             <VideoCard key={e.path ?? e.mediaId} e={e} client={client} renaming={!!e.path && renaming === e.path}
@@ -159,6 +167,7 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
               onRenameStart={e.path ? () => setRenaming(e.path) : undefined}
               onRenameDone={(n) => { setRenaming(undefined); if (e.path && n && n !== stem(e.name)) void rename(e.path, n); }}
               tree={listing?.tree ?? []} onMove={e.path ? (to) => void move(e.path!, to) : undefined}
+              onDelete={e.path || e.mediaId ? () => remove(e.path ?? null, e.mediaId, e.path ? stem(e.name) : e.name) : undefined}
               onCopyIn={!e.path && e.summary?.localPath ? () => void act((c) => c.request("POST", "/library/add", { body: { sources: [e.summary!.localPath], folder: "" } })) : undefined} />
           ))}
         </ul>
@@ -173,10 +182,10 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
   );
 }
 
-function VideoCard({ e, client, renaming, onOpen, onRenameStart, onRenameDone, tree, onMove, onCopyIn }: {
+function VideoCard({ e, client, renaming, onOpen, onRenameStart, onRenameDone, tree, onMove, onCopyIn, onDelete }: {
   e: Extract<Entry, { kind: "video" }>; client: EngineClient | null; renaming: boolean; onOpen: () => void;
   onRenameStart?: () => void; onRenameDone: (n: string | null) => void; tree: FolderNode[];
-  onMove?: (to: string) => void; onCopyIn?: () => void;
+  onMove?: (to: string) => void; onCopyIn?: () => void; onDelete?: () => void;
 }) {
   const s = e.summary;
   const c = s?.comprehension;
@@ -198,16 +207,18 @@ function VideoCard({ e, client, renaming, onOpen, onRenameStart, onRenameDone, t
       {renaming ? <NameInput initial={title} onDone={onRenameDone} /> : <div className="lib-title">{title}{s?.media.episode && !title.includes(s.media.episode) ? <small> · {s.media.episode}</small> : null}</div>}
       <div className="lib-meta">
         {!e.mediaId && <small>importing…</small>}
-        {s?.lang && <small>{NATIVE_NAMES[s.lang] ?? s.lang}</small>}
+        {s?.lang && <small>{langLabel(s.lang)}</small>}
         {c && band && <span className={`badge ${band.cls}`} title={`${c.knownTokens ?? "?"}/${c.totalTokens ?? "?"} known words`}>{Math.round(c.score * 100)}% known</span>}
       </div>
-      {(onRenameStart || onMove || onCopyIn) && <CardMenu onRename={onRenameStart} tree={tree} onMove={onMove} onCopyIn={onCopyIn} />}
+      {(onRenameStart || onMove || onCopyIn || onDelete) && <CardMenu onRename={onRenameStart} tree={tree} onMove={onMove} onCopyIn={onCopyIn} onDelete={onDelete} inLibrary={!!e.path} />}
     </li>
   );
 }
 
 /** ⋯ on a card: rename, move to a folder, or (videos outside the library) copy in. */
-function CardMenu({ onRename, tree, self, onMove, onCopyIn }: { onRename?: () => void; tree: FolderNode[]; self?: string; onMove?: (to: string) => void; onCopyIn?: () => void }) {
+function CardMenu({ onRename, tree, self, onMove, onCopyIn, onDelete, inLibrary = true }: {
+  onRename?: () => void; tree: FolderNode[]; self?: string; onMove?: (to: string) => void; onCopyIn?: () => void; onDelete?: () => void; inLibrary?: boolean;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => ref.current?.removeAttribute("open");
   const flat: { path: string; label: string }[] = [{ path: "", label: "Library" }];
@@ -229,6 +240,7 @@ function CardMenu({ onRename, tree, self, onMove, onCopyIn }: { onRename?: () =>
           </select>
         </label>}
         {onCopyIn && <button onClick={() => { close(); onCopyIn(); }}>Copy into Library</button>}
+        {onDelete && <button className="lib-danger" onClick={() => { close(); onDelete(); }}>{inLibrary ? "Move to Trash" : "Remove from list"}</button>}
       </div>
     </details>
   );

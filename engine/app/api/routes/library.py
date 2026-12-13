@@ -56,6 +56,27 @@ def move(body: MoveBody, request: Request) -> dict[str, str]:
     return {"path": _guard(lambda: folders.move(ctx, body.path, body.toFolder, body.newName))}
 
 
+class DeleteBody(BaseModel):
+    path: str
+
+
+@router.post("/library/delete", responses=ERRORS)
+def delete(body: DeleteBody, request: Request) -> dict[str, int]:
+    """Move a video (with its subtitle files) or a folder to the Trash and drop it from the library."""
+    ctx = get_ctx(request)
+    return {"removed": _guard(lambda: folders.delete(ctx, body.path))}
+
+
+@router.delete("/media/{id}", responses=ERRORS)
+def forget(id: str, request: Request) -> dict[str, bool]:
+    """Remove a video that lives outside the library folder from the list (its file is left alone)."""
+    ctx = get_ctx(request)
+    if ctx.media.get(id) is None:
+        raise ApiError(404, "not_found", f"unknown media {id}")
+    folders.forget_media(ctx, id)
+    return {"ok": True}
+
+
 class AddBody(BaseModel):
     sources: list[str]
     folder: str = ""

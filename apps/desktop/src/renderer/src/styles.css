@@ -128,5 +128,6 @@ main:has(.lib) { padding: 0; overflow: hidden; }
 .lib-menu-body { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
   background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px #0004; cursor: default; }
 .lib-menu-body button { text-align: left; border: 0; background: none; }
+.lib-menu-body .lib-danger { color: #e5484d; border-top: 1px solid rgba(127,127,127,.25); border-radius: 0; padding-top: 6px; }
 .lib-menu-body label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 6px; }
 .lib-empty { margin: 40px auto; text-align: center; opacity: .8; }

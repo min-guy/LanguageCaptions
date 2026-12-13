@@ -2,7 +2,7 @@ import type { AssetsDownloadAllResponse, HardwareProfile, ModelInfo, OfflineStat
 import { useEffect, useState } from "react";
 import { useEngine, useJobs } from "../lib/engine";
 import { KIND_LABEL } from "../lib/availability";
-import { ALL, NAMES, TARGETS } from "../lib/langs";
+import { ALL, TARGETS, langLabel } from "../lib/langs";
 import { useSettings } from "../lib/settings";
 import { applySelections, recommendedModels, startModelDownloads, summarizeJobs } from "../lib/setup";
 import { ProgressBar } from "./ProgressBar";
@@ -90,12 +90,12 @@ export function Wizard({ onDone }: { onDone(): void }) {
             <legend>I'm learning (pick at least one)</legend>
             {TARGETS.map((l) => (
               <label key={l}><input type="checkbox" checked={targets.includes(l)}
-                onChange={(e) => void save({ targetLangs: e.target.checked ? [...targets, l] : targets.filter((x) => x !== l) })} /> {NAMES[l]}</label>
+                onChange={(e) => void save({ targetLangs: e.target.checked ? [...targets, l] : targets.filter((x) => x !== l) })} /> {langLabel(l, settings?.helpLang ?? "en")}</label>
             ))}
           </fieldset>
           <label>Translations and definitions in{" "}
             <select aria-label="Help language" value={settings?.helpLang ?? "en"} onChange={(e) => void save({ helpLang: e.target.value as never })}>
-              {ALL.map((l) => <option key={l} value={l}>{NAMES[l]}</option>)}
+              {ALL.map((l) => <option key={l} value={l}>{langLabel(l, settings?.helpLang ?? "en")}</option>)}
             </select>
           </label>
           <button onClick={() => setStep(0)}>Back</button>
