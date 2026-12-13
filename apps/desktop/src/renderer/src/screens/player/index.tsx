@@ -44,11 +44,18 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const job = info?.jobId ? jobs[info.jobId] : undefined;
   const controls = useMemo(() => new VideoElementControls(() => videoRef.current), []);
   const { settings, user, save } = useSettings();
-  const targetLang = detail?.tracks[0]?.lang ?? detail?.lang;
+  // language spoken in the video: picked in the panel header (stored on the media), else auto
+  const [spoken, setSpoken] = useState<string | null>(null);
+  useEffect(() => { setSpoken(detail?.lang ?? null); }, [detail?.lang]);
+  const onSpokenLang = (lang: string | null) => {
+    setSpoken(lang);
+    void client.request("PUT", `/media/${encodeURIComponent(mediaId)}/lang`, { body: { lang } }).catch((e: Error) => setError(e.message));
+  };
+  const targetLang = spoken ?? detail?.tracks[0]?.lang ?? undefined;
   const helpLang = helpLangFor(settings, targetLang);
   const [aiJobId, setAiJobId] = useState<string>();
   // view options, remembered across videos
-  const [focus, setFocus] = usePref("focus", true); // hide the app's sidebar: video + panel fill the window
+  const [focus, setFocus] = useState(true); // every video opens with the app menu hidden: video + panel fill the window
   const [panelOpen, setPanelOpen] = usePref("panel", true);
   const [subsOn, setSubsOn] = usePref("subs", true);
   const [trOn, setTrOn] = usePref("subsTr", true);
@@ -69,7 +76,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const runAi = async (what: "transcribe" | "translate") => {
     if (!client) return;
     try {
-      const body = what === "transcribe" ? { lang: targetLang } : { tgt: helpLang, force: true };
+      const body = what === "transcribe" ? (spoken ? { lang: spoken } : {}) : { tgt: helpLang, force: true };
       const r = await client.request<{ jobId: string }>("POST", `/media/${encodeURIComponent(mediaId)}/${what}`, { body });
       setAiJobId(r.jobId);
     } catch (e) { setError((e as Error).message); }
@@ -157,7 +164,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
     <div className={`player${panelOpen ? "" : " panel-closed"}`} ref={wrapRef} data-testid="player">
       <div className="video">
         <div className="player-bar" role="toolbar" aria-label="Player">
-          <button onClick={() => (focus ? setFocus(false) : nav("/library"))} title={focus ? "Show the app menu" : "Back to the Library"}>{focus ? "☰" : "←"}</button>
+          <button onClick={() => nav("/library")} title="Back to the Library">←</button>
           <span className="player-title" title={detail?.media.title}>{detail?.media.title}{detail?.media.episode && !detail.media.title?.includes(detail.media.episode) ? ` · ${detail.media.episode}` : ""}</span>
           {detail && <>
             <button title="Transcribe the audio with Whisper (offline)" disabled={!!aiJob}
@@ -167,7 +174,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
           </>}
           <button aria-pressed={subsOn} title="Subtitles on the video (C)" onClick={() => setSubsOn(!subsOn)}>On-video subs</button>
           <button aria-pressed={trOn} disabled={!subsOn} title="Translation under the on-video subtitles" onClick={() => setTrOn(!trOn)}>Translation</button>
-          {!focus && <button title="Hide the app menu" onClick={() => setFocus(true)}>Focus</button>}
+          <button aria-pressed={!focus} title={focus ? "Show the app menu" : "Hide the app menu"} onClick={() => setFocus(!focus)}>☰</button>
           <button title="Fullscreen (F)" onClick={() => void toggleFullscreen(wrapRef.current)}>⛶</button>
           <button aria-pressed={panelOpen} title={panelOpen ? "Hide the side panel (P)" : "Show the side panel (P)"} onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "⇥" : "⇤"}</button>
         </div>
@@ -202,6 +209,8 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
             theme={user.general?.theme}
             initialSettings={user.panel as Partial<PanelSettings> | undefined}
             onSettingsChange={(p) => void save({}, { panel: p as unknown as Record<string, unknown> })}
+            spokenLang={spoken}
+            onSpokenLang={onSpokenLang}
             onActiveLine={setLine}
             onReady={(api) => { panelApi.current = api; }}
           />

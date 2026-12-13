@@ -14,14 +14,16 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     from app.ai.backends.asr import segments_to_json3
     from app.media.audio import extract_wav
     from app.media.library import media_dirs
-    from app.subtitles.sessions import ingest_and_store, refresh_sessions, target_langs
+    from app.subtitles.sessions import ingest_and_store, refresh_sessions
 
     engine = ctx.engine
     media_id = payload["mediaId"]
     row = engine.db.query_one("SELECT local_path, lang FROM media WHERE id=?", (media_id,))
     if row is None or not row["local_path"]:
         raise RuntimeError("this media has no local file to transcribe")
-    lang = payload.get("lang") or row["lang"] or next(iter(target_langs(engine)), None)
+    # the language picked for this media; otherwise let Whisper detect it (never guess from the
+    # user's study languages: a wrong forced language makes Whisper drop most of the lines)
+    lang = payload.get("lang") or row["lang"]
     ctx.progress(0.02, "Extracting audio")
     _, cache = media_dirs(engine)
     wav = extract_wav(Path(row["local_path"]), cache / f"{media_id}.16k.wav")
@@ -29,6 +31,8 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     result = runtime.transcribe(str(wav), lang)
     ctx.check_cancelled()
     ctx.progress(0.9, "Processing subtitles")
+    if not lang and result.get("language") in ("ja", "ko", "zh", "vi", "de", "ru", "en"):
+        engine.db.execute("UPDATE media SET lang=? WHERE id=? AND lang IS NULL", (result["language"], media_id))
     body = json.dumps(segments_to_json3(result["segments"]), ensure_ascii=False)
     track = ingest_and_store(
         engine, media_id,

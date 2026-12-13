@@ -106,7 +106,8 @@ class FasterWhisperBackend(BaseModelBackend):
             task="transcribe",
             beam_size=5,
             vad_filter=True,
-            vad_parameters={"min_silence_duration_ms": 500},
+            # lenient VAD: dialogue over music/background noise was being cut as non-speech
+            vad_parameters={"threshold": 0.3, "min_silence_duration_ms": 1000, "speech_pad_ms": 400},
             condition_on_previous_text=False,
             no_speech_threshold=0.6,
             compression_ratio_threshold=2.4,

@@ -80,14 +80,15 @@ def start_download(engine: Any, req: Any) -> tuple[str, str]:
     raise ValueError(f"unknown strategy {req.strategy!r}")
 
 
-def _sub_langs(engine: Any) -> list[str]:
+def _sub_langs(engine: Any, *extra: str | None) -> list[str]:
+    """Subtitle languages to save: the video's own language first, then study + help languages."""
     try:
         s = engine.settings.get()
-        langs = [*(s.targetLangs or []), s.helpLang or "en"]
+        langs = [*extra, *(s.targetLangs or []), s.helpLang or "en"]
     except Exception:  # noqa: BLE001
-        langs = ["en"]
+        langs = [*extra, "en"]
     out: list[str] = []
-    for lang in langs:
+    for lang in dict.fromkeys(x for x in langs if x):
         out += [lang, f"{lang}.*", f"{lang}-*"]
     return out
 
@@ -116,7 +117,7 @@ def run_ytdlp(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
         "merge_output_format": "mp4",
         "writesubtitles": True,
         "writeautomaticsub": True,
-        "subtitleslangs": _sub_langs(engine),
+        "subtitleslangs": _sub_langs(engine, (engine.media.get(media_id) or {}).get("lang")),
         "subtitlesformat": "vtt/srt/best",
         "noplaylist": True,
         "quiet": True,
@@ -132,7 +133,13 @@ def run_ytdlp(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
         opts["http_headers"] = dict(payload["headers"])
     with yt_dlp.YoutubeDL(opts) as ydl:
         try:
-            info = ydl.extract_info(payload["url"], download=True)
+            # look first, so the subtitles in the video's original language are saved too
+            info = ydl.extract_info(payload["url"], download=False)
+            orig = info.get("language") if isinstance(info, dict) else None
+            if orig:
+                ydl.params["subtitleslangs"] = _sub_langs(engine, orig, str(orig).split("-")[0],
+                                                          (engine.media.get(media_id) or {}).get("lang"))
+            info = ydl.process_ie_result(info, download=True)
         except yt_dlp.utils.DownloadError as e:
             msg = str(e)
             if "DRM" in msg:
@@ -195,6 +202,15 @@ def _named(engine: Any, media_id: str, path: Path) -> Path:
         path.rename(dest)
     except OSError:
         return path
+    # subtitles yt-dlp saved next to it (<mediaId>.ja.vtt …) follow the new name
+    from app.media.library import SUB_EXTS
+
+    for f in list(path.parent.glob(f"{path.stem}.*")):
+        if f.suffix.lower() in SUB_EXTS and f.is_file():
+            try:
+                f.rename(f.with_name(dest.stem + f.name[len(path.stem):]))
+            except OSError:
+                pass
     return dest
 
 
