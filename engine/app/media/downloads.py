@@ -27,8 +27,10 @@ def url_media_id(url: str) -> str:
 
 
 def downloads_dir(engine: Any) -> Path:
-    """Folder for downloaded videos."""
-    d = Path(engine.config.data_dir) / "media" / "downloads"
+    """Folder for downloaded videos: "Downloads" in the library, so saved videos show up there."""
+    from app.media.folders import library_root
+
+    d = library_root() / "Downloads"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

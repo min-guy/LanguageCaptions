@@ -1,0 +1,206 @@
+"""The video library as real folders on disk.
+
+The library root (``$LLA_LIBRARY_DIR``, else ``~/Videos/Language Library``) holds the user's folders.
+Every path the API takes is relative to that root and may not leave it. Moving or renaming a video
+keeps its media id (so progress, subtitles and words stay attached); only ``media.local_path`` changes.
+Videos added with "+" are copied in by a ``library_copy`` job, then processed like any import.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from app.media.library import import_path, is_media_file
+
+
+class LibraryError(ValueError):
+    """A bad library path or a name clash."""
+
+
+def library_root() -> Path:
+    """The library folder, created on first use."""
+    env = os.environ.get("LLA_LIBRARY_DIR")
+    if env:
+        root = Path(env).expanduser()
+    else:
+        videos = None
+        try:  # the localised XDG videos folder ("Videos", "Vidéos"…)
+            out = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True, timeout=2, check=False)
+            videos = out.stdout.strip() if out.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            pass
+        base = Path(videos) if videos and videos != str(Path.home()) else Path.home() / "Videos"
+        root = base / "Language Library"
+    root.mkdir(parents=True, exist_ok=True)
+    return root.resolve()
+
+
+def resolve(rel: str | None) -> Path:
+    """Absolute path for a library-relative path; refuses anything outside the root."""
+    root = library_root()
+    parts = PurePosixPath((rel or "").strip("/")).parts
+    if any(p in ("..", "") or p.startswith(".") for p in parts):
+        raise LibraryError(f"bad library path: {rel!r}")
+    p = root.joinpath(*parts).resolve()
+    if p != root and root not in p.parents:
+        raise LibraryError(f"outside the library: {rel!r}")
+    return p
+
+
+def rel_of(p: Path) -> str:
+    """Path relative to the library root, with forward slashes."""
+    return p.resolve().relative_to(library_root()).as_posix()
+
+
+def _check_name(name: str) -> str:
+    name = name.strip()
+    if not name or name in (".", "..") or "/" in name or "\\" in name or name.startswith("."):
+        raise LibraryError(f"bad name: {name!r}")
+    return name
+
+
+def _count(d: Path) -> int:
+    try:
+        return sum(1 for p in d.rglob("*") if is_media_file(p))
+    except OSError:
+        return 0
+
+
+def listing(engine: Any, rel: str | None) -> dict[str, Any]:
+    """Folders and videos directly inside a library folder. New files found here are imported."""
+    d = resolve(rel)
+    if not d.is_dir():
+        raise FileNotFoundError(rel or "/")
+    folders, files = [], []
+    for p in sorted(d.iterdir(), key=lambda x: x.name.lower()):
+        if p.name.startswith("."):
+            continue
+        if p.is_dir():
+            folders.append({"name": p.name, "path": rel_of(p), "count": _count(p)})
+        elif is_media_file(p):
+            files.append(p)
+    known = {
+        r["local_path"]: r["id"]
+        for r in engine.db.query("SELECT id, local_path FROM media WHERE local_path LIKE ?", (str(d) + "/%",))
+    }
+    items = []
+    for f in files:
+        mid = known.get(str(f))
+        if mid is None:  # dropped in from outside the app: import it now
+            done = import_path(engine, f)
+            mid = done[0][0] if done else None
+        items.append({"name": f.name, "path": rel_of(f), "mediaId": mid})
+    return {"root": str(library_root()), "path": rel_of(d) if d != library_root() else "",
+            "folders": folders, "items": items}
+
+
+def tree(rel: str | None = None, depth: int = 6) -> list[dict[str, Any]]:
+    """Nested folder tree for the sidebar."""
+    d = resolve(rel)
+    out = []
+    for p in sorted((x for x in d.iterdir() if x.is_dir() and not x.name.startswith(".")),
+                    key=lambda x: x.name.lower()):
+        out.append({"name": p.name, "path": rel_of(p), "count": _count(p),
+                    "children": tree(rel_of(p), depth - 1) if depth > 1 else []})
+    return out
+
+
+def make_folder(parent: str | None, name: str) -> str:
+    """Create a folder; returns its library path."""
+    p = resolve(parent) / _check_name(name)
+    if p.exists():
+        raise LibraryError(f"{name} already exists")
+    p.mkdir(parents=True)
+    return rel_of(p)
+
+
+def move(engine: Any, src: str, dest_folder: str | None = None, new_name: str | None = None) -> str:
+    """Move and/or rename a video or folder inside the library; keeps media ids. Returns the new path."""
+    s = resolve(src)
+    if s == library_root() or not s.exists():
+        raise LibraryError(f"no such item: {src!r}")
+    folder = resolve(dest_folder) if dest_folder is not None else s.parent
+    if not folder.is_dir():
+        raise LibraryError(f"no such folder: {dest_folder!r}")
+    name = _check_name(new_name) if new_name else s.name
+    if s.is_file() and new_name and not Path(name).suffix:
+        name += s.suffix  # renaming "Episode 1" keeps ".mp4"
+    d = folder / name
+    if d == s:
+        return rel_of(s)
+    if d.exists():
+        raise LibraryError(f"{name} already exists there")
+    if s.is_dir() and (d == s or s in d.parents):
+        raise LibraryError("can't move a folder into itself")
+    old = str(s)
+    shutil.move(old, d)
+    _repoint(engine, old, str(d), is_dir=d.is_dir())
+    return rel_of(d)
+
+
+def _repoint(engine: Any, old: str, new: str, *, is_dir: bool) -> None:
+    """Update stored file paths after a move (media rows and their playable-file prefs)."""
+    if is_dir:
+        rows = engine.db.query("SELECT id, local_path FROM media WHERE local_path LIKE ?", (old + "/%",))
+        moves = [(r["id"], new + r["local_path"][len(old):]) for r in rows]
+    else:
+        rows = engine.db.query("SELECT id FROM media WHERE local_path=?", (old,))
+        moves = [(r["id"], new) for r in rows]
+    for mid, path in moves:
+        engine.db.execute("UPDATE media SET local_path=? WHERE id=?", (path, mid))
+        pref = engine.prefs.get(f"playable:{mid}")
+        if pref and (pref == old or pref.startswith(old + "/")):
+            engine.prefs.set(f"playable:{mid}", new + pref[len(old):])
+    if not is_dir:  # sidecar subtitles (<stem>.srt, <stem>.ja.srt…) travel with the video
+        o, n = Path(old), Path(new)
+        for f in o.parent.glob(glob_escape(o.stem) + ".*"):
+            if f.suffix.lower() in (".srt", ".vtt", ".ass", ".ssa") and f.is_file():
+                target = n.parent / (n.stem + f.name[len(o.stem):])
+                if not target.exists():
+                    shutil.move(str(f), target)
+
+
+def glob_escape(s: str) -> str:
+    """Escape glob metacharacters in a file name."""
+    return "".join(f"[{c}]" if c in "*?[" else c for c in s)
+
+
+def unique_dest(folder: Path, name: str) -> Path:
+    """`name` in `folder`, suffixed " (2)", " (3)"… if taken."""
+    d = folder / name
+    n = 2
+    while d.exists():
+        d = folder / f"{Path(name).stem} ({n}){Path(name).suffix}"
+        n += 1
+    return d
+
+
+def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = None) -> dict[str, Any]:
+    """Copy a video (and its sidecar subtitles) into a library folder, then import it."""
+    source = source.expanduser().resolve()
+    if not is_media_file(source):
+        raise LibraryError(f"not a video or audio file: {source}")
+    dest = unique_dest(resolve(folder_rel), source.name)
+    total = source.stat().st_size or 1
+    done = 0
+    tmp = dest.with_name("." + dest.name + ".part")
+    with open(source, "rb") as fi, open(tmp, "wb") as fo:
+        while chunk := fi.read(8 << 20):
+            fo.write(chunk)
+            done += len(chunk)
+            if progress:
+                progress(done / total * 0.95, f"copying {source.name}")
+    shutil.copystat(source, tmp)
+    tmp.replace(dest)
+    for f in source.parent.glob(glob_escape(source.stem) + ".*"):
+        if f.suffix.lower() in (".srt", ".vtt", ".ass", ".ssa") and f.is_file():
+            t = dest.parent / (dest.stem + f.name[len(source.stem):])
+            if not t.exists():
+                shutil.copy2(f, t)
+    imported = import_path(engine, dest)
+    return {"path": rel_of(dest), "mediaId": imported[0][0] if imported else None,
+            "jobId": imported[0][1] if imported else None}

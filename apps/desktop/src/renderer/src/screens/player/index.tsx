@@ -7,6 +7,7 @@ import { SidePanel, type HotkeyAction, type PanelSettings } from "@lla/side-pane
 import { helpLangFor, useSettings } from "../../lib/settings";
 import { useEngine, useJobs } from "../../lib/engine";
 import { ProgressBar } from "../../components/ProgressBar";
+import { LibraryBrowser } from "../library";
 
 export const route = { label: "Player", order: 2 };
 
@@ -25,27 +26,10 @@ export default function Player() {
   return <PlayerView key={mediaId} client={client} mediaId={mediaId} startMs={Number.isFinite(startMs) ? startMs : undefined} />;
 }
 
+/** Nothing playing: browse the Library and pick a video. */
 function PlayerPicker() {
-  const { client, bridge } = useEngine();
-  const nav = useNavigate();
-  const [err, setErr] = useState<string>();
-  async function open() {
-    if (!client || !bridge) return;
-    const [path] = await bridge.openPaths({});
-    if (!path) return;
-    try {
-      const r = await client.importMedia({ path });
-      nav(`/player?mediaId=${encodeURIComponent(r.mediaId)}`);
-    } catch (e) { setErr((e as Error).message); }
-  }
-  return (
-    <div className="player-empty">
-      <h1>Player</h1>
-      <p>Pick an episode in the Library, or open a local file.</p>
-      <button onClick={() => void open()} disabled={!bridge}>Open file…</button>
-      {err && <p className="error">{err}</p>}
-    </div>
-  );
+  const [folder, setFolder] = useState("");
+  return <LibraryBrowser folder={folder} onFolder={setFolder} />;
 }
 
 function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaId: string; startMs?: number }) {

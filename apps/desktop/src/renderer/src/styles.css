@@ -39,9 +39,6 @@ ul.models { list-style: none; padding: 0; } .model { display: flex; gap: 12px; a
 .panel-slot > * { flex: 1; min-height: 0; }
 section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.library header h1 { margin-right: auto; }
-.library .cards li { cursor: pointer; }
-.library .meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
 .badge.ideal { background: #2e7d3233; } .badge.warn { background: #f9a82533; } .badge.hard { background: #c6282833; }
 .job { margin: 6px 0; } .note { opacity: .8; cursor: pointer; }
 .vocab { display: flex; flex-direction: column; height: calc(100vh - 48px); }
@@ -59,3 +56,54 @@ section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }
 .stats .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-top: 12px; }
 .chart svg { width: 100%; height: auto; color: var(--accent, #4a8cff); }
 .chart figcaption { font-weight: 600; margin-bottom: 4px; }
+
+/* Library: folder sidebar + grid (Finder/Photos-like, minimal) */
+main:has(> .lib) { padding: 0; overflow: hidden; }
+.lib { display: grid; grid-template-columns: 220px 1fr; height: 100%; min-height: 0; }
+.lib-side { display: flex; flex-direction: column; gap: 10px; padding: 14px 10px; border-right: 1px solid var(--border); overflow: auto; }
+.lib-add { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; padding: 7px 10px; }
+.lib-add:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+.lib-side nav { display: flex; flex-direction: column; gap: 1px; }
+.lib-row { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.lib-row:hover { background: var(--bg-hover); }
+.lib-row.active { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.lib-row.over { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.lib-row button { background: none; border: 0; padding: 5px 4px; }
+.lib-row button:hover:not(:disabled) { background: none; }
+.lib-twisty { width: 18px; flex: none; text-align: center; opacity: .6; font-size: 11px; }
+.lib-row-name { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-side-sep { height: 1px; background: var(--border); margin: 6px 4px; }
+.lib-root { font-size: 11px; opacity: .6; margin: auto 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-watch { font-size: 13px; margin: 0; }
+.lib-watch ul { list-style: none; padding: 0; margin: 4px 0; }
+.lib-watch li { display: flex; justify-content: space-between; gap: 4px; align-items: center; }
+.lib-watch li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-main { display: flex; flex-direction: column; min-height: 0; overflow: auto; padding: 14px 22px 24px; }
+.lib-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.lib-crumbs { display: flex; list-style: none; padding: 0; margin: 0 auto 0 0; font-size: 18px; font-weight: 600; min-width: 0; }
+.lib-crumbs li + li::before { content: "›"; opacity: .4; margin: 0 8px; }
+.lib-crumbs button { font: inherit; background: none; border: 0; padding: 0; opacity: .55; }
+.lib-crumbs button:hover:not(:disabled) { background: none; opacity: 1; }
+.lib-search { width: 180px; }
+.lib-jobs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+.lib-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px 14px; }
+.lib-card { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; border-radius: 8px; outline-offset: 3px; }
+.lib-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: var(--bg-elev); border: 1px solid var(--border); display: grid; place-items: center; }
+.lib-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lib-card:hover .lib-thumb { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.lib-thumb-ph { font-size: 22px; opacity: .3; }
+.lib-folder-icon { font-size: 40px; background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev)); }
+.lib-dur { position: absolute; right: 6px; bottom: 6px; font-size: 11px; padding: 1px 5px; border-radius: 4px; background: #000a; color: #fff; }
+.lib-resume { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
+.lib-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 22px; }
+.lib-meta { display: flex; gap: 6px; align-items: center; font-size: 12px; opacity: .8; min-height: 18px; }
+.lib-rename { font-size: 13px; padding: 2px 4px; }
+.lib-menu { position: absolute; right: 0; bottom: 22px; margin: 0; padding: 0; border: 0; background: none; }
+.lib-menu summary { list-style: none; cursor: pointer; padding: 0 6px; border-radius: 4px; opacity: 0; }
+.lib-menu summary::-webkit-details-marker { display: none; }
+.lib-card:hover .lib-menu summary, .lib-card:focus-within .lib-menu summary, .lib-menu[open] summary { opacity: .8; }
+.lib-menu-body { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 190px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px #0004; cursor: default; }
+.lib-menu-body button { text-align: left; border: 0; background: none; }
+.lib-menu-body label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 6px; }
+.lib-empty { margin: 40px auto; text-align: center; opacity: .8; }
