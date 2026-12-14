@@ -68,7 +68,7 @@ export type WsServerEvent =
 /**
  * Contract version. Bump on any contract change (PRODUCTION_PLAN working rule 2).
  */
-export type ContractVersion = 2;
+export type ContractVersion = 3;
 
 /**
  * POST /assets/download-all response.
@@ -270,6 +270,38 @@ export interface ExplainRequest {
   mode: "explain" | "ask";
   question?: string;
   sessionId?: string;
+}
+/**
+ * A program the engine runs but does not ship as a Python package (ffmpeg, llama-server, Java).
+ */
+export interface ExternalTool {
+  id: "ffmpeg" | "llama-server" | "java";
+  label: string;
+  /**
+   * Which features need it, in plain words.
+   */
+  neededFor: string;
+  /**
+   * true: the app does not work without it; false: optional extra.
+   */
+  required: boolean;
+  found: boolean;
+  path?: string;
+  version?: string;
+  /**
+   * Shipped with the installed app (not installed by the user).
+   */
+  bundled: boolean;
+  /**
+   * How to install it on this OS, when missing.
+   */
+  installHint?: string;
+}
+/**
+ * GET /tools response.
+ */
+export interface ExternalToolsResponse {
+  tools: ExternalTool[];
 }
 /**
  * GPU details.

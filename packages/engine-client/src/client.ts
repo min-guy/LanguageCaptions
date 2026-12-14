@@ -1,5 +1,5 @@
 import type {
-  AssetsDownloadAllResponse, AutosyncRequest, AutosyncResponse, CreateCardRequest, CreateCardResponse,
+  AssetsDownloadAllResponse, ExternalToolsResponse, AutosyncRequest, AutosyncResponse, CreateCardRequest, CreateCardResponse,
   CreateSessionRequest, CreateSessionResponse, DownloadRequest, DownloadResponse, ErrorResponse, ExplainChunk,
   ExplainRequest, HardwareProfile, HealthResponse, ImportMediaRequest, ImportMediaResponse, JobsResponse,
   LookupRequest, LookupResult, MediaDetail, MediaLinkRequest, MediaLinkResponse, MediaListResponse, ModelSelectRequest,
@@ -144,6 +144,8 @@ export class EngineClient {
   autosync(sessionId: string, body: AutosyncRequest): Promise<AutosyncResponse> { return this.req("POST", `/sessions/${enc(sessionId)}/autosync`, { body }); }
   offlineStatus(): Promise<OfflineStatus> { return this.req("GET", "/offline/status"); }
   downloadAllAssets(): Promise<AssetsDownloadAllResponse> { return this.req("POST", "/assets/download-all"); }
+  /** ffmpeg / llama-server / Java: found or not, and how to install what is missing. */
+  tools(): Promise<ExternalToolsResponse> { return this.req("GET", "/tools"); }
 
   /** Stream an explanation as text pieces. Abort via `signal`. Throws EngineError for non-2xx. */
   async *explain(body: ExplainRequest, signal?: AbortSignal): AsyncGenerator<string, void, undefined> {

@@ -5,7 +5,8 @@
  *   node scripts/package.mjs [--win|--linux] [--dir]
  *
  * Expects `pnpm --filter "@lla/desktop..." build` to have run (out/ exists) and the platform tools in
- * `vendor/<platform>/bin` (Windows: uv.exe, ffmpeg.exe, ffprobe.exe; see .github/workflows/windows.yml).
+ * `vendor/<platform>/bin` (Windows: uv.exe, ffmpeg.exe, ffprobe.exe, llama-server.exe + its DLLs, and a Java runtime
+ * in jre/; see .github/workflows/windows.yml).
  *
  * electron-vite already bundles everything the app needs into out/, so the app is packaged from a staging folder
  * with a dependency-free package.json (electron-builder cannot follow pnpm `workspace:*` links). The engine's

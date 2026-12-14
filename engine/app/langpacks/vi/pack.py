@@ -47,7 +47,9 @@ def asset_dir() -> Path:
 def vncorenlp_available(path: Path | None = None) -> bool:
     """Whether VnCoreNLP (Java word segmenter) is installed."""
     d = path or asset_dir()
-    return all((d / rel).is_file() for rel in _FILES) and shutil.which("java") is not None
+    from app.tools import find_java
+
+    return all((d / rel).is_file() for rel in _FILES) and find_java() is not None
 
 
 def setup_vncorenlp(path: Path | None = None) -> Path:

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { EngineLauncher, backoffDelay, buildCommand, bundledEngineCommand, parseBaseUrl, syncCommand, type ChildLike, type SpawnFn } from "../../src/main/engine-launcher";
+import { EngineLauncher, backoffDelay, buildCommand, bundleEnv, bundledEngineCommand, parseBaseUrl, syncCommand, type ChildLike, type SpawnFn } from "../../src/main/engine-launcher";
 import { computeSwitches, detectWayland, resolveLaunchSettings } from "../../src/main/launch-flags";
 import { makeIconPng } from "../../src/main/icon";
 import { engineDataDir, engineRuntimeDir, pairingCodePath, realPairing } from "../../src/main/pairing";
@@ -136,6 +136,15 @@ describe("installed app (bundle)", () => {
     expect(run.cmd).toBe(join("/data", "engine-env", "Scripts", "python.exe"));
     expect(run.args).toEqual(["-m", "app.main", "--port", "0"]);
     expect(bundledEngineCommand({ ...b, platform: "linux" }, {}).cmd).toBe(join("/data", "engine-env", "bin", "python"));
+  });
+
+  it("puts the bundled Java runtime on PATH and in JAVA_HOME when it is shipped", () => {
+    const jre = join("/res", "bin", "jre");
+    const withJre = bundleEnv(b, { PATH: "x" }, (p) => p === join(jre, "bin", "java.exe"));
+    expect(withJre.JAVA_HOME).toBe(jre);
+    expect(withJre.PATH).toBe(`${join("/res", "bin")};${join(jre, "bin")};x`);
+    expect(withJre.LLA_BUNDLE_BIN).toBe(join("/res", "bin"));
+    expect(bundleEnv(b, { PATH: "x" }, () => false).JAVA_HOME).toBeUndefined();
   });
 
   it("Windows data/runtime dirs follow the engine", () => {

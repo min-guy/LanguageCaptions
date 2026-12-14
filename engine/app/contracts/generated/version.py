@@ -8,8 +8,8 @@ from typing import Annotated, Literal
 from pydantic import Field, RootModel
 
 
-class ContractVersion(RootModel[Literal[2]]):
-    root: Annotated[Literal[2], Field(title='ContractVersion')]
+class ContractVersion(RootModel[Literal[3]]):
+    root: Annotated[Literal[3], Field(title='ContractVersion')]
     """
     Contract version. Bump on any contract change (PRODUCTION_PLAN working rule 2).
     """

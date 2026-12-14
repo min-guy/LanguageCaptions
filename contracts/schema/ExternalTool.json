@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExternalTool",
+  "description": "A program the engine runs but does not ship as a Python package (ffmpeg, llama-server, Java).",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "enum": ["ffmpeg", "llama-server", "java"] },
+    "label": { "type": "string" },
+    "neededFor": { "type": "string", "description": "Which features need it, in plain words." },
+    "required": { "type": "boolean", "description": "true: the app does not work without it; false: optional extra." },
+    "found": { "type": "boolean" },
+    "path": { "type": "string" },
+    "version": { "type": "string" },
+    "bundled": { "type": "boolean", "description": "Shipped with the installed app (not installed by the user)." },
+    "installHint": { "type": "string", "description": "How to install it on this OS, when missing." }
+  },
+  "required": ["id", "label", "neededFor", "required", "found", "bundled"],
+  "additionalProperties": false
+}

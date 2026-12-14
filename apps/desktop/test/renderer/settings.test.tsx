@@ -8,6 +8,7 @@ import { EngineProvider } from "../../src/renderer/src/lib/engine";
 import { helpLangFor } from "../../src/renderer/src/lib/settings";
 import Languages from "../../src/renderer/src/screens/settings/languages";
 import Offline from "../../src/renderer/src/screens/settings/offline";
+import Extras from "../../src/renderer/src/screens/settings/extras";
 
 function fake() {
   let settings: Settings = { helpLang: "en", targetLangs: ["ja"], offlineMode: false, user: {}, device: {} };
@@ -21,6 +22,10 @@ function fake() {
       features: [{ feature: "dictionary", available: true }, { feature: "explain", available: false, missingAssets: ["llm-qwen3-4b"] }],
     }),
     downloadAllAssets: async () => ({ jobs: [] }),
+    tools: async () => ({ tools: [
+      { id: "ffmpeg", label: "FFmpeg", neededFor: "video", required: true, found: true, path: "C:/app/resources/bin/ffmpeg.exe", bundled: true },
+      { id: "java", label: "Java runtime", neededFor: "Vietnamese", required: false, found: false, bundled: false, installHint: "winget install EclipseAdoptium.Temurin.21.JRE" },
+    ] }),
     jobs: async () => ({ jobs: [] }),
     on: () => () => undefined,
   };
@@ -48,5 +53,13 @@ describe("settings (3H)", () => {
     expect(table.textContent).toContain("llm-qwen3-4b");
     await user.click(screen.getByRole("checkbox", { name: "Offline mode" }));
     await waitFor(() => expect(f.puts.at(-1)?.offlineMode).toBe(true));
+  });
+
+  it("shows which extras were found and how to install missing ones", async () => {
+    const f = fake();
+    wrap(f.client, <Extras />);
+    expect((await screen.findByTestId("tool-ffmpeg")).textContent).toContain("included with the app");
+    expect(screen.getByTestId("tool-java").textContent).toContain("winget install EclipseAdoptium.Temurin.21.JRE");
+    expect(screen.getByTestId("tool-java").textContent).toContain("(optional)");
   });
 });

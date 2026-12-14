@@ -256,7 +256,23 @@ The same code runs on Windows; the few OS differences are isolated:
 
 **How the installed app works.** `apps/desktop/scripts/package.mjs` packages the Electron app (from `out/`, built by
 electron-vite) and puts the engine's Python source with `uv.lock` and `.python-version` in `resources/engine`, and
-`uv.exe`, `ffmpeg.exe`, `ffprobe.exe` in `resources/bin`. On first start (and whenever an update changes `uv.lock`)
+these programs in `resources/bin`:
+
+| Program | Source (fetched by `windows.yml`) | Used for |
+|---|---|---|
+| `uv.exe` | astral-sh/uv latest release | building the engine environment, yt-dlp updates |
+| `ffmpeg.exe`, `ffprobe.exe` | BtbN/FFmpeg-Builds `win64-gpl` | video/audio |
+| `llama-server.exe` + `*.dll` | ggml-org/llama.cpp latest release, `bin-win-vulkan-x64` build (runs on NVIDIA, AMD and Intel GPUs; falls back to the CPU) | Ask, AI definitions |
+| `jre/` | Eclipse Temurin 21 JRE (Adoptium API) | VnCoreNLP Vietnamese word splitter (loaded via pyjnius) |
+
+The app puts `bin` and `bin/jre/bin` first on the engine's `PATH`, sets `JAVA_HOME` to `bin/jre` and
+`LLA_BUNDLE_BIN` to `bin` (`engine-launcher.ts` `bundleEnv`). **Settings → Extras** (engine `GET /tools`,
+`engine/app/tools.py`) shows each program: found or not, bundled or system, version, and an install command for
+this OS when missing. The VnCoreNLP files themselves (~30 MB) still download with "Download everything" in
+Settings → Offline. To upgrade a bundled program, re-run the `Windows` workflow (it always takes the latest
+release) and ship the new installer.
+
+On first start (and whenever an update changes `uv.lock`)
 the app runs `uv sync` into `%LOCALAPPDATA%\lla\engine-env`; uv downloads the pinned Python and all libraries
 (a few GB with CUDA, needs the network once). Then the engine runs from that environment
 (`engine-launcher.ts`, `Bundle`). The app shows "starting" with the setup log meanwhile.
@@ -264,14 +280,13 @@ the app runs `uv sync` into `%LOCALAPPDATA%\lla\engine-env`; uv downloads the pi
 Build the installer:
 
 - In CI: run the `Windows` workflow (push, or "Run workflow" in GitHub Actions) and download the artifact.
-- On a Windows machine: `npx --yes pnpm@10 --filter "@lla/desktop..." build`, put `uv.exe`, `ffmpeg.exe` and
-  `ffprobe.exe` in `apps/desktop/vendor/win/bin`, then `node apps/desktop/scripts/package.mjs --win`. Output:
+- On a Windows machine: `npx --yes pnpm@10 --filter "@lla/desktop..." build`, put the programs from the table above in
+  `apps/desktop/vendor/win/bin` (Java unpacked as `jre/`), then `node apps/desktop/scripts/package.mjs --win`. Output:
   `apps/desktop/release/win/LanguageCaptions-Setup-<version>.exe`. Set the version with `LLA_VERSION`.
 - The same script builds a Linux AppImage with `--linux` (`--dir` for an unpacked folder, handy for testing).
 
-Not bundled on Windows (optional, install separately): `llama-server` (llama.cpp release zip or
-`winget install llama.cpp`; put it on `PATH` or set `LLA_LLAMA_SERVER`) for Ask/AI definitions, and Java for the
-Vietnamese VnCoreNLP segmenter.
+From a source checkout (and on Linux) these programs come from the system; Settings → Extras gives the install
+command when one is missing. `LLA_LLAMA_SERVER` overrides which `llama-server` is used; `JAVA_HOME` which Java.
 
 Connect the extension on Windows (once per extension id, from a terminal):
 
@@ -296,7 +311,8 @@ The installer is not code-signed, so Windows SmartScreen warns on first run ("Mo
 | Panel or app shows old behaviour after a change | A package `dist/` was not rebuilt; build with `--filter "<app>..."` |
 | Extension can't reach the engine | Is the engine running (`$XDG_RUNTIME_DIR/lla/engine.json`)? Native host installed for this extension id? |
 | "Pairing failed" | `~/.local/share/lla/pairing_code` changes after every pairing; re-pair from extension options |
-| Ask / AI definitions do nothing | `llama-server` missing or no LLM model downloaded (Settings → Models) |
+| Ask / AI definitions do nothing | `llama-server` missing (Settings → Extras) or no LLM model downloaded (Settings → Models) |
+| Vietnamese splits words badly | Java missing (Settings → Extras) or VnCoreNLP files not downloaded (Settings → Offline); it then falls back to underthesea |
 | Words have no definitions | `dict.db` missing or built without that language |
 | Whisper misses lines | VAD settings in `ai/backends/asr.py`; try a larger Whisper model |
 | Wrong reading or tokenization for a word | That language's pack in `engine/app/langpacks/<code>`; romaji and transliteration in `packages/side-panel/src/reading.ts` |

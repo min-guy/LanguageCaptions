@@ -56,7 +56,7 @@ def test_explain_is_event_stream() -> None:
 def test_health() -> None:
     r = client.get("/api/v1/health")
     assert r.status_code == 200
-    assert r.json()["contractVersion"] == CONTRACT_VERSION == 2
+    assert r.json()["contractVersion"] == CONTRACT_VERSION == 3
 
 
 def test_auth_required() -> None:

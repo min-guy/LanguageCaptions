@@ -47,13 +47,20 @@ export interface Bundle { resources: string; dataDir: string; platform: NodeJS.P
 
 const exe = (b: Bundle, name: string) => (b.platform === "win32" ? `${name}.exe` : name);
 
-export function bundleEnv(b: Bundle, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+/** Environment for the bundled engine: `bin` (uv, ffmpeg, llama-server) and the bundled Java runtime `bin/jre`
+ *  come first on PATH; `JAVA_HOME` points at that runtime when it is shipped (VnCoreNLP loads it via pyjnius). */
+export function bundleEnv(b: Bundle, env: NodeJS.ProcessEnv, exists: (p: string) => boolean = existsSync): NodeJS.ProcessEnv {
   const bin = join(b.resources, "bin");
+  const jre = join(bin, "jre");
+  const hasJre = exists(join(jre, "bin", exe(b, "java")));
   const sep = b.platform === "win32" ? ";" : ":";
   const pathKey = Object.keys(env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
+  const front = hasJre ? `${bin}${sep}${join(jre, "bin")}` : bin;
   return {
     ...env,
-    [pathKey]: `${bin}${sep}${env[pathKey] ?? ""}`,
+    [pathKey]: `${front}${sep}${env[pathKey] ?? ""}`,
+    ...(hasJre ? { JAVA_HOME: jre } : {}),
+    LLA_BUNDLE_BIN: bin,
     UV_PROJECT_ENVIRONMENT: join(b.dataDir, "engine-env"),
     UV_PYTHON_INSTALL_DIR: join(b.dataDir, "python"),
     UV_CACHE_DIR: env.UV_CACHE_DIR ?? join(b.dataDir, "uv-cache"),

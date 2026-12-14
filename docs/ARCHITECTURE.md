@@ -91,6 +91,7 @@ Entry point: `app/main.py` (`uv run python -m app.main --port 0`). It binds **12
 | `plugins/` | Small `setup(ctx)` modules run at startup that wire features together (AI cache, auto-sync, watch folders, subtitle processing, yt-dlp updates). |
 | `contracts/` | Generated Pydantic models + `CONTRACT_VERSION`. |
 | `cli.py` | Developer commands. |
+| `tools.py` | Finds the external programs (ffmpeg, llama-server, Java) and reports them at `GET /tools` (Settings → Extras). |
 
 ### Language packs
 

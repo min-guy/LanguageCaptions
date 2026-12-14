@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ExternalToolsResponse",
+  "description": "GET /tools response.",
+  "type": "object",
+  "properties": {
+    "tools": { "type": "array", "items": { "$ref": "ExternalTool.json" } }
+  },
+  "required": ["tools"],
+  "additionalProperties": false
+}

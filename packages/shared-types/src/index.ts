@@ -4,7 +4,7 @@ export * from "./generated/index.js";
 import type { WsClientEvent, WsServerEvent } from "./generated/index.js";
 
 /** Bump on every contract change (PRODUCTION_PLAN working rule 2). Must match contracts/schema/version.json. */
-export const CONTRACT_VERSION = 2 as const;
+export const CONTRACT_VERSION = 3 as const;
 
 /** Any WebSocket event, in either direction. */
 export type WsEvent = WsClientEvent | WsServerEvent;

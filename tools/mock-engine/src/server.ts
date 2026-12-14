@@ -233,6 +233,13 @@ export async function startMockEngine(opts: MockEngineOptions = {}): Promise<Run
     return { trackId: c.body.trackId, offsetMs: -120, confidence: 0.93 };
   }, { body: "AutosyncRequest" });
   route("GET", "/offline/status", () => state.offlineStatus());
+  route("GET", "/tools", () => ({
+    tools: [
+      { id: "ffmpeg", label: "FFmpeg", neededFor: "playing and importing videos, audio for transcription", required: true, found: true, path: "/usr/bin/ffmpeg", version: "ffmpeg version 7.1", bundled: false },
+      { id: "llama-server", label: "llama.cpp (llama-server)", neededFor: "Ask and AI word definitions", required: false, found: false, bundled: false, installHint: "sudo pacman -S llama-cpp ggml-cuda (or set LLA_LLAMA_SERVER)" },
+      { id: "java", label: "Java runtime", neededFor: "the better Vietnamese word splitter (VnCoreNLP)", required: false, found: true, path: "/usr/bin/java", version: "openjdk version \"21.0.5\"", bundled: false },
+    ],
+  }));
   route("POST", "/assets/download-all", () => {
     const todo = state.models.filter((m) => !m.installed && m.availability.status !== "unavailable" && (m.entry.kind === "asset" || m.selected));
     const jobIds = todo.map((m) => state.startJob("model_download", { message: `Downloading ${m.entry.id}`, payload: { modelId: m.entry.id } }, () => {
