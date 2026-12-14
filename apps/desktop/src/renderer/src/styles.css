@@ -55,7 +55,7 @@ body.lla-focus .shell > nav { display: none; }
 .vs-w[data-s="unknown"] { border-bottom-color: #ff6b6b; }
 .vs-w[data-s="learning"] { border-bottom-color: #ffb02e; }
 .vs-w[data-s="ignored"] { border-bottom: .12em dotted #888; }
-.vs-pop { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 360px; white-space: normal;
+.vs-pop { position: absolute; transform: translate(-50%, calc(-100% - 8px)); width: max-content; max-width: 360px; white-space: normal;
   font-size: 14px; font-weight: 400; text-align: left; color: #eee; background: #1d2027; border: 1px solid #343945; border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px #0008; pointer-events: none; }
 .vs-pop b { color: #ff9a4d; }
 .player-status { color: #ddd; padding: 24px; }
