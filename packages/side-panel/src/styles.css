@@ -88,3 +88,6 @@
 .lla-settings select + select { margin-top: 4px; }
 .lla-current ruby { ruby-align: center; }
 .lla-replaced { font-style: normal; }
+.lla-subs-style { border-top: 1px solid var(--lla-border, #3334); padding-top: 6px; }
+.lla-subs-style summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+.lla-subs-style > * + * { margin-top: 6px; }

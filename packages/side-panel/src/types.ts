@@ -32,7 +32,16 @@ export interface PanelSettings {
   videoReadings?: ReadingMode;
   /** Japanese: furigana (native) or romaji (roman); other languages always use their romanization. */
   readingStyle?: ReadingStyle;
+  /** On-video subtitles: text size (×), box width (% of the video), height above the bottom (%), background opacity (0–1). */
+  subSize?: number;
+  subWidth?: number;
+  subPos?: number;
+  subBg?: number;
 }
+
+/** How the host draws the on-video subtitles (from PanelSettings). */
+export interface SubStyle { size: number; width: number; pos: number; bg: number }
+export const DEFAULT_SUB_STYLE: SubStyle = { size: 1, width: 90, pos: 10, bg: 0.8 };
 
 export const DEFAULT_SETTINGS: PanelSettings = {
   fontScale: 1, width: 380, translation: true, mode: "show", autoPause: false, pauseOnHover: false, upcoming: "show", study: false,
@@ -84,6 +93,8 @@ export interface ActiveLine {
     rubyAt?: [number, number, string] }[];
   /** How the host should show token.ruby: above the word, or instead of it. Absent: no readings. */
   rubyMode?: "above" | "replace";
+  /** Size / width / position / background of the on-video subtitles. */
+  style?: SubStyle;
 }
 
 export interface SidePanelApi {

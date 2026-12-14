@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EngineClient, SessionView } from "@lla/engine-client";
-import { ByoSubtitles, SidePanel, type ActiveLine, type SidePanelApi } from "@lla/side-panel";
+import { ByoSubtitles, SidePanel, type ActiveLine, type PanelSettings, type SidePanelApi } from "@lla/side-panel";
 import type { PlayerControls } from "@lla/adapters-core";
 import type { PlaybackState } from "@lla/shared-types";
 import { request, watchStatus } from "../ui/bg.js";
@@ -122,6 +122,12 @@ export function App() {
     void (lang ? chrome.storage.local.set({ [`lla.spoken.${mediaId}`]: lang }) : chrome.storage.local.remove(`lla.spoken.${mediaId}`));
     void client.request("PUT", `/media/${encodeURIComponent(mediaId)}/lang`, { body: { lang } }).catch((e: Error) => setError(e.message));
   }, [mediaId, client]);
+  // panel settings (readings, on-video subtitle size/width/position…) are kept across panels and tabs
+  const [panelInit, setPanelInit] = useState<Partial<PanelSettings> | null>(null);
+  useEffect(() => {
+    void chrome.storage.local.get("lla.panelSettings").then((v) => setPanelInit((v["lla.panelSettings"] as Partial<PanelSettings> | undefined) ?? {}));
+  }, []);
+  const savePanel = useCallback((p: PanelSettings) => { void chrome.storage.local.set({ "lla.panelSettings": p }); }, []);
   const toggleOverlay = () => { const on = !overlay; setOverlay(on); void chrome.storage.local.set({ "lla.overlay": on }); };
   const onReady = useCallback((api: SidePanelApi) => { panelApi.current = api; }, []);
 
@@ -178,7 +184,7 @@ export function App() {
   if (status.state !== "open") return <PairingUi compact />;
   if (!client) return <p className="lla-host-msg">{error || "Connecting…"}</p>;
   if (!info?.hasVideo && !info?.sessionId) return <p className="lla-host-msg" data-testid="no-video">No video on this tab yet. Start playing a video.</p>;
-  if (!view) return <p className="lla-host-msg">Opening session…</p>;
+  if (!view || !panelInit) return <p className="lla-host-msg">Opening session…</p>;
   const toggleOcr = () => void request<{ ok: boolean; error?: string }>("ocr.toggle", { tabId, on: !ocr })
     .then((r) => (r?.ok ? setOcr(!ocr) : setError(r?.error ?? "OCR failed")));
   return (
@@ -227,7 +233,7 @@ export function App() {
       {error && <div className="lla-host-error" role="alert" onClick={() => setError("")}>{error}</div>}
       <SidePanel session={view} engine={panelEngine ?? client} host="chrome" controls={controls} hotkeyScope="document"
         media={info.media as never} onActiveLine={onActiveLine} onReady={onReady}
-        spokenLang={spoken} onSpokenLang={onSpokenLang} />
+        spokenLang={spoken} onSpokenLang={onSpokenLang} initialSettings={panelInit} onSettingsChange={savePanel} />
     </div>
   );
 }

@@ -92,10 +92,10 @@ export function Header(p: HeaderProps) {
             Drop a subtitle file here or click to choose
             <input ref={input} type="file" hidden aria-label="Subtitle file" accept=".srt,.vtt,.ass,.ssa,.ttml,.xml,.json3,.srv3,.lrc,.sbv" onChange={(e) => { const f = e.target.files?.[0]; if (f) p.onFile(f); e.target.value = ""; }} />
           </div>
-          <Field label={`Font size ${Math.round(p.settings.fontScale * 100)}%`}>
+          <Field label={`Panel text size ${Math.round(p.settings.fontScale * 100)}%`}>
             <input type="range" aria-label="Font size" min={0.8} max={1.8} step={0.1} value={p.settings.fontScale} onChange={(e) => p.onSettings({ fontScale: Number(e.target.value) })} />
           </Field>
-          <Field label={`Width ${p.settings.width}px`}>
+          <Field label={`Panel width ${p.settings.width}px`}>
             <input type="range" aria-label="Panel width" min={300} max={640} step={10} value={p.settings.width} onChange={(e) => p.onSettings({ width: Number(e.target.value) })} />
           </Field>
           {READING_LANGS.has(p.textLang) && <>
@@ -114,6 +114,22 @@ export function Header(p: HeaderProps) {
               )}
             </Field>
           </>}
+          <details className="lla-subs-style" data-testid="subs-style">
+            <summary>On-video subtitles</summary>
+            <Field label={`Text size ${Math.round((p.settings.subSize ?? 1) * 100)}%`}>
+              <input type="range" aria-label="On-video text size" min={0.6} max={2.2} step={0.05} value={p.settings.subSize ?? 1} onChange={(e) => p.onSettings({ subSize: Number(e.target.value) })} />
+            </Field>
+            <Field label={`Box width ${p.settings.subWidth ?? 90}% of the video`}>
+              <input type="range" aria-label="On-video box width" min={40} max={100} step={5} value={p.settings.subWidth ?? 90} onChange={(e) => p.onSettings({ subWidth: Number(e.target.value) })} />
+            </Field>
+            <Field label={`Height ${p.settings.subPos ?? 10}% from the bottom`}>
+              <input type="range" aria-label="On-video height" min={0} max={80} step={1} value={p.settings.subPos ?? 10} onChange={(e) => p.onSettings({ subPos: Number(e.target.value) })} />
+            </Field>
+            <Field label={`Background ${Math.round((p.settings.subBg ?? 0.8) * 100)}%`}>
+              <input type="range" aria-label="On-video background" min={0} max={1} step={0.05} value={p.settings.subBg ?? 0.8} onChange={(e) => p.onSettings({ subBg: Number(e.target.value) })} />
+            </Field>
+            <Button variant="ghost" size="sm" onClick={() => p.onSettings({ subSize: 1, subWidth: 90, subPos: 10, subBg: 0.8 })}>Reset</Button>
+          </details>
           <Switch checked={p.settings.pauseOnHover} onChange={(v) => p.onSettings({ pauseOnHover: v })}>Pause while hovering the panel</Switch>
           <Switch checked={p.settings.upcoming === "hide"} onChange={(v) => p.onSettings({ upcoming: v ? "hide" : "show" })}>Hide upcoming lines</Switch>
         </div>

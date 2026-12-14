@@ -7,7 +7,7 @@ import { Header } from "./Header.js";
 import { ExplainDrawer, LookupDrawer, type ExplainData, type LookupData } from "./LookupDrawer.js";
 import { matchHotkey, type HotkeyAction } from "./hotkeys.js";
 import { MODES, TABS } from "./registry.js";
-import { DEFAULT_SETTINGS, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
+import { DEFAULT_SETTINGS, DEFAULT_SUB_STYLE, type SubStyle, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
 import { lastStartedIndex, subtitleFormatFor } from "./utils.js";
 import { readingFor, rubySpan, showsReading } from "./reading.js";
 
@@ -270,6 +270,10 @@ export function SidePanel(props: SidePanelProps) {
   const lineTr = activeCue && settings.translation ? translationFor(activeCue) : undefined;
   const vMode = settings.videoReadings ?? "unknown";
   const vStyle = settings.readingStyle ?? "native";
+  const subStyle = useMemo<SubStyle>(() => ({
+    size: settings.subSize ?? DEFAULT_SUB_STYLE.size, width: settings.subWidth ?? DEFAULT_SUB_STYLE.width,
+    pos: settings.subPos ?? DEFAULT_SUB_STYLE.pos, bg: settings.subBg ?? DEFAULT_SUB_STYLE.bg,
+  }), [settings.subSize, settings.subWidth, settings.subPos, settings.subBg]);
   useEffect(() => {
     if (!onActiveLine) return;
     if (!activeCue) { onActiveLine(null); return; }
@@ -286,8 +290,9 @@ export function SidePanel(props: SidePanelProps) {
         };
       }),
       ...(vMode !== "off" ? { rubyMode: vMode === "replace" ? "replace" as const : "above" as const } : {}),
+      style: subStyle,
     });
-  }, [onActiveLine, activeCue, lineTr, textLang, wordState, vMode, vStyle]);
+  }, [onActiveLine, activeCue, lineTr, textLang, wordState, vMode, vStyle, subStyle]);
   useEffect(() => {
     onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); } });
   }, [onReady, cues, openLookup]);

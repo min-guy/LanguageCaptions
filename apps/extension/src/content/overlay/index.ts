@@ -10,6 +10,8 @@ export interface OverlayLine {
   tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string; ruby?: string; rubyAt?: [number, number, string] }[];
   /** token.ruby goes above the word, or replaces it */
   rubyMode?: "above" | "replace";
+  /** text size ×, box width % of the video, height % above the bottom, background opacity */
+  style?: { size: number; width: number; pos: number; bg: number };
 }
 export interface OverlayUpdate { enabled?: boolean; line?: OverlayLine | null; gloss?: { cueId: string; tokenIndex: number; text: string } }
 
@@ -17,9 +19,9 @@ const CSS = `
 :host { all: initial; }
 .box { position: fixed; z-index: 2147483646; display: none; flex-direction: column; align-items: center; gap: 4px; pointer-events: none;
   font-family: "Noto Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", system-ui, sans-serif; text-align: center; }
-.line { pointer-events: auto; background: rgba(12, 12, 14, .82); color: #fff; padding: .2em .55em; border-radius: .3em; line-height: 1.55;
+.line { pointer-events: auto; background: rgb(12 12 14 / var(--bg, .82)); color: #fff; padding: .2em .55em; border-radius: .3em; line-height: 1.55;
   font-weight: 600; text-shadow: 0 1px 2px #000; max-width: 100%; }
-.tr { background: rgba(12, 12, 14, .6); color: #ffd166; padding: .1em .5em; border-radius: .3em; font-size: .72em; font-weight: 500; }
+.tr { pointer-events: auto; background: rgb(12 12 14 / calc(var(--bg, .82) * .75)); color: #ffd166; padding: .1em .5em; border-radius: .3em; font-size: .72em; font-weight: 500; }
 rt { font-size: .45em; font-weight: 500; color: rgba(255, 255, 255, .8); letter-spacing: 0; }
 .w { cursor: pointer; border-bottom: .12em solid transparent; border-radius: .1em; padding: 0 .04em; }
 .w:hover { background: rgba(255, 255, 255, .18); }
@@ -76,10 +78,14 @@ export default function overlayModule(ctx: ContentContext): void {
     const v = mainVideo();
     if (!host || !enabled || !line || !v) { if (box) box.style.display = "none"; return; }
     const r = v.getBoundingClientRect();
+    const st = line.style ?? { size: 1, width: 90, pos: 10, bg: 0.82 };
+    const w = r.width * Math.min(100, Math.max(20, st.width)) / 100;
     Object.assign(box.style, {
-      display: "flex", left: `${r.left + r.width * 0.05}px`, width: `${r.width * 0.9}px`,
-      bottom: `${window.innerHeight - r.bottom + r.height * 0.1}px`, fontSize: `${Math.max(16, Math.min(40, r.height * 0.048))}px`,
+      display: "flex", left: `${r.left + (r.width - w) / 2}px`, width: `${w}px`,
+      bottom: `${window.innerHeight - r.bottom + r.height * st.pos / 100}px`,
+      fontSize: `${Math.max(16, Math.min(40, r.height * 0.048)) * st.size}px`,
     });
+    box.style.setProperty("--bg", String(st.bg));
   };
 
   const render = () => {

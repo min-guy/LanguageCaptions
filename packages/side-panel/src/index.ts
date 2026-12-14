@@ -12,6 +12,6 @@ export { needsRuby, fmtTime, langLabel } from "./utils.js";
 export { readingFor, showsReading, kanaToRomaji, rubySpan, type ReadingMode, type ReadingStyle } from "./reading.js";
 export {
   DEFAULT_SETTINGS, type ModeDefinition, type PanelContext, type PanelEngine, type PanelExtras, type PanelHost, type PanelSettings,
-  type PanelStats, type SidePanelProps, type TabDefinition, type ActiveLine, type SidePanelApi,
+  type PanelStats, type SidePanelProps, type TabDefinition, type ActiveLine, type SidePanelApi, type SubStyle, DEFAULT_SUB_STYLE,
 } from "./types.js";
 export { ByoSubtitles, uploadFromFile } from "./dialogs/byo/index.js";

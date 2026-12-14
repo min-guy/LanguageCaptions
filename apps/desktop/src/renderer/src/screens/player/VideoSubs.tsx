@@ -2,7 +2,7 @@
  * line with word-state underlines, the translation under it, hover a word for a quick gloss, click it for
  * the full lookup in the panel. Hovering the line pauses the video; leaving resumes it. */
 import { useEffect, useRef, useState } from "react";
-import type { ActiveLine } from "@lla/side-panel";
+import { DEFAULT_SUB_STYLE, type ActiveLine } from "@lla/side-panel";
 import type { EngineClient } from "@lla/engine-client";
 
 interface Props {
@@ -66,8 +66,10 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
   });
   if (pos < line.text.length) parts.push(line.text.slice(pos));
 
+  const st = line.style ?? DEFAULT_SUB_STYLE;
   return (
-    <div className="vs" data-testid="video-subs" onMouseEnter={enterLine} onMouseLeave={leaveLine}>
+    <div className="vs" data-testid="video-subs" onMouseEnter={enterLine} onMouseLeave={leaveLine}
+      style={{ "--vs-size": st.size, "--vs-bg": st.bg, width: `${st.width}%`, bottom: `calc(52px + ${st.pos}%)` } as React.CSSProperties}>
       <div className="vs-line" lang={line.lang}>{parts}</div>
       {showTranslation && line.translation && <div className="vs-tr">{line.translation}</div>}
     </div>

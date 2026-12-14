@@ -46,9 +46,10 @@ main:has(.player) { padding: 0; overflow: hidden; }
 body.lla-focus .shell { grid-template-columns: 1fr; }
 body.lla-focus .shell > nav { display: none; }
 /* on-video subtitles (same look as the browser extension's overlay) */
-.vs { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 90%; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 2; }
-.vs-line { font-size: clamp(18px, 2.6vw, 34px); font-weight: 600; line-height: 1.35; color: #fff; background: #000c; padding: 4px 14px; border-radius: 8px; }
-.vs-tr { font-size: clamp(14px, 1.8vw, 24px); color: #ffd166; background: #000a; padding: 3px 12px; border-radius: 6px; }
+.vs { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: 64px; width: 90%; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; z-index: 2; }
+.vs-line, .vs-tr { pointer-events: auto; max-width: 100%; }
+.vs-line { font-size: calc(clamp(18px, 2.6vw, 34px) * var(--vs-size, 1)); font-weight: 600; line-height: 1.35; color: #fff; background: rgb(0 0 0 / var(--vs-bg, .8)); text-shadow: 0 1px 3px #000; padding: 4px 14px; border-radius: 8px; }
+.vs-tr { font-size: calc(clamp(14px, 1.8vw, 24px) * var(--vs-size, 1)); color: #ffd166; background: rgb(0 0 0 / calc(var(--vs-bg, .8) * .85)); text-shadow: 0 1px 3px #000; padding: 3px 12px; border-radius: 6px; }
 .vs-w { position: relative; cursor: pointer; border-bottom: .12em solid transparent; }
 .vs-w:hover { background: #ffffff22; border-radius: 3px; }
 .vs-w[data-s="unknown"] { border-bottom-color: #ff6b6b; }
