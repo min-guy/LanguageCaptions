@@ -85,3 +85,6 @@
 .lla-listen-hidden { font-style: italic; opacity: .6; background: none; border: 1px dashed currentColor; border-radius: 6px; padding: 2px 10px; color: inherit; cursor: pointer; }
 .lla-spoken { font: inherit; font-size: 11px; color: var(--lla-fg); background: transparent; border: 0; padding: 0; cursor: pointer; max-width: 200px; }
 .lla-spoken option { background: var(--lla-bg-elev); color: var(--lla-fg); }
+.lla-settings select + select { margin-top: 4px; }
+.lla-current ruby { ruby-align: center; }
+.lla-replaced { font-style: normal; }

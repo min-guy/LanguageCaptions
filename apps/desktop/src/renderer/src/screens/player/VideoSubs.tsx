@@ -56,7 +56,9 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
             <b>{tok.surface}{tok.reading && tok.reading !== tok.surface ? ` (${tok.reading})` : ""}</b>{" "}
             {gloss?.key === `${line.cueId}:${i}` ? gloss.text : "…"}
           </span>}
-          {tok.surface}
+          {tok.ruby && line.rubyMode === "replace"
+            ? <span title={tok.surface}>{tok.ruby}{/^(ja|zh)$/.test(line.lang) && line.tokens[i + 1]?.start === tok.end && line.tokens[i + 1]?.isWord ? " " : ""}</span>
+            : tok.ruby ? rubyEl(tok.surface, tok.rubyAt ?? [0, [...tok.surface].length, tok.ruby]) : tok.surface}
         </span>,
       );
     } else parts.push(line.text.slice(t.start, t.end));
@@ -70,4 +72,10 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
       {showTranslation && line.translation && <div className="vs-tr">{line.translation}</div>}
     </div>
   );
+}
+
+/** Furigana over part of a word (kana around it stays plain). */
+function rubyEl(surface: string, [a, b, r]: [number, number, string]) {
+  const ch = [...surface];
+  return <>{ch.slice(0, a).join("")}<ruby>{ch.slice(a, b).join("")}<rt>{r}</rt></ruby>{ch.slice(b).join("")}</>;
 }

@@ -131,3 +131,4 @@ main:has(.lib) { padding: 0; overflow: hidden; }
 .lib-menu-body .lib-danger { color: #e5484d; border-top: 1px solid rgba(127,127,127,.25); border-radius: 0; padding-top: 6px; }
 .lib-menu-body label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; padding: 4px 6px; }
 .lib-empty { margin: 40px auto; text-align: center; opacity: .8; }
+.vs-line rt { font-size: .45em; font-weight: 500; color: rgba(255,255,255,.8); letter-spacing: 0; }

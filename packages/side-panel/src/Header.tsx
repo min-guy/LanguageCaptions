@@ -4,12 +4,20 @@ import type { Lang, SubtitleTrack } from "@lla/shared-types";
 import { Button, Field, Popover, ProgressBar, Switch } from "@lla/ui-kit";
 import type { PanelSettings, PanelStats } from "./types.js";
 import { langLabel } from "./utils.js";
+import type { ReadingMode, ReadingStyle } from "./reading.js";
+
+const READING_LANGS = new Set(["ja", "zh", "ko", "ru"]);
+const READING_OPTS: [ReadingMode, string][] = [
+  ["unknown", "above words I don't know"], ["all", "above every word"], ["replace", "instead of the text"], ["off", "off"],
+];
 
 export interface HeaderProps {
   title: string;
   targetLang: Lang | "und";
   /** Language spoken in the video as chosen by the user (null = automatic: from the subtitles / detection). */
   spokenLang?: string | null | undefined;
+  /** Language of the subtitle text (decides which reading options make sense). */
+  textLang: string;
   onSpokenLang?: ((lang: string | null) => void) | undefined;
   helpLang: Lang;
   stats: PanelStats;
@@ -90,6 +98,22 @@ export function Header(p: HeaderProps) {
           <Field label={`Width ${p.settings.width}px`}>
             <input type="range" aria-label="Panel width" min={300} max={640} step={10} value={p.settings.width} onChange={(e) => p.onSettings({ width: Number(e.target.value) })} />
           </Field>
+          {READING_LANGS.has(p.textLang) && <>
+            <Field label={p.textLang === "ja" ? "Readings (furigana / romaji)" : p.textLang === "zh" ? "Pinyin" : "Romanization"}>
+              <select aria-label="Readings in the panel" value={p.settings.readings ?? "unknown"} onChange={(e) => p.onSettings({ readings: e.target.value as ReadingMode })}>
+                {READING_OPTS.map(([v, l]) => <option key={v} value={v}>Panel: {l}</option>)}
+              </select>
+              <select aria-label="Readings on the video" value={p.settings.videoReadings ?? "unknown"} onChange={(e) => p.onSettings({ videoReadings: e.target.value as ReadingMode })}>
+                {READING_OPTS.map(([v, l]) => <option key={v} value={v}>On video: {l}</option>)}
+              </select>
+              {p.textLang === "ja" && (
+                <select aria-label="Japanese reading style" value={p.settings.readingStyle ?? "native"} onChange={(e) => p.onSettings({ readingStyle: e.target.value as ReadingStyle })}>
+                  <option value="native">Furigana (かな)</option>
+                  <option value="roman">Romaji (abc)</option>
+                </select>
+              )}
+            </Field>
+          </>}
           <Switch checked={p.settings.pauseOnHover} onChange={(v) => p.onSettings({ pauseOnHover: v })}>Pause while hovering the panel</Switch>
           <Switch checked={p.settings.upcoming === "hide"} onChange={(v) => p.onSettings({ upcoming: v ? "hide" : "show" })}>Hide upcoming lines</Switch>
         </div>

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 
 import type { Cue } from "@lla/shared-types";
 import { Button } from "@lla/ui-kit";
 import type { PanelContext, TabDefinition } from "../../types.js";
-import { CueText } from "../../CueText.js";
+import { CueText, lineText } from "../../CueText.js";
 import { fmtTime } from "../../utils.js";
 
 const OVERSCAN = 6;
@@ -15,11 +15,13 @@ interface RowProps {
   hidden: boolean;
   mined: boolean;
   dots: number;
+  /** Row text (romanized in "replace" mode). */
+  text: string;
   onSeek(cue: Cue): void;
 }
 
 /** Past/upcoming row: one line, fixed height (so windowing math is O(1)). */
-const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, onSeek }: RowProps) {
+const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, text, onSeek }: RowProps) {
   return (
     <div
       className="lla-row"
@@ -32,7 +34,7 @@ const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, onS
       title={`${fmtTime(cue.startMs)}: jump to this line`}
     >
       <span className="lla-row-play" aria-hidden="true">▶</span>
-      <span className={hidden ? "lla-row-text lla-row-hidden" : "lla-row-text"}>{hidden ? "░".repeat(Math.min(24, Math.max(4, cue.text.length))) : cue.text}</span>
+      <span className={hidden ? "lla-row-text lla-row-hidden" : "lla-row-text"}>{hidden ? "░".repeat(Math.min(24, Math.max(4, cue.text.length))) : text}</span>
       {dots > 0 && <span className="lla-dots" aria-label={`${dots} unknown words`}>{"•".repeat(Math.min(dots, 5))}</span>}
       {mined && <span className="lla-star" aria-label="Mined">★</span>}
     </div>
@@ -42,7 +44,7 @@ const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, onS
 function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue; top: number; onHeight(h: number): void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState<string | null>(null);
-  const lang = ctx.track?.lang ?? "und";
+  const lang = ctx.textLang;
   const tr = ctx.settings.translation ? ctx.translationFor(cue) : undefined;
   const mode = ctx.mode;
   const isRevealed = revealed === cue.id;
@@ -68,6 +70,8 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
             cue={cue}
             lang={lang}
             wordState={ctx.wordState}
+            readings={ctx.settings.readings ?? "unknown"}
+            readingStyle={ctx.settings.readingStyle ?? "native"}
             onTokenClick={(i) => ctx.openLookup(cue, i)}
             selectedIndex={ctx.selected?.cueId === cue.id ? ctx.selected.tokenIndex : null}
           />
@@ -160,7 +164,8 @@ function Transcript({ ctx }: { ctx: PanelContext }) {
       const kind = i < anchorIndex || (i === anchorIndex && ex < 0) ? "past" : "future";
       const futureHidden = kind === "future" && (settings.upcoming === "hide" || settings.study);
       rows.push(
-        <Row key={cue.id} cue={cue} top={offsetOf(i)} height={rowH} kind={kind} hidden={futureHidden} mined={ctx.mined.has(cue.id)} dots={futureHidden ? 0 : dotsFor(cue)} onSeek={onSeek} />,
+        <Row key={cue.id} cue={cue} top={offsetOf(i)} height={rowH} kind={kind} hidden={futureHidden} mined={ctx.mined.has(cue.id)} dots={futureHidden ? 0 : dotsFor(cue)} onSeek={onSeek}
+          text={lineText(cue, ctx.textLang, settings.readings ?? "unknown", settings.readingStyle ?? "native")} />,
       );
     }
   }

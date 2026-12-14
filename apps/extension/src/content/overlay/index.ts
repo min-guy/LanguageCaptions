@@ -7,7 +7,9 @@ export interface OverlayLine {
   lang: string;
   text: string;
   translation?: string;
-  tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string }[];
+  tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string; ruby?: string; rubyAt?: [number, number, string] }[];
+  /** token.ruby goes above the word, or replaces it */
+  rubyMode?: "above" | "replace";
 }
 export interface OverlayUpdate { enabled?: boolean; line?: OverlayLine | null; gloss?: { cueId: string; tokenIndex: number; text: string } }
 
@@ -18,6 +20,7 @@ const CSS = `
 .line { pointer-events: auto; background: rgba(12, 12, 14, .82); color: #fff; padding: .2em .55em; border-radius: .3em; line-height: 1.55;
   font-weight: 600; text-shadow: 0 1px 2px #000; max-width: 100%; }
 .tr { background: rgba(12, 12, 14, .6); color: #ffd166; padding: .1em .5em; border-radius: .3em; font-size: .72em; font-weight: 500; }
+rt { font-size: .45em; font-weight: 500; color: rgba(255, 255, 255, .8); letter-spacing: 0; }
 .w { cursor: pointer; border-bottom: .12em solid transparent; border-radius: .1em; padding: 0 .04em; }
 .w:hover { background: rgba(255, 255, 255, .18); }
 .w[data-s="unknown"] { border-bottom-color: #ff6b6b; }
@@ -91,7 +94,20 @@ export default function overlayModule(ctx: ContentContext): void {
       cursor = Math.max(cursor, t.end);
       if (!t.isWord) { lineEl.append(t.surface); return; }
       const w = document.createElement("span");
-      w.className = "w"; w.dataset.s = t.state; w.textContent = t.surface; w.lang = cur.lang;
+      w.className = "w"; w.dataset.s = t.state; w.lang = cur.lang;
+      if (t.ruby && cur.rubyMode === "replace") {
+        // romanized text runs together in ja/zh: space the words
+        w.textContent = t.ruby + (/^(ja|zh)$/.test(cur.lang) && cur.tokens[i + 1]?.start === t.end && cur.tokens[i + 1]?.isWord ? " " : "");
+        w.title = t.surface;
+      } else if (t.ruby) {
+        const ch = [...t.surface];
+        const [a, b, r] = t.rubyAt ?? [0, ch.length, t.ruby];
+        const rb = document.createElement("ruby");
+        const rt = document.createElement("rt");
+        rt.textContent = r;
+        rb.append(ch.slice(a, b).join(""), rt);
+        w.append(ch.slice(0, a).join(""), rb, ch.slice(b).join(""));
+      } else w.textContent = t.surface;
       w.addEventListener("mouseenter", () => {
         clearTimeout(hoverTimer);
         hoverTimer = window.setTimeout(() => {

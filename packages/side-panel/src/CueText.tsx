@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Cue, Lang, Token, WordState } from "@lla/shared-types";
-import { needsRuby } from "./utils.js";
+import { readingFor, rubySpan, showsReading, type ReadingMode, type ReadingStyle } from "./reading.js";
 
 export interface CueTextProps {
   cue: Cue;
@@ -8,10 +8,13 @@ export interface CueTextProps {
   wordState?(t: Token): WordState;
   onTokenClick?(tokenIndex: number): void;
   selectedIndex?: number | null;
+  /** When to show readings (furigana / pinyin / romanization). Default: above every word, native script. */
+  readings?: ReadingMode;
+  readingStyle?: ReadingStyle;
 }
 
 /** All strings are rendered as React text children (never HTML). */
-export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClick, selectedIndex }: CueTextProps) {
+export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClick, selectedIndex, readings = "all", readingStyle = "native" }: CueTextProps) {
   const tokens = cue.tokens;
   if (!tokens || tokens.length === 0) return <span className="lla-cue-text" lang={lang}>{cue.text}</span>;
   const out: React.ReactNode[] = [];
@@ -21,12 +24,17 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
     cursor = Math.max(cursor, t.end);
     if (!t.isWord) { out.push(<span key={i}>{t.surface}</span>); return; }
     const state = wordState ? wordState(t) : (t.state ?? "unknown");
-    const inner = needsRuby(lang, t) ? (
-      <ruby>
-        {t.surface}
-        <rp>(</rp><rt>{t.reading}</rt><rp>)</rp>
-      </ruby>
-    ) : t.surface;
+    const rd = showsReading(readings, state) ? readingFor(lang, t, readingStyle) : undefined;
+    let inner: React.ReactNode = t.surface;
+    if (rd && readings === "replace") {
+      const gap = (lang === "ja" || lang === "zh") && tokens[i + 1]?.isWord && tokens[i + 1]!.start === t.end ? " " : "";
+      inner = <span className="lla-replaced" title={t.surface}>{rd}{gap}</span>;
+    }
+    else if (rd) {
+      const [a, b, r] = lang === "ja" && readingStyle === "native" ? rubySpan(t.surface, rd) : [0, [...t.surface].length, rd];
+      const ch = [...t.surface];
+      inner = <>{ch.slice(0, a).join("")}<ruby>{ch.slice(a, b).join("")}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby>{ch.slice(b).join("")}</>;
+    }
     out.push(
       <span
         key={i}
@@ -43,5 +51,20 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
       </span>,
     );
   });
-  return <span className="lla-cue-text" lang={lang}>{out}</span>;
+  return <span className="lla-cue-text" lang={rdLang(lang, readings)}>{out}</span>;
 });
+
+/** Plain text of a line, romanized word by word in "replace" mode (for the compact transcript rows). */
+export function lineText(cue: Cue, lang: Lang | "und", readings: ReadingMode, style: ReadingStyle): string {
+  if (readings !== "replace" || !cue.tokens?.length) return cue.text;
+  let out = "", cursor = 0;
+  for (const t of cue.tokens) {
+    if (t.start > cursor) out += cue.text.slice(cursor, t.start);
+    cursor = Math.max(cursor, t.end);
+    const r = readingFor(lang, t, style);
+    out += r ? r + (style === "roman" && lang !== "zh" ? " " : "") : t.surface;
+  }
+  return (out + cue.text.slice(cursor)).replace(/\s+/g, " ").replace(/ ([。、！？.,!?])/g, "$1").trim();
+}
+
+const rdLang = (lang: string, readings: ReadingMode) => (readings === "replace" ? undefined : lang);

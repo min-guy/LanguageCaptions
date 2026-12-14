@@ -1,3 +1,4 @@
+import type { ReadingMode, ReadingStyle } from "./reading.js";
 import type { ComponentType } from "react";
 import type { Cue, Lang, LookupResult, MediaRef, SubtitleTrack, Token, WordState } from "@lla/shared-types";
 import type { EngineClient, SessionSnapshot, SessionView } from "@lla/engine-client";
@@ -25,10 +26,17 @@ export interface PanelSettings {
   upcoming: "show" | "hide";
   /** Study layout (hotkey F): only current line + past context. */
   study: boolean;
+  /** Readings (furigana / pinyin / romanization) in the panel: off, above unknown words, above all, instead of the text. */
+  readings?: ReadingMode;
+  /** The same for the on-video subtitles. */
+  videoReadings?: ReadingMode;
+  /** Japanese: furigana (native) or romaji (roman); other languages always use their romanization. */
+  readingStyle?: ReadingStyle;
 }
 
 export const DEFAULT_SETTINGS: PanelSettings = {
   fontScale: 1, width: 380, translation: true, mode: "show", autoPause: false, pauseOnHover: false, upcoming: "show", study: false,
+  readings: "unknown", videoReadings: "unknown", readingStyle: "native",
 };
 
 /** Props beyond A3.3's four. All optional. */
@@ -71,7 +79,11 @@ export interface ActiveLine {
   lang: string;
   text: string;
   translation?: string;
-  tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string }[];
+  tokens: { surface: string; start: number; end: number; isWord: boolean; state: string; reading?: string; ruby?: string;
+    /** [start, end, text]: the ruby covers surface characters start..end (kana outside it stays plain) */
+    rubyAt?: [number, number, string] }[];
+  /** How the host should show token.ruby: above the word, or instead of it. Absent: no readings. */
+  rubyMode?: "above" | "replace";
 }
 
 export interface SidePanelApi {

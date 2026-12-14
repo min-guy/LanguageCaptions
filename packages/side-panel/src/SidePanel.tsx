@@ -9,6 +9,7 @@ import { matchHotkey, type HotkeyAction } from "./hotkeys.js";
 import { MODES, TABS } from "./registry.js";
 import { DEFAULT_SETTINGS, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
 import { lastStartedIndex, subtitleFormatFor } from "./utils.js";
+import { readingFor, rubySpan, showsReading } from "./reading.js";
 
 const EMPTY_CUES: readonly Cue[] = [];
 
@@ -267,18 +268,26 @@ export function SidePanel(props: SidePanelProps) {
   const { onActiveLine, onReady } = props;
   const activeCue = activeIndex >= 0 ? cues[activeIndex] : undefined;
   const lineTr = activeCue && settings.translation ? translationFor(activeCue) : undefined;
+  const vMode = settings.videoReadings ?? "unknown";
+  const vStyle = settings.readingStyle ?? "native";
   useEffect(() => {
     if (!onActiveLine) return;
     if (!activeCue) { onActiveLine(null); return; }
     onActiveLine({
       cueId: activeCue.id, lang: textLang, text: activeCue.text,
       ...(lineTr ? { translation: lineTr } : {}),
-      tokens: (activeCue.tokens ?? []).map((t) => ({
-        surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state: t.isWord ? wordState(t) : "known",
-        ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
-      })),
+      tokens: (activeCue.tokens ?? []).map((t) => {
+        const state = t.isWord ? wordState(t) : "known";
+        const ruby = showsReading(vMode, state) ? readingFor(textLang, t, vStyle) : undefined;
+        return {
+          surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state,
+          ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
+          ...(ruby ? { ruby, rubyAt: textLang === "ja" && vStyle === "native" ? rubySpan(t.surface, ruby) : [0, [...t.surface].length, ruby] as [number, number, string] } : {}),
+        };
+      }),
+      ...(vMode !== "off" ? { rubyMode: vMode === "replace" ? "replace" as const : "above" as const } : {}),
     });
-  }, [onActiveLine, activeCue, lineTr, textLang, wordState]);
+  }, [onActiveLine, activeCue, lineTr, textLang, wordState, vMode, vStyle]);
   useEffect(() => {
     onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); } });
   }, [onReady, cues, openLookup]);
@@ -307,6 +316,7 @@ export function SidePanel(props: SidePanelProps) {
       <Header
         title={media?.title ?? track?.label ?? "Untitled"}
         targetLang={track?.lang ?? "und"}
+        textLang={textLang}
         spokenLang={props.spokenLang}
         onSpokenLang={props.onSpokenLang}
         helpLang={helpLang}

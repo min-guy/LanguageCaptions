@@ -21,13 +21,13 @@ describe("render per language", () => {
 
 describe("ruby", () => {
   it("renders ruby for ja kanji tokens", async () => {
-    const { at } = await mountLang("ja");
+    const { at } = await mountLang("ja", { initialSettings: { readings: "all" } });
     await at(1100);
     const rt = await waitFor(() => { const e = document.querySelector(".lla-current ruby rt"); expect(e).toBeTruthy(); return e!; });
     expect(rt.textContent).toBe("たなか");
   });
-  it("no ruby for ko", async () => {
-    const { at } = await mountLang("ko");
+  it("no readings when turned off", async () => {
+    const { at } = await mountLang("ko", { initialSettings: { readings: "off" } });
     await at(1100);
     await screen.findByText(/안녕하세요/);
     expect(document.querySelector(".lla-current ruby")).toBeNull();
