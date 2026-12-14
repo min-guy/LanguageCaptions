@@ -1,5 +1,17 @@
 # LanguageCaptions
 
+Learn a language from video: interactive subtitles with word lookup, readings (furigana, pinyin, romanization),
+saved vocabulary and spaced-repetition review. Runs fully locally: a Python engine plus a desktop app (Electron)
+and a browser extension (Brave/Chromium). Languages studied: Japanese, Chinese, Korean, Vietnamese, German, Russian.
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the system is built, what each folder does, how data flows.
+- [docs/MAINTAINING.md](docs/MAINTAINING.md): what it runs on, languages and libraries, commands, and how to
+  maintain each part (engine, language packs, dictionary, AI models, apps, CI).
+- [apps/extension/README.md](apps/extension/README.md): extension layout and loading it in the browser.
+- [PRODUCTION_PLAN.md](PRODUCTION_PLAN.md): the original detailed specification (the `§A…` references in code).
+
 ## Build and test
 
 Requirements: Node 20+, [uv](https://docs.astral.sh/uv/) (Python >= 3.12). pnpm is run through `npx` if not installed globally (the repo pins `pnpm@10.34.10`).

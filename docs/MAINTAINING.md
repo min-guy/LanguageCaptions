@@ -1,0 +1,255 @@
+# Maintaining LanguageCaptions
+
+What the system runs on, which languages and tools each part uses, and how to build, test, change and fix each
+part. For how the parts fit together read [ARCHITECTURE.md](ARCHITECTURE.md) first.
+
+## What it runs on
+
+| | |
+|---|---|
+| OS | Linux (developed on CachyOS / Arch). Paths follow XDG (`~/.local/share`, `$XDG_RUNTIME_DIR`). |
+| Browser | Brave (primary) or any Chromium browser, Manifest V3. |
+| GPU | Optional. NVIDIA + CUDA 12 speeds up Whisper, NLLB and the LLM; everything also runs on CPU. Developed on an RTX 3050 4 GB, so models are sized to fit small VRAM. |
+| System tools | `ffmpeg` (required: audio extraction, transcoding), `fpcalc` (audio fingerprints), Java (VnCoreNLP for Vietnamese), `llama-server` from llama.cpp (optional: Ask and AI definitions). |
+| Network | Only for downloads (models, dictionary sources, yt-dlp videos). Everything else works offline. |
+
+## Languages and main libraries
+
+| Part | Language | Main libraries / tools |
+|---|---|---|
+| Engine (`engine/`) | Python ≥ 3.12, managed with **uv** | FastAPI + uvicorn, Pydantic 2, SQLite, faster-whisper, CTranslate2 (NLLB), RapidOCR (ONNX), yt-dlp, py-fsrs, genanki; language tools SudachiPy, jieba, pypinyin, OpenCC, kiwipiepy, py-vncorenlp, underthesea, spaCy, pymorphy3, lingua |
+| Dictionary builder (`data-pipeline/`) | Python, uv | `dictpipe` CLI over kaikki.org Wiktionary, JMdict, KANJIDIC2, CEDICT, HanDeDict |
+| Desktop app (`apps/desktop/`) | TypeScript, React 19 | Electron, electron-vite, Vitest |
+| Extension (`apps/extension/`) | TypeScript, React 19 | WXT (MV3), Vitest |
+| Shared packages (`packages/*`) | TypeScript | React, tsc / Vite, Vitest |
+| Contracts (`contracts/`) | JSON Schema, Node script | codegen → TypeScript + Pydantic |
+| Scripts, CI | Bash, GitHub Actions YAML | |
+
+JS tooling: Node ≥ 20, **pnpm 10** (pinned in `package.json`; run through `npx --yes pnpm@10` if not installed),
+TypeScript, ESLint. Python tooling: uv, pytest, ruff, mypy.
+
+## First-time setup
+
+```bash
+npx --yes pnpm@10 install
+```
+
+```bash
+(cd engine && uv sync)
+```
+
+```bash
+npx --yes pnpm@10 build
+```
+
+Then build the dictionary (below) and start the desktop app with `scripts/launch-desktop.sh`. Models are
+downloaded from inside the app (first-run wizard, or Settings → Models).
+
+For the LLM features install llama.cpp. On Arch/CachyOS:
+
+```bash
+sudo pacman -S llama-cpp ggml-cuda
+```
+
+Or point `LLA_LLAMA_SERVER` at a `llama-server` binary.
+
+## Everyday commands (from the repo root)
+
+| Task | Command |
+|---|---|
+| Build all TS packages and apps | `npx --yes pnpm@10 build` |
+| Typecheck / lint / test (TS) | `npx --yes pnpm@10 typecheck` · `lint` · `test` |
+| One package only | `npx --yes pnpm@10 --filter @lla/side-panel test` |
+| An app plus everything it depends on | `npx --yes pnpm@10 --filter "@lla/desktop..." build` |
+| Engine tests / lint / types | `cd engine && uv run pytest && uv run ruff check . && uv run mypy app tests` |
+| Engine tests without network | `bash scripts/offline-test.sh` |
+| Regenerate contract code | `npx --yes pnpm@10 codegen` |
+| Check generated code is current | `npx --yes pnpm@10 codegen:check` |
+| Run the engine by itself | `cd engine && uv run python -m app.main --port 0` |
+| Run the fake engine | `npx --yes pnpm@10 --filter @lla/mock-engine start` (port 47100, token `mock-token-dev`) |
+
+All of these must stay green before pushing; CI runs the same set.
+
+## Data and configuration
+
+| Location | Contents |
+|---|---|
+| `~/.local/share/lla/` (`LLA_DATA_DIR`) | `app.db` (all user data), `dict.db` (dictionary), `models/`, `assets/`, `media/` (playback cache), `pairing_code`, `tokens.json` |
+| `~/Videos/Language Library/` (`LLA_LIBRARY_DIR`) | The desktop library: one folder per show/collection |
+| `$XDG_RUNTIME_DIR/lla/engine.json` (`LLA_RUNTIME_DIR`) | Discovery file: where the running engine listens |
+| `~/.config/…` (Electron userData) | Desktop window/launch settings |
+| `chrome.storage.local` | Extension token and panel settings |
+
+Back up `app.db` to keep vocabulary and review history. Everything else can be rebuilt or downloaded again.
+
+Useful environment variables (all optional):
+
+| Variable | Effect |
+|---|---|
+| `LLA_DATA_DIR`, `LLA_LIBRARY_DIR`, `LLA_RUNTIME_DIR`, `LLA_MODELS_DIR`, `LLA_ASSET_DIR` | Move the folders above |
+| `LLA_DICT_DB` | Use a different `dict.db` |
+| `LLA_ENGINE=mock` | Desktop app uses the fake engine (same as `--mock`) |
+| `LLA_LLAMA_SERVER` | Path to `llama-server` |
+| `LLA_OFFLINE=1` | Start in Offline mode (no network at all) |
+| `LLA_FORCE_NO_CUDA=1`, `LLA_FAKE_HW` | Pretend there is no GPU / fake a hardware profile (testing) |
+| `LLA_WATCH_FOLDERS=0`, `LLA_WATCH_INTERVAL` | Turn off / tune the library folder poller |
+| `LLA_YTDLP_AUTO_UPDATE=0` | Don't update yt-dlp weekly |
+| `LLA_DE_MODEL`, `LLA_RU_MODEL`, `LLA_RU_SPACY` | Override spaCy models for German / Russian |
+| `LLA_VAAPI`, `LLA_OZONE`, `LLA_DISABLE_GPU_COMPOSITING` | Electron video/graphics flags |
+| `LLA_ALLOWED_EXTENSION_IDS`, `LLA_EXTRA_ORIGINS`, `LLA_DEV_TOKEN`, `LLA_PAIR_CODE` | Auth/CORS overrides for development and tests |
+
+Grep the code for the exact name (`grep -rn LLA_X engine apps`) before relying on one.
+
+## Maintaining each part
+
+### Contracts (`contracts/`)
+
+Any type shared between engine and apps lives here.
+
+1. Edit or add `contracts/schema/<Name>.json`.
+2. Run `npx --yes pnpm@10 codegen`. This rewrites `packages/shared-types/src/generated` and
+   `engine/app/contracts/generated`.
+3. For a breaking change, bump `CONTRACT_VERSION` in all three places: `contracts/schema/version.json`,
+   `packages/shared-types/src/index.ts` and `engine/app/contracts/__init__.py`.
+4. Rebuild the TS packages and fix the type errors.
+
+Never edit generated files by hand: CI fails if they differ from codegen output.
+
+### Engine (`engine/`)
+
+- **New endpoint**: add `app/api/routes/<feature>.py` with `router = APIRouter(...)`; it is mounted automatically.
+  Request/response models come from `app.contracts`. Add a test in `engine/tests/`.
+- **New background job**: add `app/jobs/kinds/<kind>.py` with `KIND` and `handler(payload)`. Long jobs report
+  progress through the job context; jobs that need the network go through `app.net` so Offline mode works.
+- **Database change**: add `app/store/migrations/NNNN_<what>.sql` with the next number. Never edit an applied
+  migration.
+- **Subtitle pipeline**: stages run in file-number order from `app/subtitles/stages/`. Keep each stage pure:
+  track in, track out.
+- **Dependencies**: `cd engine && uv add <pkg>` (dev tools: `uv add --dev`). Commit `pyproject.toml` and `uv.lock`.
+- **Tests**: tests must not need the network. Mark ones that do with `@pytest.mark.download`; they are skipped by
+  default and in `offline-test.sh`.
+
+### Language packs (`engine/app/langpacks/<code>/`)
+
+Each pack exposes `PACK`, an object implementing `LanguagePack` from `base.py` (`tokenize`, `reading`,
+`inflection_note`, `normalize`, `group`), plus `assets.yaml` listing what it needs. Tests go in
+`langpacks/<code>/tests/`.
+
+To add a language:
+
+1. Create the pack folder and tests.
+2. Add the code to `TARGET_LANGS` in `data-pipeline` and rebuild `dict.db`.
+3. Make sure the ASR/MT models in `engine/app/ai/registry.yaml` list it.
+4. Add it to the language lists in the desktop app (`renderer/src/lib/langs.ts`, setup wizard) and the panel.
+5. If it uses a non-Latin script, add a reading rule in `packages/side-panel/src/reading.ts` and tests in
+   `packages/side-panel/test/reading.test.ts`.
+
+Be careful changing the lemma or POS a pack outputs. Saved words are keyed by `(lang, lemma, reading, pos)`, so
+existing vocabulary would stop matching.
+
+### Dictionary (`data-pipeline/` → `dict.db`)
+
+```bash
+cd data-pipeline && uv run dictpipe build --sample
+```
+
+- `--targets ja,zh --editions en,de` limits languages; `--full` builds everything (multi-GB downloads).
+- Output goes to `$LLA_DATA_DIR/dict.db`. Sources and pinned versions are in `assets.yaml` and
+  `sources.lock.json`.
+- After a rebuild restart the engine and spot-check lookups in a few languages.
+- Order of meanings shown to the user is decided in the engine (`engine/app/dictionary/service.py`,
+  `resolve.py`), not here.
+
+### AI models (`engine/app/ai/`)
+
+- Models are declared in `registry.yaml` (id, role, languages, files with sizes/hashes, VRAM estimates).
+- Adding or upgrading a model means adding an entry. Users then download it in Settings → Models, which keeps old
+  models until they are deleted.
+- Whisper quality knobs (voice-activity thresholds) are in `ai/backends/asr.py`.
+- LLM prompts (definitions, Ask) are in `ai/llm_tasks.py`.
+- If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
+
+### Shared packages (`packages/`)
+
+The apps import packages from their **built `dist/`**. After changing a package, rebuild it (or build an app with
+`--filter "@lla/desktop..."`) or the app keeps the old code. The desktop launcher does this automatically.
+
+- `side-panel` is shared by both apps; test changes in both.
+- The on-video subtitle look is implemented twice: `apps/extension/src/content/overlay/index.ts` and
+  `apps/desktop/src/renderer/src/screens/player/VideoSubs.tsx` (+ `styles.css`). Change both together.
+- New panel tab: add `src/tabs/<name>/index.tsx` with a default `TabDefinition`.
+
+### Desktop app (`apps/desktop/`)
+
+| Task | Command |
+|---|---|
+| Development with hot reload | `cd apps/desktop && npx --yes pnpm@10 dev` (`dev:mock` for the fake engine) |
+| Run like the shortcut does | `scripts/launch-desktop.sh` |
+| Build | `npx --yes pnpm@10 --filter "@lla/desktop..." build` |
+
+- The menu shortcut `~/.local/share/applications/lla-desktop.desktop` runs `scripts/launch-desktop.sh`. That
+  script rebuilds the app and its packages, then starts it.
+- The engine is started by the app itself (`src/main/engine-launcher.ts`). If the app says the engine is down, run
+  the engine by hand (above) to see the error.
+- Screens live in `src/renderer/src/screens/<screen>/`. Settings pages are auto-discovered from `screens/settings/*/`.
+
+### Extension (`apps/extension/`)
+
+1. Build it:
+
+   ```bash
+   npx --yes pnpm@10 --filter "@lla/extension..." build
+   ```
+
+2. Load (once) or reload `apps/extension/dist/chrome-mv3` in `brave://extensions` (Developer mode → Load unpacked
+   / the reload icon). Reload open video tabs afterwards.
+3. Install the native host once per extension id:
+
+   ```bash
+   cd engine && uv run python -m app.native_host install --ext-id <id>
+   ```
+
+- The manifest (permissions, commands) is in `wxt.config.ts`. See `apps/extension/README.md` for the folder layout.
+- Site-specific fixes belong in `packages/adapters/sites/<site>` or `packages/adapters/capture`, not in the
+  content script.
+
+### CI (`.github/workflows/`)
+
+Three jobs:
+
+| Job | What it runs |
+|---|---|
+| `typescript` | install, `codegen:check -- --git`, lint, build, typecheck, test |
+| `engine` | `uv sync`, ruff, mypy, pytest |
+| `engine-offline` | `scripts/offline-test.sh` in a network namespace |
+
+A red `codegen:check` means someone edited a schema without running codegen. Flaky engine tests are usually
+timing: wait for the job or event instead of sleeping.
+
+### Updating dependencies
+
+| What | How |
+|---|---|
+| JS packages | `npx --yes pnpm@10 update -r`, then build, test and commit `pnpm-lock.yaml` |
+| Python packages | `cd engine && uv lock --upgrade`, then the engine checks above |
+| yt-dlp | Updates itself weekly when online (`jobs/kinds/ytdlp_update.py`). Bump it in `pyproject.toml` if sites break. |
+
+## Troubleshooting
+
+| Symptom | Where to look |
+|---|---|
+| Panel or app shows old behaviour after a change | A package `dist/` was not rebuilt; build with `--filter "<app>..."` |
+| Extension can't reach the engine | Is the engine running (`$XDG_RUNTIME_DIR/lla/engine.json`)? Native host installed for this extension id? |
+| "Pairing failed" | `~/.local/share/lla/pairing_code` changes after every pairing; re-pair from extension options |
+| Ask / AI definitions do nothing | `llama-server` missing or no LLM model downloaded (Settings → Models) |
+| Words have no definitions | `dict.db` missing or built without that language |
+| Whisper misses lines | VAD settings in `ai/backends/asr.py`; try a larger Whisper model |
+| Wrong reading or tokenization for a word | That language's pack in `engine/app/langpacks/<code>`; romaji and transliteration in `packages/side-panel/src/reading.ts` |
+| Engine logs | Desktop: launch from a terminal (`scripts/launch-desktop.sh`) and read its output |
+
+## Conventions
+
+- Branch work happens on `iteration`; `main` is the stable branch.
+- Comments reference `PRODUCTION_PLAN.md` sections (§A…) where behaviour is specified there.
+- No secrets, tokens or personal data in commits; the engine stores tokens only as hashes.
+- Prefer adding a file to an auto-discovered folder over editing a central list.
