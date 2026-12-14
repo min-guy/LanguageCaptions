@@ -22,7 +22,9 @@ const CSS = `
 .line { pointer-events: auto; background: rgb(12 12 14 / var(--bg, .82)); color: #fff; padding: .2em .55em; border-radius: .3em; line-height: 1.55;
   font-weight: 600; text-shadow: 0 1px 2px #000; max-width: 100%; }
 .tr { pointer-events: auto; background: rgb(12 12 14 / calc(var(--bg, .82) * .75)); color: #ffd166; padding: .1em .5em; border-radius: .3em; font-size: .72em; font-weight: 500; }
-rt { font-size: .45em; font-weight: 500; color: rgba(255, 255, 255, .8); letter-spacing: 0; }
+rt { font-size: .45em; font-weight: 500; color: rgba(255, 255, 255, .85); letter-spacing: 0; line-height: 1; text-shadow: 0 1px 2px #000; }
+.line[data-ruby="above"] { line-height: 2.2; padding-top: .15em; }
+.line, .tr { word-break: keep-all; overflow-wrap: break-word; }
 .w { cursor: pointer; border-bottom: .12em solid transparent; border-radius: .1em; padding: 0 .04em; }
 .w:hover { background: rgba(255, 255, 255, .18); }
 .w[data-s="unknown"] { border-bottom-color: #ff6b6b; }
@@ -135,6 +137,7 @@ export default function overlayModule(ctx: ContentContext): void {
     });
     if (cursor < cur.text.length) lineEl.append(cur.text.slice(cursor));
     if (!cur.tokens.length) lineEl.textContent = cur.text;
+    if (cur.rubyMode === "above" && cur.tokens.some((t) => t.ruby)) lineEl.dataset.ruby = "above"; else delete lineEl.dataset.ruby;
     trEl.textContent = cur.translation ?? "";
     trEl.style.display = cur.translation ? "" : "none";
     place();

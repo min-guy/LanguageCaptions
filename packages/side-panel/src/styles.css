@@ -29,7 +29,9 @@
 .lla-current { margin: 0; padding: 12px 14px 8px 11px; background: var(--lla-bg-elev); border-left: 3px solid var(--lla-accent); box-shadow: inset 0 -1px 0 var(--lla-border), inset 0 1px 0 var(--lla-border); }
 .lla-current-main { font-size: 1.35em; line-height: 1.8; font-weight: 600; }
 .lla-current .lla-cue-text { overflow-wrap: anywhere; }
-.lla-current ruby rt { font-size: 0.5em; color: var(--lla-fg-dim); }
+.lla-current ruby rt { font-size: 0.5em; color: var(--lla-fg-dim); line-height: 1; }
+.lla-current .lla-cue-text:has(ruby) { line-height: 2.2; }
+.lla-cue-text, .lla-row-text { word-break: keep-all; }
 .lla-tok { cursor: pointer; border-bottom: 2px solid transparent; border-radius: 3px; padding: 0 1px; }
 .lla-tok:hover, .lla-tok[data-selected="true"] { background: var(--lla-bg-hover); }
 .lla-tok:focus-visible { outline: none; box-shadow: var(--lla-focus); }

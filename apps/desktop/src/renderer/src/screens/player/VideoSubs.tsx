@@ -71,7 +71,7 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
   return (
     <div className="vs" data-testid="video-subs" onMouseEnter={enterLine} onMouseLeave={leaveLine}
       style={{ "--vs-size": st.size, "--vs-bg": st.bg, width: `${st.width}%`, bottom: `calc(52px + ${st.pos}%)` } as React.CSSProperties}>
-      <div className="vs-line" lang={line.lang}>{parts}</div>
+      <div className="vs-line" lang={line.lang} data-ruby={line.rubyMode === "above" && line.tokens.some((t) => t.ruby) ? "above" : undefined}>{parts}</div>
       {showTranslation && line.translation && <div className="vs-tr">{line.translation}</div>}
     </div>
   );
