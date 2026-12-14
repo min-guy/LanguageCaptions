@@ -238,6 +238,21 @@ The same code runs on Windows; the few OS differences are isolated:
 | CUDA libraries | `engine/app/ai/cuda_libs.py`, `ai/runtime.py` | DLLs from the `nvidia-*` wheels' `bin/` added with `os.add_dll_directory` |
 | Process liveness / stop | `paths.pid_alive`, `engine-launcher.ts` `kill()` | `psutil.pid_exists`; `taskkill /T /F` stops the engine with its AI worker and llama-server |
 | Extension ⇄ engine link | `engine/app/native_host` | Manifest + `.cmd` launcher in `<data>\native-host`, registered under `HKCU\Software\<browser>\NativeMessagingHosts` |
+| Network guard | `engine/app/net.py` | No `AF_UNIX` on Windows (looked up with `getattr`) |
+| Stored file paths | `engine/app/media/folders.py` `_under()` | `media.local_path` uses the OS separator (`\` on Windows); folder queries match on `folder + os.sep` |
+| CUDA wheel versions | `engine/pyproject.toml` | `nvidia-cublas-cu12` is pinned below 12.9.3 on Windows (that release has no Windows wheel) |
+| Python version | `engine/.python-version` | Pins 3.13 so the installed app's `uv sync` never picks a Python some wheels don't support yet |
+
+**Rules that keep it portable** (Windows CI enforces them):
+
+- Always pass `encoding="utf-8"` to `read_text`, `write_text` and `open` in text mode, and
+  `encoding="utf-8", errors="replace"` with `subprocess(..., text=True)`. Windows defaults to a legacy code page.
+- Build paths with `pathlib` / `os.path.join` / Node `path.join`. Compare paths sent to clients with
+  `.as_posix()`; never build or match stored paths with a hard-coded `/`.
+- Don't use `os.kill(pid, 0)` (it kills the process on Windows), POSIX file modes or Unix sockets without an
+  `os.name` check.
+- In TS tests, build expected paths with `join(...)`, not string literals.
+- Put new data or cache folders under `paths.data_dir()`; don't hard-code `~/.local/share`.
 
 **How the installed app works.** `apps/desktop/scripts/package.mjs` packages the Electron app (from `out/`, built by
 electron-vite) and puts the engine's Python source with `uv.lock` and `.python-version` in `resources/engine`, and
@@ -293,3 +308,4 @@ The installer is not code-signed, so Windows SmartScreen warns on first run ("Mo
 - Comments reference `PRODUCTION_PLAN.md` sections (§A…) where behaviour is specified there.
 - No secrets, tokens or personal data in commits; the engine stores tokens only as hashes.
 - Prefer adding a file to an auto-discovered folder over editing a central list.
+- Code must run on Linux and Windows; see the portability rules under [Windows build](#windows-build).

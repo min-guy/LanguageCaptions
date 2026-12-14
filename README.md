@@ -2,7 +2,7 @@
 
 Learn a language from video: interactive subtitles with word lookup, readings (furigana, pinyin, romanization),
 saved vocabulary and spaced-repetition review. Runs fully locally: a Python engine plus a desktop app (Electron)
-and a browser extension (Brave/Chromium). Languages studied: Japanese, Chinese, Korean, Vietnamese, German, Russian.
+and a browser extension (Brave/Chromium). Runs on Linux and Windows (installer built by the `Windows` CI workflow). Languages studied: Japanese, Chinese, Korean, Vietnamese, German, Russian.
 
 ## Documentation
 
@@ -25,5 +25,8 @@ npx --yes pnpm@10 codegen:check      # fails if generated files are out of date 
 (cd engine && uv run pytest)         # engine tests
 (cd engine && uv run ruff check . && uv run mypy app tests)
 ```
+
+Desktop installer: `node apps/desktop/scripts/package.mjs --win` (or `--linux`) after building; see
+[docs/MAINTAINING.md](docs/MAINTAINING.md#windows-build). CI uploads the Windows installer as an artifact.
 
 The JSON Schemas in `contracts/schema/` are the single source of truth for all types and API/WebSocket messages. Never edit `*/generated/` by hand; changing a contract means editing the schema, running `codegen`, and bumping `CONTRACT_VERSION` (`contracts/schema/version.json`, `packages/shared-types/src/index.ts`, `engine/app/contracts/__init__.py`).
