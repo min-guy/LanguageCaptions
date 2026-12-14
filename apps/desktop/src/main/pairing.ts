@@ -42,10 +42,27 @@ export const mockPairing: PairingStrategy = {
   acquireToken: async () => MOCK_DEV_TOKEN,
 };
 
-/** Where the engine keeps its one-time code: `<LLA_DATA_DIR | $XDG_DATA_HOME/lla | ~/.local/share/lla>/pairing_code`. */
-export function pairingCodePath(env: Record<string, string | undefined>): string {
-  const base = env.LLA_DATA_DIR ?? join(env.XDG_DATA_HOME ?? join(env.HOME ?? homedir(), ".local", "share"), "lla");
-  return join(base, "pairing_code");
+type Env = Record<string, string | undefined>;
+
+/** The engine's data dir (same rules as engine/app/store/paths.py): `$LLA_DATA_DIR`, else
+ *  Windows `%LOCALAPPDATA%\lla`, else `$XDG_DATA_HOME/lla` (`~/.local/share/lla`). */
+export function engineDataDir(env: Env, platform: NodeJS.Platform = process.platform): string {
+  if (env.LLA_DATA_DIR) return env.LLA_DATA_DIR;
+  const home = env.HOME ?? env.USERPROFILE ?? homedir();
+  if (platform === "win32") return join(env.LOCALAPPDATA ?? join(home, "AppData", "Local"), "lla");
+  return join(env.XDG_DATA_HOME ?? join(home, ".local", "share"), "lla");
+}
+
+/** Folder of the engine discovery file `engine.json` (`$LLA_RUNTIME_DIR`, `$XDG_RUNTIME_DIR/lla`, Windows `<data>/run`). */
+export function engineRuntimeDir(env: Env, platform: NodeJS.Platform = process.platform): string | undefined {
+  if (env.LLA_RUNTIME_DIR) return env.LLA_RUNTIME_DIR;
+  if (platform === "win32") return join(engineDataDir(env, platform), "run");
+  return env.XDG_RUNTIME_DIR ? join(env.XDG_RUNTIME_DIR, "lla") : undefined;
+}
+
+/** Where the engine keeps its one-time code: `<engine data dir>/pairing_code`. */
+export function pairingCodePath(env: Env, platform: NodeJS.Platform = process.platform): string {
+  return join(engineDataDir(env, platform), "pairing_code");
 }
 
 export function readPairingCodeFile(env: Record<string, string | undefined>): string | undefined {

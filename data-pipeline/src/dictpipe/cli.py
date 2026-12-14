@@ -28,6 +28,8 @@ def data_dir() -> Path:  # same convention as engine/app/store/paths.py
     env = os.environ.get("LLA_DATA_DIR")
     if env:
         return Path(env).expanduser()
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "lla"
     return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "lla"
 
 

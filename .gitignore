@@ -18,3 +18,5 @@ __pycache__/
 .DS_Store
 .wxt/
 .output/
+apps/desktop/release/
+apps/desktop/vendor/

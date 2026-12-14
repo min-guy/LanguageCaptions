@@ -213,7 +213,12 @@ def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = N
 
 
 def trash(p: Path) -> Path:
-    """Move a file or folder to the desktop Trash (freedesktop spec), so a delete can be undone."""
+    """Move a file or folder to the desktop Trash (freedesktop spec; Windows: Recycle Bin), so a delete can be undone."""
+    if os.name == "nt":
+        from send2trash import send2trash  # type: ignore[import-untyped,import-not-found,unused-ignore]
+
+        send2trash(str(p))
+        return p
     from datetime import datetime
     from urllib.parse import quote
 

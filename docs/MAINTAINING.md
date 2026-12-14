@@ -7,8 +7,8 @@ part. For how the parts fit together read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 
 | | |
 |---|---|
-| OS | Linux (developed on CachyOS / Arch). Paths follow XDG (`~/.local/share`, `$XDG_RUNTIME_DIR`). |
-| Browser | Brave (primary) or any Chromium browser, Manifest V3. |
+| OS | Linux (developed on CachyOS / Arch; paths follow XDG: `~/.local/share`, `$XDG_RUNTIME_DIR`) and Windows 10/11 x64 (installer built in CI; data in `%LOCALAPPDATA%\lla`). See [Windows build](#windows-build). |
+| Browser | Brave (primary) or any Chromium browser (Chrome, Edge), Manifest V3. |
 | GPU | Optional. NVIDIA + CUDA 12 speeds up Whisper, NLLB and the LLM; everything also runs on CPU. Developed on an RTX 3050 4 GB, so models are sized to fit small VRAM. |
 | System tools | `ffmpeg` (required: audio extraction, transcoding), `fpcalc` (audio fingerprints), Java (VnCoreNLP for Vietnamese), `llama-server` from llama.cpp (optional: Ask and AI definitions). |
 | Network | Only for downloads (models, dictionary sources, yt-dlp videos). Everything else works offline. |
@@ -74,9 +74,9 @@ All of these must stay green before pushing; CI runs the same set.
 
 | Location | Contents |
 |---|---|
-| `~/.local/share/lla/` (`LLA_DATA_DIR`) | `app.db` (all user data), `dict.db` (dictionary), `models/`, `assets/`, `media/` (playback cache), `pairing_code`, `tokens.json` |
+| `~/.local/share/lla/`, Windows `%LOCALAPPDATA%\lla\` (`LLA_DATA_DIR`) | `app.db` (all user data), `dict.db` (dictionary), `models/`, `assets/`, `media/` (playback cache), `pairing_code`, `tokens.json` |
 | `~/Videos/Language Library/` (`LLA_LIBRARY_DIR`) | The desktop library: one folder per show/collection |
-| `$XDG_RUNTIME_DIR/lla/engine.json` (`LLA_RUNTIME_DIR`) | Discovery file: where the running engine listens |
+| `$XDG_RUNTIME_DIR/lla/engine.json`, Windows `%LOCALAPPDATA%\lla\run\engine.json` (`LLA_RUNTIME_DIR`) | Discovery file: where the running engine listens |
 | `~/.config/…` (Electron userData) | Desktop window/launch settings |
 | `chrome.storage.local` | Extension token and panel settings |
 
@@ -215,16 +215,56 @@ The apps import packages from their **built `dist/`**. After changing a package,
 
 ### CI (`.github/workflows/`)
 
-Three jobs:
-
-| Job | What it runs |
+| Workflow / job | What it runs |
 |---|---|
-| `typescript` | install, `codegen:check -- --git`, lint, build, typecheck, test |
-| `engine` | `uv sync`, ruff, mypy, pytest |
-| `engine-offline` | `scripts/offline-test.sh` in a network namespace |
+| `ci.yml` `typescript` | install, `codegen:check -- --git`, lint, build, typecheck, test |
+| `ci.yml` `engine` | `uv sync`, ruff, mypy, pytest |
+| `ci.yml` `engine-offline` | `scripts/offline-test.sh` in a network namespace |
+| `windows.yml` `engine-windows` | engine pytest on Windows |
+| `windows.yml` `typescript-windows` | build + test of all TS packages on Windows |
+| `windows.yml` `installer` | fetches `uv` + `ffmpeg`, checks the engine environment builds, packages the NSIS installer, uploads it as the `LanguageCaptions-Windows-installer` artifact |
 
 A red `codegen:check` means someone edited a schema without running codegen. Flaky engine tests are usually
 timing: wait for the job or event instead of sleeping.
+
+### Windows build
+
+The same code runs on Windows; the few OS differences are isolated:
+
+| Concern | Where | Windows behaviour |
+|---|---|---|
+| Data / runtime folders | `engine/app/store/paths.py`, `apps/desktop/src/main/pairing.ts`, `data-pipeline/src/dictpipe/cli.py` | `%LOCALAPPDATA%\lla`, discovery file in `<data>\run` |
+| Delete to Trash | `engine/app/media/folders.py` `trash()` | Recycle Bin via `send2trash` |
+| CUDA libraries | `engine/app/ai/cuda_libs.py`, `ai/runtime.py` | DLLs from the `nvidia-*` wheels' `bin/` added with `os.add_dll_directory` |
+| Process liveness / stop | `paths.pid_alive`, `engine-launcher.ts` `kill()` | `psutil.pid_exists`; `taskkill /T /F` stops the engine with its AI worker and llama-server |
+| Extension ⇄ engine link | `engine/app/native_host` | Manifest + `.cmd` launcher in `<data>\native-host`, registered under `HKCU\Software\<browser>\NativeMessagingHosts` |
+
+**How the installed app works.** `apps/desktop/scripts/package.mjs` packages the Electron app (from `out/`, built by
+electron-vite) and puts the engine's Python source with `uv.lock` and `.python-version` in `resources/engine`, and
+`uv.exe`, `ffmpeg.exe`, `ffprobe.exe` in `resources/bin`. On first start (and whenever an update changes `uv.lock`)
+the app runs `uv sync` into `%LOCALAPPDATA%\lla\engine-env`; uv downloads the pinned Python and all libraries
+(a few GB with CUDA, needs the network once). Then the engine runs from that environment
+(`engine-launcher.ts`, `Bundle`). The app shows "starting" with the setup log meanwhile.
+
+Build the installer:
+
+- In CI: run the `Windows` workflow (push, or "Run workflow" in GitHub Actions) and download the artifact.
+- On a Windows machine: `npx --yes pnpm@10 --filter "@lla/desktop..." build`, put `uv.exe`, `ffmpeg.exe` and
+  `ffprobe.exe` in `apps/desktop/vendor/win/bin`, then `node apps/desktop/scripts/package.mjs --win`. Output:
+  `apps/desktop/release/win/LanguageCaptions-Setup-<version>.exe`. Set the version with `LLA_VERSION`.
+- The same script builds a Linux AppImage with `--linux` (`--dir` for an unpacked folder, handy for testing).
+
+Not bundled on Windows (optional, install separately): `llama-server` (llama.cpp release zip or
+`winget install llama.cpp`; put it on `PATH` or set `LLA_LLAMA_SERVER`) for Ask/AI definitions, and Java for the
+Vietnamese VnCoreNLP segmenter.
+
+Connect the extension on Windows (once per extension id, from a terminal):
+
+```bash
+"%LOCALAPPDATA%\lla\engine-env\Scripts\python.exe" -m app.native_host install --ext-id <id>
+```
+
+The installer is not code-signed, so Windows SmartScreen warns on first run ("More info" → "Run anyway").
 
 ### Updating dependencies
 

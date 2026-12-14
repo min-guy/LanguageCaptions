@@ -39,8 +39,9 @@ _TAG_RE = re.compile(r"<[^>]+>|\{\\[^}]*\}")
 
 def asset_dir() -> Path:
     """Folder of the VnCoreNLP asset."""
-    base = os.environ.get("LLA_ASSET_DIR") or str(Path.home() / ".local/share/lla/assets")
-    return Path(base) / "vncorenlp"
+    from app.store.paths import asset_dir as base
+
+    return base() / "vncorenlp"
 
 
 def vncorenlp_available(path: Path | None = None) -> bool:

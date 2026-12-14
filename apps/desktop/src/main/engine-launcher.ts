@@ -1,11 +1,12 @@
 import { EventEmitter } from "node:events";
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawn as nodeSpawn } from "node:child_process";
 import type { Readable } from "node:stream";
 import { API_BASE_PATH } from "@lla/shared-types";
 import type { EngineInfo, EngineMode } from "../shared/ipc.js";
-import { mockPairing, pairWithCode, readPairingCodeFile, realPairing, type PairingStrategy } from "./pairing.js";
+import { engineDataDir, engineRuntimeDir, mockPairing, pairWithCode, readPairingCodeFile, realPairing, type PairingStrategy } from "./pairing.js";
 
 export interface ChildLike extends EventEmitter {
   pid?: number | undefined;
@@ -36,6 +37,53 @@ export function buildCommand(mode: EngineMode, o: { repoRoot: string; execPath: 
   return { cmd: o.execPath, args: ["--import", "tsx", join(dir, "src", "cli.ts"), "--port", "0"], cwd: dir, env };
 }
 
+/**
+ * Installed (packaged) app: the engine's Python source ships in `<resources>/engine`, with `uv` and the tools
+ * (ffmpeg, fpcalc) in `<resources>/bin`. On first start (and after an update changes uv.lock) `uv sync` builds
+ * the engine's Python environment in `<data>/engine-env` (uv downloads Python itself); the engine then runs
+ * from that environment.
+ */
+export interface Bundle { resources: string; dataDir: string; platform: NodeJS.Platform }
+
+const exe = (b: Bundle, name: string) => (b.platform === "win32" ? `${name}.exe` : name);
+
+export function bundleEnv(b: Bundle, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const bin = join(b.resources, "bin");
+  const sep = b.platform === "win32" ? ";" : ":";
+  const pathKey = Object.keys(env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
+  return {
+    ...env,
+    [pathKey]: `${bin}${sep}${env[pathKey] ?? ""}`,
+    UV_PROJECT_ENVIRONMENT: join(b.dataDir, "engine-env"),
+    UV_PYTHON_INSTALL_DIR: join(b.dataDir, "python"),
+    UV_CACHE_DIR: env.UV_CACHE_DIR ?? join(b.dataDir, "uv-cache"),
+    UV_PYTHON_PREFERENCE: "only-managed",
+    PYTHONUTF8: "1",
+  };
+}
+
+/** `uv sync` that (re)builds the engine environment of an installed app. */
+export function syncCommand(b: Bundle, env: NodeJS.ProcessEnv): LaunchCommand {
+  return {
+    cmd: join(b.resources, "bin", exe(b, "uv")),
+    args: ["sync", "--frozen", "--no-dev", "--no-editable", "--project", join(b.resources, "engine")],
+    cwd: b.dataDir, env: bundleEnv(b, env),
+  };
+}
+
+/** Run the engine from the synced environment. */
+export function bundledEngineCommand(b: Bundle, env: NodeJS.ProcessEnv): LaunchCommand {
+  const envDir = join(b.dataDir, "engine-env");
+  const py = b.platform === "win32" ? join(envDir, "Scripts", "python.exe") : join(envDir, "bin", "python");
+  return { cmd: py, args: ["-m", "app.main", "--port", "0"], cwd: b.dataDir, env: bundleEnv(b, env) };
+}
+
+/** Stamp of the shipped uv.lock: the environment is rebuilt when it changes. */
+export function lockStamp(b: Bundle, read: (p: string) => string = (p) => readFileSync(p, "utf8")): string {
+  return createHash("sha256").update(read(join(b.resources, "engine", "uv.lock"))).digest("hex");
+}
+const stampFile = (b: Bundle) => join(b.dataDir, "engine-env", ".lla-lock-stamp");
+
 /** Extract the engine base URL from one stdout line (real: JSON {host,port}; mock: "listening on http://..."). */
 export function parseBaseUrl(line: string): string | undefined {
   const t = line.trim();
@@ -58,6 +106,10 @@ export interface LauncherOptions {
   setTimeout?: typeof setTimeout;
   clearTimeout?: typeof clearTimeout;
   pairing?: PairingStrategy;
+  /** Set for the installed app (see `Bundle`). */
+  bundle?: Bundle;
+  /** Stop a child and its subprocesses (default: Windows `taskkill /T /F`, else a signal). */
+  killTree?: (child: ChildLike, signal: NodeJS.Signals) => void;
   backoff?: BackoffOptions;
   /** Give up on a start that prints no address after this long. */
   startTimeoutMs?: number;
@@ -116,7 +168,7 @@ export class EngineLauncher extends EventEmitter {
     this.generation++;
     const c = this.child;
     this.child = null;
-    c?.kill("SIGTERM");
+    if (c) this.kill(c, "SIGTERM");
     this.set({ status: "stopped", token: undefined, baseUrl: undefined, pid: undefined });
   }
 
@@ -125,7 +177,7 @@ export class EngineLauncher extends EventEmitter {
     this.stopped = true;
     this.clearTimers();
     this.generation++;
-    this.child?.kill("SIGTERM");
+    if (this.child) this.kill(this.child, "SIGTERM");
     this.child = null;
     this.info = { ...this.info, restarts: 0 };
     this.stopped = false;
@@ -140,10 +192,59 @@ export class EngineLauncher extends EventEmitter {
     return this.current;
   }
 
+  private kill(child: ChildLike, signal: NodeJS.Signals): void {
+    if (this.o.killTree) return this.o.killTree(child, signal);
+    if (process.platform === "win32" && child.pid && !this.o.spawn) {
+      // Signals only end the direct child on Windows; the engine's AI worker and llama-server must go too.
+      nodeSpawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }).on("error", () => child.kill());
+      return;
+    }
+    child.kill(signal);
+  }
+
   private launch(): void {
     const gen = ++this.generation;
     const env = this.o.env ?? process.env;
-    const c = buildCommand(this.o.mode, { repoRoot: this.o.repoRoot, execPath: this.o.execPath ?? process.execPath, env });
+    const b = this.o.bundle;
+    if (this.o.mode === "real" && b) {
+      let stamp = "";
+      try { stamp = lockStamp(b); } catch (e) { return this.crashed(gen, `engine files missing: ${(e as Error).message}`); }
+      let synced = false;
+      try { synced = readFileSync(stampFile(b), "utf8").trim() === stamp; } catch { /* first start */ }
+      if (!synced) return this.prepare(gen, b, stamp, env);
+      return this.run(gen, bundledEngineCommand(b, env));
+    }
+    this.run(gen, buildCommand(this.o.mode, { repoRoot: this.o.repoRoot, execPath: this.o.execPath ?? process.execPath, env }));
+  }
+
+  /** Installed app, first start or after an update: build the engine's Python environment (no time limit). */
+  private prepare(gen: number, b: Bundle, stamp: string, env: NodeJS.ProcessEnv): void {
+    const c = syncCommand(b, env);
+    mkdirSync(b.dataDir, { recursive: true });
+    this.lines = ["Setting up the engine (first start downloads Python and its libraries; this can take several minutes)..."];
+    this.set({ status: "starting", error: undefined, nextRetryMs: undefined, token: undefined, baseUrl: undefined });
+    let child: ChildLike;
+    try {
+      child = (this.o.spawn ?? (nodeSpawn as unknown as SpawnFn))(c.cmd, c.args, { cwd: c.cwd, env: c.env, stdio: ["ignore", "pipe", "pipe"] });
+    } catch (e) { return this.crashed(gen, `engine setup failed: ${(e as Error).message}`); }
+    this.child = child;
+    for (const s of [child.stdout, child.stderr]) {
+      s?.setEncoding?.("utf8");
+      s?.on("data", (d: string | Buffer) => {
+        for (const l of d.toString().split(/\r?\n/)) if (l.trim()) { this.lines.push(l); if (this.lines.length > 200) this.lines.shift(); }
+      });
+    }
+    child.on("error", (e: Error) => this.crashed(gen, `engine setup failed: ${e.message}`));
+    child.on("exit", (code: number | null) => {
+      if (gen !== this.generation) return;
+      if (code !== 0) return this.crashed(gen, `engine setup failed (uv exit ${code}); check the network connection`);
+      try { writeFileSync(stampFile(b), stamp); } catch { /* re-checks next start */ }
+      this.child = null;
+      this.run(gen, bundledEngineCommand(b, env));
+    });
+  }
+
+  private run(gen: number, c: LaunchCommand): void {
     this.lines = [];
     this.set({ status: this.info.restarts > 0 ? "restarting" : "starting", error: undefined, nextRetryMs: undefined, token: undefined, baseUrl: undefined });
     let child: ChildLike;
@@ -175,7 +276,7 @@ export class EngineLauncher extends EventEmitter {
     child.on("error", (e: Error) => this.crashed(gen, e.message));
     child.on("exit", (code: number | null, sig: string | null) => this.crashed(gen, `engine exited (${sig ?? code})`));
     this.setT(() => {
-      if (gen === this.generation && !addressed) { child.kill("SIGKILL"); this.crashed(gen, "engine did not report an address in time"); }
+      if (gen === this.generation && !addressed) { this.kill(child, "SIGKILL"); this.crashed(gen, "engine did not report an address in time"); }
     }, this.o.startTimeoutMs);
   }
 
@@ -187,8 +288,8 @@ export class EngineLauncher extends EventEmitter {
       token = await strategy.acquireToken({
         baseUrl, fetch: this.o.fetch ?? fetch, lines: () => this.lines, env, readPairingCode: () => readPairingCodeFile(env),
         readEngineJson: this.o.readEngineJson ?? (() => {
-          const dir = env.XDG_RUNTIME_DIR;
-          try { return dir ? readFileSync(join(dir, "lla", "engine.json"), "utf8") : null; } catch { return null; }
+          const dir = engineRuntimeDir(env);
+          try { return dir ? readFileSync(join(dir, "engine.json"), "utf8") : null; } catch { return null; }
         }),
       });
     } catch { /* manual pairing */ }
@@ -209,7 +310,7 @@ export class EngineLauncher extends EventEmitter {
         this.healthMisses = 0;
       } catch {
         if (++this.healthMisses >= this.o.healthFailures && gen === this.generation) {
-          this.child?.kill("SIGKILL");
+          if (this.child) this.kill(this.child, "SIGKILL");
           this.crashed(gen, "engine stopped answering /health");
         }
       }

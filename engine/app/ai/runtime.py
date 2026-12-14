@@ -48,7 +48,8 @@ def cuda_lib_dirs() -> list[str]:
     """CUDA 12 / cuDNN 9 libraries from the optional `gpu` pip wheels (§A12.4 M1)."""
     out: list[str] = []
     for base in [*site.getsitepackages(), site.getusersitepackages()]:
-        for sub in ("nvidia/cublas/lib", "nvidia/cudnn/lib", "nvidia/cuda_runtime/lib"):
+        lib = "bin" if os.name == "nt" else "lib"
+        for sub in (f"nvidia/cublas/{lib}", f"nvidia/cudnn/{lib}", f"nvidia/cuda_runtime/{lib}"):
             p = Path(base) / sub
             if p.is_dir():
                 out.append(str(p))
@@ -56,9 +57,11 @@ def cuda_lib_dirs() -> list[str]:
 
 
 def setup_cuda_env() -> None:
-    """Put the CUDA libraries from the nvidia pip wheels on LD_LIBRARY_PATH for the worker."""
+    """Put the CUDA libraries from the nvidia pip wheels on LD_LIBRARY_PATH (Windows: PATH) for the worker."""
     dirs = cuda_lib_dirs()
-    if dirs:
+    if dirs and os.name == "nt":
+        os.environ["PATH"] = os.pathsep.join([*dirs, os.environ.get("PATH", "")])
+    elif dirs:
         cur = os.environ.get("LD_LIBRARY_PATH", "")
         os.environ["LD_LIBRARY_PATH"] = ":".join([*dirs, *[c for c in cur.split(":") if c]])
 

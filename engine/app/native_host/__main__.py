@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 from app.native_host import (
     BROWSER_DIRS,
     DEFAULT_BROWSERS,
     PLACEHOLDER_EXT_ID,
+    WINDOWS_REG_KEYS,
     install,
     run,
     uninstall,
@@ -22,7 +24,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("run", help="serve native messaging requests on stdin/stdout")
     for name in ("install", "uninstall"):
         sp = sub.add_parser(name)
-        sp.add_argument("--browser", action="append", choices=[*BROWSER_DIRS, "all"],
+        sp.add_argument("--browser", action="append", choices=[*WINDOWS_REG_KEYS, "all"],
                         help=f"default: {', '.join(DEFAULT_BROWSERS)}")
         sp.add_argument("--home", type=Path, default=None, help="home dir (for tests)")
         if name == "install":
@@ -32,7 +34,8 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     if a.cmd == "run":
         return run()
-    browsers = tuple(BROWSER_DIRS) if a.browser and "all" in a.browser else tuple(
+    every = tuple(WINDOWS_REG_KEYS if os.name == "nt" else BROWSER_DIRS)
+    browsers = every if a.browser and "all" in a.browser else tuple(
         a.browser or DEFAULT_BROWSERS
     )
     if a.cmd == "install":

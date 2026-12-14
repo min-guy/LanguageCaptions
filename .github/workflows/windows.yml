@@ -1,0 +1,74 @@
+name: Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engine-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: choco install ffmpeg -y --no-progress
+      - run: uv sync
+      - run: uv run pytest
+
+  typescript-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
+
+  installer:
+    # Builds the Windows installer (NSIS) and uploads it as a workflow artifact.
+    needs: [typescript-windows]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@lla/desktop..." build
+      - name: Fetch bundled tools (uv, ffmpeg)
+        shell: pwsh
+        run: |
+          $bin = "apps/desktop/vendor/win/bin"
+          New-Item -ItemType Directory -Force $bin | Out-Null
+          $tmp = Join-Path $env:RUNNER_TEMP "tools"
+          New-Item -ItemType Directory -Force $tmp | Out-Null
+          Invoke-WebRequest https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-pc-windows-msvc.zip -OutFile "$tmp/uv.zip"
+          Expand-Archive "$tmp/uv.zip" "$tmp/uv"
+          Copy-Item "$tmp/uv/uv.exe" $bin
+          Invoke-WebRequest https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip -OutFile "$tmp/ffmpeg.zip"
+          Expand-Archive "$tmp/ffmpeg.zip" "$tmp/ffmpeg"
+          Get-ChildItem "$tmp/ffmpeg" -Recurse -Include ffmpeg.exe,ffprobe.exe | Copy-Item -Destination $bin
+          Get-ChildItem $bin
+      - name: Check the bundled engine environment builds
+        shell: pwsh
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/engine-env
+          UV_PYTHON_PREFERENCE: only-managed
+        run: |
+          apps/desktop/vendor/win/bin/uv.exe sync --frozen --no-dev --no-editable --project engine
+          & "$env:UV_PROJECT_ENVIRONMENT/Scripts/python.exe" -c "import app.main, app.api.app; print('engine imports ok')"
+      - run: node apps/desktop/scripts/package.mjs --win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanguageCaptions-Windows-installer
+          path: apps/desktop/release/win/*.exe
+          if-no-files-found: error

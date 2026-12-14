@@ -34,8 +34,16 @@ BROWSER_DIRS = {
     "brave": ".config/BraveSoftware/Brave-Browser/NativeMessagingHosts",
     "chromium": ".config/chromium/NativeMessagingHosts",
     "chrome": ".config/google-chrome/NativeMessagingHosts",
+    "edge": ".config/microsoft-edge/NativeMessagingHosts",
 }
 DEFAULT_BROWSERS = ("brave", "chromium")
+# Windows: Chrome-family browsers find hosts through registry keys (HKCU) pointing at the manifest file.
+WINDOWS_REG_KEYS = {
+    "brave": r"Software\BraveSoftware\Brave-Browser\NativeMessagingHosts",
+    "chromium": r"Software\Chromium\NativeMessagingHosts",
+    "chrome": r"Software\Google\Chrome\NativeMessagingHosts",
+    "edge": r"Software\Microsoft\Edge\NativeMessagingHosts",
+}
 
 
 # -- framing ------------------------------------------------------------------------------
@@ -154,6 +162,44 @@ def manifest(ext_ids: list[str], path: Path) -> dict[str, Any]:
     }
 
 
+def windows_launcher(directory: Path) -> Path:
+    """Write a `.cmd` launcher that runs this Python with the engine package importable (Windows)."""
+    engine_dir = Path(__file__).resolve().parents[2]
+    directory.mkdir(parents=True, exist_ok=True)
+    f = directory / "lla-native-host.cmd"
+    f.write_text(
+        "@echo off\r\n"
+        f'set "PYTHONPATH={engine_dir}"\r\n'
+        f'"{sys.executable}" -m app.native_host run\r\n',
+        encoding="utf-8",
+    )
+    return f
+
+
+def install_windows(ext_ids: list[str], browsers: tuple[str, ...], directory: Path | None = None) -> list[Path]:
+    """Windows: manifest + launcher in `<data>/native-host`, registered under HKCU for each browser."""
+    import winreg  # type: ignore[import-not-found,unused-ignore]
+
+    d = directory or paths.data_dir() / "native-host"
+    f = d / f"{HOST_NAME}.json"
+    f.write_text(json.dumps(manifest(ext_ids, windows_launcher(d)), indent=2) + "\n", encoding="utf-8")
+    for b in browsers:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, f"{WINDOWS_REG_KEYS[b]}\\{HOST_NAME}") as k:  # type: ignore[attr-defined,unused-ignore]
+            winreg.SetValueEx(k, "", 0, winreg.REG_SZ, str(f))  # type: ignore[attr-defined,unused-ignore]
+    return [f]
+
+
+def uninstall_windows(browsers: tuple[str, ...]) -> list[Path]:
+    """Windows: remove the registry keys (the manifest file in the data dir is left)."""
+    import contextlib
+    import winreg  # type: ignore[import-not-found,unused-ignore]
+
+    for b in browsers:
+        with contextlib.suppress(OSError):
+            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, f"{WINDOWS_REG_KEYS[b]}\\{HOST_NAME}")  # type: ignore[attr-defined,unused-ignore]
+    return []
+
+
 def install(
     ext_ids: list[str] | None = None,
     browsers: tuple[str, ...] = DEFAULT_BROWSERS,
@@ -161,6 +207,8 @@ def install(
 ) -> list[Path]:
     """Install the native host manifest for Chromium-based browsers."""
     ids = ext_ids or [os.environ.get("LLA_EXTENSION_ID", PLACEHOLDER_EXT_ID)]
+    if os.name == "nt" and home is None:
+        return install_windows(ids, browsers)
     launcher = launcher_path()
     if launcher.exists():
         launcher.chmod(launcher.stat().st_mode | 0o111)
@@ -177,6 +225,8 @@ def install(
 
 def uninstall(browsers: tuple[str, ...] = tuple(BROWSER_DIRS), home: Path | None = None) -> list[Path]:
     """Remove the native host manifests."""
+    if os.name == "nt" and home is None:
+        return uninstall_windows(browsers)
     home = home or Path.home()
     removed: list[Path] = []
     for b in browsers:

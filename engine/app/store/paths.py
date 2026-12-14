@@ -12,13 +12,28 @@ from typing import Any
 APP_DIR_NAME = "lla"
 
 
+IS_WINDOWS = os.name == "nt"
+
+
+def user_data_base() -> Path:
+    """Per-user data root: `%LOCALAPPDATA%` on Windows, `$XDG_DATA_HOME` (`~/.local/share`) elsewhere."""
+    if IS_WINDOWS:
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+
+
 def data_dir() -> Path:
-    """User data dir (`$LLA_DATA_DIR` or `$XDG_DATA_HOME/lla`)."""
+    """User data dir (`$LLA_DATA_DIR`, else `<user data root>/lla`)."""
     env = os.environ.get("LLA_DATA_DIR")
     if env:
         return Path(env)
-    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
-    return Path(base) / APP_DIR_NAME
+    return user_data_base() / APP_DIR_NAME
+
+
+def asset_dir() -> Path:
+    """Downloaded language assets (`$LLA_ASSET_DIR`, else `<user data root>/lla/assets`, shared by all data dirs)."""
+    env = os.environ.get("LLA_ASSET_DIR")
+    return Path(env).expanduser() if env else user_data_base() / APP_DIR_NAME / "assets"
 
 
 LEGACY_DATA_DIR_NAME = "language-learning-app"  # models/dict.db lived here before everything moved under "lla"
@@ -28,8 +43,7 @@ def migrate_legacy_data_dir() -> None:
     """One-time move of `$XDG_DATA_HOME/language-learning-app/*` into the app data dir (skips names that exist)."""
     if os.environ.get("LLA_DATA_DIR"):
         return
-    base = Path(os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share"))
-    old = base / LEGACY_DATA_DIR_NAME
+    old = user_data_base() / LEGACY_DATA_DIR_NAME
     if not old.is_dir():
         return
     new = data_dir()
@@ -42,10 +56,12 @@ def migrate_legacy_data_dir() -> None:
 
 
 def runtime_dir() -> Path:
-    """Runtime dir holding engine.json (`$LLA_RUNTIME_DIR` or `$XDG_RUNTIME_DIR/lla`)."""
+    """Runtime dir holding engine.json (`$LLA_RUNTIME_DIR`, `$XDG_RUNTIME_DIR/lla`, Windows: `<data>/run`)."""
     env = os.environ.get("LLA_RUNTIME_DIR")
     if env:
         return Path(env)
+    if IS_WINDOWS:  # no XDG runtime dir; the data dir is already per-user
+        return data_dir() / "run"
     base = os.environ.get("XDG_RUNTIME_DIR")
     if base:
         return Path(base) / APP_DIR_NAME
@@ -109,6 +125,10 @@ def remove_discovery(directory: Path | None = None) -> None:
 
 def pid_alive(pid: int) -> bool:
     """Whether a process id is alive."""
+    if IS_WINDOWS:  # os.kill(pid, 0) would terminate the process on Windows
+        import psutil
+
+        return bool(psutil.pid_exists(pid))
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

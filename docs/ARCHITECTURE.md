@@ -64,7 +64,8 @@ Three rules hold the system together:
 | `tools/mock-engine/` | Fixture-backed fake engine for UI development and tests | TypeScript |
 | `fixtures/` | Sample episodes, subtitles and API responses used by tests and the mock engine | JSON, SRT/VTT |
 | `scripts/` | `launch-desktop.sh` (desktop shortcut), `offline-test.sh` (no-network test run) | Bash |
-| `.github/workflows/` | CI: TypeScript, engine, offline engine | YAML |
+| `apps/desktop/scripts/package.mjs` | Builds installers (Windows NSIS, Linux AppImage) with the engine bundled | Node |
+| `.github/workflows/` | CI: TypeScript, engine, offline engine (`ci.yml`); Windows tests + installer (`windows.yml`) | YAML |
 
 ## Engine (`engine/app/`)
 
@@ -148,7 +149,8 @@ be on `PATH` or set via `LLA_LLAMA_SERVER`.
 
 ## Pairing and discovery
 
-- **Desktop app**: the Electron main process (`apps/desktop/src/main/engine-launcher.ts`) starts the engine as a
+- **Desktop app**: in the installed app the engine runs from a Python environment that `uv sync` builds on first
+  start (see MAINTAINING.md, "Windows build"). From the repo, the Electron main process (`apps/desktop/src/main/engine-launcher.ts`) starts the engine as a
   child process (`LLA_ENGINE=real` by default; `mock` or `--mock` for the fixture engine), reads the pairing code, pairs, and restarts
   it with back-off if it crashes. The renderer gets the URL and token over IPC (`src/shared/ipc.ts`, preload).
 - **Extension**: the background worker asks the native-messaging host (`com.lla.engine`) for the discovery file

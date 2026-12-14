@@ -2,7 +2,9 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, shell, Tray } f
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_LAUNCH_SETTINGS, IPC, type EngineMode, type LaunchSettings, type SystemInfo } from "../shared/ipc.js";
+import { existsSync } from "node:fs";
 import { EngineLauncher } from "./engine-launcher.js";
+import { engineDataDir } from "./pairing.js";
 import { makeIconPng } from "./icon.js";
 import { computeSwitches, detectWayland, formatSwitch, resolveLaunchSettings } from "./launch-flags.js";
 import { LaunchSettingsStore } from "./settings-store.js";
@@ -35,7 +37,12 @@ async function boot(): Promise<void> {
   let tray: Tray | null = null;
   let quitting = false;
   const repoRoot = process.env.LLA_REPO_ROOT ?? resolve(app.getAppPath(), "..", "..");
-  const engine = new EngineLauncher({ mode: engineMode(), repoRoot });
+  // Installed app: engine source, uv and tools are bundled under resources/ (see electron-builder.yml).
+  const bundled = app.isPackaged && !process.env.LLA_REPO_ROOT && existsSync(join(process.resourcesPath, "engine", "uv.lock"));
+  const engine = new EngineLauncher({
+    mode: engineMode(), repoRoot,
+    ...(bundled ? { bundle: { resources: process.resourcesPath, dataDir: engineDataDir(process.env), platform: process.platform } } : {}),
+  });
   engine.on("info", (info) => { win?.webContents.send(IPC.engineInfoEvent, info); tray?.setToolTip(`LLA - engine ${info.status}`); });
 
   const systemInfo = (): SystemInfo => ({

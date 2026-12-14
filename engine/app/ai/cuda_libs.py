@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import os
 from pathlib import Path
 
 log = logging.getLogger("lla.ai")
@@ -24,7 +25,8 @@ def lib_dirs() -> list[Path]:
     except ImportError:
         return []
     roots = [Path(p) for p in getattr(nvidia, "__path__", [])]
-    return [root / pkg / "lib" for pkg in _PACKAGES for root in roots if (root / pkg / "lib").is_dir()]
+    sub = "bin" if os.name == "nt" else "lib"  # the Windows wheels ship DLLs in bin/
+    return [root / pkg / sub for pkg in _PACKAGES for root in roots if (root / pkg / sub).is_dir()]
 
 
 def preload() -> int:
@@ -33,6 +35,11 @@ def preload() -> int:
     if _done:
         return 0
     _done = True
+    if os.name == "nt":  # Windows: add the DLL folders to the search path; ctranslate2 loads them itself
+        for d in lib_dirs():
+            os.add_dll_directory(str(d))  # type: ignore[attr-defined,unused-ignore]
+            os.environ["PATH"] = f"{d}{os.pathsep}{os.environ.get('PATH', '')}"
+        return len(lib_dirs())
     pending = [so for d in lib_dirs() for so in sorted(d.glob("lib*.so*"))]
     loaded = 0
     for _ in range(3):  # a few passes settle inter-library dependencies

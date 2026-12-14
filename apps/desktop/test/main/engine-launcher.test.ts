@@ -1,10 +1,13 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EngineLauncher, backoffDelay, buildCommand, parseBaseUrl, type ChildLike, type SpawnFn } from "../../src/main/engine-launcher";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { EngineLauncher, backoffDelay, buildCommand, bundledEngineCommand, parseBaseUrl, syncCommand, type ChildLike, type SpawnFn } from "../../src/main/engine-launcher";
 import { computeSwitches, detectWayland, resolveLaunchSettings } from "../../src/main/launch-flags";
 import { makeIconPng } from "../../src/main/icon";
-import { realPairing } from "../../src/main/pairing";
+import { engineDataDir, engineRuntimeDir, pairingCodePath, realPairing } from "../../src/main/pairing";
 
 class FakeChild extends EventEmitter implements ChildLike {
   pid = 123; stdout = new PassThrough(); stderr = new PassThrough();
@@ -118,5 +121,55 @@ describe("launch flags + icon", () => {
   it("generates a valid PNG", () => {
     const png = makeIconPng(32);
     expect(png.subarray(1, 4).toString()).toBe("PNG");
+  });
+});
+
+describe("installed app (bundle)", () => {
+  const b = { resources: "/res", dataDir: "/data", platform: "win32" as const };
+  it("builds the uv sync and engine commands with the bundled tools on PATH", () => {
+    const sync = syncCommand(b, { Path: "C:/Windows" });
+    expect(sync.cmd).toBe(join("/res", "bin", "uv.exe"));
+    expect(sync.args).toEqual(["sync", "--frozen", "--no-dev", "--no-editable", "--project", join("/res", "engine")]);
+    expect(sync.env.Path).toBe(`${join("/res", "bin")};C:/Windows`);
+    expect(sync.env.UV_PROJECT_ENVIRONMENT).toBe(join("/data", "engine-env"));
+    const run = bundledEngineCommand(b, {});
+    expect(run.cmd).toBe(join("/data", "engine-env", "Scripts", "python.exe"));
+    expect(run.args).toEqual(["-m", "app.main", "--port", "0"]);
+    expect(bundledEngineCommand({ ...b, platform: "linux" }, {}).cmd).toBe(join("/data", "engine-env", "bin", "python"));
+  });
+
+  it("Windows data/runtime dirs follow the engine", () => {
+    expect(engineDataDir({ LOCALAPPDATA: "C:/U/AppData/Local" }, "win32")).toBe(join("C:/U/AppData/Local", "lla"));
+    expect(engineRuntimeDir({ LOCALAPPDATA: "L" }, "win32")).toBe(join("L", "lla", "run"));
+    expect(pairingCodePath({ HOME: "/h" }, "linux")).toBe(join("/h", ".local", "share", "lla", "pairing_code"));
+    expect(engineRuntimeDir({ XDG_RUNTIME_DIR: "/run/user/1" }, "linux")).toBe(join("/run/user/1", "lla"));
+  });
+
+  it("syncs once per uv.lock, then runs the engine from the environment", async () => {
+    vi.useFakeTimers();
+    try {
+      const root = mkdtempSync(join(tmpdir(), "lla-bundle-"));
+      mkdirSync(join(root, "res", "engine"), { recursive: true });
+      writeFileSync(join(root, "res", "engine", "uv.lock"), "lock-v1");
+      const bundle = { resources: join(root, "res"), dataDir: join(root, "data"), platform: "linux" as const };
+      const children: FakeChild[] = [];
+      const cmds: string[] = [];
+      const spawn = vi.fn((cmd: string) => { cmds.push(cmd); const c = new FakeChild(); children.push(c); return c; }) as unknown as SpawnFn;
+      const killTree = vi.fn();
+      const make = () => new EngineLauncher({ mode: "real", repoRoot: "/r", spawn, env: { LLA_DEV_TOKEN: "t" }, healthIntervalMs: 0, bundle, killTree });
+      const l = make(); l.start();
+      expect(cmds[0]).toBe(join(bundle.resources, "bin", "uv"));
+      mkdirSync(join(bundle.dataDir, "engine-env"), { recursive: true });
+      children[0]!.emit("exit", 0, null);
+      expect(cmds[1]).toBe(join(bundle.dataDir, "engine-env", "bin", "python"));
+      expect(readFileSync(join(bundle.dataDir, "engine-env", ".lla-lock-stamp"), "utf8")).toHaveLength(64);
+      children[1]!.stdout.write('{"host":"127.0.0.1","port":1,"pid":2}\n');
+      await vi.advanceTimersByTimeAsync(0);
+      expect(l.current.status).toBe("running");
+      await l.stop();
+      expect(killTree).toHaveBeenCalled();
+      make().start(); // same lock: no second sync
+      expect(cmds[2]).toBe(join(bundle.dataDir, "engine-env", "bin", "python"));
+    } finally { vi.useRealTimers(); }
   });
 });
