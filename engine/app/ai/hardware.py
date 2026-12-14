@@ -123,7 +123,7 @@ def _nvidia_smi_gpu() -> GpuInfo | None:
         out = subprocess.run(
             [exe, "--query-gpu=name,memory.total,memory.free,driver_version,compute_cap",
              "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=10, check=True,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10, check=True,
         ).stdout
     except (subprocess.SubprocessError, OSError):
         return None
@@ -207,7 +207,7 @@ def machine_id() -> str:
     """Stable anonymous id of this machine (hash of /etc/machine-id)."""
     for p in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
         try:
-            raw = Path(p).read_text().strip()
+            raw = Path(p).read_text(encoding="utf-8").strip()
             if raw:
                 return hashlib.sha256(raw.encode()).hexdigest()[:16]
         except OSError:
@@ -287,7 +287,7 @@ def fake_profile(spec: str) -> HardwareProfile:
     if spec in _FAKE:
         base = spec
     else:
-        text = spec if spec.startswith("{") else Path(spec).expanduser().read_text()
+        text = spec if spec.startswith("{") else Path(spec).expanduser().read_text(encoding="utf-8")
         overrides = json.loads(text)
         base = str(overrides.pop("base", "low"))
         if base not in _FAKE:

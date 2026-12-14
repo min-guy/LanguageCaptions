@@ -29,7 +29,7 @@ def library_root() -> Path:
     else:
         videos = None
         try:  # the localised XDG videos folder ("Videos", "Vidéos"…)
-            out = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True, timeout=2, check=False)
+            out = subprocess.run(["xdg-user-dir", "VIDEOS"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2, check=False)
             videos = out.stdout.strip() if out.returncode == 0 else None
         except (OSError, subprocess.SubprocessError):
             pass

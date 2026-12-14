@@ -53,7 +53,7 @@ class AuthManager:
     # -- storage -------------------------------------------------------------------
     def _load(self) -> dict[str, dict[str, Any]]:
         try:
-            data = json.loads(self.tokens_path.read_text())
+            data = json.loads(self.tokens_path.read_text(encoding="utf-8"))
             tokens = data.get("tokens", {})
             return tokens if isinstance(tokens, dict) else {}
         except (OSError, ValueError):
@@ -64,7 +64,7 @@ class AuthManager:
 
     def _read_code(self) -> str | None:
         try:
-            code = self.code_path.read_text().strip()
+            code = self.code_path.read_text(encoding="utf-8").strip()
         except OSError:
             return None
         return code if len(code) == 6 and code.isdigit() else None

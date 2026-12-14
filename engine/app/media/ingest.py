@@ -73,7 +73,7 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
 def put(engine: Any, ingest_id: str, index: int, data: bytes) -> int:
     """index -1 = init segment (fMP4 EXT-X-MAP); 0..n-1 = media segments."""
     d = _dir(engine, ingest_id)
-    meta = json.loads((d / "meta.json").read_text())
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     if not -1 <= index < meta["segments"] or (index == -1 and not meta["init"]):
         raise ValueError("segment index out of range")
     if len(data) > MAX_SEGMENT:
@@ -87,7 +87,7 @@ def put(engine: Any, ingest_id: str, index: int, data: bytes) -> int:
 def missing(engine: Any, ingest_id: str) -> list[int]:
     """Segment indexes not received yet (-1 = init segment)."""
     d = _dir(engine, ingest_id)
-    meta = json.loads((d / "meta.json").read_text())
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     out = [i for i in range(meta["segments"]) if not (d / f"{i:06d}.seg").exists()]
     if meta["init"] and not (d / "init.seg").exists():
         out.insert(0, -1)
@@ -104,7 +104,7 @@ def finish(engine: Any, ingest_id: str) -> tuple[str, str]:
     gaps = missing(engine, ingest_id)
     if gaps:
         raise ValueError(f"{len(gaps)} segments missing (first: {gaps[0]})")
-    meta = json.loads((_dir(engine, ingest_id) / "meta.json").read_text())
+    meta = json.loads((_dir(engine, ingest_id) / "meta.json").read_text(encoding="utf-8"))
     media_id = meta["mediaId"]
     engine.media.upsert(MediaRef(mediaId=media_id, source="local", url=meta.get("pageUrl") or None,
                                  title=meta.get("title") or meta.get("pageUrl") or "Saved stream"), None)
@@ -128,7 +128,7 @@ def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
     progress(0.65, "Remuxing")
     r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(raw),
                         "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-bsf:a", "aac_adtstoasc",
-                        "-movflags", "+faststart", str(out)], capture_output=True, text=True, timeout=3600, check=False)
+                        "-movflags", "+faststart", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, check=False)
     if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
         out.unlink(missing_ok=True)
         raise RuntimeError(f"remux failed: {r.stderr[-300:]}")

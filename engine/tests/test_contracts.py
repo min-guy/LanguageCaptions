@@ -32,7 +32,7 @@ def _token() -> dict:
 
 def test_contract_version_matches_schema() -> None:
     assert CONTRACT_VERSION == 2
-    assert json.loads((SCHEMA_DIR / "version.json").read_text())["const"] == CONTRACT_VERSION
+    assert json.loads((SCHEMA_DIR / "version.json").read_text(encoding="utf-8"))["const"] == CONTRACT_VERSION
 
 
 def test_token_and_cue_round_trip() -> None:

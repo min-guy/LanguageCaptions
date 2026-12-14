@@ -107,7 +107,7 @@ def install_socket_guard(gw: NetGateway | None = None) -> None:
     orig_connect_ex = socket.socket.connect_ex
 
     def local(addr: Any, family: int) -> bool:
-        if family == socket.AF_UNIX:
+        if family == getattr(socket, "AF_UNIX", None):  # no AF_UNIX on Windows
             return True
         host = addr[0] if isinstance(addr, tuple) and addr else None
         if not isinstance(host, str):

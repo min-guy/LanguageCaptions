@@ -177,7 +177,7 @@ def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> P
     args += ["-i", payload["url"], "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy",
              "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", str(out)]
     progress(0.1, "Downloading stream (ffmpeg)")
-    r = subprocess.run(args, capture_output=True, text=True, timeout=6 * 3600, check=False)
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600, check=False)
     if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
         out.unlink(missing_ok=True)
         raise RuntimeError(f"stream download failed: {r.stderr[-300:]}")

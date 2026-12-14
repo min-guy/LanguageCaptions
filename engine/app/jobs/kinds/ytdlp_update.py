@@ -22,13 +22,13 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     cmd = ([uv, "pip", "install", "--python", sys.executable, "-U", "yt-dlp"] if uv
            else [sys.executable, "-m", "pip", "install", "-U", "yt-dlp"])
     ctx.progress(0.1, "Updating yt-dlp")
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600, check=False)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, check=False)
     if r.returncode != 0:
         raise RuntimeError(f"yt-dlp update failed: {r.stderr[-400:]}")
     if ctx.engine is not None:
         ctx.engine.prefs.set(PREF, time.time())
     after = subprocess.run([sys.executable, "-c", "import yt_dlp;print(yt_dlp.version.__version__)"],
-                           capture_output=True, text=True, check=False).stdout.strip()
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", check=False).stdout.strip()
     return {"before": before, "after": after or before}
 
 

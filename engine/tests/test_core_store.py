@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 from app.contracts import MediaRef
@@ -38,10 +39,11 @@ def test_machine_id_stable(tmp_path: Path) -> None:
 
 def test_discovery_file(tmp_path: Path) -> None:
     p = paths.write_discovery(1234, directory=tmp_path, data_directory=tmp_path)
-    info = json.loads(p.read_text())
+    info = json.loads(p.read_text(encoding="utf-8"))
     assert info["port"] == 1234 and info["pid"] > 0
     assert paths.read_discovery(tmp_path) is not None
-    assert oct(p.stat().st_mode & 0o777) == "0o600"
+    if os.name != "nt":  # Windows has no POSIX modes; the data dir is per-user
+        assert oct(p.stat().st_mode & 0o777) == "0o600"
     paths.remove_discovery(tmp_path)
     assert paths.read_discovery(tmp_path) is None
     p = paths.write_discovery(1, directory=tmp_path)

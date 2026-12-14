@@ -40,7 +40,7 @@ def test_clean_lines() -> None:
 def test_rollup_fixture() -> None:
     from app.subtitles.parsers import parse_vtt
 
-    res = parse_vtt((FIX / "subtitles/rollup.vtt").read_text())
+    res = parse_vtt((FIX / "subtitles/rollup.vtt").read_text(encoding="utf-8"))
     out = clean_cues(res.cues, res.word_text)
     assert [c.text for c in out] == [
         "good morning everyone",
@@ -65,7 +65,7 @@ def test_detect_language_fixtures() -> None:
 
     for lang in ["ja", "ko", "zh", "vi", "de", "ru"]:
         p = next((FIX / "episodes" / lang).glob("subtitle.*"))
-        cues = parse_subtitles(p.read_text(), None).cues
+        cues = parse_subtitles(p.read_text(encoding="utf-8"), None).cues
         assert detect_language(cues)[0] == lang, lang
     assert detect_language([cue(1, 0, 1, "Hello my friend, how are you doing today?")])[0] == "en"
 
@@ -89,7 +89,7 @@ def test_align_translation() -> None:
 def test_align_ep_fixtures_self() -> None:
     from app.subtitles.parsers import parse_subtitles
 
-    cues = parse_subtitles((FIX / "episodes/de/subtitle.srt").read_text(), None).cues
+    cues = parse_subtitles((FIX / "episodes/de/subtitle.srt").read_text(encoding="utf-8"), None).cues
     shifted = apply_offset(cues, 150)
     out = align_translation(cues, [c.model_copy(update={"text": "T" + c.id}) for c in shifted])
     assert all(c.translation == "T" + c.id for c in out)
@@ -183,7 +183,7 @@ def test_service_ingest_all_fixture_languages() -> None:
     svc = SubtitleService()
     for lang, name in [("ja", "srt"), ("ko", "vtt"), ("zh", "ass"), ("vi", "json3"),
                        ("de", "srt"), ("ru", "vtt")]:
-        body = (FIX / f"episodes/{lang}/subtitle.{name}").read_text()
+        body = (FIX / f"episodes/{lang}/subtitle.{name}").read_text(encoding="utf-8")
         t = svc.ingest({"format": name, "kind": "human", "body": body}, track_id="T")
         assert isinstance(t, SubtitleTrack)
         assert t.lang == lang
@@ -192,7 +192,7 @@ def test_service_ingest_all_fixture_languages() -> None:
 
 
 def test_service_word_timings_remapped_to_tokens() -> None:
-    body = (FIX / "subtitles/sample.json3").read_text()
+    body = (FIX / "subtitles/sample.json3").read_text(encoding="utf-8")
     t = SubtitleService().ingest({"format": "json3", "kind": "auto", "lang": "de", "body": body})
     c = t.cues[0]  # type: ignore[index]
     assert c.words and [w.i for w in c.words] == [0, 1, 2]
@@ -200,7 +200,7 @@ def test_service_word_timings_remapped_to_tokens() -> None:
 
 
 def test_service_rollup_end_to_end() -> None:
-    body = (FIX / "subtitles/rollup.vtt").read_text()
+    body = (FIX / "subtitles/rollup.vtt").read_text(encoding="utf-8")
     t = SubtitleService().ingest({"format": "vtt", "kind": "auto", "body": body})
     assert t.lang == "en" and len(t.cues or []) == 5
     c = t.cues[1]  # type: ignore[index]
@@ -210,7 +210,7 @@ def test_service_rollup_end_to_end() -> None:
 def test_service_align_and_offset() -> None:
     svc = SubtitleService()
     de = svc.ingest({"format": "srt", "kind": "human",
-                     "body": (FIX / "subtitles/sample.srt").read_text()})
+                     "body": (FIX / "subtitles/sample.srt").read_text(encoding="utf-8")})
     en = SubtitleTrack(id="en", lang="en", kind="mt", cues=[
         cue(1, 1000, 4000, "Good morning, Anna!")])
     out = svc.align_translation(de, en)

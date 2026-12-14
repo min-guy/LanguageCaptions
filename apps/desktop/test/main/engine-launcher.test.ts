@@ -18,9 +18,9 @@ describe("command + parsing", () => {
   it("builds real and mock commands", () => {
     const real = buildCommand("real", { repoRoot: "/r", execPath: "/e", env: {} });
     expect(real.cmd).toBe("uv");
-    expect(real.args).toEqual(["run", "--project", "/r/engine", "python", "-m", "app.main", "--port", "0"]);
+    expect(real.args).toEqual(["run", "--project", join("/r", "engine"), "python", "-m", "app.main", "--port", "0"]);
     const built = buildCommand("mock", { repoRoot: "/r", execPath: "/e", env: {}, exists: () => true });
-    expect(built.args[0]).toBe("/r/tools/mock-engine/dist/cli.js");
+    expect(built.args[0]).toBe(join("/r", "tools", "mock-engine", "dist", "cli.js"));
     expect(built.env.ELECTRON_RUN_AS_NODE).toBe("1");
     expect(buildCommand("mock", { repoRoot: "/r", execPath: "/e", env: {}, exists: () => false }).args).toContain("tsx");
   });

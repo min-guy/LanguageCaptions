@@ -37,7 +37,7 @@ def test_lookup_every_fixture_word(env: tuple[TestClient, Any]) -> None:
     client, _ = env
     glossed = 0
     for lang in ("de", "ja", "ko", "ru", "vi", "zh"):
-        track = json.loads((EPISODES / lang / "track.json").read_text())
+        track = json.loads((EPISODES / lang / "track.json").read_text(encoding="utf-8"))
         for cue in track["cues"]:
             r = client.post("/api/v1/lookup", json={"lang": lang, "cueText": cue["text"],
                                                     "tokenIndex": 0, "helpLang": "en"})

@@ -78,7 +78,7 @@ def write_assets(path: Path, lock: dict) -> None:
             lines.append(f"        sha256: {ent['sha256']}")
         if s.approx_mb:
             lines.append(f"        size_gb: {round(s.approx_mb / 1024, 4)}")
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

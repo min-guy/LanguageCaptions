@@ -214,7 +214,7 @@ def prepare(
         args += ["-c:a", "aac", "-b:a", "192k", "-ac", "2"]
     args += ["-movflags", "+faststart", "-progress", "pipe:1", "-nostats", str(tmp)]
     total = p.duration_ms or 0
-    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     try:
         assert proc.stdout is not None
         for line in proc.stdout:

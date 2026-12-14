@@ -19,14 +19,14 @@ def machine_id(data_directory: Path) -> str:
     """Stable per-machine id (hash of /etc/machine-id, else a generated id kept in data dir)."""
     for src in (Path("/etc/machine-id"), Path("/var/lib/dbus/machine-id")):
         try:
-            raw = src.read_text().strip()
+            raw = src.read_text(encoding="utf-8").strip()
         except OSError:
             continue
         if raw:
             return hashlib.sha256(f"lla:{raw}".encode()).hexdigest()[:32]
     f = private_dir(data_directory) / "machine-id"
-    if f.exists() and f.read_text().strip():
-        return f.read_text().strip()
+    if f.exists() and f.read_text(encoding="utf-8").strip():
+        return f.read_text(encoding="utf-8").strip()
     mid = uuid.uuid4().hex
     write_private(f, mid)
     return mid

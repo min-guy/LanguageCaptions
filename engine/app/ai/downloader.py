@@ -50,7 +50,7 @@ def _tofu_path() -> Path:
 
 def _tofu_get(url: str) -> str | None:
     try:
-        return json.loads(_tofu_path().read_text()).get(url)
+        return json.loads(_tofu_path().read_text(encoding="utf-8")).get(url)
     except (OSError, ValueError):
         return None
 
@@ -58,12 +58,12 @@ def _tofu_get(url: str) -> str | None:
 def _tofu_put(url: str, digest: str) -> None:
     with _tofu_lock:
         try:
-            data = json.loads(_tofu_path().read_text())
+            data = json.loads(_tofu_path().read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
         data[url] = digest
         _tofu_path().parent.mkdir(parents=True, exist_ok=True)
-        _tofu_path().write_text(json.dumps(data, indent=2))
+        _tofu_path().write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def _check_allowed(url: str) -> None:

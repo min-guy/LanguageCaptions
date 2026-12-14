@@ -27,11 +27,11 @@ def sha256_file(path: Path) -> str:
 
 
 def load_lock(path: Path = LOCK_PATH) -> dict[str, dict[str, object]]:
-    return json.loads(path.read_text()) if path.exists() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def save_lock(lock: dict[str, dict[str, object]], path: Path = LOCK_PATH) -> None:
-    path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n")
+    path.write_text(json.dumps(lock, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def local_name(src: Source, prefix_mb: int | None) -> str:

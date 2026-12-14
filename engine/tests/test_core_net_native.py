@@ -114,10 +114,10 @@ def test_run_loop(tmp_path: Path) -> None:
 def test_install_manifests(tmp_path: Path) -> None:
     files = nh.install(["b" * 32], home=tmp_path)
     assert len(files) == 2
-    names = {str(f.relative_to(tmp_path)) for f in files}
+    names = {f.relative_to(tmp_path).as_posix() for f in files}
     assert ".config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.lla.engine.json" in names
     assert ".config/chromium/NativeMessagingHosts/com.lla.engine.json" in names
-    m = json.loads(files[0].read_text())
+    m = json.loads(files[0].read_text(encoding="utf-8"))
     assert m["name"] == "com.lla.engine" and m["type"] == "stdio"
     assert m["allowed_origins"] == ["chrome-extension://" + "b" * 32 + "/"]
     assert Path(m["path"]).is_absolute() and Path(m["path"]).exists()

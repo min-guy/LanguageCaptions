@@ -40,7 +40,7 @@ def test_pairing_flow_and_auth(tmp_path: Path) -> None:
     bad = c.post(f"{P}/pair", json={"code": "000000" if ctx.auth.code != "000000" else "111111"})
     assert bad.status_code == 403
     ErrorResponse.model_validate(bad.json())
-    code = (tmp_path / "pairing_code").read_text().strip()
+    code = (tmp_path / "pairing_code").read_text(encoding="utf-8").strip()
     assert code == ctx.auth.code
     r = c.post(f"{P}/pair", json={"code": code, "clientKind": "extension"})
     assert r.status_code == 200
@@ -51,7 +51,7 @@ def test_pairing_flow_and_auth(tmp_path: Path) -> None:
     # tokens persist across restarts
     c2 = TestClient(create_app(EngineConfig(data_dir=tmp_path)))
     assert c2.get(f"{P}/jobs", headers={"Authorization": f"Bearer {token}"}).status_code == 200
-    assert token not in (tmp_path / "tokens.json").read_text()  # only hashes stored
+    assert token not in (tmp_path / "tokens.json").read_text(encoding="utf-8")  # only hashes stored
 
 
 def test_pair_lockout(tmp_path: Path) -> None:

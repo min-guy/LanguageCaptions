@@ -119,7 +119,7 @@ def remove_discovery(directory: Path | None = None) -> None:
     """Delete the discovery file."""
     path = discovery_path(directory)
     with contextlib.suppress(OSError, ValueError, KeyError):
-        if json.loads(path.read_text()).get("pid") == os.getpid():
+        if json.loads(path.read_text(encoding="utf-8")).get("pid") == os.getpid():
             path.unlink()
 
 
@@ -141,7 +141,7 @@ def pid_alive(pid: int) -> bool:
 def read_discovery(directory: Path | None = None) -> dict[str, Any] | None:
     """Return engine.json contents if present and the pid is alive, else None."""
     try:
-        info = json.loads(discovery_path(directory).read_text())
+        info = json.loads(discovery_path(directory).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     if not isinstance(info, dict) or not isinstance(info.get("port"), int):

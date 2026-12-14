@@ -41,7 +41,7 @@ def migrate(path: str | Path, migrations_dir: Path = MIGRATIONS_DIR) -> list[str
                 continue
             conn.execute("BEGIN IMMEDIATE")
             try:
-                for stmt in _split(f.read_text()):
+                for stmt in _split(f.read_text(encoding="utf-8")):
                     conn.execute(stmt)
                 conn.execute(
                     "INSERT INTO schema_migrations(version, name) VALUES (?, ?)", (version, f.name)

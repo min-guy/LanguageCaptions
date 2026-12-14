@@ -268,6 +268,6 @@ def extract_archive(archive: Path, dest: Path, kind: str) -> None:
     else:
         with tarfile.open(archive) as t:
             t.extractall(dest, filter="data")
-    (dest / INSTALLED_MARKER).write_text("ok")
+    (dest / INSTALLED_MARKER).write_text("ok", encoding="utf-8")
     archive.unlink(missing_ok=True)
 

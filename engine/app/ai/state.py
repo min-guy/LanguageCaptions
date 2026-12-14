@@ -33,7 +33,7 @@ def _file() -> Any:
 
 def _read() -> dict[str, Any]:
     try:
-        d = json.loads(_file().read_text())
+        d = json.loads(_file().read_text(encoding="utf-8"))
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
@@ -58,7 +58,7 @@ def select_model(role: str, model_id: str) -> dict[str, str]:
         else:
             f = _file()
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps({"selected": sel}))
+            f.write_text(json.dumps({"selected": sel}), encoding="utf-8")
         return sel
 
 

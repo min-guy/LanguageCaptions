@@ -81,7 +81,7 @@ def _discover(runtime_dir: Path | None) -> dict[str, Any] | None:
 def _read_code(info: dict[str, Any]) -> str | None:
     data_dir = Path(info.get("dataDir") or paths.data_dir())
     try:
-        return (data_dir / "pairing_code").read_text().strip()
+        return (data_dir / "pairing_code").read_text(encoding="utf-8").strip()
     except OSError:
         return None
 
@@ -218,7 +218,7 @@ def install(
         d = home / BROWSER_DIRS[b]
         d.mkdir(parents=True, exist_ok=True)
         f = d / f"{HOST_NAME}.json"
-        f.write_text(json.dumps(manifest(ids, launcher), indent=2) + "\n")
+        f.write_text(json.dumps(manifest(ids, launcher), indent=2) + "\n", encoding="utf-8")
         written.append(f)
     return written
 
