@@ -166,20 +166,24 @@ class JobQueue:
                     self._cv.wait(timeout=min(self.retry_interval, 1.0))
                 if self._stop and jid is None:
                     return
-            assert jid is not None
+                assert jid is not None
+                flag = self._cancel[jid]
             try:
-                self._run(jid)
+                self._run(jid, flag)
             except Exception:
                 log.exception("job %s crashed the runner", jid)
                 self._set(jid, status="failed", error="internal runner error", message="Failed")
             finally:
-                self._cancel.pop(jid, None)
+                # A job re-queued for the network may already be claimed again by another worker with a new
+                # flag: only remove our own.
+                with self._cv:
+                    if self._cancel.get(jid) is flag:
+                        del self._cancel[jid]
 
-    def _run(self, jid: str) -> None:
+    def _run(self, jid: str, flag: CancelFlag) -> None:
         row = self.repo.get_row(jid)
         kind = row["kind"]
         payload = self.repo.meta(jid).get("payload") or {}
-        flag = self._cancel[jid]
         last_write = [0.0]
 
         def report(frac: float, msg: str | None) -> None:
