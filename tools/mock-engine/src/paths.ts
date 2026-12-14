@@ -12,5 +12,5 @@ function findUp(rel: string): string {
   }
   throw new Error(`cannot locate ${rel} above ${fileURLToPath(import.meta.url)}`);
 }
-export const FIXTURES_DIR = findUp("fixtures/episodes").replace(/\/episodes$/, "");
+export const FIXTURES_DIR = dirname(findUp("fixtures/episodes"));
 export const SCHEMA_DIR = findUp("contracts/schema");

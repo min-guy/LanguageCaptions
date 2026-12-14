@@ -35,15 +35,10 @@ dependencies = [
   "sentencepiece>=0.2.3",
   "genanki>=0.13.1",
   "rapidocr-onnxruntime>=1.4.4",
-  "nvidia-cublas-cu12>=12.9.3.13 ; sys_platform == 'linux' or sys_platform == 'win32'",
+  "nvidia-cublas-cu12>=12.9.3.13 ; sys_platform == 'linux'",
+  "nvidia-cublas-cu12>=12.9,<12.9.3 ; sys_platform == 'win32'",  # 12.9.3.x has no Windows wheel
   "nvidia-cudnn-cu12>=9,<10 ; sys_platform == 'linux' or sys_platform == 'win32'",
   "send2trash>=1.8 ; sys_platform == 'win32'",
-]
-
-[project.optional-dependencies]
-gpu = [
-    "nvidia-cublas-cu12>=12.9.3.13",
-    "nvidia-cudnn-cu12>=9.29.0.40",
 ]
 
 [dependency-groups]
