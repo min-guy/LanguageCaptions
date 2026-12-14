@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -67,8 +68,9 @@ def test_add_move_rename(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa:
         assert client.post(f"{api}/delete", json={"path": ""}).status_code == 422
         assert client.post(f"{api}/delete", json={"path": "한국어/Dramas/Episode 2.mkv"}).json() == {"removed": 1}
         assert not (lib / "한국어/Dramas/Episode 2.mkv").exists() and not (lib / "한국어/Dramas/Episode 2.en.srt").exists()
-        assert (tmp_path / "xdg/Trash/files/Episode 2.mkv").is_file()
-        assert (tmp_path / "xdg/Trash/info/Episode 2.mkv.trashinfo").is_file()
+        if os.name != "nt":  # Windows: it went to the Recycle Bin (send2trash)
+            assert (tmp_path / "xdg/Trash/files/Episode 2.mkv").is_file()
+            assert (tmp_path / "xdg/Trash/info/Episode 2.mkv.trashinfo").is_file()
         assert client.get(f"/api/v1/media/{mid}").status_code == 404
         assert client.post(f"{api}/delete", json={"path": "한국어"}).json() == {"removed": 0}
         assert client.get(api).json()["folders"] == []
