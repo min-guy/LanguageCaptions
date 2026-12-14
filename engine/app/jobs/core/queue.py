@@ -93,9 +93,9 @@ class JobQueue:
     ) -> Job:
         if kind not in self.kinds:
             raise ValueError(f"unknown job kind {kind!r}")
-        job = self.repo.create(kind, payload or {}, media_id)
-        self.on_event(job)
-        with self._cv:
+        with self._cv:  # workers claim under this lock: "queued" is always announced before "running"
+            job = self.repo.create(kind, payload or {}, media_id)
+            self.on_event(job)
             self._cv.notify_all()
         return job
 

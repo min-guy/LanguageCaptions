@@ -99,6 +99,10 @@ def test_generate_subtitles_offline(tmp_path: Path, video: Path, fakes: dict) ->
         job = _wait_job(client, j["jobId"])
         assert job["status"] == "done", job
         assert fakes["asr"][0][1] == "ja" and fakes["asr"][0][0].endswith(".wav")
+        # the automatic pre-translation is a follow-up job: wait for it
+        for tj in client.get("/api/v1/jobs").json().get("jobs", []):
+            if tj.get("kind") == "translate":
+                _wait_job(client, tj["id"])
         detail = client.get(f"/api/v1/media/{r['mediaId']}").json()
         wt = [t for t in detail["tracks"] if t["kind"] == "whisper"]
         assert wt and wt[0]["cues"][0]["startMs"] == 500
