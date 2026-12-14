@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cyrillicToLatin, kanaToRomaji, readingFor, rubySpan, showsReading } from "../src/reading.js";
+import { cyrillicToLatin, kanaToRomaji, latinPunct, readingFor, rubySpan, showsReading } from "../src/reading.js";
 
 describe("readings", () => {
   it("romaji (Hepburn)", () => {
@@ -33,6 +33,11 @@ describe("readings", () => {
     expect(rubySpan("お茶", "おちゃ")).toEqual([1, 2, "ちゃ"]);
     expect(rubySpan("猫", "ねこ")).toEqual([0, 1, "ねこ"]);
     expect(rubySpan("食べる", "たべる")).toEqual([0, 1, "た"]);
+  });
+  it("CJK punctuation → Latin", () => {
+    expect(latinPunct("。")).toBe(".");
+    expect(latinPunct("？")).toBe("?");
+    expect(latinPunct("?")).toBeUndefined();
   });
   it("modes", () => {
     expect(showsReading("unknown", "known")).toBe(false);

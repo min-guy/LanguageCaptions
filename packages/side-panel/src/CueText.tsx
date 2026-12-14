@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Cue, Lang, Token, WordState } from "@lla/shared-types";
-import { readingFor, rubySpan, showsReading, type ReadingMode, type ReadingStyle } from "./reading.js";
+import { latinPunct, readingFor, rubySpan, showsReading, type ReadingMode, type ReadingStyle } from "./reading.js";
 
 export interface CueTextProps {
   cue: Cue;
@@ -24,7 +24,8 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
     cursor = Math.max(cursor, t.end);
     if (!t.isWord) {
       const r = readings === "replace" || readings === "all" ? readingFor(lang, t, readingStyle) : undefined;
-      out.push(<span key={i}>{r && readings === "all" ? <ruby>{t.surface}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby> : r ?? t.surface}</span>);
+      const plain = readings === "replace" && readingStyle === "roman" || readings === "replace" && lang !== "ja" ? latinPunct(t.surface) : undefined;
+      out.push(<span key={i}>{r && readings === "all" ? <ruby>{t.surface}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby> : r ?? plain ?? t.surface}</span>);
       return;
     }
     const state = wordState ? wordState(t) : (t.state ?? "unknown");
@@ -66,7 +67,8 @@ export function lineText(cue: Cue, lang: Lang | "und", readings: ReadingMode, st
     if (t.start > cursor) out += cue.text.slice(cursor, t.start);
     cursor = Math.max(cursor, t.end);
     const r = readingFor(lang, t, style);
-    out += r ? r + (style === "roman" && lang !== "zh" ? " " : "") : t.surface;
+    const romanized = style === "roman" || lang !== "ja";
+    out += r ? r + (romanized ? " " : "") : (romanized ? latinPunct(t.surface) : undefined) ?? t.surface;
   }
   return (out + cue.text.slice(cursor)).replace(/\s+/g, " ").replace(/ ([。、！？.,!?])/g, "$1").trim();
 }

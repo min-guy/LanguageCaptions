@@ -105,6 +105,50 @@ def compound_entries(
     return [DictEntry(lemma=word, senses=[sense])], ["compound"]
 
 
+def coarse_pos(pos: str | None) -> str:
+    """Dictionary / tagger part-of-speech labels → one coarse class (Wiktionary, JMdict, UD, kiwi…)."""
+    p = (pos or "").lower()
+    for needle, cls in (
+        ("pron", "PRON"), ("character", "SYM"), ("letter", "SYM"), ("symbol", "SYM"), ("propn", "PROPN"),
+        ("name", "PROPN"), ("adv", "ADV"), ("adj", "ADJ"), ("aux", "VERB"), ("verb", "VERB"), ("copula", "VERB"),
+        ("prep", "ADP"), ("postp", "ADP"), ("adp", "ADP"), ("conj", "CONJ"), ("particle", "PART"), ("part", "PART"),
+        ("det", "DET"), ("article", "DET"), ("num", "NUM"), ("counter", "NUM"), ("intj", "INTJ"), ("interj", "INTJ"),
+        ("suffix", "AFFIX"), ("prefix", "AFFIX"), ("noun", "NOUN"),
+    ):
+        if needle in p:
+            return cls
+    return ""
+
+
+# Vietnamese has no tagger here (word segmentation only): everyday function words get a hint, used
+# for ordering dictionary entries only (token pos stays "X": it is part of the saved-word key)
+VI_POS_HINTS: dict[str, str] = {
+    **dict.fromkeys(["tôi", "tao", "tớ", "mình", "bạn", "anh", "chị", "em", "nó", "họ", "chúng", "ta", "ông", "bà", "cô", "chú", "cậu", "ai", "gì", "đâu"], "PRON"),
+    **dict.fromkeys(["của", "với", "trong", "ở", "cho", "từ", "về", "đến", "tại", "bằng", "theo", "trên", "dưới", "sau", "trước", "như"], "ADP"),
+    **dict.fromkeys(["và", "nhưng", "hoặc", "hay", "vì", "nếu", "mà", "thì", "nên"], "CONJ"),
+    **dict.fromkeys(["không", "rất", "đã", "sẽ", "đang", "cũng", "vẫn", "còn", "chỉ", "lắm", "quá"], "ADV"),
+    **dict.fromkeys(["người", "nhà", "ngày", "năm", "việc"], "NOUN"),
+    **dict.fromkeys(["là", "có", "được", "muốn", "đi", "làm", "nói"], "VERB"),
+}
+
+
+def rank_by_pos(entries: list[Any], token_pos: str | None) -> list[Any]:
+    """Entries whose part of speech matches how the word is used come first (Я pronoun before the letter);
+    letters and names go last unless the word is used as a name. Stable: dictionary order otherwise."""
+    want = coarse_pos(token_pos)
+    if len(entries) < 2:
+        return entries
+
+    def key(e: Any) -> tuple[int, int]:
+        c = coarse_pos(getattr(e, "pos", None))
+        if want:
+            low = c in ("SYM", "AFFIX") or (c == "PROPN" and want != "PROPN")
+            return (0 if c == want else 2 if low else 1, 0)
+        return (2 if c in ("SYM", "AFFIX", "PROPN") else 1, 0)  # untagged: dictionary order, letters / names last
+
+    return sorted(entries, key=key)
+
+
 def lookup(ctx: EngineContext, req: LookupRequest) -> LookupResult | None:
     """None when `tokenIndex` is out of range."""
     from app.learning import vocab
@@ -140,6 +184,8 @@ def lookup(ctx: EngineContext, req: LookupRequest) -> LookupResult | None:
         )
         if not entries:
             entries, chain = compound_entries(ctx, pack, req.lang, tok.lemma or tok.surface, help_lang)
+        hint = VI_POS_HINTS.get(tok.surface.lower()) if req.lang == "vi" else None
+        entries = rank_by_pos(entries, hint or tok.pos)
         examples = find_examples(ctx, req.lang, tok, req.cueText)
         note = pack.inflection_note(tok, help_lang)
         tok = tok.model_copy(update={"reading": tok.reading or reading, "inflection": note or tok.inflection})

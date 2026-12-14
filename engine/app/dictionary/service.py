@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import threading
 from dataclasses import dataclass, field
@@ -17,6 +18,9 @@ SUPPORTED_SCHEMA = 1
 _DICT_SRCS = ("jmdict", "kanjidic2", "cedict", "handedict")
 _MAX_ENTRIES = 6
 _MAX_SENSES = 8
+
+
+_KANA_ONLY = re.compile(r"[\u3040-\u30ffー]+")
 
 
 def default_db_path() -> Path:
@@ -134,13 +138,15 @@ class DictionaryService:
             " AND k.kind IN (0,1) GROUP BY k.entry_id",
             [lang, *keys],
         ).fetchall()
-        if not rows:  # kana-only / reading-only lookups
+        kana_only = lang == "ja" and bool(_KANA_ONLY.fullmatch(surface or lemma))
+        if not rows or kana_only:  # kana-only / reading-only lookups (ラーメン is also written 拉麺)
             rk = reading_norm(lang, lemma)
             if rk:
-                rows = c.execute(
+                have = {r[0] for r in rows}
+                rows = [*rows, *(r for r in c.execute(
                     "SELECT entry_id, 2 FROM dict_key WHERE lang=? AND key=? AND kind=2",
                     (lang, rk),
-                ).fetchall()
+                ).fetchall() if r[0] not in have)]
         if not rows:
             return []
         kind = {r[0]: r[1] for r in rows}
@@ -165,6 +171,8 @@ class DictionaryService:
                 rmatch = 1
             else:
                 rmatch = 2
+            if kana_only:  # a kana word: the common word with that reading beats a rare exact spelling
+                return (rmatch, -common, kind[i], freq if freq is not None else 10**9, i)
             return (rmatch, kind[i], -common, freq if freq is not None else 10**9, i)
 
         return sorted(ids, key=rank)

@@ -112,3 +112,10 @@ export function rubySpan(surface: string, reading: string): [number, number, str
   while (z < s.length - a - 1 && z < r.length - a - 1 && KANA.test(s[s.length - 1 - z]!) && toHiragana(s[s.length - 1 - z]!) === toHiragana(r[r.length - 1 - z]!)) z++;
   return [a, s.length - z, r.slice(a, r.length - z).join("")];
 }
+
+const PUNCT: Record<string, string> = { "。": ".", "、": ",", "，": ",", "！": "!", "？": "?", "：": ":", "；": ";", "「": "\u201c", "」": "\u201d", "『": "\u201c", "』": "\u201d", "（": "(", "）": ")", "…": "…", "～": "~" };
+/** Full-width CJK punctuation → Latin, for romanized ("instead of the text") lines; undefined if unchanged. */
+export function latinPunct(s: string): string | undefined {
+  const r = [...s].map((c) => PUNCT[c] ?? c).join("");
+  return r !== s ? r : undefined;
+}

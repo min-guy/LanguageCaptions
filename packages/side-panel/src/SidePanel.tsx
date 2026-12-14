@@ -9,7 +9,7 @@ import { matchHotkey, type HotkeyAction } from "./hotkeys.js";
 import { MODES, TABS } from "./registry.js";
 import { DEFAULT_SETTINGS, DEFAULT_SUB_STYLE, type SubStyle, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
 import { lastStartedIndex, subtitleFormatFor } from "./utils.js";
-import { readingFor, rubySpan, showsReading } from "./reading.js";
+import { latinPunct, readingFor, rubySpan, showsReading } from "./reading.js";
 
 const EMPTY_CUES: readonly Cue[] = [];
 
@@ -282,7 +282,8 @@ export function SidePanel(props: SidePanelProps) {
       ...(lineTr ? { translation: lineTr } : {}),
       tokens: (activeCue.tokens ?? []).map((t) => {
         const state = t.isWord ? wordState(t) : "known";
-        const ruby = (t.isWord ? showsReading(vMode, state) : vMode === "replace" || vMode === "all") ? readingFor(textLang, t, vStyle) : undefined;
+        const ruby = ((t.isWord ? showsReading(vMode, state) : vMode === "replace" || vMode === "all") ? readingFor(textLang, t, vStyle) : undefined)
+          ?? (!t.isWord && vMode === "replace" && (vStyle === "roman" || textLang !== "ja") ? latinPunct(t.surface) : undefined);
         return {
           surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state,
           ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
