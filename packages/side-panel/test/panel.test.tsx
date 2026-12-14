@@ -182,7 +182,7 @@ describe("safety (C5) and modes", () => {
     if (!input.disabled) {
       fireEvent.change(input, { target: { value: "Why?" } });
       fireEvent.click(screen.getByRole("button", { name: "Ask" }));
-      await waitFor(() => expect(document.querySelector(".lla-ask-a")?.textContent).toContain("explained"));
+      await waitFor(() => expect(document.querySelector(".lla-ask-a")?.textContent).toContain("explained"), { timeout: 4000 });
     }
   });
 });

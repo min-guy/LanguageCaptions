@@ -86,7 +86,8 @@ def ask_messages(lang: str, line: str, help_lang: str, question: str,
         {"role": "system", "content": (
             f"You are a helpful {name(lang)} tutor. Answer in {name(help_lang)}, briefly and "
             "concretely, using the subtitle line as context.")},
-        {"role": "user", "content": (f"Context:\n{ctx}\n" if ctx else "") + f"Line: {line}\n\nQuestion: {question}"},
+        {"role": "user", "content": (f"Context:\n{ctx}\n" if ctx else "")
+         + (f"Line: {line}\n\n" if line.strip() else "") + f"Question: {question}"},
     ]
 
 

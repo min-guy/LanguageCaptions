@@ -285,7 +285,7 @@ export function SidePanel(props: SidePanelProps) {
 
   // ---- tabs
   const ctx: PanelContext = {
-    session, engine, host, controls, snapshot, track, cues, activeIndex, anchorIndex, settings, updateSettings, mode, stats, helpLang,
+    session, engine, host, controls, snapshot, track, cues, activeIndex, anchorIndex, settings, updateSettings, mode, stats, helpLang, textLang,
     mined, selected, translationFor, wordState, openLookup, seekToCue, replay, mine, explain,
   };
   const [tabId, setTabId] = useState("transcript");

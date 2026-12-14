@@ -119,6 +119,8 @@ export interface PanelContext {
   mode: ModeDefinition;
   stats: PanelStats;
   helpLang: Lang;
+  /** Language of the video's text (picked in the header, else the track's). */
+  textLang: Lang;
   mined: ReadonlySet<string>;
   selected: { cueId: string; tokenIndex: number } | null;
   translationFor(cue: Cue): string | undefined;
