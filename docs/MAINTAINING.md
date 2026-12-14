@@ -262,7 +262,7 @@ these programs in `resources/bin`:
 |---|---|---|
 | `uv.exe` | astral-sh/uv latest release | building the engine environment, yt-dlp updates |
 | `ffmpeg.exe`, `ffprobe.exe` | BtbN/FFmpeg-Builds `win64-gpl` | video/audio |
-| `llama-server.exe` + `*.dll` | ggml-org/llama.cpp latest release, `bin-win-vulkan-x64` build (runs on NVIDIA, AMD and Intel GPUs; falls back to the CPU) | Ask, AI definitions |
+| `llama-server.exe` + `*.dll` | ggml-org/llama.cpp newest `bNNNN` release with a `bin-win-vulkan-x64` build (runs on NVIDIA, AMD and Intel GPUs; falls back to the CPU) | Ask, AI definitions |
 | `jre/` | Eclipse Temurin 21 JRE (Adoptium API) | VnCoreNLP Vietnamese word splitter (loaded via pyjnius) |
 
 The app puts `bin` and `bin/jre/bin` first on the engine's `PATH`, sets `JAVA_HOME` to `bin/jre` and

@@ -60,14 +60,18 @@ jobs:
           Expand-Archive "$tmp/ffmpeg.zip" "$tmp/ffmpeg"
           Get-ChildItem "$tmp/ffmpeg" -Recurse -Include ffmpeg.exe,ffprobe.exe | Copy-Item -Destination $bin
           # llama.cpp (llama-server): the Vulkan build runs on NVIDIA, AMD and Intel GPUs and falls back to the CPU
-          $rel = Invoke-RestMethod https://api.github.com/repos/ggml-org/llama.cpp/releases/latest -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }
+          # Builds are published as bNNNN releases; "latest" can be a release without binaries, so take the newest
+          # release that has the Windows Vulkan zip.
+          $rels = Invoke-RestMethod "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30" -Headers @{ Authorization = "Bearer $env:GH_TOKEN" }
+          $rel = $rels | Where-Object { $_.assets.name -like "*bin-win-vulkan-x64.zip" } | Select-Object -First 1
+          if (-not $rel) { throw "no llama.cpp release with a Windows Vulkan build" }
           $asset = $rel.assets | Where-Object { $_.name -like "*bin-win-vulkan-x64.zip" } | Select-Object -First 1
-          if (-not $asset) { throw "no llama.cpp Vulkan build in release $($rel.tag_name)" }
           Write-Host "llama.cpp $($rel.tag_name): $($asset.name)"
           Invoke-WebRequest $asset.browser_download_url -OutFile "$tmp/llama.zip"
           Expand-Archive "$tmp/llama.zip" "$tmp/llama"
           $srv = Get-ChildItem "$tmp/llama" -Recurse -Filter llama-server.exe | Select-Object -First 1
-          Get-ChildItem $srv.DirectoryName -File | Where-Object { $_.Extension -in ".exe", ".dll" -and ($_.Name -like "llama-server.exe" -or $_.Extension -eq ".dll") } | Copy-Item -Destination $bin
+          Copy-Item $srv.FullName $bin
+          Get-ChildItem $srv.DirectoryName -File -Filter *.dll | Copy-Item -Destination $bin
           # Java runtime (Eclipse Temurin 21 JRE) for the Vietnamese VnCoreNLP word splitter
           Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jre/hotspot/normal/eclipse" -OutFile "$tmp/jre.zip"
           Expand-Archive "$tmp/jre.zip" "$tmp/jre"
