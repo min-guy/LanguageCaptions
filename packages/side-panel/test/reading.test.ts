@@ -24,6 +24,9 @@ describe("readings", () => {
     expect(readingFor("ru", w("Привет"), "roman")).toBe("Privet");
     expect(readingFor("de", w("Haus"), "roman")).toBeUndefined();
     expect(cyrillicToLatin("щука")).toBe("shchuka");
+    // grammatical endings / particles are not "words" but still get romanized
+    expect(readingFor("ko", { surface: "지", reading: "ji", isWord: false }, "roman")).toBe("ji");
+    expect(readingFor("ko", { surface: "?", isWord: false }, "roman")).toBeUndefined();
   });
   it("furigana only over the kanji", () => {
     expect(rubySpan("好き", "すき")).toEqual([0, 1, "す"]);

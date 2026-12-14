@@ -22,7 +22,11 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
   tokens.forEach((t, i) => {
     if (t.start > cursor) out.push(cue.text.slice(cursor, t.start));
     cursor = Math.max(cursor, t.end);
-    if (!t.isWord) { out.push(<span key={i}>{t.surface}</span>); return; }
+    if (!t.isWord) {
+      const r = readings === "replace" || readings === "all" ? readingFor(lang, t, readingStyle) : undefined;
+      out.push(<span key={i}>{r && readings === "all" ? <ruby>{t.surface}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby> : r ?? t.surface}</span>);
+      return;
+    }
     const state = wordState ? wordState(t) : (t.state ?? "unknown");
     const rd = showsReading(readings, state) ? readingFor(lang, t, readingStyle) : undefined;
     let inner: React.ReactNode = t.surface;

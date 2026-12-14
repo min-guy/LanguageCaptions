@@ -13,8 +13,9 @@ const CYRILLIC = /[а-яё]/i;
 
 /** The reading to show for a word (undefined: nothing useful to show). */
 export function readingFor(lang: Lang | "und" | string, t: Pick<Token, "surface" | "reading" | "isWord">, style: ReadingStyle): string | undefined {
-  if (!t.isWord) return undefined;
   const s = t.surface;
+  // non-word pieces (endings like 지, particles) only matter when they carry script: punctuation has none
+  if (!t.isWord && !(HAN.test(s) || KANA.test(s) || HANGUL.test(s) || CYRILLIC.test(s))) return undefined;
   switch (lang) {
     case "ja": {
       if (style === "roman") {

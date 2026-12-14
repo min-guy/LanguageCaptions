@@ -61,7 +61,8 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
             : tok.ruby ? rubyEl(tok.surface, tok.rubyAt ?? [0, [...tok.surface].length, tok.ruby]) : tok.surface}
         </span>,
       );
-    } else parts.push(line.text.slice(t.start, t.end));
+    } else parts.push(!t.ruby ? line.text.slice(t.start, t.end) : line.rubyMode === "replace" ? t.ruby
+      : <ruby key={i}>{t.surface}<rt>{t.ruby}</rt></ruby>);
     pos = Math.max(pos, t.end);
   });
   if (pos < line.text.length) parts.push(line.text.slice(pos));

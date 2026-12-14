@@ -98,7 +98,13 @@ export default function overlayModule(ctx: ContentContext): void {
     cur.tokens.forEach((t, i) => {
       if (t.start > cursor) lineEl.append(cur.text.slice(cursor, t.start));
       cursor = Math.max(cursor, t.end);
-      if (!t.isWord) { lineEl.append(t.surface); return; }
+      if (!t.isWord) {
+        if (t.ruby && cur.rubyMode === "above") {
+          const rb = document.createElement("ruby"), rt = document.createElement("rt");
+          rt.textContent = t.ruby; rb.append(t.surface, rt); lineEl.append(rb);
+        } else lineEl.append(t.ruby && cur.rubyMode === "replace" ? t.ruby : t.surface);
+        return;
+      }
       const w = document.createElement("span");
       w.className = "w"; w.dataset.s = t.state; w.lang = cur.lang;
       if (t.ruby && cur.rubyMode === "replace") {

@@ -282,7 +282,7 @@ export function SidePanel(props: SidePanelProps) {
       ...(lineTr ? { translation: lineTr } : {}),
       tokens: (activeCue.tokens ?? []).map((t) => {
         const state = t.isWord ? wordState(t) : "known";
-        const ruby = showsReading(vMode, state) ? readingFor(textLang, t, vStyle) : undefined;
+        const ruby = (t.isWord ? showsReading(vMode, state) : vMode === "replace" || vMode === "all") ? readingFor(textLang, t, vStyle) : undefined;
         return {
           surface: t.surface, start: t.start, end: t.end, isWord: t.isWord, state,
           ...(t.reading && t.reading !== t.surface ? { reading: t.reading } : {}),
