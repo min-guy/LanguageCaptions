@@ -85,7 +85,7 @@ def listing(engine: Any, rel: str | None) -> dict[str, Any]:
             files.append(p)
     known = {
         r["local_path"]: r["id"]
-        for r in engine.db.query("SELECT id, local_path FROM media WHERE local_path LIKE ?", (str(d) + "/%",))
+        for r in _under(engine, str(d), "id, local_path")
     }
     items = []
     for f in files:
@@ -142,10 +142,18 @@ def move(engine: Any, src: str, dest_folder: str | None = None, new_name: str | 
     return rel_of(d)
 
 
+def _under(engine: Any, folder: str, cols: str) -> list[Any]:
+    """Media rows stored under `folder` (paths use the OS separator: backslash on Windows; no LIKE wildcards)."""
+    prefix = folder + os.sep
+    rows: list[Any] = engine.db.query(f"SELECT {cols} FROM media WHERE substr(local_path, 1, ?) = ?",
+                                      (len(prefix), prefix))
+    return rows
+
+
 def _repoint(engine: Any, old: str, new: str, *, is_dir: bool) -> None:
     """Update stored file paths after a move (media rows and their playable-file prefs)."""
     if is_dir:
-        rows = engine.db.query("SELECT id, local_path FROM media WHERE local_path LIKE ?", (old + "/%",))
+        rows = _under(engine, old, "id, local_path")
         moves = [(r["id"], new + r["local_path"][len(old):]) for r in rows]
     else:
         rows = engine.db.query("SELECT id FROM media WHERE local_path=?", (old,))
@@ -153,7 +161,7 @@ def _repoint(engine: Any, old: str, new: str, *, is_dir: bool) -> None:
     for mid, path in moves:
         engine.db.execute("UPDATE media SET local_path=? WHERE id=?", (path, mid))
         pref = engine.prefs.get(f"playable:{mid}")
-        if pref and (pref == old or pref.startswith(old + "/")):
+        if pref and (pref == old or pref.startswith(old + os.sep)):
             engine.prefs.set(f"playable:{mid}", new + pref[len(old):])
     if not is_dir:  # the file name is the title shown everywhere (player header, cards)
         from app.media.library import parse_title
@@ -256,7 +264,7 @@ def delete(engine: Any, rel: str) -> int:
         raise LibraryError(f"no such file or folder: {rel}")
     old = str(p)
     if p.is_dir():
-        rows = engine.db.query("SELECT id FROM media WHERE local_path LIKE ?", (old + "/%",))
+        rows = _under(engine, old, "id")
     else:
         rows = engine.db.query("SELECT id FROM media WHERE local_path=?", (old,))
         for f in list(p.parent.glob(glob_escape(p.stem) + ".*")):
