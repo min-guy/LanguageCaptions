@@ -434,5 +434,8 @@ input.answer:focus-visible { outline: 2px solid var(--accent); outline-offset: 1
 .card-readings .lla-cue-text[data-readings="hover"] .lla-tok:hover rt { visibility: visible; }
 .prompt.sentence:has(ruby) { line-height: 2.1; }
 .readings-pick { display: inline-flex; gap: 6px; align-items: center; }
-.card-word { margin: 4px 0 0; color: var(--muted); }
-.card-word b { color: inherit; font-weight: 600; }
+/* the answer: the word's meaning and the sentence's translation, labelled so the two aren't confused */
+.answer-parts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; max-width: 46rem; margin: 10px auto 0; text-align: left; }
+.answer-parts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 4px; }
+.answer-parts dd { margin: 0; }
+.answer-parts dd b { font-weight: 600; }

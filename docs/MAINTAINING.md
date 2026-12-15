@@ -217,10 +217,15 @@ still runs fully on the GPU (on a 4 GB card: Whisper large-v3 int8 instead of tu
 Live subtitles keep the selected models, which are picked so Whisper and the translator fit the GPU together.
 
 OCR of burned-in subtitles (`runtime.ocr`, `subtitles/ocr_track.py`) picks the text recognizer by subtitle language:
-PP-OCRv5 Chinese/Japanese (kana too), Korean, Cyrillic (Russian) and Latin (German; Vietnamese loses its tone marks,
-no better ONNX recognizer was found) from the registry (`ocr-ppocrv5-*`). The detector and the PP-OCRv4
-Chinese/English recognizer ship inside `rapidocr_onnxruntime` and are used until the language's recognizer (about
-10 MB) is downloaded, which OCR queues itself the first time it runs for that language (not in Offline mode).
+PP-OCRv5 Chinese/Japanese (kana too), Korean, Cyrillic (Russian) and Latin (German) from the registry
+(`ocr-ppocrv5-*`), and VietOCR (`ocr-vietocr`, ONNX encoder + step decoder in `ai/backends/vietocr.py`, about
+150 MB) for Vietnamese, which reads each line box found by the detector. The detector and the PP-OCRv4
+Chinese/English recognizer ship inside `rapidocr_onnxruntime` and are used until the language's recognizer is
+downloaded, which OCR queues itself the first time it runs for that language (not in Offline mode). The angle
+classifier is off (subtitles are upright; it turned Korean lines upside down). Word boxes are joined into rows
+left to right, boxes read twice are dropped (`backends/ocr._rows`), and each cue keeps the reading seen in most
+frames. The PP-OCRv5 detector was tried and read worse than the bundled v4 one (split and reordered words), so it is
+not used. On noisy JPEG test frames: Korean, Chinese, Russian, German 100%, Japanese 99%, Vietnamese 98%.
 `LLA_OCR_TEST_MODELS=<models folder>` runs the real-recognizer test in `tests/test_ocr_langs.py`.
 
 Card translations (`learning/card_translation.py`): older sentence-MT tracks split one translation over several
@@ -228,8 +233,14 @@ subtitle lines, and mining a short line saved the whole merged sentence. A card 
 translation of its line's group gets its own line translated again (job `card_translation`, queued when the card is
 made and, for existing cards, at engine start by `plugins/cards.py`).
 
-Cards carry `lang` and `tokens` (the sentence tokenized, with readings and the user's word states, read only), used
-for readings on review cards and to find a conjugated word for the cloze gap (그렇다 in "그럴 리가요").
+Cards carry `lang`, `tokens` (the sentence tokenized, with readings and the user's word states, read only) and
+`gloss` (the word's first dictionary meanings), used for readings on review cards, to find a conjugated word for the
+cloze gap (그렇다 in "그럴 리가요") and to highlight it. The answer side lists the word (form used here, reading,
+meaning) and the sentence translation under separate labels.
+
+Duplicate subtitle tracks (`subtitles/dedupe.py`): a track with the same language, kind and distinct lines as one
+already stored for the video is not stored again (`ingest_and_store` returns the stored one); duplicates already in
+the database are removed at engine start, keeping the copy a machine translation was made from.
 
 Model servers and AI workers end with their engine even when it is killed: the worker watches its parent
 (`worker._exit_with_parent`), llama-server is started with `llama_server.spawn_tied` (Linux parent-death signal from

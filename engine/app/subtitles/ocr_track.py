@@ -41,11 +41,14 @@ class OcrTrack:
             if self.cur and (not text or not same_text(self.cur["text"], text)):
                 done = self._close(media_ms)
             if text and self.cur is None:
-                self.cur = {"startMs": round(media_ms), "endMs": round(media_ms) + 500, "text": text}
+                self.cur = {"startMs": round(media_ms), "endMs": round(media_ms) + 500, "text": text,
+                            "reads": {text: 1}}
             elif text and self.cur is not None:
                 self.cur["endMs"] = round(media_ms) + 500
-                if len(text) > len(self.cur["text"]):
-                    self.cur["text"] = text  # keep the most complete reading
+                reads = self.cur["reads"]
+                reads[text] = reads.get(text, 0) + 1
+                # the reading seen in most frames wins (one bad frame doesn't decide), ties: the longer one
+                self.cur["text"] = max(reads, key=lambda t: (reads[t], len(t)))
             return done
 
     def _close(self, at_ms: float) -> dict[str, Any] | None:
@@ -54,6 +57,7 @@ class OcrTrack:
         if c is None:
             return None
         c["endMs"] = max(c["startMs"] + 300, min(c["endMs"], round(at_ms)))
+        c.pop("reads", None)
         c["id"] = f"{self.track_id}-{len(self.cues)}"
         self.cues.append(c)
         self.engine.hub.publish({"type": "session.cueUpdate", "payload": {

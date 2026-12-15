@@ -57,6 +57,12 @@ def ingest_and_store(
     ctx.data["engine"] = engine
     ctx.data["record_seen"] = record_seen
     track = _service.ingest(upload, track_id=track_id, ctx=ctx)
+    from app.subtitles.dedupe import drop, same_as
+
+    dup = same_as(engine.db, media_id, track.id, str(track.lang), str(track.kind), [c.text for c in track.cues or []])
+    if dup:  # the same subtitles again (page visited again): keep the stored copy only
+        drop(engine.db, track.id)
+        return next((t for t in load_tracks(engine.db, media_id) if t.id == dup), track)
     save_track(engine.db, media_id, track)
     if ctx.data.get("needs_translation") and auto_translate(engine):
         queue_translation(engine, media_id, str(ctx.data["needs_translation"]))

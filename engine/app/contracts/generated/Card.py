@@ -47,3 +47,7 @@ class Card(BaseModel):
     """
     The sentence's words with readings and the user's word states (for readings above words and the cloze gap).
     """
+    gloss: str | None = None
+    """
+    Short dictionary meaning of the card's word in the help language.
+    """

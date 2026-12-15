@@ -71,6 +71,7 @@ def card_from_row(ctx: EngineContext, row: Any) -> Card:
     lang = (lex["lang"] if lex else None) or (media.get("lang") if media else None)
     return Card(
         lang=lang, tokens=card_tokens(ctx, lang, row["sentence"]) if lang else None,
+        gloss=card_gloss(ctx, lang, lex["lemma"], lex["reading"] or None) if lex and lang else None,
         id=cid, template=row["template"], lemmaId=row["lexeme_id"], sentence=row["sentence"],
         translation=row["translation"],
         audioPath=f"/api/v1/cards/{cid}/audio" if row["audio_path"] else None,
@@ -157,6 +158,19 @@ def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
         log.debug("card translation check failed", exc_info=True)
     return get_card(ctx, card_id)
 
+
+
+def card_gloss(ctx: EngineContext, lang: str, lemma: str, reading: str | None) -> str | None:
+    """The word's first dictionary meanings in the help language (None when the dictionary has none)."""
+    from app.dictionary.resolve import effective_help_lang, get_dictionary
+
+    try:
+        hit = get_dictionary(ctx).lookup(lang, lemma, effective_help_lang(ctx, None), reading=reading)
+    except Exception:
+        log.debug("no gloss for %s", lemma, exc_info=True)
+        return None
+    senses = [s.gloss for e in hit.entries[:1] for s in e.senses if s.gloss][:2]
+    return "; ".join(senses) or None
 
 
 def card_tokens(ctx: EngineContext, lang: str, sentence: str) -> list[Token] | None:

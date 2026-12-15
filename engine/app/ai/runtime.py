@@ -232,10 +232,16 @@ def ocr(image: bytes, lang: str | None = None, *, timeout: float = 30) -> list[d
                 from rapidocr_onnxruntime import RapidOCR
             except ImportError as e:
                 raise ModelUnavailable("ocr", None, "RapidOCR is not installed") from e
-            kw = ({"rec_model_path": str(item.local_path("rec.onnx")), "rec_keys_path": str(item.local_path("dict.txt"))}
-                  if item else {})
-            engine = _ocr_engines[key] = RapidOCR(**kw)
-        return recognize(engine, image)
+            if item and item.options.get("recognizer") == "vietocr":
+                from app.ai.backends.vietocr import VietOcr
+
+                engine = _ocr_engines[key] = (RapidOCR(), VietOcr(item.local_dir()))
+            else:
+                kw = ({"rec_model_path": str(item.local_path("rec.onnx")),
+                       "rec_keys_path": str(item.local_path("dict.txt"))} if item else {})
+                engine = _ocr_engines[key] = (RapidOCR(**kw), None)
+        detector, line_reader = engine
+        return recognize(detector, image, lang, line_reader)
 
 
 def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,

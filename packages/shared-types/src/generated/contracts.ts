@@ -120,6 +120,10 @@ export interface Card {
    * The sentence's words with readings and the user's word states (for readings above words and the cloze gap).
    */
   tokens?: Token[];
+  /**
+   * Short dictionary meaning of the card's word in the help language.
+   */
+  gloss?: string;
 }
 /**
  * Reference to a media item.

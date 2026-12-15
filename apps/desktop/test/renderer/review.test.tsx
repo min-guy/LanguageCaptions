@@ -64,7 +64,7 @@ describe("review screen", () => {
     ];
     expect(clozeParts("그럴 리가요", "그렇다", tokens, 7)).toEqual(["", "그럴", " 리가요"]);
     expect(clozeParts("그럴 리가요", "없다", tokens, 9)).toBeNull();
-    const card: Card = { id: "k1", template: "cloze", sentence: "그럴 리가요", translation: "No way.", lemma: "그렇다", lemmaId: 7,
+    const card: Card = { id: "k1", template: "cloze", sentence: "그럴 리가요", translation: "No way.", lemma: "그렇다", lemmaId: 7, gloss: "to be so",
       lang: "ko", tokens, media: { mediaId: "m1", source: "local" }, startMs: 0, endMs: 1000 };
     const client: ReviewClient = { baseUrl: "http://x", reviewNext: async () => ({ card, dueCount: 1, newCount: 0 }),
       answerReview: async () => ({ cardId: "k1", nextDueAt: "x", next: null }) };
@@ -74,7 +74,9 @@ describe("review screen", () => {
     render(<MemoryRouter><ReviewView client={client} fetchImpl={fetchImpl} /></MemoryRouter>);
     expect(await screen.findByLabelText("missing word")).toBeInTheDocument();
     await user.keyboard(" ");
-    expect(await screen.findByTestId("card-word")).toHaveTextContent("Word: 그렇다 · written here as 그럴");
+    expect(await screen.findByTestId("card-word")).toHaveTextContent("그렇다 · here: 그럴 — to be so");
+    expect(screen.getByTestId("answer")).toHaveTextContent("Sentence");
+    expect(document.querySelector(".card-readings .lla-tok[data-selected='true']")?.textContent).toContain("그럴");
     const rts = () => [...document.querySelectorAll(".card-readings rt")].map((r) => r.textContent);
     expect(rts()).toEqual(["geureol"]); // the known word gets none
     await user.selectOptions(screen.getByTestId("readings"), "all");

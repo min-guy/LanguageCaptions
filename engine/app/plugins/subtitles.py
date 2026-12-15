@@ -35,5 +35,16 @@ def setup(ctx: Any) -> None:
                 logging.getLogger(__name__).warning("episode identity failed: %s", e)
         session.tracks = session_tracks(ctx, session.media.mediaId, session.help_lang)
 
+    def on_start() -> None:
+        from app.subtitles.dedupe import remove_duplicates
+
+        try:
+            remove_duplicates(ctx.db)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).warning("duplicate subtitle cleanup failed", exc_info=True)
+
+    ctx.extras.setdefault("on_start", []).append(on_start)
     ctx.hub.track_processors.append(on_upload)
     ctx.hub.on_session_created.append(on_created)

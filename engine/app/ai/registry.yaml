@@ -656,9 +656,9 @@
 - id: ocr-ppocrv5-latin
   kind: ocr
   backend: rapidocr
-  label: 'PP-OCRv5 Latin script (German; Vietnamese without tone marks)'
+  label: PP-OCRv5 Latin script (German)
   dir: ppocrv5-latin
-  langs: [de, vi, en]
+  langs: [de, en]
   requires:
     weightsGb: 0.05
   quality: 4
@@ -670,4 +670,28 @@
   - name: dict.txt
     url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/latin/dict.txt
     sha256: 3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff
+    sizeGb: 0.0001
+- id: ocr-vietocr
+  kind: ocr
+  backend: rapidocr
+  label: VietOCR (Vietnamese, with tone marks)
+  dir: vietocr
+  langs: [vi]
+  options:
+    recognizer: vietocr
+  requires:
+    weightsGb: 0.15
+  quality: 5
+  files:
+  - name: encoder.onnx
+    url: https://huggingface.co/lawrnsfeng/vietocr-onnx/resolve/2f327496e626756e4e719a78d2f7fc9a225f9c65/encoder.onnx
+    sha256: 57c94c49853fc3585a9e13fa71c802abb31d1c85110283a243ea70ececb5a3a1
+    sizeGb: 0.1061
+  - name: decoder.onnx
+    url: https://huggingface.co/lawrnsfeng/vietocr-onnx/resolve/2f327496e626756e4e719a78d2f7fc9a225f9c65/decoder.onnx
+    sha256: b9aca187df2f8686338dd886b41000fabf85f28a8996a159959d865c6c8185df
+    sizeGb: 0.0375
+  - name: vocab.json
+    url: https://huggingface.co/lawrnsfeng/vietocr-onnx/resolve/2f327496e626756e4e719a78d2f7fc9a225f9c65/vocab.json
+    sha256: b4ec9437ef82d952a65c101ea7ec6748a7168777c2d84cdb6a1bba7540bd163d
     sizeGb: 0.0001

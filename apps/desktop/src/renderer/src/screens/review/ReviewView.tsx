@@ -136,7 +136,9 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
   const tpl = card?.template;
   const dictation = !!card && !!audioUrl && typeIt && (tpl === "listening" || tpl === "sentence");
   const hideText = (tpl === "listening" || dictation) && !shown;
-  const cloze = card && tpl === "cloze" ? clozeParts(card.sentence, card.lemma, card.tokens, card.lemmaId) : null;
+  // the card's word in its sentence: a gap on cloze cards, highlighted everywhere else
+  const target = card && tpl !== "word" ? clozeParts(card.sentence, card.lemma, card.tokens, card.lemmaId) : null;
+  const cloze = tpl === "cloze" ? target : null;
   const hasReadings = !!card?.lang && READING_LANGS.has(card.lang) && !!card.tokens?.length;
   const submit = () => {
     if (!card) return;
@@ -147,14 +149,14 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
   const sentence = (full: boolean) => {
     if (!card) return null;
     if (cloze && !full) return <>{cloze[0]}<span className="cloze-gap" aria-label="missing word" />{cloze[2]}</>;
-    const at = cloze ? (card.tokens ?? []).findIndex((t) => t.start === cloze[0].length) : -1;
+    const at = target ? (card.tokens ?? []).findIndex((t) => t.start === target[0].length) : -1;
     const withReadings = hasReadings && card.lang
       ? <span className="card-readings"><CueText cue={{ id: card.id, startMs: 0, endMs: 0, text: card.sentence, tokens: [...(card.tokens ?? [])] }}
           lang={card.lang as never} readings={readings} readingStyle={readingStyle} {...(at >= 0 ? { selectedIndex: at } : {})} /></span>
       : null;
-    if (cloze) return withReadings && (at >= 0 || readings === "off")
+    if (target) return withReadings && at >= 0
       ? withReadings
-      : <>{cloze[0]}<mark className="target">{cloze[1]}</mark>{cloze[2]}</>;
+      : <>{target[0]}<mark className="target">{target[1]}</mark>{target[2]}</>;
     return withReadings ?? card.sentence;
   };
   return (
@@ -210,14 +212,24 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
           )}
           {(tpl !== "word" || shown) && !hideText && !result && <p lang="und" className="prompt sentence" data-testid="sentence">{sentence(shown)}</p>}
           {hideText && !dictation && <p className="prompt dim">Listen, then show the answer</p>}
-          {shown && card.lemma && tpl !== "word" && (
-            <p className="card-word center small" data-testid="card-word">
-              {tpl === "cloze" ? "Word" : "Saved word"}: <b lang={card.lang}>{card.lemma}</b>
-              {card.reading && card.reading !== card.lemma ? <span className="dim"> · {card.reading}</span> : null}
-              {cloze && cloze[1] !== card.lemma ? <span className="dim"> · written here as <span lang={card.lang}>{cloze[1]}</span></span> : null}
-            </p>
+          {shown && (card.lemma || card.translation) && (
+            <dl className="answer-parts" data-testid="answer">
+              {card.lemma && tpl !== "word" && <>
+                <dt>Word</dt>
+                <dd data-testid="card-word">
+                  <b lang={card.lang}>{card.lemma}</b>
+                  {card.reading && card.reading !== card.lemma ? <span className="dim"> · {card.reading}</span> : null}
+                  {target && target[1] !== card.lemma ? <span className="dim"> · here: <span lang={card.lang}>{target[1]}</span></span> : null}
+                  {card.gloss ? <span data-testid="gloss"> — {card.gloss}</span> : null}
+                </dd>
+              </>}
+              {tpl === "word" && card.gloss && <><dt>Meaning</dt><dd data-testid="gloss">{card.gloss}</dd></>}
+              {card.translation && <>
+                <dt>{tpl === "word" ? "Example" : "Sentence"}</dt>
+                <dd className="tr" data-testid="translation">{card.translation}</dd>
+              </>}
+            </dl>
           )}
-          {shown && card.translation && <p className="tr center" data-testid="translation">{card.translation}</p>}
           {shown ? (
             <div className="lesson-foot rate">
               <button className="ghost" onClick={() => navigate(`/player?mediaId=${encodeURIComponent(card.media.mediaId)}&startMs=${Math.max(card.startMs - 1000, 0)}`)}>Watch in context</button>
