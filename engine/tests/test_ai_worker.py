@@ -50,16 +50,14 @@ def test_worker_exits_when_its_engine_is_killed(tmp_path) -> None:
             assert time.monotonic() < deadline, "worker did not start"
             time.sleep(0.1)
         worker = int(pidfile.read_text())
-        engine.send_signal(signal.SIGKILL)
+        engine.kill()  # SIGKILL / TerminateProcess: no clean shutdown
         engine.wait()
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
-            try:
-                os.kill(worker, 0)
-            except ProcessLookupError:
+            if _gone(worker):
                 return
             time.sleep(0.2)
-        os.kill(worker, signal.SIGKILL)
+        os.kill(worker, signal.SIGTERM)
         raise AssertionError("worker outlived its engine")
     finally:
         if engine.poll() is None:
@@ -96,15 +94,7 @@ def test_model_server_child_exits_with_its_engine(tmp_path) -> None:
         engine.wait()
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
-            if sys.platform == "win32":
-                gone = subprocess.run(["tasklist", "/FI", f"PID eq {child}"], check=False, capture_output=True, text=True).stdout.find(str(child)) < 0
-            else:
-                try:
-                    os.kill(child, 0)
-                    gone = False
-                except ProcessLookupError:
-                    gone = True
-            if gone:
+            if _gone(child):
                 return
             time.sleep(0.2)
         os.kill(child, signal.SIGTERM)
@@ -112,3 +102,19 @@ def test_model_server_child_exits_with_its_engine(tmp_path) -> None:
     finally:
         if engine.poll() is None:
             engine.kill()
+
+
+def _gone(pid: int) -> bool:
+    """Whether a process no longer runs (Windows: not in the task list)."""
+    import os
+    import subprocess
+    import sys
+
+    if sys.platform == "win32":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], check=False, capture_output=True, text=True).stdout
+        return str(pid) not in out
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return True
+    return False
