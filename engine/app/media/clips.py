@@ -6,8 +6,10 @@ ffmpeg runs as a subprocess with a timeout, `prlimit` CPU/memory limits and no n
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 DEFAULT_PAD_MS = 150
@@ -64,10 +66,18 @@ def cut_audio(
 
 
 def extract_frame(src: Path, at_ms: int, out: Path, max_width: int = 640) -> Path:
-    """Extract one video frame at `at_ms` as WebP (downscaled to `max_width`)."""
+    """Extract one video frame at `at_ms` as WebP (downscaled to `max_width`). Written to a temporary file and moved
+    into place, so `out` is never a half-written or empty file; a seek past the end (no frame) raises ClipError."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    _run(
-        ["-ss", _secs(at_ms), *_src(src), "-frames:v", "1", "-an", "-sn",
-         "-vf", f"scale='min({max_width},iw)':-2", "-c:v", "libwebp", "-quality", "75", str(out)]
-    )
+    tmp = out.with_name(f".{out.stem}.{os.getpid()}.{threading.get_ident()}.tmp{out.suffix}")
+    try:
+        _run(
+            ["-ss", _secs(at_ms), *_src(src), "-frames:v", "1", "-an", "-sn",
+             "-vf", f"scale='min({max_width},iw)':-2", "-c:v", "libwebp", "-quality", "75", str(tmp)]
+        )
+        if not tmp.is_file() or tmp.stat().st_size == 0:
+            raise ClipError(f"no video frame at {at_ms} ms")
+        os.replace(tmp, out)
+    finally:
+        tmp.unlink(missing_ok=True)
     return out

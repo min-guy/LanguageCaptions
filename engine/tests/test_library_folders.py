@@ -85,3 +85,20 @@ def test_files_dropped_in_are_imported(lib: Path, mkv: Path, tmp_path: Path) -> 
     with client:
         (item,) = client.get("/api/v1/library").json()["items"]
         assert item["name"] == "dropped.mkv" and item["mediaId"]
+
+
+def test_thumbnail_of_a_short_video_with_unknown_length(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa: F811
+    """5 s in is past the end of a 5 s video: the first frame is used, and no empty file is cached."""
+    from app.contracts import MediaRef
+
+    client, app = make_test_client(tmp_path / "data")
+    ctx = app.state.engine
+    ctx.media.upsert(MediaRef(mediaId="short", source="local", title="Short"), "ja")
+    ctx.db.execute("UPDATE media SET local_path=?, duration_ms=NULL WHERE id='short'", (str(mkv),))
+    with client:
+        thumbs = tmp_path / "data"
+        th = client.get("/api/v1/media/short/thumb", params={"token": "test-token"}, headers={"Authorization": ""})
+        assert th.status_code == 200 and th.content[:4] == b"RIFF"
+        cached = [p for p in thumbs.rglob("short.webp")]
+        assert cached and all(p.stat().st_size > 0 for p in cached)
+        assert not [p for p in thumbs.rglob("*.tmp.webp")]

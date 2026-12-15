@@ -103,17 +103,22 @@ def thumb(id: str, request: Request) -> FileResponse:
 
     ctx = get_ctx(request)
     out = media_dirs(ctx)[1] / "thumbs" / f"{id}.webp"
-    if not out.is_file():
+    if not out.is_file() or out.stat().st_size == 0:  # an empty one was cached by older versions
         src = playable_path(ctx, id)
         row = ctx.db.query_one("SELECT duration_ms FROM media WHERE id=?", (id,))
         if src is None:
             raise ApiError(404, "not_found", "no local file for this media")
         out.parent.mkdir(parents=True, exist_ok=True)
-        at = int((row["duration_ms"] if row else 0) or 0) // 10 or 5000
-        try:
-            extract_frame(src, at, out, max_width=480)
-        except ClipError as e:
-            raise ApiError(404, "not_found", f"no thumbnail: {e}") from e
+        duration = int((row["duration_ms"] if row else 0) or 0)
+        # 10% in; with the length not known yet, 5 s in, then the first frame (short videos)
+        tries = [duration // 10] if duration else [5000, 0]
+        for i, at in enumerate(tries):
+            try:
+                extract_frame(src, at, out, max_width=480)
+                break
+            except ClipError as e:
+                if i == len(tries) - 1:
+                    raise ApiError(404, "not_found", f"no thumbnail: {e}") from e
     return FileResponse(out, media_type="image/webp", headers={"Cache-Control": "max-age=86400"})
 
 
