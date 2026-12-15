@@ -33,3 +33,8 @@ class Card(BaseModel):
     media: MediaRef
     startMs: int
     endMs: int
+    lemma: str | None = None
+    """
+    The card's word or phrase (word and cloze cards).
+    """
+    reading: str | None = None

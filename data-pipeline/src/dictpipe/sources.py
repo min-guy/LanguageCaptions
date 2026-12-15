@@ -20,6 +20,7 @@ HELP_LANGS = ["en", "de", "ru", "ja", "ko", "zh", "vi"]
 
 EDRDG = "https://www.edrdg.org"
 KAIKKI = "https://kaikki.org"
+KANJIUM_ACCENTS = "https://raw.githubusercontent.com/mifunetoshiro/kanjium/master/data/source_files/raw/accents.txt"
 FREQ = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/master/content/2018"
 
 # kaikki English-edition per-language file names
@@ -38,7 +39,7 @@ class Source:
     id: str
     url: str
     filename: str
-    kind: str  # jmdict | kanjidic2 | cedict | handedict | freq | kaikki
+    kind: str  # jmdict | kanjidic2 | cedict | handedict | freq | pitch | kaikki
     license: str
     lang: str | None = None  # freq: language; kaikki: edition (help) language
     # kaikki: "edition" = <ed>-extract (all languages, glosses in <ed>); "en-lang" = English edition
@@ -67,6 +68,8 @@ def static_sources() -> list[Source]:
         out.append(Source(f"freq-{lang}", f"{FREQ}/{path}", f"freq_{lang}.txt", "freq",
                           "MIT code / CC BY-SA 4.0 data (hermitdave/OpenSubtitles 2018)",
                           lang=lang, approx_mb=1))  # fmt: skip
+    out.append(Source("pitch-ja", KANJIUM_ACCENTS, "pitch_ja.txt", "pitch", "CC BY-SA 4.0 (Kanjium)",
+                      lang="ja", approx_mb=3))
     return out
 
 

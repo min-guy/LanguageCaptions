@@ -37,6 +37,12 @@ CREATE TABLE dict_key(
   PRIMARY KEY(lang, key, entry_id, kind)
 ) WITHOUT ROWID;
 
+-- Japanese pitch accent (Kanjium): downstep mora positions, e.g. "0" (heiban) or "1,0" (either)
+CREATE TABLE IF NOT EXISTS dict_pitch(
+  headword TEXT NOT NULL, reading TEXT NOT NULL, accents TEXT NOT NULL,
+  PRIMARY KEY(headword, reading)
+) WITHOUT ROWID;
+
 CREATE TABLE dict_freq(
   lang TEXT NOT NULL, word TEXT NOT NULL, rank INTEGER NOT NULL, count INTEGER NOT NULL,
   PRIMARY KEY(lang, word)

@@ -183,6 +183,25 @@ def parse_freq(path: Path, limit: int | None = None) -> Iterator[tuple[str, int,
                 return
 
 
+# ---------------------------------------------------------------- pitch accent (Kanjium accents.txt)
+def parse_pitch(path: Path, limit: int | None = None) -> Iterator[tuple[str, str, str]]:
+    """Kanjium format: 'headword<TAB>reading<TAB>accents' (reading empty for kana words; accents like
+    "0", "4,0" or "(副)0,(名)3"). Yields (headword, reading, "n[,m…]") with each position once, in order."""
+    n = 0
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) != 3 or not parts[0]:
+                continue
+            nums = list(dict.fromkeys(re.findall(r"\d+", re.sub(r"\([^)]*\)", "", parts[2]))))
+            if not nums:
+                continue
+            yield parts[0], parts[1] or parts[0], ",".join(nums)
+            n += 1
+            if limit and n >= limit:
+                return
+
+
 # ---------------------------------------------------------------- kaikki (wiktextract JSONL)
 def iter_jsonl_gz(path: Path) -> Iterator[dict]:
     """Stream a (possibly truncated, as in sample prefix mode) .gz JSONL file."""

@@ -33,6 +33,10 @@
     },
     "updatedAt": {
       "type": "string"
+    },
+    "freqRank": {
+      "type": "integer",
+      "description": "Rank in the language's frequency list (1 = most common); absent when the word is not in it."
     }
   },
   "required": [

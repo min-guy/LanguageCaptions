@@ -159,6 +159,29 @@ cd data-pipeline && uv run dictpipe build --sample
 - After a rebuild restart the engine and spot-check lookups in a few languages.
 - Order of meanings shown to the user is decided in the engine (`engine/app/dictionary/service.py`,
   `resolve.py`), not here.
+- **Japanese pitch accent** comes from Kanjium's `accents.txt` (CC BY-SA 4.0, source `pitch-ja`) into the
+  `dict_pitch` table. An existing dict.db gets it without a rebuild: `uv run dictpipe add-pitch` (downloads the 3 MB
+  file, adds the table in place; restart the engine). The engine shows it only when the table exists
+  (`DictionaryService.pitch()`), as `DictEntry.pitch` (downstep positions); the panel draws it (`<Pitch/>`).
+- **Frequency ranks** (`dict_freq`, OpenSubtitles word lists) are copied per word into app.db's `lexeme_freq`
+  the first time they're needed (`training.rank_lexemes`), and again after dict.db is rebuilt.
+
+### Training (`engine/app/learning/training.py`, `activity.py`)
+
+Everything here works without AI models, from the stored subtitle lines, their tokens and the word states.
+
+| Feature | Engine | Desktop |
+|---|---|---|
+| Daily goal | `GET/PUT /goal`; points per kind of study in `GOAL_POINTS` (`activity.py`), target in `settings.user.dailyGoal` | `GoalBar` on Review, Practice, Stats |
+| Search subtitles | `GET /lines/search?q=&lang=` (LIKE over `subtitle_line.text`) | Practice → Search subtitles |
+| A word in your videos | `GET /lines/word/{lemmaId}` (lines whose tokens hold the lemma id); audio `GET /clips/{mediaId}/audio?startMs&endMs` (ffmpeg cut, cached under `<data>/media/cache/clips`) | Vocabulary → ▶ |
+| Almost understood | `GET /lines/almost-understood?lang=`: lines with exactly one unknown word (learning/known/ignored don't block; grammar bits in `NOT_A_TARGET` are skipped), most frequent words first | Practice → Almost understood (saves a cloze card) |
+| Dictation | `GET /practice/dictation?lang=` (card audio + lines of local videos), `POST /practice/result` | Practice → Dictation; Review → "Type what you hear" |
+| Phrases | `POST/GET/DELETE /phrases` (lexemes with pos `saved-phrase`) | Panel: select words in the current line → "＋ Save" (also makes a cloze card); highlighted everywhere |
+
+Audio is the whole line: a single word can't be cut out without word timings, which only a speech model gives.
+Streamed videos have no local file, so their lines have no audio here (cards keep the audio captured when saved).
+Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (word first), cloze (word blanked).
 
 ### AI models (`engine/app/ai/`)
 

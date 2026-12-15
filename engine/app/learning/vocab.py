@@ -204,7 +204,7 @@ _SORTS = {
     "seen": "u.seen_count DESC, l.lemma",
     "recent": "u.updated_at DESC, l.lemma",
     "alpha": "l.lemma COLLATE NOCASE, l.id",
-    "freq": "u.seen_count DESC, l.lemma",  # no frequency table in app.db: sightings stand in
+    "freq": "f.rank IS NULL, f.rank, u.seen_count DESC, l.lemma",  # dict.db frequency list (lexeme_freq)
 }
 
 
@@ -222,12 +222,12 @@ def list_vocab(db: Database, q: VocabQuery) -> VocabResponse:
         where.append("(l.lemma LIKE ? ESCAPE '\\' OR l.reading LIKE ? ESCAPE '\\')")
         args += [like, like]
     cond = " AND ".join(where)
-    frm = "FROM user_word u JOIN lexeme l ON l.id=u.lexeme_id"
+    frm = "FROM user_word u JOIN lexeme l ON l.id=u.lexeme_id LEFT JOIN lexeme_freq f ON f.lexeme_id=l.id"
     total = db.query_one(f"SELECT COUNT(*) AS n {frm} WHERE {cond}", tuple(args))
     limit = min(q.limit or 100, 100_000)
     rows = db.query(
         f"SELECT l.id, l.lang, l.lemma, l.reading, l.pos, u.state, u.seen_count, u.lookup_count, "
-        f"u.first_seen_at, u.updated_at {frm} WHERE {cond} ORDER BY {_SORTS[q.sort or 'seen']} "
+        f"u.first_seen_at, u.updated_at, f.rank {frm} WHERE {cond} ORDER BY {_SORTS[q.sort or 'seen']} "
         "LIMIT ? OFFSET ?",
         (*args, limit, q.offset or 0),
     )
@@ -236,6 +236,7 @@ def list_vocab(db: Database, q: VocabQuery) -> VocabResponse:
             lemmaId=r["id"], lang=r["lang"], lemma=r["lemma"], reading=r["reading"] or None,
             pos=r["pos"] or None, state=r["state"], seenCount=r["seen_count"],
             lookupCount=r["lookup_count"], firstSeenAt=r["first_seen_at"], updatedAt=r["updated_at"],
+            freqRank=r["rank"],
         )
         for r in rows
     ]

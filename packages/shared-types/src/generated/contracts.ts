@@ -107,6 +107,11 @@ export interface Card {
   media: MediaRef;
   startMs: number;
   endMs: number;
+  /**
+   * The card's word or phrase (word and cloze cards).
+   */
+  lemma?: string;
+  reading?: string;
 }
 /**
  * Reference to a media item.
@@ -213,6 +218,10 @@ export interface DictEntry {
   pos?: string;
   freqRank?: number;
   senses: DictSense[];
+  /**
+   * Japanese pitch accent: downstep positions in morae (0 = heiban, 1 = atamadaka, …); several when the word has more than one accepted accent.
+   */
+  pitch?: number[];
 }
 /**
  * One dictionary sense.
@@ -713,6 +722,10 @@ export interface VocabItem {
   lookupCount?: number;
   firstSeenAt?: string;
   updatedAt?: string;
+  /**
+   * Rank in the language's frequency list (1 = most common); absent when the word is not in it.
+   */
+  freqRank?: number;
 }
 /**
  * GET /vocab query parameters.

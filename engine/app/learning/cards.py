@@ -63,12 +63,15 @@ def card_from_row(ctx: EngineContext, row: Any) -> Card:
     media = ctx.media.get(row["media_id"]) if row["media_id"] else None
     ref = _media_ref(media, MediaRef(mediaId=row["media_id"] or "", source="generic"))
     cid = row["id"]
+    lex = ctx.db.query_one("SELECT lemma, reading FROM lexeme WHERE id=?", (row["lexeme_id"],)) \
+        if row["lexeme_id"] is not None else None
     return Card(
         id=cid, template=row["template"], lemmaId=row["lexeme_id"], sentence=row["sentence"],
         translation=row["translation"],
         audioPath=f"/api/v1/cards/{cid}/audio" if row["audio_path"] else None,
         imagePath=f"/api/v1/cards/{cid}/image" if row["image_path"] else None,
         media=ref, startMs=row["start_ms"] or 0, endMs=row["end_ms"] or 0,
+        lemma=lex["lemma"] if lex else None, reading=(lex["reading"] or None) if lex else None,
     )
 
 

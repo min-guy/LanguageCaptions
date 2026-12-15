@@ -19,6 +19,7 @@ def build_fixture_db(out: Path, fixtures: Path = FIXTURES) -> Path:
         Source("handedict", L, "handedict_sample.u8", "handedict", L),
         Source("freq-ja", L, "freq_ja.txt", "freq", L, lang="ja"),
         Source("freq-zh", L, "freq_zh.txt", "freq", L, lang="zh"),
+        Source("pitch-ja", L, "pitch_ja.txt", "pitch", L, lang="ja"),
         Source("kaikki-de", L, "kaikki-de-sample.jsonl.gz", "kaikki", L, lang="de", flavor="edition"),
         Source("kaikki-en-ko", L, "kaikki-en-ko-sample.jsonl", "kaikki", L, lang="en",
                flavor="en-lang"),

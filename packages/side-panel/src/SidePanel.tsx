@@ -110,6 +110,32 @@ export function SidePanel(props: SidePanelProps) {
     );
   }, [engine, media, session, translationFor]);
 
+  // ---- saved phrases (multi-word expressions): highlighted in lines, saved as one vocabulary item + a cloze card
+  const [phrases, setPhrases] = useState<readonly string[]>([]);
+  const requester = (engine as { request?: <T>(m: string, p: string, o?: { body?: unknown }) => Promise<T> }).request?.bind(engine);
+  useEffect(() => {
+    if (!requester || !textLang) return;
+    let live = true;
+    requester<{ items?: { text: string; state: string }[] }>("GET", `/phrases?lang=${encodeURIComponent(textLang)}`)
+      .then((r) => {
+        const items = Array.isArray(r?.items) ? r.items : [];
+        if (live) setPhrases(items.filter((x) => x.state !== "ignored" && typeof x.text === "string").map((x) => x.text));
+      }).catch(() => undefined);
+    return () => { live = false; };
+  }, [requester, textLang]);
+  const savePhrase = useCallback((cue: Cue, text: string) => {
+    if (!requester) return;
+    const tr = translationFor(cue);
+    requester<{ lemmaId: number; text: string }>("POST", "/phrases", { body: { lang: textLang, text } }).then((p) => {
+      setPhrases((xs) => [...new Set([p.text, ...xs])].sort((a, b) => b.length - a.length));
+      setStatus(`Phrase saved: ${p.text}`);
+      return engine.createCard({
+        template: "cloze", lemmaId: p.lemmaId, sentence: cue.text, ...(tr ? { translation: tr } : {}),
+        media: media ?? { mediaId: session.sessionId, source: "generic" }, startMs: cue.startMs, endMs: cue.endMs,
+      });
+    }).catch((e: unknown) => setStatus(`Saving the phrase failed: ${(e as Error)?.message ?? e}`));
+  }, [requester, textLang, engine, media, session, translationFor]);
+
   // ---- drawers
   const [lookup, setLookup] = useState<LookupData | null>(null);
   const [explainData, setExplainData] = useState<ExplainData | null>(null);
@@ -302,6 +328,7 @@ export function SidePanel(props: SidePanelProps) {
   const ctx: PanelContext = {
     session, engine, host, controls, snapshot, track, cues, activeIndex, anchorIndex, settings, updateSettings, mode, stats, helpLang, textLang,
     mined, selected, translationFor, wordState, openLookup, seekToCue, replay, mine, explain,
+    phrases, ...(requester ? { savePhrase } : {}),
   };
   const [tabId, setTabId] = useState("transcript");
   const tab = TABS.find((t) => t.id === tabId) ?? TABS[0];

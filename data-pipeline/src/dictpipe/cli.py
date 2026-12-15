@@ -45,7 +45,7 @@ def _csv(s: str) -> list[str]:
 def select_sources(targets: list[str], editions: list[str]) -> list[Source]:
     static = [
         s for s in static_sources()
-        if s.kind != "freq" or s.lang in targets
+        if s.kind not in ("freq", "pitch") or s.lang in targets
     ]  # fmt: skip
     return static + kaikki_sources(editions, targets)
 
@@ -98,6 +98,9 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--out", type=Path, default=data_dir() / "dict.db")
             p.add_argument("--limit", type=int, help="max entries per source")
     sub.add_parser("assets", help="regenerate assets.yaml from the lock file")
+    ap_pitch = sub.add_parser("add-pitch", help="add Japanese pitch accent to an existing dict.db (no rebuild)")
+    ap_pitch.add_argument("--db", type=Path, default=data_dir() / "dict.db")
+    ap_pitch.add_argument("--raw-dir", type=Path, default=default_raw_dir())
     st = sub.add_parser("stats")
     st.add_argument("db", type=Path)
     a = ap.parse_args(argv)
@@ -105,6 +108,18 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "assets":
         root = Path(__file__).resolve().parents[2]
         write_assets(root / "assets.yaml", download.load_lock())
+        return 0
+    if a.cmd == "add-pitch":
+        from .build import add_pitch
+        from .parsers import parse_pitch
+
+        src = next(s for s in static_sources() if s.kind == "pitch")
+        path = download.ensure(src, a.raw_dir, prefix_mb=None, update_lock=False)
+        db = sqlite3.connect(a.db)
+        n = add_pitch(db, parse_pitch(path))
+        db.commit()
+        db.close()
+        print(f"added pitch accent for {n} words to {a.db}")
         return 0
     if a.cmd == "stats":
         db = sqlite3.connect(a.db)

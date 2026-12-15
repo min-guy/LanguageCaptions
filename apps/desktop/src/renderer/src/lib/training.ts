@@ -1,0 +1,61 @@
+/** Training helpers shared by the Review and Practice screens: engine shapes (local, not in the contract) and
+ * dictation checking. */
+
+export interface LineHit {
+  lineId: number; mediaId: string; mediaTitle: string; episode?: string | null; lang: string; text: string;
+  startMs: number; endMs: number; translation?: string | null;
+  /** Engine path of the line's audio (cut from the local video); null for streamed videos. */
+  audioPath?: string | null;
+}
+export interface AlmostItem extends LineHit {
+  word: { lemmaId: number; lemma: string; reading?: string | null; freqRank?: number | null; occurrences: number; start?: number; end?: number };
+}
+export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number }
+export interface Goal {
+  target: number; points: number; met: boolean; streakDays: number;
+  today: Record<string, number>; pointsPer: Record<string, number>; days: { date: string; points: number }[];
+}
+
+/** Text as compared in dictation: NFKC, lower case, no punctuation, no spaces (spaces vary in CJK and are not
+ * what the drill is about). */
+export function normalize(s: string): string {
+  return [...s.normalize("NFKC").toLowerCase()].filter((c) => /[\p{L}\p{N}]/u.test(c)).join("");
+}
+
+export interface DictationResult {
+  /** 0–1: share of the expected characters typed, in order. */
+  score: number;
+  correct: boolean;
+  /** The expected line split into runs that were typed (ok) or missed. */
+  parts: { text: string; ok: boolean }[];
+}
+
+/** Compare what was typed with the line (longest common subsequence over the meaningful characters). */
+export function checkDictation(expected: string, typed: string): DictationResult {
+  const want = [...expected];
+  const keep = want.map((c) => normalize(c));
+  const a = keep.filter(Boolean);
+  const b = [...normalize(typed)];
+  const n = a.length, m = b.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i]![j] = a[i] === b[j] ? dp[i + 1]![j + 1]! + 1 : Math.max(dp[i + 1]![j]!, dp[i]![j + 1]!);
+  const hit = new Array<boolean>(n).fill(false);
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (dp[i + 1]![j]! >= dp[i]![j + 1]!) i++; else j++;
+  }
+  const parts: { text: string; ok: boolean }[] = [];
+  let k = 0;
+  want.forEach((c, i) => {
+    const ok = keep[i] ? hit[k++]! : true; // punctuation and spaces never count as missed
+    const last = parts.at(-1);
+    if (last && last.ok === ok) last.text += c; else parts.push({ text: c, ok });
+  });
+  const matched = hit.filter(Boolean).length;
+  const score = n ? matched / Math.max(n, m) : 1;
+  return { score, correct: n > 0 && matched === n && m === n, parts };
+}
+
+/** A rating suggestion from a dictation score. */
+export function suggestRating(r: DictationResult): "again" | "hard" | "good" | "easy" {
+  return r.correct ? "good" : r.score >= 0.8 ? "hard" : "again";
+}

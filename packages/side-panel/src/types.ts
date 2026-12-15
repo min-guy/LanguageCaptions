@@ -153,6 +153,10 @@ export interface PanelContext {
   replay(cue: Cue): void;
   mine(cue: Cue): void;
   explain(cue: Cue): void;
+  /** Saved phrases of the text language (longest first); highlighted wherever they occur. */
+  phrases?: readonly string[];
+  /** Save the selected words of a line as one phrase (absent when the engine connection can't). */
+  savePhrase?(cue: Cue, text: string): void;
 }
 
 export interface TabDefinition {

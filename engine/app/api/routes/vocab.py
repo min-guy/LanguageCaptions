@@ -15,4 +15,10 @@ router = APIRouter(tags=["vocab"])
 
 @router.get("/vocab", response_model=VocabResponse, responses=ERRORS)
 def list_vocab(query: Annotated[VocabQuery, Query()], request: Request) -> VocabResponse:
-    return vocab.list_vocab(get_ctx(request).db, query)
+    from app.learning.training import rank_lexemes
+
+    ctx = get_ctx(request)
+    langs = [query.lang] if query.lang else [r["lang"] for r in ctx.db.query("SELECT DISTINCT lang FROM lexeme")]
+    for lang in langs:
+        rank_lexemes(ctx, lang)
+    return vocab.list_vocab(ctx.db, query)

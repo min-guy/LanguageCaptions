@@ -36,3 +36,7 @@ class VocabItem(BaseModel):
     lookupCount: int | None = None
     firstSeenAt: str | None = None
     updatedAt: str | None = None
+    freqRank: int | None = None
+    """
+    Rank in the language's frequency list (1 = most common); absent when the word is not in it.
+    """

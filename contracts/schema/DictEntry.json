@@ -21,6 +21,13 @@
       "items": {
         "$ref": "DictSense.json"
       }
+    },
+    "pitch": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "Japanese pitch accent: downstep positions in morae (0 = heiban, 1 = atamadaka, …); several when the word has more than one accepted accent."
     }
   },
   "required": [

@@ -135,6 +135,18 @@ assets:
         name: freq_en.txt
         sha256: 5351ff405b1126ef555791dd4d9798a48e3e9a501a9fc481a9da957752cfb458
         size_gb: 0.001
+  # license: CC BY-SA 4.0 (Kanjium)
+  - id: dictsrc-pitch-ja
+    label: dict.db source pitch-ja
+    kind: asset
+    dir: dict-src
+    required: true
+    langs: [ja]
+    files:
+      - url: https://raw.githubusercontent.com/mifunetoshiro/kanjium/master/data/source_files/raw/accents.txt
+        name: pitch_ja.txt
+        sha256: 8bd0dd127dab32ceec94cb03ab1ba6b68858ea73421dfa1731af2f373deb4f20
+        size_gb: 0.0029
   # license: CC BY-SA 4.0 / GFDL (Wiktionary)
   - id: dictsrc-kaikki-de
     label: dict.db source kaikki-de

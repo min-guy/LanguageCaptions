@@ -84,3 +84,68 @@ def stats(db: Any, days: int = 90) -> StatsResponse:
         "cards": int(cards["n"]) if cards else 0, "watchedMs": int(watched["n"]) if watched else 0,
         "reviewStreakDays": streak,
     })
+
+
+# -- daily goal ------------------------------------------------------------------------------------
+# Points per kind of study, so every way of studying counts toward one daily target (like LingQ's coins).
+GOAL_POINTS = {"reviews": 1, "newWords": 2, "cards": 3, "minutes": 1, "dictation": 1, "dictationCorrect": 1}
+DEFAULT_GOAL = 30
+
+
+def goal_target(settings: Any) -> int:
+    """Daily goal in points (settings.user.dailyGoal)."""
+    try:
+        v = int((settings.get().user or {}).get("dailyGoal", DEFAULT_GOAL))
+    except (TypeError, ValueError):
+        return DEFAULT_GOAL
+    return max(v, 1)
+
+
+def day_breakdown(db: Any, days: int) -> dict[str, dict[str, int]]:
+    """Per local day (last `days`): reviews, newWords (words started: state → learning), cards made, minutes
+    watched, dictation lines written and how many were right."""
+    start = date.fromisoformat(today()) - timedelta(days=days - 1)
+    since = (start - timedelta(days=1)).isoformat()
+    by: dict[str, dict[str, int]] = {}
+
+    def add(d: str, k: str, n: int = 1) -> None:
+        if d >= start.isoformat():
+            by.setdefault(d, {})[k] = by.get(d, {}).get(k, 0) + n
+
+    for r in db.query("SELECT reviewed_at FROM review_log WHERE reviewed_at >= ?", (since,)):
+        add(_local_day(r["reviewed_at"]), "reviews")
+    for r in db.query("SELECT created_at FROM card WHERE created_at >= ?", (since,)):
+        add(_local_day(r["created_at"]), "cards")
+    # implicit "probably known" promotions are not study: only words someone started learning count
+    for r in db.query("SELECT lexeme_id, MIN(at) AS at FROM word_event WHERE state='learning' GROUP BY lexeme_id "
+                      "HAVING MIN(at) >= ?", (since,)):
+        add(_local_day(r["at"]), "newWords")
+    names = {"watch_ms": "minutes", "dictation": "dictation", "dictation_ok": "dictationCorrect"}
+    for r in db.query("SELECT day, kind, amount FROM activity_day WHERE day >= ? AND kind IN "
+                      "('watch_ms','dictation','dictation_ok')", (start.isoformat(),)):
+        add(r["day"], names[r["kind"]], int(r["amount"]) // 60000 if r["kind"] == "watch_ms" else int(r["amount"]))
+    return by
+
+
+def points(counts: dict[str, int]) -> int:
+    return sum(GOAL_POINTS[k] * v for k, v in counts.items() if k in GOAL_POINTS)
+
+
+def goal(db: Any, settings: Any, history: int = 14) -> dict[str, Any]:
+    """Today's points against the daily goal, the streak of days it was met, and the last `history` days."""
+    target = goal_target(settings)
+    by = day_breakdown(db, 366)
+    d0 = date.fromisoformat(today())
+    todays = by.get(d0.isoformat(), {})
+    streak, d = 0, d0
+    if points(by.get(d.isoformat(), {})) < target:
+        d -= timedelta(days=1)  # today isn't done yet: the streak is still alive
+    while points(by.get(d.isoformat(), {})) >= target:
+        streak += 1
+        d -= timedelta(days=1)
+    days = [(d0 - timedelta(days=i)).isoformat() for i in range(history - 1, -1, -1)]
+    return {
+        "target": target, "points": points(todays), "met": points(todays) >= target, "streakDays": streak,
+        "today": {k: todays.get(k, 0) for k in GOAL_POINTS}, "pointsPer": GOAL_POINTS,
+        "days": [{"date": x, "points": points(by.get(x, {}))} for x in days],
+    }

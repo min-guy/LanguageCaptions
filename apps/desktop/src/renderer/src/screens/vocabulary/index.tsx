@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { VocabItem, WordState } from "@lla/shared-types";
 import { useEngine } from "../../lib/engine";
 import { TARGETS } from "../../lib/langs";
+import type { LineHit } from "../../lib/training";
+import type { EngineClient } from "@lla/engine-client";
 
 export const route = { label: "Vocabulary", order: 4 };
 
@@ -24,12 +26,38 @@ export function filterVocab(items: readonly VocabItem[], f: VocabFilter): VocabI
   return out;
 }
 
+/** Plays the word as it was said in one of your videos (the whole line: no model cuts out single words), next
+ * line on each click. */
+export function HearWord({ client, lemmaId, lemma }: { client: EngineClient; lemmaId: number; lemma: string }) {
+  const [lines, setLines] = useState<LineHit[] | null>(null);
+  const [n, setN] = useState(0);
+  const [msg, setMsg] = useState<string>();
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const play = async () => {
+    let ls = lines;
+    if (!ls) {
+      const r = await client.request<{ items: LineHit[] }>("GET", `/lines/word/${lemmaId}?limit=10`).catch(() => ({ items: [] }));
+      ls = r.items.filter((x) => x.audioPath);
+      setLines(ls);
+    }
+    if (!ls.length) { setMsg("not in any local video"); return; }
+    const hit = ls[n % ls.length]!;
+    setN((x) => x + 1);
+    audio.current?.pause();
+    audio.current = new Audio(client.mediaUrl(hit.audioPath!));
+    void audio.current.play().catch(() => undefined);
+    setMsg(hit.text);
+  };
+  return <span className="c-hear"><button title={`Hear "${lemma}" in your videos`} aria-label={`Hear ${lemma}`} onClick={() => void play()}>▶</button>{msg && <small className="dim" title={msg}> {msg}</small>}</span>;
+}
+
 export default function Vocabulary() {
   const { client } = useEngine();
   const [items, setItems] = useState<VocabItem[]>([]);
   const [error, setError] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<VocabFilter>({ lang: "all", state: "all", q: "" });
+  const [sort, setSort] = useState<"seen" | "freq" | "recent" | "alpha">("seen");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(600);
@@ -38,8 +66,8 @@ export default function Vocabulary() {
   const load = useCallback(() => {
     if (!client) return;
     setLoading(true);
-    client.vocab({ sort: "seen", limit: 100_000 }).then((r) => { setItems(r.items); setError(undefined); }, (e: Error) => setError(e.message)).finally(() => setLoading(false));
-  }, [client]);
+    client.vocab({ sort, limit: 100_000 }).then((r) => { setItems(r.items); setError(undefined); }, (e: Error) => setError(e.message)).finally(() => setLoading(false));
+  }, [client, sort]);
   useEffect(load, [load]);
 
   // live recolor on vocab.changed
@@ -102,6 +130,10 @@ export default function Vocabulary() {
           <option value="all">All states</option>
           {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
+        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="seen">Most seen</option><option value="freq">Most common in the language</option>
+          <option value="recent">Recently changed</option><option value="alpha">A–Z</option>
+        </select>
         <span data-testid="vocab-count">{rows.length.toLocaleString()} words</span>
         {selected.size > 0 && (
           <span className="row bulk">
@@ -116,6 +148,7 @@ export default function Vocabulary() {
           onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(rows.map((r) => r.lemmaId)))} />
         <span className="c-lemma">Word</span><span className="c-reading">Reading</span><span className="c-pos">POS</span>
         <span className="c-state">State</span><span className="c-num">Seen</span><span className="c-num">Looked up</span>
+        <span className="c-num" title="Rank in the language's frequency list">Rank</span><span className="c-hear">Hear</span>
       </div>
       <div className="vt" ref={boxRef} onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)} data-testid="vocab-table">
         <div style={{ height: rows.length * ROW_H, position: "relative" }}>
@@ -130,6 +163,8 @@ export default function Vocabulary() {
               </select>
               <span className="c-num">{v.seenCount}</span>
               <span className="c-num">{v.lookupCount ?? 0}</span>
+              <span className="c-num">{v.freqRank ?? ""}</span>
+              {client && <HearWord client={client} lemmaId={v.lemmaId} lemma={v.lemma} />}
             </div>
           ))}
         </div>

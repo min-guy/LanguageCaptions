@@ -11,11 +11,28 @@ export interface CueTextProps {
   /** When to show readings (furigana / pinyin / romanization). Default: above every word, native script. */
   readings?: ReadingMode;
   readingStyle?: ReadingStyle;
+  /** Saved phrases: the words they cover are marked (data-phrase). */
+  phrases?: readonly string[] | undefined;
+}
+
+/** Character ranges of `text` covered by any of the phrases (case-insensitive). */
+export function phraseRanges(text: string, phrases: readonly string[] | undefined): [number, number][] {
+  if (!phrases?.length) return [];
+  const low = text.toLowerCase();
+  const out: [number, number][] = [];
+  for (const p of phrases) {
+    const q = p.toLowerCase();
+    if (!q) continue;
+    for (let i = low.indexOf(q); i >= 0; i = low.indexOf(q, i + q.length)) out.push([i, i + q.length]);
+  }
+  return out;
 }
 
 /** All strings are rendered as React text children (never HTML). */
-export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClick, selectedIndex, readings = "all", readingStyle = "native" }: CueTextProps) {
+export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClick, selectedIndex, readings = "all", readingStyle = "native", phrases }: CueTextProps) {
   const tokens = cue.tokens;
+  const ranges = phraseRanges(cue.text, phrases);
+  const inPhrase = (t: Token) => ranges.some(([a, b]) => t.start >= a && t.end <= b);
   if (!tokens || tokens.length === 0) return <span className="lla-cue-text" lang={lang}>{cue.text}</span>;
   const out: React.ReactNode[] = [];
   let cursor = 0;
@@ -45,6 +62,7 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
         key={i}
         className="lla-tok"
         data-state={state}
+        data-phrase={ranges.length && inPhrase(t) ? "true" : undefined}
         data-selected={selectedIndex === i ? "true" : undefined}
         data-token-index={i}
         role="button"

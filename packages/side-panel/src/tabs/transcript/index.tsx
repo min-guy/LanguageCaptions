@@ -7,6 +7,12 @@ import { fmtTime } from "../../utils.js";
 
 const OVERSCAN = 6;
 
+/** The words selected in a line (2+ characters, part of the line), for "Save phrase". */
+export function selectedPhrase(lineText: string): string | null {
+  const t = (typeof window !== "undefined" ? window.getSelection()?.toString() ?? "" : "").replace(/\s+/g, " ").trim();
+  return t.length >= 2 && t.length <= 120 && lineText.replace(/\s+/g, " ").includes(t) ? t : null;
+}
+
 interface RowProps {
   cue: Cue;
   top: number;
@@ -44,6 +50,8 @@ const Row = memo(function Row({ cue, top, height, kind, hidden, mined, dots, tex
 function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue; top: number; onHeight(h: number): void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  useEffect(() => setPicked(null), [cue.id]);
   const lang = ctx.textLang;
   const tr = ctx.settings.translation ? ctx.translationFor(cue) : undefined;
   const mode = ctx.mode;
@@ -62,7 +70,7 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
 
   return (
     <div ref={ref} className="lla-current" data-cue-id={cue.id} aria-current="true" style={{ transform: `translateY(${top}px)` }}>
-      <div className="lla-current-main">
+      <div className="lla-current-main" onMouseUp={() => setPicked(selectedPhrase(cue.text))} onKeyUp={() => setPicked(selectedPhrase(cue.text))}>
         {mode.listen && ctx.cues[ctx.activeIndex]?.id === cue.id && !isRevealed ? (
           <button className="lla-listen-hidden" aria-label="Reveal line" onClick={() => setRevealed(cue.id)}>listen…</button>
         ) : (
@@ -74,6 +82,7 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
             readingStyle={ctx.settings.readingStyle ?? "native"}
             onTokenClick={(i) => ctx.openLookup(cue, i)}
             selectedIndex={ctx.selected?.cueId === cue.id ? ctx.selected.tokenIndex : null}
+            phrases={ctx.phrases}
           />
         )}
       </div>
@@ -95,6 +104,12 @@ function CurrentLine({ ctx, cue, top, onHeight }: { ctx: PanelContext; cue: Cue;
         <Button size="sm" variant="ghost" onClick={() => ctx.replay(cue)} aria-label="Replay line" title="Replay line (R)">↻ Replay</Button>
         <Button size="sm" variant="ghost" onClick={() => ctx.mine(cue)} aria-label="Mine line" title="Save line as a flashcard (M)" pressed={ctx.mined.has(cue.id)}>{ctx.mined.has(cue.id) ? "★ Saved" : "☆ Save"}</Button>
         <Button size="sm" variant="ghost" onClick={() => ctx.explain(cue)} aria-label="Explain line" title="Explain the grammar (E)">💡 Explain</Button>
+        {ctx.savePhrase && picked && (
+          <Button size="sm" variant="ghost" aria-label="Save phrase" title="Save the selected words as one phrase"
+            onClick={() => { ctx.savePhrase!(cue, picked); setPicked(null); window.getSelection()?.removeAllRanges(); }}>
+            ＋ Save “{picked.length > 24 ? `${picked.slice(0, 23)}…` : picked}”
+          </Button>
+        )}
       </div>
     </div>
   );

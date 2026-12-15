@@ -33,6 +33,7 @@ export function LookupDrawer({ data, ctx, currentState, onSetState, onClose }: L
       {(entry?.reading ?? tok.reading) ? <span className="lla-dim"> [{entry?.reading ?? tok.reading}]</span> : null}
       {tok.pos ? <span className="lla-dim"> {tok.pos}</span> : null}
       {entry?.freqRank !== undefined ? <span className="lla-dim"> · #{entry.freqRank}</span> : null}
+      {entry?.pitch?.length ? <> {entry.pitch.map((n) => <Pitch key={n} reading={entry.reading ?? entry.lemma} drop={n} />)}</> : null}
     </span>
   ) : "Lookup";
   return (
@@ -74,6 +75,38 @@ export function LookupDrawer({ data, ctx, currentState, onSetState, onClose }: L
         ))}
       </div>
     </Drawer>
+  );
+}
+
+const SMALL = new Set([..."ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ"]);
+
+/** Split kana into morae (small kana belong to the mora before; っ, ん and ー are morae of their own). */
+export function morae(kana: string): string[] {
+  const out: string[] = [];
+  for (const ch of kana) {
+    if (SMALL.has(ch) && out.length) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+
+/** High (true) / low (false) for each mora of a word with its downstep after mora `drop` (0 = none: heiban). */
+export function pitchLevels(count: number, drop: number): boolean[] {
+  return Array.from({ length: count }, (_, i) => (drop === 1 ? i === 0 : i > 0 && (drop === 0 || i < drop)));
+}
+
+const PATTERN: Record<number, string> = { 0: "heiban (flat)", 1: "atamadaka (high start)" };
+
+/** Japanese pitch accent drawn over the reading: a line over the high morae, a tick where the pitch drops. */
+export function Pitch({ reading, drop }: { reading: string; drop: number }) {
+  const m = morae(reading);
+  const hi = pitchLevels(m.length, drop);
+  const name = PATTERN[drop] ?? (drop === m.length ? "odaka (drops after the word)" : "nakadaka (drops inside)");
+  return (
+    <span className="lla-pitch" data-testid="pitch" title={`Pitch accent [${drop}]: ${name}`} aria-label={`pitch accent ${drop}, ${name}`}>
+      {m.map((x, i) => <span key={i} className={[hi[i] ? "h" : "l", drop > 0 && i === drop - 1 ? "drop" : ""].filter(Boolean).join(" ")}>{x}</span>)}
+      <span className="lla-dim">[{drop}]</span>
+    </span>
   );
 }
 

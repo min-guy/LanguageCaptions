@@ -9,7 +9,6 @@ What is still open after Phases 0–8 on branch `iteration`. Everything else in 
 | 8B LAN compute node | Engine `--worker` mode, sending ASR/MT/LLM jobs over the LAN with token auth, "remote" models in the registry. |
 | 8C Windows build | WASAPI notes, Windows paths, NSIS installer, CUDA on Windows. Needs a Windows machine. |
 | 8D More backends | vLLM/ExLlamaV2, ROCm, Apple Metal. Needs other hardware. |
-| 8F Pitch accent (ja) | Needs a pitch-accent data source (e.g. Kanjium) added to the dictionary pipeline. |
 | 8F Grammar-pattern tracking | Not started. |
 | 8A DRM site adapters | Viki/Netflix-specific adapters. The generic part (thumbnail instead of a screenshot, download disabled) is done. |
 | 6G subtitle-region auto-detect | OCR and the blur mask use a fixed bottom band of the video. |

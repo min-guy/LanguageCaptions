@@ -21,3 +21,7 @@ class DictEntry(BaseModel):
     pos: str | None = None
     freqRank: int | None = None
     senses: list[DictSense]
+    pitch: list[int] | None = None
+    """
+    Japanese pitch accent: downstep positions in morae (0 = heiban, 1 = atamadaka, …); several when the word has more than one accepted accent.
+    """

@@ -98,11 +98,11 @@ class DictionaryService:
         entries = self._load(c, ids)  # list of (row, {help_lang: [gloss...]})
         step1 = self._pick(entries, help_lang, wikt=False)
         if step1:
-            hit.entries, hit.source_chain = step1, ["dict"]
+            hit.entries, hit.source_chain = self._with_pitch(lang, step1), ["dict"]
             return hit
         step2 = self._pick(entries, help_lang, wikt=True)
         if step2:
-            hit.entries, hit.source_chain = step2, ["wiktionary"]
+            hit.entries, hit.source_chain = self._with_pitch(lang, step2), ["wiktionary"]
             return hit
         if help_lang != "en":  # nothing in the help language: hand English glosses to step 3
             hit.pivot_entries = self._pick(entries, "en", wikt=False) or self._pick(
@@ -177,6 +177,45 @@ class DictionaryService:
 
         return sorted(ids, key=rank)
 
+    def stamp(self) -> str:
+        """Changes when dict.db is rebuilt."""
+        st = self.path.stat()
+        return f"{st.st_size}:{st.st_mtime_ns}"
+
+    def freq_list(self, lang: str) -> list[tuple[str, int]]:
+        """The language's word frequency list as (word, rank)."""
+        if not self.available:
+            return []
+        return [(w, int(r)) for w, r in self._conn().execute(
+            "SELECT word, rank FROM dict_freq WHERE lang=?", (lang,))]
+
+    def pitch(self, headword: str, reading: str | None = None) -> list[int] | None:
+        """Japanese pitch accent (downstep morae) of a word, if dict.db has the Kanjium table
+        (`dictpipe build`, or `dictpipe add-pitch` for an existing dict.db)."""
+        if not self.available:
+            return None
+        c = self._conn()
+        if getattr(self._local, "has_pitch", None) is None:
+            self._local.has_pitch = c.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dict_pitch'").fetchone() is not None
+        if not self._local.has_pitch:
+            return None
+        row = c.execute("SELECT accents FROM dict_pitch WHERE headword=? AND reading=?",
+                        (headword, _hira(reading or headword))).fetchone()
+        if row is None and reading:  # a kana spelling of the word
+            row = c.execute("SELECT accents FROM dict_pitch WHERE headword=? AND reading=?",
+                            (reading, reading)).fetchone()
+        return [int(x) for x in row[0].split(",") if x.isdigit()] if row else None
+
+    def _with_pitch(self, lang: str, entries: list[DictEntry]) -> list[DictEntry]:
+        if lang != "ja":
+            return entries
+        for e in entries:
+            p = self.pitch(e.lemma, e.reading)
+            if p:
+                e.pitch = p
+        return entries
+
     def _load(self, c: sqlite3.Connection, ids: list[int]) -> list[tuple[Any, dict[str, list[tuple[str, str]]]]]:
         ids = ids[:40]
         qm = ",".join("?" * len(ids))
@@ -221,3 +260,8 @@ class DictionaryService:
             if len(out) >= _MAX_ENTRIES:
                 break
         return out
+
+
+def _hira(s: str) -> str:
+    """Katakana → hiragana (Kanjium readings are hiragana; loanwords are written in katakana)."""
+    return "".join(chr(ord(ch) - 0x60) if "ァ" <= ch <= "ヶ" else ch for ch in s)

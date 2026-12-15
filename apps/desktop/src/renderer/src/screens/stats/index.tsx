@@ -1,6 +1,8 @@
 import type { StatsDay } from "@lla/shared-types";
-import { useState } from "react";
-import { useLoad } from "../../lib/engine";
+import { useMemo, useState } from "react";
+import { GoalBar } from "../../components/GoalBar";
+import { useEngine, useLoad } from "../../lib/engine";
+import { goalSource } from "../practice";
 
 export const route = { label: "Stats", order: 5 };
 
@@ -45,9 +47,12 @@ export default function Stats() {
   const t = data?.totals;
   const s = data ? series(data.days, (t?.knownWords ?? 0) + (t?.learningWords ?? 0)) : null;
   const labels = data?.days.map((d) => d.date.slice(5)) ?? [];
+  const { client } = useEngine();
+  const goal = useMemo(() => (client ? goalSource(client) : null), [client]);
   return (
     <div className="stats">
       <h1>Stats</h1>
+      {goal && <GoalBar source={goal} />}
       {error && <p className="error">{error}</p>}
       {t && (
         <dl className="totals">

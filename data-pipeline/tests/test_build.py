@@ -51,3 +51,25 @@ def test_build_deterministic_and_content(tmp_path):
                       ).fetchone()[0] == 3
     assert db.execute("SELECT COUNT(*) FROM dict_fts WHERE dict_fts MATCH 'Katze'").fetchone()[0] == 1
     assert "ja->de" in db.execute("SELECT value FROM dict_meta WHERE key='coverage'").fetchone()[0]
+
+
+def test_pitch_accent(tmp_path):
+    from dictpipe.build import add_pitch
+    from dictpipe.parsers import parse_pitch
+
+    rows = {(h, r): a for h, r, a in parse_pitch(FX / "pitch_ja.txt")}
+    assert rows[("食べる", "たべる")] == "2" and rows[("あ", "あ")] == "1"  # kana word: reading = headword
+    db = sqlite3.connect(build_fixture_db(tmp_path / "d.db"))
+    assert db.execute("SELECT accents FROM dict_pitch WHERE headword='日本' AND reading='にほん'").fetchone() == ("2",)
+    # an existing dict.db without the table gets it in place (dictpipe add-pitch)
+    old = sqlite3.connect(tmp_path / "old.db")
+    assert add_pitch(old, [("x", "y", "0,3")]) == 1
+    assert old.execute("SELECT accents FROM dict_pitch").fetchone() == ("0,3",)
+
+
+def test_pitch_positions_from_mixed_field(tmp_path):
+    from dictpipe.parsers import parse_pitch
+
+    f = tmp_path / "a.txt"
+    f.write_text("一応\tいちおう\t(副)0,(名)0\n挙句\tあげく\t(副)0,(名)0,1\nbad line\n", encoding="utf-8")
+    assert list(parse_pitch(f)) == [("一応", "いちおう", "0"), ("挙句", "あげく", "0,1")]

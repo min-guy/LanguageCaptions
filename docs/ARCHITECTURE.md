@@ -84,7 +84,7 @@ Entry point: `app/main.py` (`uv run python -m app.main --port 0`). It binds **12
 | `dictionary/` | Word lookup chain (below). |
 | `jobs/` | Background job queue (`core/queue.py`, worker processes in `core/process.py`). Each job type is `kinds/<kind>.py`. |
 | `media/` | Library folders, importing, identity (fingerprinting), downloads via yt-dlp (one generic path for every site, see MAINTAINING.md "Downloads"), transcoding for playback, audio clips, moving to Trash. |
-| `learning/` | Vocabulary states, cards, FSRS scheduling (`srs.py`), activity and seed words. |
+| `learning/` | Vocabulary states, cards, FSRS scheduling (`srs.py`), activity, daily goal and seed words; `training.py`: subtitle search, word lines + audio clips, almost-understood sentences, dictation, saved phrases, frequency ranks. |
 | `export/` | Anki deck export (genanki). |
 | `ai/` | Local models: registry (`registry.yaml`), hardware detection, VRAM scheduler, model downloads, the AI worker process, `llama_server.py`, LLM tasks (definitions, Ask). |
 | `store/` | SQLite `app.db` access (`db.py`, `repos.py`), migrations (`migrations/NNNN_*.sql`), settings, file paths. |

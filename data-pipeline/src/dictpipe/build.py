@@ -71,6 +71,9 @@ class Builder:
         self.db.executemany("INSERT OR IGNORE INTO dict_freq VALUES(?,?,?,?)", data)
         return len(data)
 
+    def add_pitch(self, rows: Iterable[tuple[str, str, str]]) -> int:
+        return add_pitch(self.db, rows)
+
     def finish(self, meta: dict[str, object]) -> Path:
         db = self.db
         db.executescript(INDEXES)
@@ -102,6 +105,15 @@ class Builder:
         db.close()
         self.tmp.replace(self.out)
         return self.out
+
+
+def add_pitch(db: sqlite3.Connection, rows: Iterable[tuple[str, str, str]]) -> int:
+    """Fill dict_pitch (created if missing, so it also works on an existing dict.db)."""
+    db.execute("""CREATE TABLE IF NOT EXISTS dict_pitch(headword TEXT NOT NULL, reading TEXT NOT NULL,
+                  accents TEXT NOT NULL, PRIMARY KEY(headword, reading)) WITHOUT ROWID""")
+    data = list(rows)
+    db.executemany("INSERT OR REPLACE INTO dict_pitch VALUES(?,?,?)", data)
+    return len(data)
 
 
 def coverage(db: sqlite3.Connection) -> dict[str, dict[str, int]]:
@@ -136,6 +148,10 @@ def build(
             log(f"skip {s.id}: no file")
             continue
         t = time.time()
+        if s.kind == "pitch":
+            if s.lang in tset:
+                sizes[s.id] = b.add_pitch(parsers.parse_pitch(p))
+            continue
         if s.kind == "freq":
             if s.lang in tset:
                 sizes[s.id] = b.add_freq(s.lang, parsers.parse_freq(p))

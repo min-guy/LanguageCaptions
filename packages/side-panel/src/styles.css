@@ -93,3 +93,10 @@
 .lla-subs-style { border-top: 1px solid var(--lla-border, #3334); padding-top: 6px; }
 .lla-subs-style summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
 .lla-subs-style > * + * { margin-top: 6px; }
+
+/* saved phrases and Japanese pitch accent */
+.lla-tok[data-phrase="true"] { background: color-mix(in srgb, orange 22%, transparent); border-radius: 2px; }
+.lla-pitch { display: inline-flex; align-items: flex-end; margin-left: .4em; font-size: .9em; }
+.lla-pitch > .h, .lla-pitch > .l { padding: 2px 0 0; border-top: 2px solid transparent; }
+.lla-pitch > .h { border-top-color: currentColor; }
+.lla-pitch > .drop { border-right: 2px solid currentColor; }

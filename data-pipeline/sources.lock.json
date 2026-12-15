@@ -183,5 +183,10 @@
     "bytes": 1488582,
     "sha256": "83811f7b60556feb39a1462e6a1a30df966f9f25b119ea754140a4238da4b15a",
     "url": "https://www.edrdg.org/kanjidic/kanjidic2.xml.gz"
+  },
+  "pitch_ja.txt": {
+    "bytes": 3226405,
+    "sha256": "8bd0dd127dab32ceec94cb03ab1ba6b68858ea73421dfa1731af2f373deb4f20",
+    "url": "https://raw.githubusercontent.com/mifunetoshiro/kanjium/master/data/source_files/raw/accents.txt"
   }
 }

@@ -33,6 +33,13 @@
     },
     "endMs": {
       "type": "integer"
+    },
+    "lemma": {
+      "type": "string",
+      "description": "The card's word or phrase (word and cloze cards)."
+    },
+    "reading": {
+      "type": "string"
     }
   },
   "required": [
