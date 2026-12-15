@@ -18,15 +18,18 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 /** Plays an engine audio path (card audio or a line cut from a local video). */
-export function PlayButton({ client, path, label = "▶", auto = false }: { client: EngineClient; path?: string | null | undefined; label?: string; auto?: boolean }) {
+export function PlayButton({ client, path, label = "▶", auto = false, slow = false }: { client: EngineClient; path?: string | null | undefined; label?: string; auto?: boolean; slow?: boolean }) {
   const ref = useRef<HTMLAudioElement>(null);
   const src = path ? client.mediaUrl(path) : undefined;
-  useEffect(() => { if (auto && ref.current) { ref.current.currentTime = 0; void ref.current.play?.()?.catch?.(() => undefined); } }, [auto, src]);
+  const play = (rate: number) => { const a = ref.current; if (a) { a.playbackRate = rate; a.currentTime = 0; void a.play?.()?.catch?.(() => undefined); } };
+  useEffect(() => { if (auto) play(1); }, [auto, src]);
   if (!src) return null;
   return (
     <>
       <audio ref={ref} src={src} preload="none" />
-      <button title="Play the line" aria-label="Play" onClick={() => { const a = ref.current; if (a) { a.currentTime = 0; void a.play?.()?.catch?.(() => undefined); } }}>{label}</button>
+      <button title="Play the line" aria-label="Play" onClick={() => play(1)}>{label}</button>
+      {/* slower replay, like Duolingo's turtle button (pitch is kept by the browser) */}
+      {slow && <button title="Play at 70% speed" aria-label="Play slower" data-testid="play-slow" onClick={() => play(0.7)}>🐢 Slower</button>}
     </>
   );
 }
@@ -58,6 +61,7 @@ const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.fl
 
 type Mode = "gap" | "line";
 const MODE_KEY = "lla.practice.dictationMode";
+const INPUT_KEY = "lla.practice.gapInput";
 
 /** Listening gap-fill: the whole line is shown with one word missing (a word you are learning, else the
  * rarest one you know); listen and type it. Hint shows the first letter; Enter checks, Enter again goes on. */
@@ -70,8 +74,39 @@ export function GapFill({ client, lang, item, onResult, onNext }: {
   const [tries, setTries] = useState(0);
   const [done, setDone] = useState<null | { correct: boolean; dictionaryForm: boolean }>(null);
   const [note, setNote] = useState("");
+  const [choose, setChooseState] = useState(() => localStorage.getItem(INPUT_KEY) === "choose");
+  const setChoose = (c: boolean) => { setChooseState(c); localStorage.setItem(INPUT_KEY, c ? "choose" : "type"); };
+  const [saved, setSaved] = useState<string>();
   const { gap, text } = item;
-  useEffect(() => { setTyped(""); setHint(0); setTries(0); setDone(null); setNote(""); }, [item.id]);
+  const options = gap.options && gap.options.length > 1 ? gap.options : null;
+  const choosing = choose && !!options;
+  useEffect(() => { setTyped(""); setHint(0); setTries(0); setDone(null); setNote(""); setSaved(undefined); }, [item.id]);
+  const pick = (w: string) => {
+    if (done) return;
+    const correct = w === gap.answer;
+    setTyped(w);
+    setDone({ correct, dictionaryForm: false });
+    onResult(correct);
+  };
+  useEffect(() => {
+    if (!choosing || done) return;
+    const onKey = (e: KeyboardEvent) => {
+      const n = Number(e.key);
+      if (n >= 1 && n <= options!.length && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); pick(options![n - 1]!); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  const canSave = !!(item.mediaId && gap.lemmaId && item.id.startsWith("line-"));
+  const saveCard = async () => {
+    try {
+      await client.createCard({
+        template: "cloze", lemmaId: gap.lemmaId!, sentence: text, ...(item.translation ? { translation: item.translation } : {}),
+        media: { mediaId: item.mediaId!, source: "local" }, startMs: item.startMs, endMs: item.endMs,
+      });
+      setSaved("Saved as a card.");
+    } catch (e) { setSaved((e as Error).message); }
+  };
   const check = () => {
     if (done) { onNext(); return; }
     const r = checkGap(gap, typed);
@@ -86,6 +121,7 @@ export function GapFill({ client, lang, item, onResult, onNext }: {
       <p className="text gap-line" lang={lang}>
         {text.slice(0, gap.start)}
         {done ? <mark className={done.correct ? "ok" : "miss"} data-testid="gap-answer">{gap.answer}</mark>
+          : choosing ? <span className="gap-blank" aria-label="Missing word">{"＿".repeat(Math.min(Math.max([...gap.answer].length, 2), 6))}</span>
           : <input type="text" lang={lang} autoFocus aria-label="Missing word" style={{ width }} value={typed} data-testid="gap-input"
               placeholder={[...gap.answer].slice(0, hint).join("") || "?"}
               onChange={(e) => setTyped(e.target.value)}
@@ -95,6 +131,11 @@ export function GapFill({ client, lang, item, onResult, onNext }: {
               }} />}
         {text.slice(gap.end)}
       </p>
+      {!done && choosing && (
+        <div className="row gap-options" data-testid="gap-options">
+          {options!.map((w, k) => <button key={w} lang={lang} onClick={() => pick(w)}>{k + 1} · {w}</button>)}
+        </div>
+      )}
       {!done && note && <p className="dim" data-testid="gap-note">{note}</p>}
       {done && (
         <p data-testid="gap-result">
@@ -103,9 +144,12 @@ export function GapFill({ client, lang, item, onResult, onNext }: {
       )}
       {done && item.translation && <p className="dim">{item.translation}</p>}
       <div className="row">
-        {!done && <button onClick={check}>Check</button>}
-        {!done && hint < [...gap.answer].length - 1 && <button onClick={() => setHint((h) => h + 1)} data-testid="gap-hint">Hint</button>}
+        {!done && !choosing && <button onClick={check}>Check</button>}
+        {!done && !choosing && hint < [...gap.answer].length - 1 && <button onClick={() => setHint((h) => h + 1)} data-testid="gap-hint">Hint</button>}
+        {!done && options && <button className="link" data-testid="gap-input-kind" onClick={() => setChoose(!choose)}>{choose ? "Type it instead" : "Choose from 4"}</button>}
         {!done && <button className="link" onClick={() => { setDone({ correct: false, dictionaryForm: false }); onResult(false); }}>Show</button>}
+        {done && canSave && !saved && <button onClick={() => void saveCard()} data-testid="gap-save">Save as card</button>}
+        {saved && <span className="dim">{saved}</span>}
         {done && <button autoFocus onClick={onNext} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onNext(); } }}>Next (Enter)</button>}
       </div>
     </div>
@@ -152,7 +196,7 @@ function Dictation({ client, lang, onDone }: { client: EngineClient; lang: strin
         </span>
         <span className="dim">Line {i + 1} of {items.length} · {item.mediaTitle} · {score.right}/{score.done} correct</span>
       </div>
-      <div className="row"><PlayButton client={client} path={item.audioPath} label="▶ Play again" auto /> <span className="dim small">Ctrl+Space plays again</span></div>
+      <div className="row"><PlayButton client={client} path={item.audioPath} label="▶ Play again" auto slow /> <span className="dim small">Ctrl+Space plays again</span></div>
       {gapItem ? <GapFill client={client} lang={lang} item={gapItem} onResult={report} onNext={next} /> : !result ? (
         <input type="text" lang={lang} autoFocus aria-label="What you hear" placeholder="Type what you hear, then Enter" value={typed} data-testid="dictation-input"
           onChange={(e) => setTyped(e.target.value)}

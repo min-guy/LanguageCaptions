@@ -75,6 +75,23 @@ def test_search_every_line_with_translation_and_audio(rig: Any) -> None:
     assert client.get("/api/v1/clips/m2/audio", params={"startMs": 0, "endMs": 900}).status_code == 404
 
 
+
+def test_downloaded_copy_gives_the_streamed_original_audio(rig: Any) -> None:
+    """A download is its own media row linked as an offline copy; the subtitles stay on the streamed original."""
+    from app.media.identity import link
+
+    client, ctx = rig
+    video = ctx.db.query_one("SELECT local_path FROM media WHERE id='m1'")["local_path"]
+    ctx.media.upsert(MediaRef(mediaId="dl", source="local", title="Episode 1"), None)
+    ctx.db.execute("UPDATE media SET local_path=? WHERE id='dl'", (video,))
+    link(ctx, "dl", "m2", "offline_copy")
+    hit = next(x for x in client.get("/api/v1/lines/search", params={"q": "日本"}).json()["items"]
+               if x["mediaId"] == "m2")
+    assert hit["audioPath"] and client.get(hit["audioPath"]).status_code == 200
+    items = client.get("/api/v1/practice/dictation", params={"lang": "ja", "limit": 10}).json()["items"]
+    assert any(x["mediaId"] == "m2" for x in items)
+
+
 def test_word_lines_playable_first(rig: Any) -> None:
     client, ctx = rig
     cat = vocab.upsert_lexeme(ctx.db, "ja", "猫")
@@ -101,6 +118,8 @@ def test_dictation_and_daily_goal(rig: Any) -> None:
     assert items and all(x["audioPath"] for x in items)
     gaps = [x for x in items if x.get("gap")]
     assert gaps and all(x["text"][x["gap"]["start"]:x["gap"]["end"]] == x["gap"]["answer"] for x in gaps)
+    assert all(x["gap"]["answer"] in x["gap"]["options"] and len(set(x["gap"]["options"])) == len(x["gap"]["options"]) >= 2
+               for x in gaps)
     assert client.post("/api/v1/practice/result", json={"kind": "dictation", "correct": True}).status_code == 204
     assert client.post("/api/v1/practice/result", json={"kind": "dictation", "correct": False}).status_code == 204
     assert client.post("/api/v1/practice/result", json={"kind": "x", "correct": True}).status_code == 422

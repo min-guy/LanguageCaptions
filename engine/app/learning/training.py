@@ -17,6 +17,7 @@ MAX_CLIP_MS = 30_000
 SCAN_LIMIT = 300_000  # subtitle lines looked at for "almost understood" sentences
 UNDERSTOOD = ("known", "ignored", "learning")  # a learning word was already started: it doesn't block a line
 # Grammar bits, names and numbers are never "the new word" of a line (they don't block it either).
+CONTENT_POS = {"noun", "verb", "adj", "adv"}
 NOT_A_TARGET = {"part", "punct", "sym", "num", "propn", "suffix", "prefix", "x-punct"}
 
 
@@ -59,8 +60,13 @@ def rank_lexemes(ctx: EngineContext, lang: str) -> None:
 
 
 # -- lines ------------------------------------------------------------------------------------------
+# A video's file: its own, else that of a downloaded copy linked to it (identity.link: the subtitles stay on
+# the streamed original, the download is an "offline_copy" that resolves to it).
+LOCAL = ("COALESCE(m.local_path, (SELECT o.local_path FROM media_alias a JOIN media o ON o.id=a.media_id "
+         "WHERE a.url_pattern='link:canonical' AND a.title_norm=m.id AND o.local_path IS NOT NULL "
+         "ORDER BY o.added_at DESC LIMIT 1))")
 _LINE = ("SELECT sl.id, sl.start_ms, sl.end_ms, sl.text, sl.translation, st.lang, st.media_id, "
-         "COALESCE(m.title, m.id) AS title, m.episode, m.local_path "
+         "COALESCE(m.title, m.id) AS title, m.episode, " + LOCAL + " AS local_path "
          "FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id JOIN media m ON m.id=st.media_id ")
 
 
@@ -113,7 +119,7 @@ def search_lines(ctx: EngineContext, q: str, lang: str | None = None, limit: int
     total = ctx.db.query_one(
         "SELECT COUNT(*) AS n FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id WHERE " + cond,
         tuple(args))
-    rows = ctx.db.query(_LINE + "WHERE " + cond + " ORDER BY m.local_path IS NULL, title, m.episode, sl.start_ms "
+    rows = ctx.db.query(_LINE + "WHERE " + cond + " ORDER BY " + LOCAL + " IS NULL, title, m.episode, sl.start_ms "
                         "LIMIT ? OFFSET ?", (*args, max(1, min(limit, 200)), max(offset, 0)))
     seen: set[tuple[str, str]] = set()
     items = []
@@ -135,7 +141,7 @@ def lines_with_word(ctx: EngineContext, lemma_id: int, limit: int = 20) -> dict[
     if lex is None:
         return {"items": [], "total": 0}
     rows = ctx.db.query(_LINE + "WHERE st.lang=? AND sl.tokens_json LIKE ? "
-                        "ORDER BY m.local_path IS NULL, LENGTH(sl.text), sl.id LIMIT ?",
+                        "ORDER BY " + LOCAL + " IS NULL, LENGTH(sl.text), sl.id LIMIT ?",
                         (lex["lang"], _token_like(lemma_id), 500))
     seen: set[str] = set()
     items = []
@@ -220,13 +226,31 @@ def _gap(words: list[dict[str, Any]], text: str, states: dict[int, str],
         return None
     order = {"learning": 0, "known": 1}
 
-    def key(t: dict[str, Any]) -> tuple[int, int, float]:
+    def key(t: dict[str, Any]) -> tuple[bool, int, int, float]:
         lid = int(t.get("lemmaId") or 0)
-        return order.get(states.get(lid, "unknown"), 2), -ranks.get(lid, 0), random.random()
+        content = str(t.get("pos") or "").lower() in CONTENT_POS  # 사람/먹다, not an ending like 요 or 이야
+        return not content, order.get(states.get(lid, "unknown"), 2), -ranks.get(lid, 0), random.random()
 
     t = min(cands, key=key)
     return {"start": t["start"], "end": t["end"], "answer": t["surface"], "lemma": t.get("lemma") or t["surface"],
-            "lemmaId": int(t.get("lemmaId") or 0) or None}
+            "lemmaId": int(t.get("lemmaId") or 0) or None, "pos": str(t.get("pos") or "").lower()}
+
+
+def _options(gap: dict[str, Any], pool: dict[str, list[str]], n: int = 4) -> list[str]:
+    """Multiple choice (as Clozemaster): the answer and words of the same kind heard in other lines."""
+    same = [w for w in pool.get(gap.get("pos") or "", []) if w != gap["answer"]]
+    other = [w for ws in pool.values() for w in ws if w != gap["answer"]]
+    picks: list[str] = []
+    for src in (same, other):
+        random.shuffle(src)
+        for w in src:
+            if len(picks) >= n - 1:
+                break
+            if w not in picks:
+                picks.append(w)
+    out = [gap["answer"], *picks]
+    random.shuffle(out)
+    return out
 
 
 def _card_gap(sentence: str, lemma: str | None, lemma_id: int | None) -> dict[str, Any] | None:
@@ -257,7 +281,7 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
         "SELECT f.lexeme_id, f.rank FROM lexeme_freq f JOIN lexeme l ON l.id=f.lexeme_id "
         "WHERE l.lang=? AND f.rank IS NOT NULL", (lang,))}
     rows = ctx.db.query(_LINE.replace("SELECT ", "SELECT sl.tokens_json, ", 1)
-                        + "WHERE st.lang=? AND m.local_path IS NOT NULL AND sl.end_ms - sl.start_ms BETWEEN 800 AND "
+                        + "WHERE st.lang=? AND " + LOCAL + " IS NOT NULL AND sl.end_ms - sl.start_ms BETWEEN 800 AND "
                         "10000 ORDER BY random() LIMIT 600", (lang,))
     scored = []
     for r in rows:
@@ -271,6 +295,13 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
     scored.sort(key=lambda x: x[:2])
     lines: list[dict[str, Any]] = []
     texts = {x["text"] for x in cards}
+    pool: dict[str, list[str]] = {}
+    for *_, words in scored:
+        for t in words:
+            pos = str(t.get("pos") or "").lower()
+            if pos in CONTENT_POS and t.get("surface") and len(pool.setdefault(pos, [])) < 200:
+                pool[pos].append(str(t["surface"]))
+    pool = {k: list(dict.fromkeys(v)) for k, v in pool.items()}
     for _, _, r, words in scored:
         if len(lines) >= limit:
             break
@@ -285,6 +316,9 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
     half = max(limit - len(lines), limit // 2)  # about half from saved cards, the rest from the videos
     out = cards[:half]
     out += lines[:limit - len(out)]
+    for x in out:
+        if x.get("gap"):
+            x["gap"]["options"] = _options(x["gap"], pool)
     random.shuffle(out)
     return {"items": out[:limit]}
 
@@ -307,8 +341,8 @@ def clip_file(ctx: EngineContext, media_id: str, start_ms: int, end_ms: int) -> 
 
     if not 0 <= start_ms < end_ms or end_ms - start_ms > MAX_CLIP_MS:
         raise ValueError("clip range out of bounds")
-    row = ctx.media.get(media_id)
-    src = Path(row["local_path"]) if row and row.get("local_path") else None
+    row = ctx.db.query_one("SELECT " + LOCAL + " AS local_path FROM media m WHERE m.id=?", (media_id,))
+    src = Path(row["local_path"]) if row and row["local_path"] else None
     if src is None or not src.is_file():
         raise FileNotFoundError("this video has no local file")
     _, cache = media_dirs(ctx)

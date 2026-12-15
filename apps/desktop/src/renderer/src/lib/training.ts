@@ -11,7 +11,7 @@ export interface AlmostItem extends LineHit {
   word: { lemmaId: number; lemma: string; reading?: string | null; freqRank?: number | null; occurrences: number; start?: number; end?: number };
 }
 /** The word blanked out for a listening gap-fill: [start, end) in `text`. */
-export interface Gap { start: number; end: number; answer: string; lemma: string; lemmaId?: number | null }
+export interface Gap { start: number; end: number; answer: string; lemma: string; lemmaId?: number | null; pos?: string; options?: string[] }
 export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number; gap?: Gap | null }
 
 /** A gap answer is right when it is the word as heard, or its dictionary form (ignoring case, punctuation and

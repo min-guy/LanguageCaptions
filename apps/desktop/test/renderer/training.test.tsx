@@ -119,4 +119,21 @@ describe("listening gap-fill", () => {
     expect(screen.getByTestId("gap-result")).toHaveTextContent("✓");
     expect(results).toEqual([true]);
   });
+  it("choose from four: number keys pick, then the line can be saved as a card", async () => {
+    localStorage.setItem("lla.practice.gapInput", "choose");
+    const user = userEvent.setup();
+    const results: boolean[] = [];
+    const cards: unknown[] = [];
+    const client = { createCard: async (c: unknown) => { cards.push(c); return {}; } };
+    const item = { id: "line-7", mediaId: "m1", text: "Mein Hund schläft", audioPath: "/a", startMs: 0, endMs: 1000,
+      gap: { ...gap, start: 5, end: 9, options: ["Baum", "Hund", "Haus", "Tisch"] } };
+    render(<GapFill client={client as never} lang="de" item={item} onResult={(c) => results.push(c)} onNext={() => undefined} />);
+    expect(screen.queryByTestId("gap-input")).toBeNull();
+    expect(screen.getByTestId("gap-options")).toHaveTextContent("2 · Hund");
+    await user.keyboard("2");
+    expect(results).toEqual([true]);
+    await user.click(screen.getByTestId("gap-save"));
+    await waitFor(() => expect(cards).toEqual([expect.objectContaining({ template: "cloze", lemmaId: 3, sentence: "Mein Hund schläft" })]));
+    localStorage.removeItem("lla.practice.gapInput");
+  });
 });

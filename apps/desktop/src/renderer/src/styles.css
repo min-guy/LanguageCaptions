@@ -165,3 +165,5 @@ button.suggested { outline: 2px solid var(--accent); }
 .gap-line mark.ok { background: rgba(60, 154, 95, 0.2); color: inherit; }
 .gap-line mark.miss { background: rgba(217, 83, 79, 0.2); color: inherit; }
 .segmented button[aria-pressed="true"] { font-weight: 600; text-decoration: underline; }
+.gap-blank { margin: 0 0.3em; letter-spacing: 0.1em; opacity: 0.7; }
+.gap-options button { min-width: 6em; }
