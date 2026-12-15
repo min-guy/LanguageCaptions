@@ -171,12 +171,15 @@ def pick_subtitles(info: dict[str, Any], wanted: list[str]) -> list[str]:
 
 
 def _wanted_langs(engine: Any, *extra: str | None) -> list[str]:
-    """Subtitle languages to keep: the video's own language first, then the study and help languages."""
+    """Subtitle languages to keep: the video's own language first, then the study and help languages (every
+    language the app supports while no study language is set yet)."""
+    from app.subtitles.langdetect import SUPPORTED
+
     try:
         s = engine.settings.get()
-        langs = [*extra, *(s.targetLangs or []), s.helpLang or "en"]
+        langs = [*extra, *(s.targetLangs or SUPPORTED), s.helpLang or "en"]
     except Exception:  # noqa: BLE001
-        langs = [*extra, "en"]
+        langs = [*extra, *SUPPORTED]
     return list(dict.fromkeys(x for x in langs if x))
 
 

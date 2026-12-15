@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { samePage, stoppedResult } from "../src/background/plugins/streams/index.js";
-import { runIngest } from "../src/download/fetcher.js";
-import { ivFor, parseMaster, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
+import { pickStream, runIngest } from "../src/download/fetcher.js";
+import { classifyPlaylist, ivFor, parseMaster, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
 
 const MASTER = `#EXTM3U
 #EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
@@ -102,11 +102,43 @@ v/720.m3u8`;
     expect(last).toEqual([6, 6]);
     expect(ends).toEqual([true]);
   });
+  it("resumes when the subtitle list changed: uploads under the engine's track ids", async () => {
+    const master = `#EXTM3U
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",NAME="Español",LANGUAGE="es",URI="es.m3u8"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="s",NAME="日本語",LANGUAGE="ja",URI="ja.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=1,SUBTITLES="s"
+v.m3u8`;
+    const pl = (name: string) => `#EXTM3U\n#EXTINF:2,\n${name}0\n#EXTINF:2,\n${name}1\n#EXT-X-ENDLIST`;
+    const puts: string[] = [];
+    await runIngest("https://s.test/master.m3u8", {
+      fetchText: async (u) => (u.endsWith("master.m3u8") ? master : pl(u.split("/").pop()!.slice(0, 2))),
+      fetchBytes: async () => new ArrayBuffer(1),
+      // engine: Japanese was s0 last time and is complete; Spanish is new → s2
+      begin: async () => ({ ingestId: "i", received: { v: [0], s0: [0, 1] }, tracks: { s0: "s2", s1: "s0" } }),
+      put: async (_i, n, _d, track) => { puts.push(`${track ?? "v"}:${n}`); },
+      end: async () => ({ jobId: "j", mediaId: "m" }),
+    }, 1);
+    expect(puts.sort()).toEqual(["s2:0", "s2:1", "v:1"]);
+  });
   it("a stopped run is paused once the engine has part of it", () => {
     expect(stoppedResult({ ingestId: "i", done: 30, total: 120 }, "The tab was closed.")).toEqual({ ok: false, paused: true, error: "The tab was closed. Paused at 25%: open this page again and play the video to continue." });
     expect(stoppedResult({}, "403")).toEqual({ ok: false, error: "403" });
     expect(samePage("https://s.test/ep/1#t=30", "https://s.test/ep/1")).toBe(true);
     expect(samePage("https://s.test/ep/1", "https://s.test/ep/2")).toBe(false);
+  });
+  it("picks the master playlist even when the player loaded subtitle/audio playlists after it", async () => {
+    const texts: Record<string, string> = {
+      "https://s.test/s_ja/index.m3u8": "#EXTM3U\n#EXTINF:10,\n0.vtt\n#EXT-X-ENDLIST",
+      "https://s.test/a/index.m3u8": "#EXTM3U\n#EXTINF:2,\n00.ts\n#EXT-X-ENDLIST",
+      "https://s.test/master.m3u8": MASTER,
+      "https://s.test/gone.m3u8": "",
+    };
+    const fetchText = async (u: string) => { if (!texts[u]) throw new Error("404"); return texts[u]!; };
+    expect(classifyPlaylist(texts["https://s.test/s_ja/index.m3u8"]!, "https://s.test/s_ja/")).toBe("subtitles");
+    expect(classifyPlaylist("<html>", "https://s.test/")).toBeNull();
+    expect(await pickStream(["https://s.test/s_ja/index.m3u8", "https://s.test/gone.m3u8", "https://s.test/a/index.m3u8", "https://s.test/master.m3u8"], fetchText)).toEqual({ url: "https://s.test/master.m3u8", kind: "master" });
+    expect(await pickStream(["https://s.test/s_ja/index.m3u8", "https://s.test/a/index.m3u8"], fetchText)).toEqual({ url: "https://s.test/a/index.m3u8", kind: "media" });
+    expect(await pickStream(["https://s.test/s_ja/index.m3u8"], fetchText)).toBeNull();
   });
   it("refuses live and SAMPLE-AES", async () => {
     const base = { fetchBytes: async () => new ArrayBuffer(1), begin: async () => "x", put: async () => {}, end: async () => null };

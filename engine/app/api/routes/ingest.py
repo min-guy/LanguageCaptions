@@ -28,6 +28,7 @@ class IngestBegun(BaseModel):
     ingestId: str
     resumed: bool = False
     received: dict[str, list[int]] = {}  # segments already stored per track (a resumed download skips them)
+    tracks: dict[str, str] = {}  # requested track id → the id to upload it under (differs after a resume)
 
 
 class IngestUnfinished(BaseModel):
@@ -69,11 +70,11 @@ def ingest_begin(body: IngestBegin, request: Request) -> IngestBegun:
     from app.media import ingest
 
     ctx = get_ctx(request)
-    iid, _ = _call(lambda: ingest.begin(ctx, page_url=body.pageUrl, link_to=body.mediaId,
+    iid, _, ids = _call(lambda: ingest.begin(ctx, page_url=body.pageUrl, link_to=body.mediaId,
                                         title=body.title, segments=body.segments, has_init=body.hasInit,
                                         tracks=body.tracks))
     have = ingest.received(ctx, iid)
-    return IngestBegun(ingestId=iid, resumed=bool(have), received=have)
+    return IngestBegun(ingestId=iid, resumed=bool(have), received=have, tracks=ids)
 
 
 @router.get("/downloads/ingest", response_model=IngestUnfinishedList, responses=ERRORS)

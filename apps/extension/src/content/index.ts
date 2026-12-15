@@ -35,7 +35,12 @@ export function createContentContext(win: Window & typeof globalThis, rt: Pick<t
   });
   rt.onMessage.addListener(((m: unknown, _s: unknown, respond: (r: unknown) => void) => {
     if (!isEnvelope(m)) return false;
-    for (const f of [...msgFns]) { const r = f(m.type, m.payload); if (r !== undefined) { respond(r); return false; } }
+    for (const f of [...msgFns]) {
+      const r = f(m.type, m.payload);
+      if (r === undefined) continue;
+      if (r instanceof Promise) { r.then(respond, () => respond(undefined)); return true; } // async answer
+      respond(r); return false;
+    }
     return false;
   }) as never);
   return {

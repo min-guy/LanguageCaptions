@@ -59,13 +59,19 @@ def _dir(engine: Any, ingest_id: str) -> Path:
 
 
 def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str | None, segments: int,
-          has_init: bool, tracks: list[dict[str, Any]] | None = None) -> tuple[str, str]:
-    """Start an in-frame download; returns (ingest_id, media_id).
+          has_init: bool, tracks: list[dict[str, Any]] | None = None) -> tuple[str, str, dict[str, str]]:
+    """Start an in-frame download, or continue the unfinished one of the same page and stream.
 
     `segments`/`has_init` describe the video playlist (track "v"). `tracks` adds the playlists the site keeps
     separate: `{"id": "a", "segments", "hasInit"}` for the audio, `{"id": "s0", "segments", "lang", "name"}` for
-    each subtitle track (WebVTT segments)."""
-    from app.media.downloads import url_media_id
+    each subtitle track (WebVTT segments).
+
+    Returns (ingest_id, media_id, track ids): the engine's id for each requested track id (subtitles in languages
+    the user neither studies nor reads get none and are not fetched). They differ when a
+    resumed download's subtitle tracks changed (the site lists other ones, or one failed to load last time):
+    subtitle tracks are matched by language, name and length, not by position, and new ones get fresh ids, so
+    whatever subtitles arrived before are kept and the rest is fetched now."""
+    from app.media.downloads import _wanted_langs, norm_lang, url_media_id
 
     if not 0 < segments <= MAX_SEGMENTS:
         raise ValueError("segment count out of range")
@@ -76,15 +82,23 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
             raise ValueError(f"bad track {tid!r}")
         extra[tid] = {"segments": int(t["segments"]), "init": bool(t.get("hasInit")),
                       "lang": (str(t.get("lang") or "")[:35] or None), "name": (str(t.get("name") or "")[:80] or None)}
+    # Same rule as every other download: subtitles in the languages you study or read, or of unknown language.
+    # The rest get no id, so the extension never fetches them.
+    wanted = set(_wanted_langs(engine))
+    for tid in [k for k, t in extra.items() if k.startswith("s")]:
+        lang = norm_lang(extra[tid]["lang"]) or norm_lang(extra[tid]["name"])
+        if lang and lang not in wanted:
+            del extra[tid]
     _drop_stale(engine)
     page = _page(page_url)
     if page:  # the same stream of the same page stopped half way (tab closed, network gone): continue it
         for old in _unfinished_meta(engine):
             m = old["meta"]
+            old_audio = (m.get("tracks") or {}).get("a")
+            new_audio = extra.get("a")
             if (_page(m.get("pageUrl")) == page and m["segments"] == segments and m["init"] == has_init
-                    and {k: (v["segments"], v["init"]) for k, v in (m.get("tracks") or {}).items()}
-                    == {k: (v["segments"], v["init"]) for k, v in extra.items()}):
-                return old["id"], m["mediaId"]
+                    and _shape(old_audio) == _shape(new_audio)):
+                return old["id"], m["mediaId"], _merge_subtitles(old["dir"], m, extra)
     ingest_id = uuid.uuid4().hex
     media_id = url_media_id((page_url or ingest_id) + "#ingest")
     d = _root(engine) / ingest_id
@@ -92,7 +106,36 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
     (d / "meta.json").write_text(json.dumps({"segments": segments, "init": has_init, "mediaId": media_id,
                                              "linkTo": link_to, "pageUrl": page_url, "title": title,
                                              "tracks": extra}))
-    return ingest_id, media_id
+    return ingest_id, media_id, {k: k for k in extra}
+
+
+def _shape(t: dict[str, Any] | None) -> tuple[int, bool] | None:
+    return (t["segments"], t["init"]) if t else None
+
+
+def _merge_subtitles(d: Path, meta: dict[str, Any], requested: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """Map the requested subtitle tracks onto a resumed download's (same language + name + length = same track);
+    add the new ones under unused ids. Tracks no longer offered stay: if they are complete they're still saved."""
+    have: dict[str, dict[str, Any]] = dict(meta.get("tracks") or {})
+    ident = lambda t: (t.get("lang"), t.get("name"), t["segments"], t["init"])
+    mapping: dict[str, str] = {"a": "a"} if "a" in requested else {}
+    taken: set[str] = set()
+    for rid, t in requested.items():
+        if rid == "a":
+            continue
+        same = next((k for k, v in have.items() if k.startswith("s") and k not in taken and ident(v) == ident(t)),
+                    None)
+        if same is None:
+            free = next((f"s{n}" for n in range(100) if f"s{n}" not in have), None)
+            if free is None:
+                continue  # no room: this subtitle is skipped (the extension leaves out unmapped tracks)
+            have[free] = t
+            same = free
+        taken.add(same)
+        mapping[rid] = same
+    if have != (meta.get("tracks") or {}):
+        (d / "meta.json").write_text(json.dumps({**meta, "tracks": have}))
+    return mapping
 
 
 def _page(url: str | None) -> str:

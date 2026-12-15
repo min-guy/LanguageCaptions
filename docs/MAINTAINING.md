@@ -186,7 +186,8 @@ updating yt-dlp, not by adding special cases here.
 3. **Which format.** `DEFAULT_QUALITY` + `FORMAT_SORT`: best video + best audio (or the best single file), up to
    1080p, H.264/AAC/MP4 preferred, never HEVC (Chromium can't play it).
 4. **Subtitles** are a second, best-effort pass, chosen by `pick_subtitles()` with one rule for every site:
-   tracks the site provides in the video's own language, the study languages or the help language, however the
+   tracks the site provides in the video's own language, the study languages (all 7 the app supports while none
+   is chosen) or the help language, however the
    site labels them (`ja`, `jpn`, `ja-JP`, `Japanese`: `norm_lang()`), plus tracks with no language label;
    automatic captions only as originals (`en`, `en-orig`, `pt-BR`), never machine translations (`ja-en`).
    A subtitle that fails never fails the download. Segmented subtitles (HLS WebVTT, DASH) are joined by yt-dlp.
@@ -213,7 +214,10 @@ in the page (AES-128 decrypted there) and uploads it with a track id: `v` video,
 (`POST /downloads/ingest/{id}/segments/{n}?track=`). The engine joins each track, muxes video + audio into one MP4
 and writes complete subtitle tracks next to it as `<file>.<lang>.vtt` (`merge_webvtt()`: applies each segment's
 `X-TIMESTAMP-MAP`, drops cues repeated across segments), which the library then imports as subtitle tracks.
-Video and audio must be complete; a subtitle track that failed is simply left out. DASH and DRM streams are not
+Video and audio must be complete; a subtitle track that failed is simply left out. Subtitle tracks follow the
+same language rule as above (`_wanted_langs()`): `begin()` gives other languages no track id, so they are never
+fetched. Which playlist to fetch is decided in the page (`stream.pick` → `pickStream()`): the master playlist
+when there is one, never a subtitle playlist. DASH and DRM streams are not
 fetched this way (DASH goes through yt-dlp; DRM can't be saved).
 
 Segments are fetched 4 at a time as fast as the site allows; playback only has to start so the extension sees
@@ -221,7 +225,10 @@ the playlist. **Resuming:** what reached the engine stays in `<library>/Download
 failure). Closing the tab or leaving the page pauses the save (`stoppedResult()`); when that page is opened again
 and its stream plays, the background worker finds the unfinished download (`GET /downloads/ingest`, matched by
 page URL without `#…`) and restarts it. `begin()` returns the same ingest when page and segment counts match and
-lists what it already has (`received`), so only the missing segments are fetched. Unfinished downloads nobody
+lists what it already has (`received`), so only the missing segments are fetched. The audio must be the same
+track, but the subtitle tracks may change between visits (`_merge_subtitles()`): they are matched by language,
+name and length, not position, so `begin()` returns a `tracks` map from the extension's ids to the engine's;
+new tracks get fresh ids and are fetched, and tracks no longer offered are still saved if they're complete. Unfinished downloads nobody
 returns to are deleted after `KEEP_UNFINISHED_DAYS` (14).
 
 **Checking sites** (real network, nothing downloaded):

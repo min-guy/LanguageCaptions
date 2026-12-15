@@ -83,6 +83,19 @@ export function setup({ router, engine }: BackgroundContext): void {
 
   router.on("page.isDrm", (m, from) => (from.kind === "background" ? drm.has((m.payload as { tabId: number }).tabId) : false));
   router.on("page.drm", (_m, from) => { if (from.kind === "frame" && from.tabId !== undefined) drm.add(from.tabId); return { ok: true }; });
+  /** The HLS stream to save on a tab: the frames that loaded playlists read them and name the master one. */
+  const pickHls = async (tabId: number): Promise<StreamCandidate | undefined> => {
+    const hls = rankCandidates(byTab.get(tabId) ?? []).filter((c) => c.kind === "hls");
+    let media: StreamCandidate | undefined;
+    for (const f of [...new Set(hls.map((c) => c.frameId ?? 0))]) {
+      const urls = hls.filter((c) => (c.frameId ?? 0) === f).map((c) => c.url);
+      const r = (await router.handle(env("stream.pick", { urls }, { kind: "frame", tabId, frameId: f }), { kind: "background" }).catch(() => null)) as { url?: string; kind?: string } | null;
+      const c = r?.url ? hls.find((x) => x.url === r.url) : undefined;
+      if (c && r?.kind === "master") return c;
+      media ??= c;
+    }
+    return media ?? hls[0];
+  };
   router.on("download.plan", async (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };
     const tabId = (m.payload as { tabId: number }).tabId;
@@ -90,7 +103,8 @@ export function setup({ router, engine }: BackgroundContext): void {
     const pageUrl = tab?.url ?? "";
     if (drm.has(tabId)) return { ok: false, drm: true, error: "This video is DRM-protected; it can't be saved." };
     if (isYouTube(pageUrl)) return { ok: true, strategy: "url", pageUrl };
-    const best = rankCandidates(byTab.get(tabId) ?? [])[0];
+    let best = rankCandidates(byTab.get(tabId) ?? [])[0];
+    if (best?.kind === "hls") best = (await pickHls(tabId)) ?? best;
     if (!best) return { ok: true, strategy: "url", pageUrl }; // let yt-dlp try the page itself
     return { ok: true, strategy: "captured", pageUrl, streamUrl: best.url, headers: best.headers };
   });
@@ -106,7 +120,7 @@ export function setup({ router, engine }: BackgroundContext): void {
   /** Run an in-page download on a tab; resolves when it finishes, fails or is paused (tab closed / page left). */
   const startRun = async (tabId: number, opts: { mediaId?: string; title?: string }): Promise<IngestResult> => {
     if (drm.has(tabId)) return { ok: false, error: "This video is DRM-protected; it can't be saved." };
-    const hls = rankCandidates(byTab.get(tabId) ?? []).find((c) => c.kind === "hls");
+    const hls = await pickHls(tabId);
     if (!hls) return { ok: false, error: "No HLS stream seen on this page yet — play the video for a few seconds first." };
     if ([...runs.values()].some((r) => r.tabId === tabId)) return { ok: false, error: "This page is already being saved." };
     const tab = await chrome.tabs.get(tabId).catch(() => undefined);
@@ -148,9 +162,9 @@ export function setup({ router, engine }: BackgroundContext): void {
     if (!r || !c) return { ok: false, error: r ? "engine offline" : "forbidden" };
     const p = m.payload as { segments: number; hasInit: boolean; tracks?: unknown[] };
     try {
-      const res = await c.request<{ ingestId: string; received?: Record<string, number[]> }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 13) } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
+      const res = await c.request<{ ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string> }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 13) } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
       r.ingestId = res.ingestId;
-      return { ok: true, ingestId: res.ingestId, ...(res.received ? { received: res.received } : {}) };
+      return { ok: true, ingestId: res.ingestId, ...(res.received ? { received: res.received } : {}), ...(res.tracks ? { tracks: res.tracks } : {}) };
     } catch (e) { return { ok: false, error: (e as Error).message }; }
   });
   router.on("ingest.segment", async (m, from) => {

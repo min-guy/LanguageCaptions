@@ -13,6 +13,18 @@ const abs = (u: string, base: string) => new URL(u, base).href;
 
 export const isMaster = (text: string): boolean => /#EXT-X-STREAM-INF/.test(text);
 
+/**
+ * What a playlist is: a player loads the master first, then the video/audio/subtitle playlists it lists, so the
+ * most recent .m3u8 request is often a subtitle or audio playlist. Only the content tells them apart.
+ */
+export function classifyPlaylist(text: string, base: string): "master" | "media" | "subtitles" | null {
+  if (!text.trimStart().startsWith("#EXTM3U")) return null;
+  if (isMaster(text)) return "master";
+  const first = parseMediaPlaylist(text, base).segments[0]?.url.split(/[?#]/)[0]!.toLowerCase();
+  if (!first) return null;
+  return /\.(vtt|webvtt|srt|ttml|dfxp)$/.test(first) ? "subtitles" : "media";
+}
+
 /** A separate audio or subtitle playlist (#EXT-X-MEDIA) that goes with the chosen variant. */
 export interface Rendition { url: string; lang?: string; name?: string }
 export interface MasterChoice { video: string; audio?: Rendition; subtitles: Rendition[] }

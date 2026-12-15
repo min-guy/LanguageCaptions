@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import functools
 import http.server
+import json
 import os
 import shutil
 import subprocess
@@ -295,7 +296,7 @@ def test_ingest_resumes_after_the_tab_was_closed(tmp_path: Path, monkeypatch: py
         assert begin("https://x.test/ep3", len(segs) + 1)["ingestId"] != first["ingestId"]  # another stream
 
         again = begin("https://x.test/ep3#t=40")  # the page reopened
-        assert again == {"ingestId": first["ingestId"], "resumed": True, "received": {"v": [0, 1]}}
+        assert again == {"ingestId": first["ingestId"], "resumed": True, "received": {"v": [0, 1]}, "tracks": {}}
         for i in range(2, len(segs)):
             put(again["ingestId"], i)
         res = client.post(f"/api/v1/downloads/ingest/{again['ingestId']}/end", json={}).json()
@@ -316,3 +317,61 @@ def test_ingest_resumes_after_the_tab_was_closed(tmp_path: Path, monkeypatch: py
                 os.utime(p, (old, old))
         begin("https://x.test/ep9")
         assert {u["pageUrl"] for u in ingest.unfinished(app.state.engine)} == {"https://x.test/ep9"}
+
+
+def test_resume_when_the_subtitle_tracks_changed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Second visit lists other subtitle tracks (reordered, one new, one gone, one in a language the user neither
+    studies nor reads): the download still resumes, the subtitles that arrived are kept, the unwanted language is
+    never fetched, and every complete track ends up saved."""
+    import base64
+
+    from app.media import ingest
+
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    monkeypatch.setattr(D, "_wanted_langs", lambda engine, *extra: ["ko", "ja", "en"])
+    client, app = make_test_client(tmp_path / "data")
+    vtt = "WEBVTT\n\n00:00:0{i}.000 --> 00:00:0{i}.500\n{lang} {i}\n"
+    with client:
+        def begin(subs: list[tuple[str, str]]) -> dict[str, Any]:
+            tracks = [{"id": "a", "segments": 2}] + [{"id": f"s{i}", "segments": 2, "lang": lang, "name": name}
+                                                     for i, (lang, name) in enumerate(subs)]
+            r = client.post("/api/v1/downloads/ingest", json={"segments": 2, "pageUrl": "https://x.test/ep5",
+                                                              "tracks": tracks})
+            assert r.status_code == 200, r.text
+            return r.json()
+
+        def put(iid: str, track: str, i: int, data: bytes = b"\x47" * 400) -> None:
+            r = client.post(f"/api/v1/downloads/ingest/{iid}/segments/{i}?track={track}",
+                            json={"dataB64": base64.b64encode(data).decode()})
+            assert r.status_code == 200, r.text
+
+        one = begin([("ja", "日本語"), ("en", "English")])
+        iid = one["ingestId"]
+        assert one["tracks"] == {"a": "a", "s0": "s0", "s1": "s1"}
+        put(iid, "v", 0)
+        put(iid, "s0", 0, vtt.format(i=0, lang="ja").encode())
+        put(iid, "s0", 1, vtt.format(i=1, lang="ja").encode())
+        put(iid, "s1", 0, vtt.format(i=0, lang="en").encode())
+
+        # the tab is closed; next visit the site lists Spanish, Korean, then Japanese, and no English
+        two = begin([("es", "Español"), ("ko", "한국어"), ("ja", "日本語")])
+        assert two["ingestId"] == iid and two["resumed"]
+        # Japanese keeps its id, Korean is new, Spanish (not studied, not read) gets none: the extension skips it
+        assert two["tracks"] == {"a": "a", "s1": "s2", "s2": "s0"}
+        assert two["received"] == {"v": [0], "s0": [0, 1], "s1": [0]}
+
+        # a different audio track is a different stream: a new download
+        other = client.post("/api/v1/downloads/ingest", json={"segments": 2, "pageUrl": "https://x.test/ep5",
+                                                              "tracks": [{"id": "a", "segments": 3}]}).json()
+        assert other["ingestId"] != iid
+        client.post(f"/api/v1/downloads/ingest/{other['ingestId']}/end", json={"ok": False})
+
+        meta_tracks = json.loads((ingest._root(app.state.engine) / iid / "meta.json").read_text())["tracks"]
+        assert {k: v["lang"] for k, v in meta_tracks.items()} == {"a": None, "s0": "ja", "s1": "en", "s2": "ko"}
+        put(iid, "s2", 0, vtt.format(i=0, lang="ko").encode())
+        put(iid, "s2", 1, vtt.format(i=1, lang="ko").encode())
+        out = tmp_path / "x.mp4"
+        written = ingest._subtitles(json.loads((ingest._root(app.state.engine) / iid / "meta.json").read_text()),
+                                    ingest._root(app.state.engine) / iid, out)
+        assert sorted(p.name for p in written) == ["x.ja.vtt", "x.ko.vtt"]  # English never completed: left out
+        assert "ja 1" in (tmp_path / "x.ja.vtt").read_text()

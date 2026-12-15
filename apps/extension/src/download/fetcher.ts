@@ -1,4 +1,4 @@
-import { isMaster, ivFor, parseMaster, parseMediaPlaylist, type HlsSegment, type MediaPlaylist, type Rendition } from "./hls.js";
+import { classifyPlaylist, isMaster, ivFor, parseMaster, parseMediaPlaylist, type HlsSegment, type MediaPlaylist, type Rendition } from "./hls.js";
 
 /** A playlist kept apart from the video: "a" = the audio, "s0".."s11" = subtitle tracks. */
 export interface IngestTrack { id: string; segments: number; hasInit: boolean; lang?: string; name?: string }
@@ -8,7 +8,7 @@ export interface IngestDeps {
   fetchBytes(url: string, range?: { offset: number; length: number }): Promise<ArrayBuffer>;
   /** Starts (or, for the same page and stream, resumes) the engine-side download; `received` lists the segments
    *  the engine already has per track, which are skipped. */
-  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[] }): Promise<string | { ingestId: string; received?: Record<string, number[]> }>;
+  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[] }): Promise<string | { ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string> }>;
   /** track: "v" (video, the default), "a" or "sN" */
   put(ingestId: string, index: number, data: ArrayBuffer, track?: string): Promise<void>;
   end(ingestId: string, ok: boolean): Promise<{ jobId: string; mediaId: string } | null>;
@@ -29,6 +29,20 @@ async function retry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
     try { return await fn(); } catch (e) { last = e; await new Promise((r) => setTimeout(r, 400 * (i + 1))); }
   }
   throw last;
+}
+
+/**
+ * Of the HLS playlists a page loaded (best first), the one to save: the first master playlist (it lists video,
+ * audio and subtitles), else the first media playlist that isn't subtitles. Null when none can be read.
+ */
+export async function pickStream(urls: string[], fetchText: (url: string) => Promise<string>): Promise<{ url: string; kind: "master" | "media" } | null> {
+  const kinds = await Promise.all(urls.slice(0, 8).map(async (u) => {
+    const t = await fetchText(u).catch(() => "");
+    return classifyPlaylist(t, u);
+  }));
+  const at = (k: string) => kinds.indexOf(k as never);
+  const i = at("master") >= 0 ? at("master") : at("media");
+  return i >= 0 ? { url: urls[i]!, kind: kinds[i] as "master" | "media" } : null;
 }
 
 async function mediaPlaylist(d: IngestDeps, url: string): Promise<MediaPlaylist> {
@@ -72,6 +86,13 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
   const begun = await d.begin({ segments: pl.segments.length, hasInit: !!pl.init, ...(tracks.length ? { tracks } : {}) });
   const id = typeof begun === "string" ? begun : begun.ingestId;
   const have = typeof begun === "string" ? {} : begun.received ?? {};
+  // After a resume the engine may file a track under another id (the site's subtitle list changed since): upload
+  // under the engine's id; a track it has no room for is left out.
+  const ids = typeof begun === "string" ? undefined : begun.tracks;
+  if (ids) {
+    for (const p of parts.slice(1)) if (ids[p.id]) p.id = ids[p.id]!;
+    for (let i = parts.length - 1; i > 0; i--) if (!Object.values(ids).includes(parts[i]!.id)) parts.splice(i, 1);
+  }
   // No try/finally abort: whatever reached the engine stays there, so closing the tab or losing the network only
   // pauses the download — begin() on the same page later continues from here.
   const all: { track: string; i: number; s?: HlsSegment; init?: MediaPlaylist["init"]; optional: boolean }[] = [];
