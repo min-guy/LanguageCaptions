@@ -10,7 +10,30 @@ export interface LineHit {
 export interface AlmostItem extends LineHit {
   word: { lemmaId: number; lemma: string; reading?: string | null; freqRank?: number | null; occurrences: number; start?: number; end?: number };
 }
-export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number }
+/** The word blanked out for a listening gap-fill: [start, end) in `text`. */
+export interface Gap { start: number; end: number; answer: string; lemma: string; lemmaId?: number | null }
+export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number; gap?: Gap | null }
+
+/** A gap answer is right when it is the word as heard, or its dictionary form (ignoring case, punctuation and
+ * width); `close` when only one character is off. */
+export function checkGap(gap: Gap, typed: string): { correct: boolean; close: boolean; dictionaryForm: boolean } {
+  const t = normalize(typed);
+  const want = normalize(gap.answer);
+  if (t && t === want) return { correct: true, close: false, dictionaryForm: false };
+  if (t && t === normalize(gap.lemma)) return { correct: true, close: false, dictionaryForm: true };
+  return { correct: false, close: !!t && editDistance(t, want) === 1, dictionaryForm: false };
+}
+
+function editDistance(a: string, b: string): number {
+  const x = [...a], y = [...b];
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (x[i - 1] === y[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[y.length]!;
+}
 export interface Goal {
   target: number; points: number; met: boolean; streakDays: number;
   today: Record<string, number>; pointsPer: Record<string, number>; days: { date: string; points: number }[];

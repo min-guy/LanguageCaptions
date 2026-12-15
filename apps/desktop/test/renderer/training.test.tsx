@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { GoalBar } from "../../src/renderer/src/components/GoalBar";
-import { checkDictation, normalize, suggestRating, type Goal } from "../../src/renderer/src/lib/training";
+import { checkDictation, checkGap, normalize, suggestRating, type Goal } from "../../src/renderer/src/lib/training";
+import { GapFill } from "../../src/renderer/src/screens/practice";
 import { clozeParts, ReviewView, type ReviewClient } from "../../src/renderer/src/screens/review/ReviewView";
 
 describe("dictation checking", () => {
@@ -92,5 +93,30 @@ describe("review cards", () => {
     await user.keyboard("3");
     await waitFor(() => expect(answered).toEqual(["good"]));
     localStorage.removeItem("lla.review.typeWhatYouHear");
+  });
+});
+
+describe("listening gap-fill", () => {
+  const gap = { start: 6, end: 10, answer: "Hund", lemma: "Hund", lemmaId: 3 };
+  it("accepts the word heard or its dictionary form; one letter off is close", () => {
+    expect(checkGap(gap, "hund").correct).toBe(true);
+    expect(checkGap({ ...gap, answer: "ging", lemma: "gehen" }, "gehen")).toEqual({ correct: true, close: false, dictionaryForm: true });
+    expect(checkGap(gap, "hunt")).toEqual({ correct: false, close: true, dictionaryForm: false });
+    expect(checkGap(gap, "").correct).toBe(false);
+  });
+  it("shows the line with the word missing, lets one near miss be fixed, then reports", async () => {
+    const user = userEvent.setup();
+    const results: boolean[] = [];
+    const item = { id: "line-1", text: "Mein Hund schläft", audioPath: "/a", startMs: 0, endMs: 1000, gap: { ...gap, start: 5, end: 9 } };
+    render(<GapFill client={{} as never} lang="de" item={item} onResult={(c) => results.push(c)} onNext={() => undefined} />);
+    expect(screen.getByTestId("gapfill")).toHaveTextContent("Mein schläft");
+    const input = screen.getByTestId("gap-input");
+    await user.type(input, "Hunt{Enter}");
+    expect(screen.getByTestId("gap-note")).toHaveTextContent("one letter off");
+    await user.clear(input);
+    await user.type(input, "Hund{Enter}");
+    expect(screen.getByTestId("gap-answer")).toHaveTextContent("Hund");
+    expect(screen.getByTestId("gap-result")).toHaveTextContent("✓");
+    expect(results).toEqual([true]);
   });
 });

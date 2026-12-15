@@ -209,20 +209,53 @@ def almost_understood(ctx: EngineContext, lang: str, limit: int = 50) -> dict[st
     return {"items": items, "total": len(best)}
 
 
+def _gap(words: list[dict[str, Any]], text: str, states: dict[int, str],
+         ranks: dict[int, int]) -> dict[str, Any] | None:
+    """The word to blank out for a listening gap-fill: a word being learned first (that is what the drill is
+    for), else the rarest known word, else any word; never grammar bits, names or numbers. Blanks are chosen,
+    not every n-th word, and the rest of the line stays as context."""
+    cands = [t for t in words if _target_word(t) and isinstance(t.get("start"), int) and isinstance(t.get("end"), int)
+             and text[t["start"]:t["end"]] == t.get("surface")]
+    if not cands:
+        return None
+    order = {"learning": 0, "known": 1}
+
+    def key(t: dict[str, Any]) -> tuple[int, int, float]:
+        lid = int(t.get("lemmaId") or 0)
+        return order.get(states.get(lid, "unknown"), 2), -ranks.get(lid, 0), random.random()
+
+    t = min(cands, key=key)
+    return {"start": t["start"], "end": t["end"], "answer": t["surface"], "lemma": t.get("lemma") or t["surface"],
+            "lemmaId": int(t.get("lemmaId") or 0) or None}
+
+
+def _card_gap(sentence: str, lemma: str | None, lemma_id: int | None) -> dict[str, Any] | None:
+    i = sentence.find(lemma) if lemma else -1
+    if i < 0 or not lemma:
+        return None
+    return {"start": i, "end": i + len(lemma), "answer": lemma, "lemma": lemma, "lemmaId": lemma_id}
+
+
 def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
     """Lines to write down from their audio: saved cards that have audio, then lines of local videos (lines with
     words being learned first). Each line is 2–15 words and 0.8–10 s long."""
     cards: list[dict[str, Any]] = []
     for c in ctx.db.query(
-            "SELECT c.id, c.sentence, c.translation, c.audio_path, c.media_id, c.start_ms, c.end_ms, "
+            "SELECT c.id, c.sentence, c.translation, c.audio_path, c.media_id, c.start_ms, c.end_ms, c.lexeme_id, "
+            "l.lemma, "
             "COALESCE(m.title, '') AS title FROM card c LEFT JOIN lexeme l ON l.id=c.lexeme_id "
             "LEFT JOIN media m ON m.id=c.media_id WHERE c.audio_path IS NOT NULL AND COALESCE(l.lang, m.lang)=? "
             "ORDER BY random() LIMIT ?", (lang, limit)):
         if _has_file(c["audio_path"]):
             cards.append({"id": f"card-{c['id']}", "text": c["sentence"], "translation": c["translation"],
                           "audioPath": f"/api/v1/cards/{c['id']}/audio", "mediaId": c["media_id"],
-                          "mediaTitle": c["title"], "startMs": c["start_ms"] or 0, "endMs": c["end_ms"] or 0})
+                          "mediaTitle": c["title"], "startMs": c["start_ms"] or 0, "endMs": c["end_ms"] or 0,
+                          "gap": _card_gap(c["sentence"] or "", c["lemma"], c["lexeme_id"])})
+    rank_lexemes(ctx, lang)
     states = _states(ctx, lang)
+    ranks = {int(r["lexeme_id"]): int(r["rank"]) for r in ctx.db.query(
+        "SELECT f.lexeme_id, f.rank FROM lexeme_freq f JOIN lexeme l ON l.id=f.lexeme_id "
+        "WHERE l.lang=? AND f.rank IS NOT NULL", (lang,))}
     rows = ctx.db.query(_LINE.replace("SELECT ", "SELECT sl.tokens_json, ", 1)
                         + "WHERE st.lang=? AND m.local_path IS NOT NULL AND sl.end_ms - sl.start_ms BETWEEN 800 AND "
                         "10000 ORDER BY random() LIMIT 600", (lang,))
@@ -234,11 +267,11 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
         if not 2 <= len(words) <= 15:
             continue
         learning = sum(1 for t in words if states.get(int(t.get("lemmaId") or 0)) == "learning")
-        scored.append((-learning, random.random(), r))
+        scored.append((-learning, random.random(), r, words))
     scored.sort(key=lambda x: x[:2])
     lines: list[dict[str, Any]] = []
     texts = {x["text"] for x in cards}
-    for _, _, r in scored:
+    for _, _, r, words in scored:
         if len(lines) >= limit:
             break
         if r["text"] in texts:
@@ -247,7 +280,8 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
         h = _hit(ctx, r)
         lines.append({"id": f"line-{r['id']}", "text": h["text"], "translation": h["translation"],
                       "audioPath": h["audioPath"], "mediaId": h["mediaId"], "mediaTitle": h["mediaTitle"],
-                      "startMs": h["startMs"], "endMs": h["endMs"]})
+                      "startMs": h["startMs"], "endMs": h["endMs"],
+                      "gap": _gap(words, h["text"], states, ranks)})
     half = max(limit - len(lines), limit // 2)  # about half from saved cards, the rest from the videos
     out = cards[:half]
     out += lines[:limit - len(out)]

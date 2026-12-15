@@ -159,3 +159,9 @@ mark.target { background: color-mix(in srgb, var(--accent) 30%, transparent); co
 .lines li { border-bottom: 1px solid var(--border); padding: 8px 0; }
 .lines .text { font-size: 1.15em; }
 button.suggested { outline: 2px solid var(--accent); }
+
+.gap-line { line-height: 2; }
+.gap-line input { font: inherit; margin: 0 0.2em; padding: 0 0.2em; text-align: center; }
+.gap-line mark.ok { background: rgba(60, 154, 95, 0.2); color: inherit; }
+.gap-line mark.miss { background: rgba(217, 83, 79, 0.2); color: inherit; }
+.segmented button[aria-pressed="true"] { font-weight: 600; text-decoration: underline; }

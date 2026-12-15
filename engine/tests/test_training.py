@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from test_dictionary_support import build_fixture
 
 from app.api.common import make_test_client
 from app.contracts import Cue, MediaRef, SubtitleTrack, Token
 from app.dictionary.service import DictionaryService
 from app.learning import vocab
 from app.subtitles.store import save_track
-from tests.test_dictionary_support import build_fixture
 
 
 def _line(db: Any, lang: str, text: str, words: list[str]) -> Cue:
@@ -99,6 +99,8 @@ def test_dictation_and_daily_goal(rig: Any) -> None:
     client, _ = rig
     items = client.get("/api/v1/practice/dictation", params={"lang": "ja", "limit": 5}).json()["items"]
     assert items and all(x["audioPath"] for x in items)
+    gaps = [x for x in items if x.get("gap")]
+    assert gaps and all(x["text"][x["gap"]["start"]:x["gap"]["end"]] == x["gap"]["answer"] for x in gaps)
     assert client.post("/api/v1/practice/result", json={"kind": "dictation", "correct": True}).status_code == 204
     assert client.post("/api/v1/practice/result", json={"kind": "dictation", "correct": False}).status_code == 204
     assert client.post("/api/v1/practice/result", json={"kind": "x", "correct": True}).status_code == 422

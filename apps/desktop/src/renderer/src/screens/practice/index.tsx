@@ -1,4 +1,5 @@
-/** Practice: drills beyond flashcards. Dictation (write the line you hear, from your cards and your videos),
+/** Practice: drills beyond flashcards. Dictation (fill the one missing word of a line you hear, or write the
+ * whole line; from your cards and your videos),
  * sentences you almost understand (exactly one unknown word, ready to save), and search across every subtitle
  * line in the library. */
 import type { EngineClient } from "@lla/engine-client";
@@ -7,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { GoalBar, type GoalSource } from "../../components/GoalBar";
 import { useEngine } from "../../lib/engine";
-import { checkDictation, type AlmostItem, type DictationItem, type DictationResult, type Goal, type LineHit } from "../../lib/training";
+import { checkDictation, checkGap, type AlmostItem, type DictationItem, type DictationResult, type Goal, type LineHit } from "../../lib/training";
 
 export const route = { label: "Practice", order: 3.5 };
 
@@ -55,7 +56,65 @@ function LineRow({ client, hit, mark, extra }: { client: EngineClient; hit: Line
 
 const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
+type Mode = "gap" | "line";
+const MODE_KEY = "lla.practice.dictationMode";
+
+/** Listening gap-fill: the whole line is shown with one word missing (a word you are learning, else the
+ * rarest one you know); listen and type it. Hint shows the first letter; Enter checks, Enter again goes on. */
+export function GapFill({ client, lang, item, onResult, onNext }: {
+  client: EngineClient; lang: string; item: DictationItem & { gap: NonNullable<DictationItem["gap"]> };
+  onResult(correct: boolean): void; onNext(): void;
+}) {
+  const [typed, setTyped] = useState("");
+  const [hint, setHint] = useState(0);
+  const [tries, setTries] = useState(0);
+  const [done, setDone] = useState<null | { correct: boolean; dictionaryForm: boolean }>(null);
+  const [note, setNote] = useState("");
+  const { gap, text } = item;
+  useEffect(() => { setTyped(""); setHint(0); setTries(0); setDone(null); setNote(""); }, [item.id]);
+  const check = () => {
+    if (done) { onNext(); return; }
+    const r = checkGap(gap, typed);
+    if (!r.correct && r.close && tries === 0) { setTries(1); setNote("Almost: one letter off. Listen again and fix it."); return; }
+    const correct = r.correct && hint === 0;
+    setDone({ correct: r.correct, dictionaryForm: r.dictionaryForm });
+    onResult(correct);
+  };
+  const width = `${Math.max([...gap.answer].length, 3) + 1}ch`;
+  return (
+    <div data-testid="gapfill">
+      <p className="text gap-line" lang={lang}>
+        {text.slice(0, gap.start)}
+        {done ? <mark className={done.correct ? "ok" : "miss"} data-testid="gap-answer">{gap.answer}</mark>
+          : <input type="text" lang={lang} autoFocus aria-label="Missing word" style={{ width }} value={typed} data-testid="gap-input"
+              placeholder={[...gap.answer].slice(0, hint).join("") || "?"}
+              onChange={(e) => setTyped(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") { e.preventDefault(); check(); }
+                if (e.key === " " && e.ctrlKey) { e.preventDefault(); e.currentTarget.closest("[data-testid=dictation]")?.querySelector("audio")?.play?.(); }
+              }} />}
+        {text.slice(gap.end)}
+      </p>
+      {!done && note && <p className="dim" data-testid="gap-note">{note}</p>}
+      {done && (
+        <p data-testid="gap-result">
+          {done.correct ? (done.dictionaryForm ? `✓ Right word; in this line it is ${gap.answer}.` : hint ? "✓ (with a hint)" : "✓") : <>✗ {typed ? <>You wrote <s>{typed}</s>. </> : null}It is <b>{gap.answer}</b>{gap.lemma !== gap.answer ? ` (${gap.lemma})` : ""}.</>}
+        </p>
+      )}
+      {done && item.translation && <p className="dim">{item.translation}</p>}
+      <div className="row">
+        {!done && <button onClick={check}>Check</button>}
+        {!done && hint < [...gap.answer].length - 1 && <button onClick={() => setHint((h) => h + 1)} data-testid="gap-hint">Hint</button>}
+        {!done && <button className="link" onClick={() => { setDone({ correct: false, dictionaryForm: false }); onResult(false); }}>Show</button>}
+        {done && <button autoFocus onClick={onNext} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onNext(); } }}>Next (Enter)</button>}
+      </div>
+    </div>
+  );
+}
+
 function Dictation({ client, lang, onDone }: { client: EngineClient; lang: string; onDone(): void }) {
+  const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === "line" ? "line" : "gap"));
+  const setMode = (m: Mode) => { setModeState(m); localStorage.setItem(MODE_KEY, m); };
   const [items, setItems] = useState<DictationItem[]>();
   const [i, setI] = useState(0);
   const [typed, setTyped] = useState("");
@@ -72,19 +131,29 @@ function Dictation({ client, lang, onDone }: { client: EngineClient; lang: strin
     if (!item || result) return;
     const r = checkDictation(item.text, typed);
     setResult(r);
-    setScore((s) => ({ done: s.done + 1, right: s.right + (r.correct ? 1 : 0) }));
-    client.request("POST", "/practice/result", { body: { kind: "dictation", correct: r.correct } }).then(onDone, () => undefined);
+    report(r.correct);
   };
   const next = () => { setI((x) => x + 1); setTyped(""); setResult(null); };
+  const report = (correct: boolean) => {
+    setScore((s) => ({ done: s.done + 1, right: s.right + (correct ? 1 : 0) }));
+    client.request("POST", "/practice/result", { body: { kind: "dictation", correct } }).then(onDone, () => undefined);
+  };
   if (error) return <p className="error">{error}</p>;
   if (!items) return <p>Loading…</p>;
   if (!items.length) return <p data-testid="dictation-empty">Nothing to write down yet: save lines with audio while watching, or import a video file into the library (lines of local videos can be played here).</p>;
   if (!item) return <div><p data-testid="dictation-done">Done: {score.right} of {score.done} written correctly.</p><button onClick={load}>Ten more</button></div>;
+  const gapItem = mode === "gap" && item.gap ? { ...item, gap: item.gap } : null;
   return (
     <div className="dictation" data-testid="dictation">
-      <p className="dim">Line {i + 1} of {items.length} · {item.mediaTitle} · {score.right}/{score.done} correct</p>
+      <div className="row">
+        <span className="segmented" role="group" aria-label="Exercise">
+          <button aria-pressed={mode === "gap"} onClick={() => setMode("gap")} data-testid="mode-gap">Fill the gap</button>
+          <button aria-pressed={mode === "line"} onClick={() => setMode("line")} data-testid="mode-line">Whole line</button>
+        </span>
+        <span className="dim">Line {i + 1} of {items.length} · {item.mediaTitle} · {score.right}/{score.done} correct</span>
+      </div>
       <div className="row"><PlayButton client={client} path={item.audioPath} label="▶ Play again" auto /> <span className="dim small">Ctrl+Space plays again</span></div>
-      {!result ? (
+      {gapItem ? <GapFill client={client} lang={lang} item={gapItem} onResult={report} onNext={next} /> : !result ? (
         <input type="text" lang={lang} autoFocus aria-label="What you hear" placeholder="Type what you hear, then Enter" value={typed} data-testid="dictation-input"
           onChange={(e) => setTyped(e.target.value)}
           onKeyDown={(e) => {
@@ -102,7 +171,7 @@ function Dictation({ client, lang, onDone }: { client: EngineClient; lang: strin
           <button autoFocus onClick={next}>Next (Enter)</button>
         </>
       )}
-      {!result && <button onClick={check}>Check</button>}
+      {!gapItem && !result && <button onClick={check}>Check</button>}
     </div>
   );
 }

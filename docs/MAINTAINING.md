@@ -176,7 +176,7 @@ Everything here works without AI models, from the stored subtitle lines, their t
 | Search subtitles | `GET /lines/search?q=&lang=` (LIKE over `subtitle_line.text`) | Practice → Search subtitles |
 | A word in your videos | `GET /lines/word/{lemmaId}` (lines whose tokens hold the lemma id); audio `GET /clips/{mediaId}/audio?startMs&endMs` (ffmpeg cut, cached under `<data>/media/cache/clips`) | Vocabulary → ▶ |
 | Almost understood | `GET /lines/almost-understood?lang=`: lines with exactly one unknown word (learning/known/ignored don't block; grammar bits in `NOT_A_TARGET` are skipped), most frequent words first | Practice → Almost understood (saves a cloze card) |
-| Dictation | `GET /practice/dictation?lang=` (card audio + lines of local videos), `POST /practice/result` | Practice → Dictation; Review → "Type what you hear" |
+| Dictation | `GET /practice/dictation?lang=` (card audio + lines of local videos; each item has a `gap`: the word to blank, a learning word first, else the rarest known one, never grammar bits or names), `POST /practice/result` | Practice → Dictation: "Fill the gap" (line shown, one word missing; dictionary form accepted, one near miss may be fixed, hints) or "Whole line"; Review → "Type what you hear" |
 | Phrases | `POST/GET/DELETE /phrases` (lexemes with pos `saved-phrase`) | Panel: select words in the current line → "＋ Save" (also makes a cloze card); highlighted everywhere |
 
 Audio is the whole line: a single word can't be cut out without word timings, which only a speech model gives.
