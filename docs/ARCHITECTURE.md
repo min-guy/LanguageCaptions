@@ -65,7 +65,7 @@ Three rules hold the system together:
 | `fixtures/` | Sample episodes, subtitles and API responses used by tests and the mock engine | JSON, SRT/VTT |
 | `scripts/` | `launch-desktop.sh` (desktop shortcut), `offline-test.sh` (no-network test run) | Bash |
 | `apps/desktop/scripts/package.mjs` | Builds installers (Windows NSIS, Linux AppImage) with the engine bundled | Node |
-| `.github/workflows/` | CI: TypeScript, engine, offline engine (`ci.yml`); Windows tests + installer (`windows.yml`) | YAML |
+| `.github/workflows/` | CI: TypeScript, engine, offline engine, Linux AppImage (`ci.yml`); Windows tests + installer (`windows.yml`) | YAML |
 
 ## Engine (`engine/app/`)
 

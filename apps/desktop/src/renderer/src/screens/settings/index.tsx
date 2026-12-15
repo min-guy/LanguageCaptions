@@ -19,14 +19,14 @@ export default function SettingsScreen() {
   const Current = all.find((s) => s.section.id === active)?.default;
   return (
     <div className="settings">
-      <h1>Settings</h1>
-      <nav className="tabs" role="tablist">
+      <div className="page-head"><h1>Settings</h1></div>
+      <nav className="pills" role="tablist">
         {all.map((s) => (
           <button key={s.section.id} role="tab" aria-selected={active === s.section.id} className={active === s.section.id ? "active" : ""}
             onClick={() => setActive(s.section.id)}>{s.section.label}</button>
         ))}
       </nav>
-      {Current && <Current />}
+      <div className="settings-body">{Current && <Current />}</div>
     </div>
   );
 }

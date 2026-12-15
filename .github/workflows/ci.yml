@@ -47,3 +47,31 @@ jobs:
       - name: Allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: bash scripts/offline-test.sh
+
+  appimage:
+    # Builds the Linux AppImage (same renderer and engine as the Windows installer) and uploads it as a workflow artifact.
+    needs: [typescript]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "@lla/desktop..." build
+      - name: Fetch bundled tools (uv, ffmpeg)
+        run: |
+          bin=apps/desktop/vendor/linux/bin; tmp="$RUNNER_TEMP/tools"; mkdir -p "$bin" "$tmp"
+          curl -fsSL https://github.com/astral-sh/uv/releases/latest/download/uv-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$tmp"
+          cp "$tmp"/uv-x86_64-unknown-linux-gnu/uv "$bin/"
+          curl -fsSL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz | tar -xJ -C "$tmp"
+          cp "$tmp"/ffmpeg-master-latest-linux64-gpl/bin/ffmpeg "$tmp"/ffmpeg-master-latest-linux64-gpl/bin/ffprobe "$bin/"
+          "$bin/uv" --version && "$bin/ffmpeg" -version | head -1
+      - run: node apps/desktop/scripts/package.mjs --linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanguageCaptions-Linux-AppImage
+          path: apps/desktop/release/linux/*.AppImage
+          if-no-files-found: error

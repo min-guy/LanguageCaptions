@@ -51,7 +51,12 @@ export default function Stats() {
   const goal = useMemo(() => (client ? goalSource(client) : null), [client]);
   return (
     <div className="stats">
-      <h1>Stats</h1>
+      <div className="page-head">
+        <h1>Stats</h1>
+        <select className="lang-pick" aria-label="Range" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+          <option value={14}>2 weeks</option><option value={30}>30 days</option><option value={90}>90 days</option><option value={365}>1 year</option>
+        </select>
+      </div>
       {goal && <GoalBar source={goal} />}
       {error && <p className="error">{error}</p>}
       {t && (
@@ -63,9 +68,6 @@ export default function Stats() {
           <div><dt>Review streak</dt><dd>{t.reviewStreakDays ?? 0} days</dd></div>
         </dl>
       )}
-      <select aria-label="Range" value={days} onChange={(e) => setDays(Number(e.target.value))}>
-        <option value={14}>2 weeks</option><option value={30}>30 days</option><option value={90}>90 days</option><option value={365}>1 year</option>
-      </select>
       {s && (
         <div className="charts">
           <Chart title="Known + learning words" values={s.known} labels={labels} line />

@@ -291,6 +291,11 @@ The apps import packages from their **built `dist/`**. After changing a package,
 - `side-panel` is shared by both apps; test changes in both.
 - The on-video subtitle look is implemented twice: `apps/extension/src/content/overlay/index.ts` and
   `apps/desktop/src/renderer/src/screens/player/VideoSubs.tsx` (+ `styles.css`). Change both together.
+- **Look of the desktop app**: one stylesheet, `apps/desktop/src/renderer/src/styles.css`, shared by Linux and Windows
+  (same renderer bundle in both packages). Tokens at the top (`--bg`, `--bg-elev`, `--border`, `--accent`, `--ok`, `--bad`,
+  `--radius`) follow light/dark via `light-dark()`. Patterns: `.page-head` (title + controls), `.pills` (tabs),
+  card surfaces (`.lesson`, `.goal`, `.settings-body`, `.table-card`, stat tiles), `button.primary`. Sidebar icons:
+  `components/NavIcon.tsx`, keyed by screen folder name (a new screen without an entry just has no icon).
 - New panel tab: add `src/tabs/<name>/index.tsx` with a default `TabDefinition`.
 
 ### Desktop app (`apps/desktop/`)
@@ -334,6 +339,7 @@ The apps import packages from their **built `dist/`**. After changing a package,
 | `ci.yml` `typescript` | install, `codegen:check -- --git`, lint, build, typecheck, test |
 | `ci.yml` `engine` | `uv sync`, ruff, mypy, pytest |
 | `ci.yml` `engine-offline` | `scripts/offline-test.sh` in a network namespace |
+| `ci.yml` `appimage` | fetches `uv` + `ffmpeg` (static), packages the Linux AppImage, uploads it as the `LanguageCaptions-Linux-AppImage` artifact |
 | `windows.yml` `engine-windows` | engine pytest on Windows |
 | `windows.yml` `typescript-windows` | build + test of all TS packages on Windows |
 | `windows.yml` `installer` | fetches `uv` + `ffmpeg`, checks the engine environment builds, packages the NSIS installer, uploads it as the `LanguageCaptions-Windows-installer` artifact |

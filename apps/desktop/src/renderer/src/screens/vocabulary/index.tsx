@@ -1,8 +1,8 @@
 import { AnkiExport } from "../../components/AnkiExport";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { VocabItem, WordState } from "@lla/shared-types";
+import type { Lang, VocabItem, WordState } from "@lla/shared-types";
 import { useEngine } from "../../lib/engine";
-import { TARGETS } from "../../lib/langs";
+import { NAMES, TARGETS } from "../../lib/langs";
 import type { LineHit } from "../../lib/training";
 import type { EngineClient } from "@lla/engine-client";
 
@@ -115,16 +115,16 @@ export default function Vocabulary() {
 
   return (
     <div className="vocab">
-      <h1>Vocabulary <AnkiExport {...(filter.lang !== "all" ? { lang: filter.lang } : {})} /></h1>
-      <nav className="tabs" role="tablist">
+      <div className="page-head"><h1>Vocabulary</h1><AnkiExport {...(filter.lang !== "all" ? { lang: filter.lang } : {})} /></div>
+      <nav className="pills" role="tablist">
         {["all", ...TARGETS].map((l) => (
           <button key={l} role="tab" aria-selected={filter.lang === l} className={filter.lang === l ? "active" : ""}
             onClick={() => { setFilter((f) => ({ ...f, lang: l })); setSelected(new Set()); }}>
-            {l === "all" ? "All" : l} <small>{l === "all" ? items.length : counts[l] ?? 0}</small>
+            {l === "all" ? "All" : NAMES[l as Lang]} <small className="count">{l === "all" ? items.length : counts[l] ?? 0}</small>
           </button>
         ))}
       </nav>
-      <div className="row filters">
+      <div className="toolbar">
         <input aria-label="Search words" placeholder="Search lemma or reading…" value={filter.q} onChange={(e) => setFilter((f) => ({ ...f, q: e.target.value }))} />
         <select aria-label="State" value={filter.state} onChange={(e) => setFilter((f) => ({ ...f, state: e.target.value }))}>
           <option value="all">All states</option>
@@ -143,6 +143,7 @@ export default function Vocabulary() {
       </div>
       {error && <p className="error">{error}</p>}
       {loading && <p>Loading…</p>}
+      <div className="table-card">
       <div className="vt-head row">
         <input type="checkbox" aria-label="Select all" checked={allVisibleSelected}
           onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(rows.map((r) => r.lemmaId)))} />
@@ -168,6 +169,7 @@ export default function Vocabulary() {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );
