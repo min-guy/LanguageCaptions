@@ -183,6 +183,15 @@ A downloaded copy is its own media row linked to the streamed original (`identit
 subtitles stay on the original, so lines and new cards take their file from `identity.local_file` / `LOCAL_SQL` (own
 file, else a linked copy's).
 
+Translations shown with a line: a human help-language track first; a machine translation is made per sentence and
+split over that sentence's cues, so panels and training screens show the whole sentence
+(`translate.sentence_translations`). Korean/Japanese lines rarely carry full stops: new translations group cues by
+sentence-final endings too (`FINAL_ENDING`, track origin `GROUPING_V2`); older `mt` tracks are read back with the
+grouping they were made with. Re-translate a video (Player → "Translate to …") to get the better grouping.
+
+App volume (`renderer/src/lib/volume.ts`, slider at the bottom of the sidebar) applies to every <audio>/<video> the
+app plays, independent of the system volume.
+
 Audio is the whole line: a single word can't be cut out without word timings, which only a speech model gives.
 Streamed videos have no local file, so their lines have no audio here (cards keep the audio captured when saved).
 Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (word first), cloze (word blanked).

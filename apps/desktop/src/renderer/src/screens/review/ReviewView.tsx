@@ -49,7 +49,10 @@ export function clozeParts(sentence: string, word: string | undefined): [string,
   return i < 0 ? null : [sentence.slice(0, i), word, sentence.slice(i + word.length)];
 }
 
-export function ReviewView({ client, fetchImpl = (...a) => fetch(...a) }: { client: ReviewClient; fetchImpl?: typeof fetch }) {
+/** Stable default (a new function each render would re-run the card loading and hide the answer again). */
+const defaultFetch: typeof fetch = (...a) => fetch(...a);
+
+export function ReviewView({ client, fetchImpl = defaultFetch }: { client: ReviewClient; fetchImpl?: typeof fetch }) {
   const navigate = useNavigate();
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const [counts, setCounts] = useState({ due: 0, news: 0 });
@@ -136,53 +139,60 @@ export function ReviewView({ client, fetchImpl = (...a) => fetch(...a) }: { clie
   };
   return (
     <div className="review">
-      <h1>Review</h1>
+      <header className="page-head"><h1>Review</h1></header>
       <GoalBar source={goal} refresh={answered} />
       {error && <p className="error" role="alert">{error}</p>}
-      <p data-testid="counts" className="row">{counts.due} due · {counts.news} new
-        <label className="row dim"><input type="checkbox" checked={typeIt} data-testid="type-toggle"
+      <div className="review-bar">
+        <p data-testid="counts" className="review-counts"><span className="due">{counts.due} due</span> · <span className="new">{counts.news} new</span></p>
+        <ul className="day-progress" data-testid="progress">
+          {progress.map((p) => (
+            <li key={p.lang} data-testid={`progress-${p.lang}`} title={`new ${p.newDone}/${p.newLimit} · reviews ${p.reviewsDone}/${p.reviewsLimit}`}>
+              <b>{p.lang || "?"}</b> new {p.newDone}/{p.newLimit} · reviews {p.reviewsDone}/{p.reviewsLimit}
+              <progress max={Math.max(p.newLimit + p.reviewsLimit, 1)} value={p.newDone + p.reviewsDone} />
+            </li>
+          ))}
+        </ul>
+        <label className="toggle"><input type="checkbox" checked={typeIt} data-testid="type-toggle"
           onChange={(e) => { setTypeIt(e.target.checked); localStorage.setItem(TYPE_KEY, e.target.checked ? "1" : "0"); }} />
-          Type what you hear (cards with audio)</label>
-      </p>
-      <ul className="day-progress" data-testid="progress">
-        {progress.map((p) => (
-          <li key={p.lang} data-testid={`progress-${p.lang}`}>
-            <b>{p.lang || "?"}</b> new {p.newDone}/{p.newLimit} · reviews {p.reviewsDone}/{p.reviewsLimit}
-            <progress max={Math.max(p.newLimit + p.reviewsLimit, 1)} value={p.newDone + p.reviewsDone} />
-          </li>
-        ))}
-      </ul>
+          Type what you hear</label>
+      </div>
       {card ? (
-        <div className="card" data-testid="card" data-template={card.template}>
+        <div className="lesson card" data-testid="card" data-template={card.template}>
           {audioUrl && <audio ref={audioRef} src={audioUrl} data-testid="card-audio" />}
-          {audioUrl && <button onClick={replay}>Replay audio (R)</button>}
-          {imageUrl && (!hideText || shown) && tpl !== "word" && <img src={imageUrl} alt="" style={{ maxWidth: "100%", maxHeight: 280 }} />}
+          {audioUrl && <div className="listen"><button className="play-big" title="Replay audio (R)" aria-label="Replay audio (R)" onClick={replay}>▶</button></div>}
+          {imageUrl && (!hideText || shown) && tpl !== "word" && <img className="card-img" src={imageUrl} alt="" />}
           {tpl === "word" && card.lemma && <p className="big-word" lang="und" data-testid="word">{card.lemma}</p>}
-          {tpl === "word" && shown && card.reading && card.reading !== card.lemma && <p className="dim" data-testid="reading">{card.reading}</p>}
+          {tpl === "word" && shown && card.reading && card.reading !== card.lemma && <p className="reading" data-testid="reading">{card.reading}</p>}
           {dictation && !shown && (
-            <input type="text" lang="und" autoFocus aria-label="What you hear" placeholder="Type what you hear, then Enter"
+            <input className="answer" type="text" lang="und" autoFocus aria-label="What you hear" placeholder="Type what you hear"
               data-testid="dictation-input" value={typed} onChange={(e) => setTyped(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); submit(); } }} />
           )}
           {result && (
-            <p className="dict-diff" data-testid="dictation-result" lang="und">
+            <p className="prompt dict-diff" data-testid="dictation-result" lang="und">
               {result.parts.map((p, i) => <span key={i} className={p.ok ? "ok" : "miss"}>{p.text}</span>)}
-              <span className="dim"> — {Math.round(result.score * 100)}%{result.correct ? " ✓" : ""}</span>
+              <span className="pct"> — {Math.round(result.score * 100)}%{result.correct ? " ✓" : ""}</span>
             </p>
           )}
-          {(tpl !== "word" || shown) && !hideText && !result && <p lang="und" className="sentence" data-testid="sentence">{sentence(shown)}</p>}
+          {(tpl !== "word" || shown) && !hideText && !result && <p lang="und" className="prompt sentence" data-testid="sentence">{sentence(shown)}</p>}
+          {hideText && !dictation && <p className="prompt dim">Listen, then show the answer</p>}
+          {shown && card.translation && <p className="tr center" data-testid="translation">{card.translation}</p>}
           {shown ? (
-            <>
-              {card.translation && <p data-testid="translation">{card.translation}</p>}
+            <div className="lesson-foot rate">
+              <button className="ghost" onClick={() => navigate(`/player?mediaId=${encodeURIComponent(card.media.mediaId)}&startMs=${Math.max(card.startMs - 1000, 0)}`)}>Watch in context</button>
               <div className="ratings">
-                {RATINGS.map((r) => <button key={r.rating} disabled={busy} className={suggested === r.rating ? "suggested" : undefined}
+                {RATINGS.map((r) => <button key={r.rating} disabled={busy} data-rating={r.rating} className={suggested === r.rating ? "suggested" : undefined}
                   onClick={() => void answer(r.rating)}>{r.key} · {r.label}</button>)}
               </div>
-              <button onClick={() => navigate(`/player?mediaId=${encodeURIComponent(card.media.mediaId)}&startMs=${Math.max(card.startMs - 1000, 0)}`)}>Watch in context</button>
-            </>
-          ) : dictation ? <button onClick={submit}>Check (Enter)</button> : <button onClick={() => setShown(true)}>Show answer (Space)</button>}
+            </div>
+          ) : (
+            <div className="lesson-foot">
+              <span className="dim small">{dictation ? "Enter checks" : "Space shows the answer"}{audioUrl ? " · R replays" : ""}</span>
+              <div className="foot-actions">{dictation ? <button className="primary" onClick={submit}>Check (Enter)</button> : <button className="primary" onClick={() => setShown(true)}>Show answer (Space)</button>}</div>
+            </div>
+          )}
         </div>
-      ) : card === null && <p data-testid="empty">Nothing to review right now.</p>}
+      ) : card === null && <p className="empty" data-testid="empty">Nothing to review right now.</p>}
     </div>
   );
 }

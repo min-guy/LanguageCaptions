@@ -15,16 +15,28 @@ from app.contracts import Cue, SubtitleTrack
 
 SENT_END = re.compile(r"[.!?。！？…」』）)\"]\s*$")
 NO_SPACE_LANGS = {"ja", "zh"}
+# Subtitles in these languages rarely carry full stops, but a line ending in a sentence-final ending is a whole
+# sentence (Korean 해요/했죠/한다/할까/하지/했어/좋네, Japanese です/ました/よ/ね/か/だ…). Connective endings
+# (Korean 는데/면/고/서, Japanese て/けど/から) don't end one.
+FINAL_ENDING = {
+    "ko": re.compile(r"(요|죠|다|까|니|지|네|야|어|아|해|래|자|군|걸|게|냐|나요|라)[~\s]*$"),
+    "ja": re.compile(r"(です|ます|でした|ました|ません|よ|ね|か|だ|た|の|わ|ぞ|さ|な|じゃん|ない|たい)[~〜ー\s]*$"),
+}
+# Version of the grouping a machine-translated track was made with (kept in its `origin`): reading a track
+# back must group its cues the same way, or one cue's share of a sentence lands on the wrong lines.
+GROUPING_V2 = "Machine translation (by sentence)"  # shown as the track label too
 
 
-def merge_sentences(cues: list[Cue], *, max_gap_ms: int = 1500, max_cues: int = 4) -> list[list[int]]:
-    """Group cue indices into sentence units."""
+def merge_sentences(cues: list[Cue], *, max_gap_ms: int = 1500, max_cues: int = 4,
+                    lang: str | None = None) -> list[list[int]]:
+    """Group cue indices into sentence units (with `lang`, also by sentence-final endings: GROUPING_V2)."""
+    final = FINAL_ENDING.get(lang or "")
     groups: list[list[int]] = []
     cur: list[int] = []
     for i, c in enumerate(cues):
         if cur:
             prev = cues[cur[-1]]
-            ended = bool(SENT_END.search(prev.text.strip()))
+            ended = bool(SENT_END.search(prev.text.strip())) or bool(final and final.search(prev.text.strip()))
             if ended or c.startMs - prev.endMs > max_gap_ms or len(cur) >= max_cues:
                 groups.append(cur)
                 cur = []
@@ -32,6 +44,19 @@ def merge_sentences(cues: list[Cue], *, max_gap_ms: int = 1500, max_cues: int = 
     if cur:
         groups.append(cur)
     return groups
+
+
+def sentence_translations(cues: list[Cue], parts: list[str | None], tgt: str, *, src_lang: str | None = None,
+                          origin: str | None = None) -> list[str | None]:
+    """Machine translations are made per sentence and split over its cues (see translate_track), so one cue's
+    share reads as a fragment ("I'll give" / "you a minute," / "Professor."). Give every cue of a sentence the
+    whole sentence instead. `parts` is each cue's share, in `cues` order."""
+    out = list(parts)
+    for g in merge_sentences(cues, lang=src_lang if origin == GROUPING_V2 else None):
+        whole = join_texts([p for i in g if (p := parts[i])], tgt)
+        for i in g:
+            out[i] = whole or parts[i]
+    return out
 
 
 def join_texts(texts: list[str], lang: str) -> str:
@@ -66,7 +91,7 @@ def translate_track(
 ) -> SubtitleTrack:
     """Return a new `mt` track (lang `tgt`) aligned 1:1 with `track`'s cues."""
     cues = list(track.cues or [])
-    groups = merge_sentences(cues)
+    groups = merge_sentences(cues, lang=str(track.lang))
     out: list[Cue | None] = [None] * len(cues)
     for b in range(0, len(groups), batch):
         chunk = groups[b:b + batch]
@@ -119,6 +144,6 @@ def translate_media(engine: Any, media_id: str, tgt: str | None = None, *,
                 "cues": [c.model_dump(mode="json", exclude_none=True) for c in cues]}}, session_id=s.id)
 
     mt = translate_track(src, tgt, runtime.translate, on_batch=on_batch)
-    save_track(engine.db, media_id, mt, origin="mt")
+    save_track(engine.db, media_id, mt, origin=GROUPING_V2)
     refresh_sessions(engine, media_id)
     return {"trackId": mt.id, "cues": len(mt.cues or []), "src": src.lang, "tgt": tgt}

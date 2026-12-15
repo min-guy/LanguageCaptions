@@ -47,7 +47,7 @@ describe("daily goal", () => {
   });
 });
 
-function reviewWith(card: Card) {
+function reviewWith(card: Card, useDefaultFetch = false) {
   const answered: string[] = [];
   let next: Card | null = card;
   const client: ReviewClient = {
@@ -57,12 +57,25 @@ function reviewWith(card: Card) {
   };
   const fetchImpl = (async (url: string) => url.endsWith("/goal") ? new Response(JSON.stringify(goal)) : url.endsWith("/progress")
     ? new Response(JSON.stringify({ languages: [] })) : new Response(new Blob(["x"]))) as unknown as typeof fetch;
-  render(<MemoryRouter><ReviewView client={client} fetchImpl={fetchImpl} /></MemoryRouter>);
+  if (useDefaultFetch) globalThis.fetch = fetchImpl;
+  render(<MemoryRouter>{useDefaultFetch ? <ReviewView client={client} /> : <ReviewView client={client} fetchImpl={fetchImpl} />}</MemoryRouter>);
   return answered;
 }
 const base = { id: "c1", media: { mediaId: "m", source: "local" as const }, startMs: 0, endMs: 1000 };
 
 describe("review cards", () => {
+  it("the answer stays shown with the default fetch (it used to reload the card and hide it again)", async () => {
+    const user = userEvent.setup();
+    const real = globalThis.fetch;
+    try {
+      reviewWith({ ...base, template: "cloze", sentence: "今日は猫を見た", lemma: "猫", translation: "I saw a cat today" }, true);
+      await screen.findByTestId("sentence");
+      await user.click(screen.getByRole("button", { name: "Show answer (Space)" }));
+      await new Promise((r) => setTimeout(r, 50));
+      expect(screen.getByTestId("translation")).toHaveTextContent("I saw a cat today");
+      expect(screen.getByRole("button", { name: "3 · Good" })).toBeInTheDocument();
+    } finally { globalThis.fetch = real; }
+  });
   it("cloze: the word is a gap until the answer is shown", async () => {
     const user = userEvent.setup();
     reviewWith({ ...base, template: "cloze", sentence: "今日は猫を見た", lemma: "猫" });
@@ -129,7 +142,7 @@ describe("listening gap-fill", () => {
       gap: { ...gap, start: 5, end: 9, options: ["Baum", "Hund", "Haus", "Tisch"] } };
     render(<GapFill client={client as never} lang="de" item={item} onResult={(c) => results.push(c)} onNext={() => undefined} />);
     expect(screen.queryByTestId("gap-input")).toBeNull();
-    expect(screen.getByTestId("gap-options")).toHaveTextContent("2 · Hund");
+    expect(screen.getByTestId("gap-options").querySelectorAll("button")[1]).toHaveTextContent("2Hund");
     await user.keyboard("2");
     expect(results).toEqual([true]);
     await user.click(screen.getByTestId("gap-save"));

@@ -63,7 +63,7 @@ def rank_lexemes(ctx: EngineContext, lang: str) -> None:
 from app.media.identity import LOCAL_SQL as LOCAL
 from app.media.identity import local_file
 
-_LINE = ("SELECT sl.id, sl.start_ms, sl.end_ms, sl.text, sl.translation, st.lang, st.media_id, "
+_LINE = ("SELECT sl.id, sl.start_ms, sl.end_ms, sl.text, sl.translation, st.lang, st.media_id, st.id AS track_id, "
          "COALESCE(m.title, m.id) AS title, m.episode, " + LOCAL + " AS local_path "
          "FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id JOIN media m ON m.id=st.media_id ")
 
@@ -77,16 +77,42 @@ def clip_path(media_id: str, start_ms: int, end_ms: int) -> str:
     return f"/api/v1/clips/{media_id}/audio?startMs={start_ms}&endMs={end_ms}"
 
 
-def _translation(ctx: EngineContext, media_id: str, lang: str, start: int, end: int) -> str | None:
-    """The line of another track of the same video (the help language first) playing at the same time."""
+def _translation(ctx: EngineContext, media_id: str, lang: str, start: int, end: int,
+                 track_id: str | None = None) -> str | None:
+    """The line of another track of the same video (the help language first, human before machine) playing at
+    the same time. A machine translation is split over the cues of its sentence, so the whole sentence is
+    given (rebuilt from the cues around the line)."""
     from app.subtitles.sessions import help_lang_for
 
     mid = (start + end) // 2
     row = ctx.db.query_one(
-        "SELECT sl.text FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id "
-        "WHERE st.media_id=? AND st.lang!=? AND sl.start_ms<=? AND sl.end_ms>=? "
-        "ORDER BY st.lang=? DESC, st.kind='mt', st.kind='auto' LIMIT 1", (media_id, lang, mid, mid, help_lang_for(ctx)))
-    return str(row["text"]) if row else None
+        "SELECT sl.text, st.kind, st.id AS tid, st.lang, st.origin FROM subtitle_line sl "
+        "JOIN subtitle_track st ON st.id=sl.track_id WHERE st.media_id=? AND st.lang!=? AND sl.start_ms<=? "
+        "AND sl.end_ms>=? ORDER BY st.lang=? DESC, st.kind='mt', st.kind='auto' LIMIT 1",
+        (media_id, lang, mid, mid, help_lang_for(ctx)))
+    if not row:
+        return None
+    if row["kind"] != "mt" or not track_id:
+        return str(row["text"])
+    from app.contracts import Cue
+    from app.subtitles.align import align_translation
+    from app.subtitles.translate import sentence_translations
+
+    window = (start - 30_000, end + 30_000)
+
+    def cues(tid: str) -> list[Cue]:
+        return [Cue(id=str(r["id"]), startMs=r["start_ms"], endMs=r["end_ms"], text=r["text"])
+                for r in ctx.db.query("SELECT id, start_ms, end_ms, text FROM subtitle_line WHERE track_id=? AND "
+                                      "end_ms>=? AND start_ms<=? ORDER BY start_ms", (tid, *window))]
+
+    src = cues(track_id)
+    k = next((i for i, c in enumerate(src) if c.startMs == start and c.endMs == end), None)
+    if k is None:
+        return str(row["text"])
+    aligned = align_translation(src, cues(row["tid"]))
+    whole = sentence_translations(src, [a.translation for a in aligned], row["lang"], src_lang=lang,
+                                 origin=row["origin"])
+    return whole[k] or str(row["text"])
 
 
 def _hit(ctx: EngineContext, r: Any) -> dict[str, Any]:
@@ -94,7 +120,8 @@ def _hit(ctx: EngineContext, r: Any) -> dict[str, Any]:
     return {
         "lineId": r["id"], "mediaId": r["media_id"], "mediaTitle": r["title"], "episode": r["episode"],
         "lang": r["lang"], "text": r["text"], "startMs": r["start_ms"], "endMs": r["end_ms"],
-        "translation": r["translation"] or _translation(ctx, r["media_id"], r["lang"], r["start_ms"], r["end_ms"]),
+        "translation": r["translation"] or _translation(ctx, r["media_id"], r["lang"], r["start_ms"], r["end_ms"],
+                                                       r["track_id"]),
         "audioPath": clip_path(r["media_id"], r["start_ms"], r["end_ms"]) if audio else None,
     }
 

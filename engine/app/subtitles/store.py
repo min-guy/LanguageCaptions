@@ -106,6 +106,12 @@ def with_translations(tracks: list[SubtitleTrack], help_lang: str) -> list[Subti
             out.append(t)
             continue
         aligned = align_translation(t.cues, tr.cues or [])
+        if tr.kind == "mt":  # split sentence translations: show the whole sentence on each of its cues
+            from app.subtitles.translate import sentence_translations
+
+            whole = sentence_translations(t.cues, [a.translation for a in aligned], tr.lang, src_lang=t.lang,
+                                          origin=tr.label)
+            aligned = [a.model_copy(update={"translation": w}) for a, w in zip(aligned, whole, strict=True)]
         merged = [
             a if not orig.translation else a.model_copy(update={"translation": orig.translation})
             for orig, a in zip(t.cues, aligned, strict=False)
