@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any
 
-from app.media.downloads import _named, _sub_langs
+from app.media.downloads import _named, norm_lang, pick_subtitles
 
 
 class _Media:
@@ -28,13 +28,18 @@ def test_named_moves_subtitles_with_video(tmp_path: Path) -> None:
     assert sorted(p.name for p in tmp_path.iterdir()) == ["My Show E01.en.vtt", "My Show E01.mp4", "My Show E01.zh-Hans.vtt"]
 
 
-def test_sub_langs_puts_original_first() -> None:
-    langs = _sub_langs(_Engine(), "zh-Hans", "zh", None)
-    assert langs[:3] == ["zh-Hans$", "zh-Hans-(?-i:[A-Z][A-Za-z]+)$", "zh-Hans-orig$"]
-    assert {"zh$", "ja$", "en$"} <= set(langs)
-    from yt_dlp.utils import orderedSet_from_options
+def test_subtitles_same_rule_for_every_site() -> None:
+    youtube: dict[str, Any] = {"subtitles": {"ja": [], "live_chat": []},
+               "automatic_captions": {k: [] for k in ("ja", "ja-orig", "ja-en", "en", "en-ja", "en-GB", "zh-Hans",
+                                                      "zh-Hans-en", "fr", "de")}}
+    assert pick_subtitles(youtube, ["ja", "en"]) == ["ja", "ja-orig", "en", "en-GB"]
+    hls_site: dict[str, Any] = {"subtitles": {"jpn": [], "en-US": [], "fre": [], "und": [], "Forced": []}}
+    assert pick_subtitles(hls_site, ["en", "ja"]) == ["en-US", "jpn", "und", "Forced"]
+    assert pick_subtitles({"subtitles": {"ger": [], "deu": []}}, ["de"]) == ["ger", "deu"]
+    assert pick_subtitles({}, ["ja"]) == []
 
-    have = ("ja", "ja-JP", "ja-en", "en", "en-orig", "en-GB", "en-de", "zh-Hans", "zh-Hant", "fr")
-    picked = list(orderedSet_from_options(_sub_langs(_Engine(), "ja"), {"all": have}, use_regex=True))
-    assert picked[:2] == ["ja", "ja-JP"] and "ja-en" not in picked and "en-de" not in picked
-    assert {"en", "en-orig", "en-GB"} <= set(picked) and "fr" not in picked
+
+def test_norm_lang() -> None:
+    for code, want in (("ja", "ja"), ("jpn", "ja"), ("ja-JP", "ja"), ("en_US", "en"), ("zh-Hans", "zh"),
+                       ("ger", "de"), ("Japanese", "ja"), ("vie", "vi"), ("und", None), ("", None), (None, None)):
+        assert norm_lang(code) == want, code

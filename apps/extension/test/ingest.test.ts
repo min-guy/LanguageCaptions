@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runIngest } from "../src/download/fetcher.js";
-import { ivFor, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
+import { ivFor, parseMaster, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
 
 const MASTER = `#EXTM3U
 #EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
@@ -42,6 +42,42 @@ describe("strategy 3 HLS", () => {
     expect(r).toEqual({ jobId: "j", mediaId: "m" });
     expect(puts.map((p) => p[0]).sort()).toEqual([0, 1]);
     expect(decrypted).toEqual([7]);
+  });
+  it("fetches the separate audio and the subtitle tracks too; a broken subtitle doesn't fail the video", async () => {
+    const master = `#EXTM3U
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",LANGUAGE="en",DEFAULT=NO,URI="a/en.m3u8"
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="日本語",LANGUAGE="ja",DEFAULT=YES,URI="a/ja.m3u8"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="日本語",LANGUAGE="jpn",URI="s/ja.m3u8"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",LANGUAGE="en",URI="s/en.m3u8"
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="other",NAME="x",URI="s/x.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=1280x720,AUDIO="aud",SUBTITLES="subs"
+v/720.m3u8`;
+    expect(parseMaster(master, "https://s.test/m/master.m3u8")).toEqual({
+      video: "https://s.test/m/v/720.m3u8",
+      audio: { url: "https://s.test/m/a/ja.m3u8", lang: "ja", name: "日本語" },
+      subtitles: [{ url: "https://s.test/m/s/ja.m3u8", lang: "jpn", name: "日本語" }, { url: "https://s.test/m/s/en.m3u8", lang: "en", name: "English" }],
+    });
+    // audio muxed into the variant (rendition without URI): nothing separate to fetch
+    expect(parseMaster(MASTER.replace("RESOLUTION=1280x720", 'RESOLUTION=1280x720,AUDIO="g"') + '\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="g",DEFAULT=YES', "https://s.test/")?.audio).toBeUndefined();
+
+    const pl = (n: number, name: string) => `#EXTM3U\n${Array.from({ length: n }, (_, i) => `#EXTINF:2,\n${name}${i}`).join("\n")}\n#EXT-X-ENDLIST`;
+    const puts: string[] = [];
+    let began: unknown;
+    await runIngest("https://s.test/m/master.m3u8", {
+      fetchText: async (u) => (u.endsWith("master.m3u8") ? master : u.includes("/s/") ? pl(2, u.slice(-7, -5)) : pl(3, "seg")),
+      fetchBytes: async (u) => { if (u.endsWith("/s/en1")) throw new Error("429"); return new ArrayBuffer(4); },
+      begin: async (i) => { began = i; return "ing"; },
+      put: async (_id, i, _d, track) => { puts.push(`${track ?? "v"}:${i}`); },
+      end: async () => ({ jobId: "j", mediaId: "m" }),
+    });
+    expect(began).toEqual({ segments: 3, hasInit: false, tracks: [
+      { id: "a", segments: 3, hasInit: false, lang: "ja", name: "日本語" },
+      { id: "s0", segments: 2, hasInit: false, lang: "jpn", name: "日本語" },
+      { id: "s1", segments: 2, hasInit: false, lang: "en", name: "English" }] });
+    expect(puts.filter((p) => p.startsWith("v:")).length).toBe(3);
+    expect(puts.filter((p) => p.startsWith("a:")).length).toBe(3);
+    expect(puts.filter((p) => p.startsWith("s0:")).length).toBe(2);
+    expect(puts.filter((p) => p.startsWith("s1:")).length).toBeLessThan(2); // failed (429): left out, video still saved
   });
   it("refuses live and SAMPLE-AES", async () => {
     const base = { fetchBytes: async () => new ArrayBuffer(1), begin: async () => "x", put: async () => {}, end: async () => null };

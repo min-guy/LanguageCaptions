@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import base64
 import binascii
+from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
 from app.api.common import ERRORS, ApiError, get_ctx
@@ -20,6 +21,7 @@ class IngestBegin(BaseModel):
     pageUrl: str | None = None
     mediaId: str | None = None
     title: str | None = None
+    tracks: list[dict[str, Any]] = []  # separate audio ("a") / subtitle ("s0".."s99") playlists
 
 
 class IngestBegun(BaseModel):
@@ -52,19 +54,21 @@ def ingest_begin(body: IngestBegin, request: Request) -> IngestBegun:
     from app.media import ingest
 
     iid, _ = _call(lambda: ingest.begin(get_ctx(request), page_url=body.pageUrl, link_to=body.mediaId,
-                                        title=body.title, segments=body.segments, has_init=body.hasInit))
+                                        title=body.title, segments=body.segments, has_init=body.hasInit,
+                                        tracks=body.tracks))
     return IngestBegun(ingestId=iid)
 
 
 @router.post("/downloads/ingest/{ingest_id}/segments/{index}", response_model=IngestPut, responses=ERRORS)
-def ingest_segment(ingest_id: str, index: int, body: IngestSegment, request: Request) -> IngestPut:
+def ingest_segment(ingest_id: str, index: int, body: IngestSegment, request: Request,
+                   track: str = Query("v", description="v (video), a (audio) or sN (subtitles)")) -> IngestPut:
     from app.media import ingest
 
     try:
         data = base64.b64decode(body.dataB64, validate=True)
     except (binascii.Error, ValueError) as e:
         raise ApiError(422, "bad_request", "dataB64 is not base64") from e
-    return IngestPut(bytes=_call(ingest.put, get_ctx(request), ingest_id, index, data))
+    return IngestPut(bytes=_call(ingest.put, get_ctx(request), ingest_id, index, data, track))
 
 
 @router.post("/downloads/ingest/{ingest_id}/end", response_model=DownloadResponse, response_model_exclude_none=True,

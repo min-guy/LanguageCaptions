@@ -13,10 +13,38 @@ const abs = (u: string, base: string) => new URL(u, base).href;
 
 export const isMaster = (text: string): boolean => /#EXT-X-STREAM-INF/.test(text);
 
+/** A separate audio or subtitle playlist (#EXT-X-MEDIA) that goes with the chosen variant. */
+export interface Rendition { url: string; lang?: string; name?: string }
+export interface MasterChoice { video: string; audio?: Rendition; subtitles: Rendition[] }
+
 /** Highest-bandwidth variant (≤ maxHeight when RESOLUTION is given). */
 export function pickVariant(master: string, base: string, maxHeight = 1080): string | null {
+  return bestVariant(master, base, maxHeight)?.url ?? null;
+}
+
+/**
+ * Everything to fetch for one video: the best variant, plus the audio and subtitle playlists the site keeps
+ * apart from it (common with modern players: video-only variants + an AUDIO group, WebVTT SUBTITLES groups).
+ * A rendition without URI is muxed into the variant itself, so there's nothing separate to fetch.
+ */
+export function parseMaster(master: string, base: string, maxHeight = 1080): MasterChoice | null {
+  const v = bestVariant(master, base, maxHeight);
+  if (!v) return null;
+  const media = master.split(/\r?\n/).filter((l) => l.startsWith("#EXT-X-MEDIA:")).map((l) => attrs(l.slice(13)));
+  const rend = (a: Record<string, string>): Rendition => ({ url: abs(a.URI!, base), ...(a.LANGUAGE ? { lang: a.LANGUAGE } : {}), ...(a.NAME ? { name: a.NAME } : {}) });
+  const group = (type: string, id?: string) => (id ? media.filter((a) => a.TYPE === type && a["GROUP-ID"] === id) : []);
+  const audios = group("AUDIO", v.audio);
+  const audio = audios.find((a) => a.DEFAULT === "YES") ?? audios[0];
+  return {
+    video: v.url,
+    ...(audio?.URI ? { audio: rend(audio) } : {}),
+    subtitles: group("SUBTITLES", v.subtitles).filter((a) => a.URI).slice(0, 12).map(rend),
+  };
+}
+
+function bestVariant(master: string, base: string, maxHeight: number): { url: string; bw: number; audio?: string; subtitles?: string } | null {
   const lines = master.split(/\r?\n/);
-  let best: { url: string; bw: number } | null = null;
+  let best: { url: string; bw: number; audio?: string; subtitles?: string } | null = null;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i]!;
     if (!l.startsWith("#EXT-X-STREAM-INF:")) continue;
@@ -26,9 +54,9 @@ export function pickVariant(master: string, base: string, maxHeight = 1080): str
     const h = Number(a.RESOLUTION?.split("x")[1] ?? 0);
     if (h && h > maxHeight) continue;
     const bw = Number(a.BANDWIDTH ?? 0);
-    if (!best || bw > best.bw) best = { url: abs(uri.trim(), base), bw };
+    if (!best || bw > best.bw) best = { url: abs(uri.trim(), base), bw, ...(a.AUDIO ? { audio: a.AUDIO } : {}), ...(a.SUBTITLES ? { subtitles: a.SUBTITLES } : {}) };
   }
-  return best?.url ?? null;
+  return best;
 }
 
 function range(v: string | undefined, prevEnd: number): { offset: number; length: number } | undefined {

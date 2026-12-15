@@ -179,14 +179,17 @@ updating yt-dlp, not by adding special cases here.
    `captured` (the extension saw the browser play a stream: HLS/DASH/MP4, recognised by URL *or* by
    Content-Type, with the request headers the site needed). For `captured`, the page is tried first (title,
    subtitles, best quality), then the stream, then plain ffmpeg with the browser's headers. Strategy `ingest`
-   (segments fetched inside the page) is the last resort for streams that only play in the browser.
+   (segments fetched inside the page) is the last resort for HLS streams that only play in the browser; see
+   "Segment-by-segment downloads" below.
 2. **Which video on the page.** `pick_video()`: a page with several videos (ads, teasers, a series) comes back as a
    "playlist"; the longest entry wins. Live streams are refused with a clear message.
 3. **Which format.** `DEFAULT_QUALITY` + `FORMAT_SORT`: best video + best audio (or the best single file), up to
    1080p, H.264/AAC/MP4 preferred, never HEVC (Chromium can't play it).
-4. **Subtitles** are a second, best-effort pass: the video's own language, the study languages and the help
-   language, with regional variants (`zh-Hans`, `pt-BR`) and original captions (`en-orig`), but never machine
-   translations. A subtitle that fails never fails the download.
+4. **Subtitles** are a second, best-effort pass, chosen by `pick_subtitles()` with one rule for every site:
+   tracks the site provides in the video's own language, the study languages or the help language, however the
+   site labels them (`ja`, `jpn`, `ja-JP`, `Japanese`: `norm_lang()`), plus tracks with no language label;
+   automatic captions only as originals (`en`, `en-orig`, `pt-BR`), never machine translations (`ja-en`).
+   A subtitle that fails never fails the download. Segmented subtitles (HLS WebVTT, DASH) are joined by yt-dlp.
 5. **Errors** are turned into plain language by `FRIENDLY_ERRORS` (sign-in needed, region-locked, removed, DRM,
    no video on the page, HTTP 403). On HTTP 403 the download is retried once, impersonating Chrome (curl_cffi).
 
@@ -202,6 +205,17 @@ What makes "all sites" work:
 Not supported on purpose: DRM-protected streams (Netflix, Disney+, many paid services; some Vimeo videos), and
 live streams while they are live.
 
+**Segment-by-segment downloads** (strategy `ingest`, `apps/extension/src/download/` + `engine/app/media/ingest.py`).
+The extension reads the HLS master playlist (`parseMaster()`), picks the best variant ≤1080p and also the
+playlists the site keeps separate: the audio rendition of that variant (`#EXT-X-MEDIA TYPE=AUDIO`, the DEFAULT
+one; without it the file would be silent) and its WebVTT subtitle renditions (up to 12). It fetches every segment
+in the page (AES-128 decrypted there) and uploads it with a track id: `v` video, `a` audio, `s0`… subtitles
+(`POST /downloads/ingest/{id}/segments/{n}?track=`). The engine joins each track, muxes video + audio into one MP4
+and writes complete subtitle tracks next to it as `<file>.<lang>.vtt` (`merge_webvtt()`: applies each segment's
+`X-TIMESTAMP-MAP`, drops cues repeated across segments), which the library then imports as subtitle tracks.
+Video and audio must be complete; a subtitle track that failed is simply left out. DASH and DRM streams are not
+fetched this way (DASH goes through yt-dlp; DRM can't be saved).
+
 **Checking sites** (real network, nothing downloaded):
 
 ```bash
@@ -210,7 +224,8 @@ cd engine && uv run python -m app.cli download-check <url> [<url> ...]
 
 It prints what would be fetched (extractor, title, format) or the user-facing error. `tests/test_downloads_generic.py`
 covers the generic path offline: a local web server serves a page with an embedded `<video>`, a direct file and an
-HLS stream at a URL with no extension, and the real yt-dlp + download job runs against it.
+HLS stream at a URL with no extension, and the real yt-dlp + download job runs against it; and an in-page
+download with separate video, audio and subtitle segments through the real API and job.
 
 Checked against real sites (December 2026): YouTube, Dailymotion, TED, Niconico, Rutube, Twitch VODs, Streamable,
 SoundCloud (audio), Wikimedia Commons, Internet Archive, Vimeo embeds without DRM, plain MP4/HLS/DASH links and

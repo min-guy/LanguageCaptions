@@ -108,18 +108,20 @@ export function setup({ router, engine }: BackgroundContext): void {
   router.on("ingest.begin", async (m, from) => {
     const r = runFor(m, from); const c = client();
     if (!r || !c) return { ok: false, error: r ? "engine offline" : "forbidden" };
-    const p = m.payload as { segments: number; hasInit: boolean };
+    const p = m.payload as { segments: number; hasInit: boolean; tracks?: unknown[] };
     try {
-      const res = await c.request<{ ingestId: string }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
+      const res = await c.request<{ ingestId: string }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 13) } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
       r.ingestId = res.ingestId;
       return { ok: true, ingestId: res.ingestId };
     } catch (e) { return { ok: false, error: (e as Error).message }; }
   });
   router.on("ingest.segment", async (m, from) => {
     const r = runFor(m, from); const c = client();
-    const p = m.payload as { ingestId: string; index: number; dataB64: string };
+    const p = m.payload as { ingestId: string; index: number; dataB64: string; track?: string };
     if (!r || !c || p.ingestId !== r.ingestId) return { ok: false, error: "forbidden" };
-    try { await c.request("POST", `/downloads/ingest/${p.ingestId}/segments/${p.index}`, { body: { dataB64: p.dataB64 } }); return { ok: true }; } catch (e) { return { ok: false, error: (e as Error).message }; }
+    const track = p.track ?? "v";
+    if (!/^(v|a|s\d{1,2})$/.test(track)) return { ok: false, error: "bad track" };
+    try { await c.request("POST", `/downloads/ingest/${p.ingestId}/segments/${p.index}?track=${track}`, { body: { dataB64: p.dataB64 } }); return { ok: true }; } catch (e) { return { ok: false, error: (e as Error).message }; }
   });
   router.on("ingest.end", async (m, from) => {
     const r = runFor(m, from); const c = client();

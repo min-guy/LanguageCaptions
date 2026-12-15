@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -121,20 +122,62 @@ def start_download(engine: Any, req: Any) -> tuple[str, str]:
     raise ValueError(f"unknown strategy {req.strategy!r}")
 
 
-def _sub_langs(engine: Any, *extra: str | None) -> list[str]:
-    """Subtitle language patterns (yt-dlp regexes) to save: the video's own language first, then study + help
-    languages."""
+_ISO639_B = {"ger": "de", "chi": "zh", "fre": "fr", "dut": "nl", "gre": "el", "per": "fa", "cze": "cs", "rum": "ro",
+             "slo": "sk", "alb": "sq", "arm": "hy", "baq": "eu", "bur": "my", "geo": "ka", "ice": "is", "mac": "mk",
+             "mao": "mi", "may": "ms", "tib": "bo", "wel": "cy"}
+
+
+def norm_lang(code: str | None) -> str | None:
+    """Two-letter base language of a subtitle/audio label as sites write it: `ja`, `jpn`, `ja-JP`, `en_US`,
+    `zh-Hans`, `ger`, `Japanese` → `ja`/…; None for `und`, empty or unknown labels."""
+    from yt_dlp.utils import ISO639Utils  # type: ignore[import-untyped]
+
+    from app.media.library import LANG_HINTS
+
+    base = re.split(r"[-_.]", (code or "").strip().lower(), maxsplit=1)[0]
+    if not base or base in ("und", "zxx", "mul", "mis"):
+        return None
+    if base in LANG_HINTS:
+        return LANG_HINTS[base]
+    if len(base) == 2 and base.isalpha():
+        return base
+    if len(base) == 3:
+        return _ISO639_B.get(base) or ISO639Utils.long2short(base)
+    return None
+
+
+def pick_subtitles(info: dict[str, Any], wanted: list[str]) -> list[str]:
+    """The exact subtitle keys to save from a video, the same rule for every site:
+
+    * tracks the site provides (`subtitles`) in a wanted language, however the site spells it (`ja`, `jpn`,
+      `ja-JP`), plus tracks with no usable language label (they can't be judged, and there are rarely many);
+    * automatic captions (`automatic_captions`, e.g. YouTube's) only in a wanted language and only originals:
+      `en`, `en-orig`, regional/script variants (`pt-BR`, `zh-Hans`); never machine translations (`ja-en`).
+    """
+    want = {w for w in (norm_lang(x) for x in wanted) if w}
+    keys: list[str] = []
+    for key in info.get("subtitles") or {}:
+        if key == "live_chat":
+            continue
+        lang = norm_lang(key)
+        if lang is None or lang in want:
+            keys.append(key)
+    for key in info.get("automatic_captions") or {}:
+        base, _, rest = key.partition("-")
+        if norm_lang(base) in want and (not rest or rest == "orig" or rest[:1].isupper()) and key not in keys:
+            keys.append(key)
+    first = norm_lang(wanted[0]) if wanted else None
+    return sorted(keys, key=lambda k: norm_lang(k.partition("-")[0]) != first)  # the video's own language first
+
+
+def _wanted_langs(engine: Any, *extra: str | None) -> list[str]:
+    """Subtitle languages to keep: the video's own language first, then the study and help languages."""
     try:
         s = engine.settings.get()
         langs = [*extra, *(s.targetLangs or []), s.helpLang or "en"]
     except Exception:  # noqa: BLE001
         langs = [*extra, "en"]
-    out: list[str] = []
-    for lang in dict.fromkeys(x for x in langs if x):
-        # the language, its regional/script variants (zh-Hans, pt-BR) and the original-audio captions (en-orig);
-        # not machine translations, which YouTube names <target>-<source> in lower case (ja-en) and rate-limits
-        out += [f"{lang}$", f"{lang}-(?-i:[A-Z][A-Za-z]+)$", f"{lang}-orig$"]  # yt-dlp: prefix match, ignore case
-    return out
+    return list(dict.fromkeys(x for x in langs if x))
 
 
 def js_runtimes() -> dict[str, dict[str, str]]:
@@ -168,7 +211,6 @@ def ytdlp_options(engine: Any, payload: dict[str, Any], out_dir: Path, hook: Any
         "merge_output_format": "mp4",
         "writesubtitles": True,
         "writeautomaticsub": True,
-        "subtitleslangs": _sub_langs(engine, (engine.media.get(payload["mediaId"]) or {}).get("lang")),
         "subtitlesformat": "vtt/srt/best",
         "noplaylist": True,
         "quiet": True,
@@ -287,10 +329,13 @@ def _ytdlp_fetch(engine: Any, url: str, opts: dict[str, Any], media_id: str) -> 
     done = result if isinstance(result, dict) else info
     if opts.get("writesubtitles") or opts.get("writeautomaticsub"):
         orig = picked.get("language") or done.get("language")
-        langs = _sub_langs(engine, orig, str(orig).split("-")[0] if orig else None,
-                           (engine.media.get(media_id) or {}).get("lang"))
-        sub_opts = {**opts, "subtitleslangs": langs, "skip_download": True, "ignoreerrors": True,
-                    "progress_hooks": []}
+        wanted = _wanted_langs(engine, orig, (engine.media.get(media_id) or {}).get("lang"))
+        keys = pick_subtitles(done, wanted)
+        if not keys:
+            return done
+        # exact keys (yt-dlp treats these as case-insensitive prefix regexes, hence the escaping and anchoring)
+        sub_opts = {**opts, "subtitleslangs": [re.escape(k) + "$" for k in keys], "skip_download": True,
+                    "ignoreerrors": True, "progress_hooks": []}
         try:
             with yt_dlp.YoutubeDL(sub_opts) as ydl:
                 ydl.process_ie_result(picked, download=True)

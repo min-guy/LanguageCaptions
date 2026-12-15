@@ -179,3 +179,77 @@ def test_page_without_video_says_so(site: str, tmp_path: Path, monkeypatch: pyte
     with client, pytest.raises(D.DownloadFailed):
         D.download_job(app.state.engine, {"strategy": "url", "url": site + "/missing.html", "mediaId": "u"},
                        lambda *_: None)
+
+
+# ---------------------------------------------------------------- segment-by-segment (extension, strategy 3)
+
+def test_merge_webvtt_segments() -> None:
+    from app.media.ingest import merge_webvtt
+
+    seg = ("WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:{ts},LOCAL:00:00:00.000\n\n"
+           "00:00:{a}.000 --> 00:00:{b}.000\n{text}\n").format
+    out = merge_webvtt([seg(ts=900000, a="01", b="02", text="一").encode(),
+                        # same cue repeated across a boundary, then a segment whose map moved by 10 s
+                        seg(ts=900000, a="01", b="02", text="一").encode(),
+                        seg(ts=1800000, a="00", b="01", text="二").encode()])
+    assert out.count("-->") == 2
+    assert "00:00:01.000 --> 00:00:02.000\n一" in out and "00:00:10.000 --> 00:00:11.000\n二" in out
+
+
+def test_ingest_with_separate_audio_and_subtitles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A site whose HLS has video-only variants, a separate audio playlist and WebVTT subtitle playlists, fetched
+    segment by segment in the page: the saved file has sound and the subtitles become tracks."""
+    import base64
+    import time
+
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    monkeypatch.setenv("LLA_WATCH_FOLDERS", "0")
+    src = tmp_path / "src"
+    src.mkdir()
+    for kind, args in (("v", ["-f", "lavfi", "-i", "testsrc=d=4:s=160x120:r=10", "-c:v", "libx264", "-pix_fmt",
+                              "yuv420p", "-g", "10"]),
+                       ("a", ["-f", "lavfi", "-i", "sine=f=440:d=4", "-c:a", "aac"])):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args, "-f", "segment", "-segment_time", "1",
+                        "-segment_format", "mpegts", str(src / f"{kind}%02d.ts")], check=True)
+    video, audio = sorted(src.glob("v*.ts")), sorted(src.glob("a*.ts"))
+    vtt = [f"WEBVTT\nX-TIMESTAMP-MAP=MPEGTS:126000,LOCAL:00:00:00.000\n\n00:00:0{i}.000 --> 00:00:0{i}.800\n台詞{i}\n"
+           for i in range(3)]
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        tracks = [{"id": "a", "segments": len(audio), "hasInit": False},
+                  {"id": "s0", "segments": 3, "lang": "jpn", "name": "日本語"},
+                  {"id": "s1", "segments": 3, "lang": "en"}]  # s1 stays incomplete (the site refused a segment)
+        iid = client.post("/api/v1/downloads/ingest", json={"segments": len(video), "pageUrl": "https://x.test/ep2",
+                                                            "title": "Ep 2", "tracks": tracks}).json()["ingestId"]
+
+        def put(track: str, i: int, data: bytes) -> None:
+            r = client.post(f"/api/v1/downloads/ingest/{iid}/segments/{i}?track={track}",
+                            json={"dataB64": base64.b64encode(data).decode()})
+            assert r.status_code == 200, r.text
+
+        for i, p in enumerate(video):
+            put("v", i, p.read_bytes())
+        for i, p in enumerate(audio[:-1]):
+            put("a", i, p.read_bytes())
+        assert client.post(f"/api/v1/downloads/ingest/{iid}/end", json={}).status_code == 422  # audio incomplete
+        put("a", len(audio) - 1, audio[-1].read_bytes())
+        for i, t in enumerate(vtt):
+            put("s0", i, t.encode())
+        put("s1", 0, vtt[0].encode())
+        assert client.post(f"/api/v1/downloads/ingest/{iid}/segments/0?track=zz",
+                           json={"dataB64": ""}).status_code == 422
+        res = client.post(f"/api/v1/downloads/ingest/{iid}/end", json={}).json()
+        for _ in range(150):
+            job = next(j for j in client.get("/api/v1/jobs").json()["jobs"] if str(j["id"]) == res["jobId"])
+            if job["status"] in ("done", "failed"):
+                break
+            time.sleep(0.2)
+        assert job["status"] == "done", job
+        row = app.state.engine.db.query_one("SELECT local_path FROM media WHERE id=?", (res["mediaId"],))
+        f = Path(row["local_path"])
+        streams = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0",
+                                  str(f)], capture_output=True, text=True, check=True).stdout.split()
+        assert sorted(streams) == ["audio", "video"]
+        assert [p.name for p in f.parent.glob(f"{f.stem}.*.vtt")] == [f"{f.stem}.ja.vtt"]
+        tracks_out = client.get(f"/api/v1/media/{res['mediaId']}").json()["tracks"]
+        assert [t["lang"] for t in tracks_out] == ["ja"]

@@ -8,6 +8,7 @@ boxes), writes clean local segments, concatenates them and lets ffmpeg only remu
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import uuid
@@ -19,6 +20,7 @@ from app.contracts import MediaRef
 MAX_SEGMENT = 64 * 1024 * 1024
 MAX_SEGMENTS = 20_000
 _BOXES = (b"ftyp", b"styp", b"moof", b"moov", b"sidx")
+_TRACK = re.compile(r"^(v|a|s\d{1,2})$")  # v = video (the main playlist), a = separate audio, sN = subtitles
 
 
 def strip_prefix(data: bytes) -> bytes:
@@ -55,42 +57,72 @@ def _dir(engine: Any, ingest_id: str) -> Path:
 
 
 def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str | None, segments: int,
-          has_init: bool) -> tuple[str, str]:
-    """Start an in-frame download; returns (ingest_id, media_id)."""
+          has_init: bool, tracks: list[dict[str, Any]] | None = None) -> tuple[str, str]:
+    """Start an in-frame download; returns (ingest_id, media_id).
+
+    `segments`/`has_init` describe the video playlist (track "v"). `tracks` adds the playlists the site keeps
+    separate: `{"id": "a", "segments", "hasInit"}` for the audio, `{"id": "s0", "segments", "lang", "name"}` for
+    each subtitle track (WebVTT segments)."""
     from app.media.downloads import url_media_id
 
     if not 0 < segments <= MAX_SEGMENTS:
         raise ValueError("segment count out of range")
+    extra: dict[str, dict[str, Any]] = {}
+    for t in tracks or []:
+        tid = str(t.get("id") or "")
+        if not _TRACK.match(tid) or tid == "v" or tid in extra or not 0 < int(t.get("segments") or 0) <= MAX_SEGMENTS:
+            raise ValueError(f"bad track {tid!r}")
+        extra[tid] = {"segments": int(t["segments"]), "init": bool(t.get("hasInit")),
+                      "lang": (str(t.get("lang") or "")[:35] or None), "name": (str(t.get("name") or "")[:80] or None)}
     ingest_id = uuid.uuid4().hex
     media_id = url_media_id((page_url or ingest_id) + "#ingest")
     d = _root(engine) / ingest_id
     d.mkdir()
     (d / "meta.json").write_text(json.dumps({"segments": segments, "init": has_init, "mediaId": media_id,
-                                             "linkTo": link_to, "pageUrl": page_url, "title": title}))
+                                             "linkTo": link_to, "pageUrl": page_url, "title": title,
+                                             "tracks": extra}))
     return ingest_id, media_id
 
 
-def put(engine: Any, ingest_id: str, index: int, data: bytes) -> int:
+def _track(meta: dict[str, Any], d: Path, track: str) -> tuple[dict[str, Any], Path]:
+    if track == "v":
+        return {"segments": meta["segments"], "init": meta["init"]}, d
+    t = (meta.get("tracks") or {}).get(track)
+    if t is None:
+        raise ValueError(f"unknown track {track!r}")
+    return t, d / track
+
+
+def put(engine: Any, ingest_id: str, index: int, data: bytes, track: str = "v") -> int:
     """index -1 = init segment (fMP4 EXT-X-MAP); 0..n-1 = media segments."""
     d = _dir(engine, ingest_id)
-    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-    if not -1 <= index < meta["segments"] or (index == -1 and not meta["init"]):
+    t, td = _track(json.loads((d / "meta.json").read_text(encoding="utf-8")), d, track)
+    if not -1 <= index < t["segments"] or (index == -1 and not t["init"]):
         raise ValueError("segment index out of range")
     if len(data) > MAX_SEGMENT:
         raise ValueError("segment too large")
-    clean = strip_prefix(data)
+    clean = data if track.startswith("s") else strip_prefix(data)
+    td.mkdir(exist_ok=True)
     name = "init.seg" if index < 0 else f"{index:06d}.seg"
-    (d / name).write_bytes(clean)
+    (td / name).write_bytes(clean)
     return len(clean)
 
 
+def _gaps(t: dict[str, Any], td: Path) -> list[int]:
+    out = [i for i in range(t["segments"]) if not (td / f"{i:06d}.seg").exists()]
+    if t["init"] and not (td / "init.seg").exists():
+        out.insert(0, -1)
+    return out
+
+
 def missing(engine: Any, ingest_id: str) -> list[int]:
-    """Segment indexes not received yet (-1 = init segment)."""
+    """Segment indexes of the video and audio not received yet (-1 = init segment). Subtitle tracks are optional:
+    an incomplete one is left out of the result instead of blocking the video."""
     d = _dir(engine, ingest_id)
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
-    out = [i for i in range(meta["segments"]) if not (d / f"{i:06d}.seg").exists()]
-    if meta["init"] and not (d / "init.seg").exists():
-        out.insert(0, -1)
+    out = _gaps(*_track(meta, d, "v"))
+    if "a" in (meta.get("tracks") or {}):
+        out += _gaps(*_track(meta, d, "a"))
     return out
 
 
@@ -113,25 +145,97 @@ def finish(engine: Any, ingest_id: str) -> tuple[str, str]:
     return media_id, str(job.id)
 
 
-def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
-    """Join the segments and remux them into an MP4."""
-    from app.media.transcode import ffmpeg_bin
-
-    d = _dir(engine, ingest_id)
-    raw = d / "stream.raw"
-    parts = ([d / "init.seg"] if (d / "init.seg").exists() else []) + sorted(d.glob("[0-9]*.seg"))
+def _join(td: Path, raw: Path, progress: Any, lo: float, hi: float) -> Path:
+    parts = ([td / "init.seg"] if (td / "init.seg").exists() else []) + sorted(td.glob("[0-9]*.seg"))
     with raw.open("wb") as f:
         for i, p in enumerate(parts):
             f.write(p.read_bytes())
             if i % 50 == 0:
-                progress(0.6 * i / max(1, len(parts)), "Joining segments")
+                progress(lo + (hi - lo) * i / max(1, len(parts)), "Joining segments")
+    return raw
+
+
+def merge_webvtt(parts: list[bytes]) -> str:
+    """Join segmented WebVTT (HLS subtitles) into one file.
+
+    Each segment may carry `X-TIMESTAMP-MAP=MPEGTS:…,LOCAL:…`; cue times are shifted to the first segment's
+    mapping (as yt-dlp does), so they line up with the video, which starts at 0. Cues repeated across segment
+    boundaries are kept once."""
+    from yt_dlp import webvtt  # type: ignore[import-untyped]
+
+    out = ["WEBVTT", ""]
+    base: tuple[int, int] | None = None
+    seen: set[tuple[int, int, str]] = set()
+    for raw in parts:
+        adjust = 0
+        for block in webvtt.parse_fragment(raw):
+            if isinstance(block, webvtt.Magic):
+                mpegts, local = block.mpegts or 0, block.local or 0
+                if base is None:
+                    base = (mpegts, local)
+                else:
+                    adjust = (mpegts - base[0]) - (local - base[1])  # both in 90 kHz units
+            elif isinstance(block, webvtt.CueBlock):
+                start, end = block.start + adjust, block.end + adjust
+                key = (start, end, block.text)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out += [f"{webvtt._format_ts(start)} --> {webvtt._format_ts(end)}", block.text, ""]
+    return "\n".join(out)
+
+
+def _subtitles(meta: dict[str, Any], d: Path, out: Path) -> list[Path]:
+    """Complete subtitle tracks → `<video stem>.<lang>.vtt` next to the video (picked up as sidecars)."""
+    import logging
+
+    from app.media.downloads import norm_lang
+
+    written: list[Path] = []
+    for tid, t in sorted((meta.get("tracks") or {}).items()):
+        td = d / tid
+        if not tid.startswith("s") or _gaps(t, td):
+            continue
+        try:
+            text = merge_webvtt([p.read_bytes() for p in sorted(td.glob("[0-9]*.seg"))])
+        except Exception as e:  # noqa: BLE001 — a broken subtitle track never fails the video
+            logging.getLogger("lla.downloads").warning("subtitle track %s not saved: %s", tid, e)
+            continue
+        if "-->" not in text:
+            continue
+        lang = norm_lang(t.get("lang")) or "und"
+        f = out.with_name(f"{out.stem}.{lang}.vtt")
+        n = 2
+        while f.exists() or f in written:
+            f = out.with_name(f"{out.stem}.{lang}.{n}.vtt")
+            n += 1
+        f.write_text(text, encoding="utf-8")
+        written.append(f)
+    return written
+
+
+def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
+    """Join the segments and remux them into an MP4 (adding the separate audio track and subtitle sidecars when
+    the site keeps them apart)."""
+    from app.media.transcode import ffmpeg_bin
+
+    d = _dir(engine, ingest_id)
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    video = _join(d, d / "stream.raw", progress, 0.0, 0.4)
+    inputs = ["-i", str(video)]
+    maps = ["-map", "0:v:0?", "-map", "0:a:0?"]
+    if "a" in (meta.get("tracks") or {}):
+        audio = _join(d / "a", d / "audio.raw", progress, 0.4, 0.6)
+        inputs += ["-i", str(audio)]
+        maps = ["-map", "0:v:0", "-map", "1:a:0"]
     progress(0.65, "Remuxing")
-    r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(raw),
-                        "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-bsf:a", "aac_adtstoasc",
-                        "-movflags", "+faststart", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, check=False)
+    r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error", *inputs, *maps,
+                        "-c", "copy", "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", str(out)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, check=False)
     if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
         out.unlink(missing_ok=True)
         raise RuntimeError(f"remux failed: {r.stderr[-300:]}")
+    _subtitles(meta, d, out)
     shutil.rmtree(d, ignore_errors=True)
     return out
 

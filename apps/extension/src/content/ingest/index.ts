@@ -19,8 +19,8 @@ export default function ingestModule(ctx: ContentContext): void {
         if (!r?.ok || !r.ingestId) throw new Error(r?.error ?? "engine unavailable");
         return r.ingestId;
       },
-      put: async (id, index, data) => {
-        const r = (await ctx.send("ingest.segment", { token, ingestId: id, index, dataB64: toBase64(data) })) as { ok: boolean; error?: string };
+      put: async (id, index, data, track) => {
+        const r = (await ctx.send("ingest.segment", { token, ingestId: id, index, dataB64: toBase64(data), ...(track ? { track } : {}) })) as { ok: boolean; error?: string };
         if (!r?.ok) throw new Error(r?.error ?? "segment upload failed");
       },
       end: async (id, ok) => (await ctx.send("ingest.end", { token, ingestId: id, ok })) as { jobId: string; mediaId: string } | null,
