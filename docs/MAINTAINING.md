@@ -199,6 +199,13 @@ sentence grouping). Gemini replies are a JSON array checked against the line cou
 (`GET /translation` only says `hasGeminiKey`). Hy-MT2 entries in `registry.yaml` go from 1.8B Q4 (≈1 GB) to 7B Q8
 (≈7.4 GB); hardware defaults: low → 1.8B Q4, mid → 7B Q4, high → 7B Q8. NLLB stays for CPU-only machines.
 
+Translate ahead (Library button, card menu; `app/media/prepare.py`, `POST /library/prepare`, `GET /library/ready`):
+queues one `prepare` job per video (folders mean every video inside). A job runs Whisper first when the video has no
+subtitles (if asked), then `translate_media`, so the saved track is ready for later, offline too. The kind sets
+`ONE_AT_A_TIME`, which the job queue honours (never two of that kind at once: they share the GPU); queued jobs
+survive restarts. `/library/ready` gives each video's badge: translated, older (a sentence-MT track that a context
+translator could redo; only when one is selected), subtitles, none or busy.
+
 Model servers and AI workers end with their engine even when it is killed: the worker watches its parent
 (`worker._exit_with_parent`), llama-server is started with `llama_server.spawn_tied` (Linux parent-death signal from
 a long-lived thread; Windows kill-on-close job object). Leftovers used to keep their GPU memory.

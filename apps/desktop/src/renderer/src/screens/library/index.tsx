@@ -31,6 +31,19 @@ type Entry =
   | { kind: "folder"; name: string; path: string; count: number }
   | { kind: "video"; name: string; path?: string; mediaId: string | null; summary?: MediaSummary };
 
+/** Per video, from GET /library/ready: is it ready to watch with a translation? */
+type Ready = "translated" | "older" | "subtitles" | "none" | "busy";
+const READY: Record<Ready, { label: string; cls: string; title: string }> = {
+  translated: { label: "translated", cls: "ready", title: "Translated line by line: ready to watch" },
+  older: { label: "older translation", cls: "warn", title: "Translated the older way (Translate ahead redoes it line by line)" },
+  subtitles: { label: "not translated", cls: "off", title: "Has subtitles, not translated yet" },
+  none: { label: "no subtitles", cls: "off", title: "No subtitles yet (Translate ahead can make them)" },
+  busy: { label: "in progress", cls: "ok", title: "Queued or being translated now" },
+};
+interface PrepareResult { jobIds: string[]; skipped: { ready: number; busy: number; noSubtitles: number } }
+/** What Translate ahead was asked for: library paths (folders = every video inside) and/or media ids. */
+interface PrepareTarget { name: string; paths: string[]; mediaIds: string[] }
+
 const stem = (n: string) => n.replace(/\.[^.]+$/, "");
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
 
@@ -52,11 +65,20 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
   const all = folder === ALL;
   const { data: listing, error, reload } = useLoad<Listing>((c) => c.request("GET", "/library", { query: { path: all ? "" : folder } }), [folder]);
   const { data: media, reload: reloadMedia } = useLoad((c) => c.listMedia());
-  const refresh = () => { reload(); reloadMedia(); };
+  const { data: ready, reload: reloadReady } = useLoad<{ tgt: string; states: Record<string, Ready> }>((c) => c.request("GET", "/library/ready"));
+  const [preparing, setPreparing] = useState<PrepareTarget>();
+  const refresh = () => { reload(); reloadMedia(); reloadReady(); };
 
   const jobs = Object.values(jobsById).filter((j) => ACTIVE.includes(j.status));
   const finished = Object.values(jobsById).filter((j) => j.status === "done" && (j.kind === "process_media" || j.kind === "library_copy")).length;
   useEffect(() => { if (finished) refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [finished]);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const recent = Date.now() - 12 * 3600_000;
+  const failed = Object.values(jobsById).filter((j) => j.status === "failed" && ["prepare", "translate", "transcribe"].includes(j.kind)
+    && !dismissed.includes(j.id) && (!j.updatedAt || Date.parse(j.updatedAt) > recent)
+    && !Object.values(jobsById).some((k) => k.mediaId === j.mediaId && k.id !== j.id && (k.createdAt ?? "") > (j.createdAt ?? "")));
+  const prepDone = Object.values(jobsById).filter((j) => ["prepare", "translate", "transcribe"].includes(j.kind) && !ACTIVE.includes(j.status)).length;
+  useEffect(() => { if (prepDone) reloadReady(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [prepDone]);
 
   const byId = useMemo(() => new Map((media?.items ?? []).map((m) => [m.media.mediaId, m])), [media]);
   const entries: Entry[] = useMemo(() => {
@@ -97,6 +119,21 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
       setMsg(`Copying ${sources.length} video${sources.length === 1 ? "" : "s"} into the library…`);
     }
   }
+  async function prepare(t: PrepareTarget, opts: { transcribe: boolean; redo: boolean }) {
+    setPreparing(undefined);
+    if (!client) return;
+    try {
+      const r = await client.request("POST", "/library/prepare", { body: { paths: t.paths, mediaIds: t.mediaIds, ...opts } }) as PrepareResult;
+      const n = r.jobIds.length;
+      const why = [r.skipped.ready && `${r.skipped.ready} already translated`, r.skipped.busy && `${r.skipped.busy} already queued`,
+        r.skipped.noSubtitles && `${r.skipped.noSubtitles} without subtitles`].filter(Boolean).join(", ");
+      setMsg(`${n ? `Translating ${n} video${n === 1 ? "" : "s"} ahead, one at a time. You can keep using the app.` : "Nothing to translate."}${why ? ` (${why})` : ""}`);
+    } catch (e) { setMsg((e as Error).message); }
+    reloadReady();
+  }
+  const folderTarget: PrepareTarget = all
+    ? { name: "All videos", paths: [], mediaIds: (media?.items ?? []).map((m) => m.media.mediaId) }
+    : { name: crumbsName(folder), paths: [folder], mediaIds: [] };
   const open = (mediaId: string | null) => { if (mediaId) nav(`/player?mediaId=${encodeURIComponent(mediaId)}`); };
 
   const crumbs = all ? [{ name: "All videos", path: ALL }] : [
@@ -127,14 +164,23 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
           </ol>
           <input className="lib-search" aria-label="Search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
           {!all && <button onClick={() => setCreating(true)}>New folder</button>}
+          <button className="primary" onClick={() => setPreparing(folderTarget)} disabled={!client}
+            title="Translate every video here now, so they are ready to watch later">Translate ahead</button>
         </header>
+        {preparing && <PrepareDialog target={preparing} onCancel={() => setPreparing(undefined)} onStart={(o) => void prepare(preparing, o)} />}
         {msg && <p className="note" onClick={() => setMsg(undefined)}>{msg}</p>}
         {error && <p className="error">{error}</p>}
+        {failed.map((j) => (
+          <p key={j.id} className="error lib-failed">
+            {jobLabel(j, byId)} stopped: {(j.error ?? "unknown error").replace(/^\w+: /, "")}
+            <button aria-label="Dismiss" onClick={() => setDismissed((d) => [...d, j.id])}>×</button>
+          </p>
+        ))}
         {jobs.length > 0 && (
           <div className="lib-jobs" aria-label="Processing">
             {jobs.map((j) => (
               <div key={j.id} className="job">
-                <span>{j.kind === "library_copy" ? "Copying" : j.kind === "process_media" ? "Processing" : j.kind} · {j.message ?? j.status}</span>
+                <span>{jobLabel(j, byId)} · {j.message ?? j.status}</span>
                 <ProgressBar value={j.progress} label={j.kind} />
               </div>
             ))}
@@ -159,10 +205,13 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
                 : <div className="lib-title">{e.name}</div>}
               <div className="lib-meta"><small>{e.count} video{e.count === 1 ? "" : "s"}</small></div>
               <CardMenu onRename={() => setRenaming(e.path)} tree={listing?.tree ?? []} self={e.path} onMove={(to) => void move(e.path, to)}
+                onPrepare={() => setPreparing({ name: e.name, paths: [e.path], mediaIds: [] })}
                 onDelete={() => remove(e.path, null, e.name, true)} />
             </li>
           ) : (
-            <VideoCard key={e.path ?? e.mediaId} e={e} client={client} renaming={!!e.path && renaming === e.path}
+            <VideoCard key={e.path ?? e.mediaId} e={e} client={client} ready={e.mediaId ? ready?.states[e.mediaId] : undefined}
+              onPrepare={e.mediaId ? () => setPreparing({ name: e.path ? stem(e.name) : e.name, paths: [], mediaIds: [e.mediaId!] }) : undefined}
+              renaming={!!e.path && renaming === e.path}
               onOpen={() => open(e.mediaId)}
               onRenameStart={e.path ? () => setRenaming(e.path) : undefined}
               onRenameDone={(n) => { setRenaming(undefined); if (e.path && n && n !== stem(e.name)) void rename(e.path, n); }}
@@ -182,8 +231,8 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
   );
 }
 
-function VideoCard({ e, client, renaming, onOpen, onRenameStart, onRenameDone, tree, onMove, onCopyIn, onDelete }: {
-  e: Extract<Entry, { kind: "video" }>; client: EngineClient | null; renaming: boolean; onOpen: () => void;
+function VideoCard({ e, client, ready, onPrepare, renaming, onOpen, onRenameStart, onRenameDone, tree, onMove, onCopyIn, onDelete }: {
+  e: Extract<Entry, { kind: "video" }>; client: EngineClient | null; ready?: Ready; onPrepare?: () => void; renaming: boolean; onOpen: () => void;
   onRenameStart?: () => void; onRenameDone: (n: string | null) => void; tree: FolderNode[];
   onMove?: (to: string) => void; onCopyIn?: () => void; onDelete?: () => void;
 }) {
@@ -209,15 +258,17 @@ function VideoCard({ e, client, renaming, onOpen, onRenameStart, onRenameDone, t
         {!e.mediaId && <small>importing…</small>}
         {s?.lang && <small>{langLabel(s.lang)}</small>}
         {c && band && <span className={`badge ${band.cls}`} title={`${c.knownTokens ?? "?"}/${c.totalTokens ?? "?"} known words`}>{Math.round(c.score * 100)}% known</span>}
+        {ready && ready !== "subtitles" && <span className={`badge ${READY[ready].cls}`} title={READY[ready].title}>{READY[ready].label}</span>}
       </div>
-      {(onRenameStart || onMove || onCopyIn || onDelete) && <CardMenu onRename={onRenameStart} tree={tree} onMove={onMove} onCopyIn={onCopyIn} onDelete={onDelete} inLibrary={!!e.path} />}
+      {(onRenameStart || onMove || onCopyIn || onDelete || onPrepare) && <CardMenu onRename={onRenameStart} tree={tree} onMove={onMove} onCopyIn={onCopyIn} onDelete={onDelete} onPrepare={onPrepare} inLibrary={!!e.path} />}
     </li>
   );
 }
 
 /** ⋯ on a card: rename, move to a folder, or (videos outside the library) copy in. */
-function CardMenu({ onRename, tree, self, onMove, onCopyIn, onDelete, inLibrary = true }: {
-  onRename?: () => void; tree: FolderNode[]; self?: string; onMove?: (to: string) => void; onCopyIn?: () => void; onDelete?: () => void; inLibrary?: boolean;
+function CardMenu({ onRename, tree, self, onMove, onCopyIn, onDelete, onPrepare, inLibrary = true }: {
+  onRename?: () => void; tree: FolderNode[]; self?: string; onMove?: (to: string) => void; onCopyIn?: () => void; onDelete?: () => void;
+  onPrepare?: () => void; inLibrary?: boolean;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => ref.current?.removeAttribute("open");
@@ -232,6 +283,7 @@ function CardMenu({ onRename, tree, self, onMove, onCopyIn, onDelete, inLibrary 
     <details ref={ref} className="lib-menu" onClick={(e) => e.stopPropagation()}>
       <summary aria-label="More actions">⋯</summary>
       <div className="lib-menu-body">
+        {onPrepare && <button onClick={() => { close(); onPrepare(); }}>Translate ahead</button>}
         {onRename && <button onClick={() => { close(); onRename(); }}>Rename</button>}
         {onMove && <label>Move to
           <select value="" onChange={(e) => { close(); onMove(e.target.value); }}>
@@ -243,6 +295,41 @@ function CardMenu({ onRename, tree, self, onMove, onCopyIn, onDelete, inLibrary 
         {onDelete && <button className="lib-danger" onClick={() => { close(); onDelete(); }}>{inLibrary ? "Move to Trash" : "Remove from list"}</button>}
       </div>
     </details>
+  );
+}
+
+function crumbsName(folder: string): string {
+  return folder.split("/").filter(Boolean).at(-1) ?? "Library";
+}
+
+function jobLabel(j: Job, byId: Map<string, MediaSummary>): string {
+  const what = { library_copy: "Copying", process_media: "Processing", prepare: "Translating ahead", translate: "Translating", transcribe: "Making subtitles" }[j.kind] ?? j.kind;
+  const m = j.mediaId ? byId.get(j.mediaId) : undefined;
+  const name = m ? [m.media.title, m.media.episode].filter(Boolean).join(" · ") : "";
+  return name ? `${what}: ${name}` : what;
+}
+
+/** Translate ahead: options, then queue. Videos run one at a time in the background. */
+function PrepareDialog({ target, onCancel, onStart }: {
+  target: PrepareTarget; onCancel: () => void; onStart: (o: { transcribe: boolean; redo: boolean }) => void;
+}) {
+  const [transcribe, setTranscribe] = useState(true);
+  const [redo, setRedo] = useState(true);
+  return (
+    <div className="lib-dialog-back" onClick={onCancel}>
+      <div className="lib-dialog card-box" role="dialog" aria-label="Translate ahead" onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === "Escape") onCancel(); }}>
+        <h3>Translate ahead: {target.name}</h3>
+        <p>Each video is translated now and saved, so it's ready when you watch it, even offline. It runs in the background, one video at a time,
+          using your choice in Settings → Translation. Closing the app pauses it; it carries on next time.</p>
+        <label><input type="checkbox" checked={transcribe} onChange={(e) => setTranscribe(e.target.checked)} /> Make subtitles first for videos that have none (speech-to-text)</label>
+        <label><input type="checkbox" checked={redo} onChange={(e) => setRedo(e.target.checked)} /> Redo older translations line by line</label>
+        <div className="row">
+          <button className="primary" autoFocus onClick={() => onStart({ transcribe, redo })}>Start</button>
+          <button onClick={onCancel}>Cancel</button>
+        </div>
+      </div>
+    </div>
   );
 }
 

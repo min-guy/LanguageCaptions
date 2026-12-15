@@ -373,3 +373,19 @@ main { padding: 24px 32px; }
 .lib-head button { white-space: nowrap; }
 .c-reading { flex: 1 1 70px; } .c-pos { flex: 0 0 70px; text-overflow: ellipsis; }
 .vt-head .c-num { white-space: nowrap; }
+
+/* Translate ahead (Library) */
+.badge.ready { background: #2e9e5b33; color: inherit; }
+.lib-dialog-back { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+.lib-dialog { width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.lib-dialog h3 { margin: 0; }
+.lib-dialog p { margin: 0; font-size: 13px; opacity: .85; line-height: 1.45; }
+.lib-dialog label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.lib-dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.lib-head { flex-wrap: wrap; row-gap: 12px; }
+.lib-crumbs { flex: 1 0 100%; max-width: 100%; min-width: 0; }  /* path on its own line, tools below */
+.lib-head .lib-search { margin-left: 0; margin-right: auto; flex: 1 1 100px; min-width: 80px; max-width: 260px; }
+.lib-failed { display: flex; gap: 8px; align-items: flex-start; }
+.lib-failed button { margin-left: auto; border: 0; background: none; padding: 0 4px; }
+.lib-head button { padding: 7px 14px; }
+.lib-head .lib-crumbs button { padding: 0; }

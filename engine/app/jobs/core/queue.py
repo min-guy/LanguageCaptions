@@ -57,6 +57,7 @@ class JobQueue:
         self._threads: list[threading.Thread] = []
         self._cancel: dict[str, CancelFlag] = {}
         self._retry_at: dict[str, float] = {}
+        self._running: dict[str, str] = {}  # job id -> kind, for ONE_AT_A_TIME kinds
         self._opts = {k: kind_options(k) for k in self.kinds}
         gateway.add_listener(lambda offline: self.wake())
 
@@ -149,8 +150,11 @@ class JobQueue:
                 continue
             if self._retry_at.get(jid, 0.0) > now:
                 continue
+            if self._opts[kind].one_at_a_time and kind in self._running.values():
+                continue
             self._retry_at.pop(jid, None)
             self._cancel[jid] = CancelFlag()
+            self._running[jid] = kind
             self._set(jid, status="running", message="Running")
             return str(jid)
         return None
@@ -179,6 +183,8 @@ class JobQueue:
                 with self._cv:
                     if self._cancel.get(jid) is flag:
                         del self._cancel[jid]
+                        self._running.pop(jid, None)
+                    self._cv.notify_all()
 
     def _run(self, jid: str, flag: CancelFlag) -> None:
         row = self.repo.get_row(jid)

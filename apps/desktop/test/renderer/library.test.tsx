@@ -19,6 +19,8 @@ function fakeClient() {
               items: [{ name: "Joy of Life E01.mp4", path: "Korean/Joy of Life E01.mp4", mediaId: "m1" }] }
           : { root: "/home/u/Videos/Language Library", path: "", tree, folders: [{ name: "Korean", path: "Korean", count: 1 }], items: [] };
       }
+      if (path === "/library/ready") return { tgt: "en", states: { m1: "older" } };
+      if (path === "/library/prepare") return { jobIds: ["j1"], skipped: { ready: 2, busy: 0, noSubtitles: 0 } };
       return { path: "x" };
     },
     listMedia: async () => ({ items: [{ media: { mediaId: "m1", source: "local", title: "Joy of Life", durationMs: 2_686_000 }, lang: "ko", addedAt: "2026-01-01", comprehension: { score: 0.34 } }], total: 1 }),
@@ -54,5 +56,22 @@ describe("library (folders on disk)", () => {
     const select = screen.getAllByRole("combobox").at(-1) as HTMLSelectElement;
     fireEvent.change(select, { target: { value: "Korean/Dramas" } });
     await waitFor(() => expect(calls.some((c) => c.path === "/library/move" && (c.o?.body as { toFolder?: string }).toFolder === "Korean/Dramas")).toBe(true));
+  });
+
+  it("translates a folder ahead with options and shows each video's state", async () => {
+    const { client, calls } = fakeClient();
+    render(
+      <EngineProvider client={client} info={{ mode: "mock", status: "running", restarts: 0 }}>
+        <MemoryRouter initialEntries={["/library?folder=Korean"]}><Routes><Route path="/library" element={<Library />} /></Routes></MemoryRouter>
+      </EngineProvider>,
+    );
+    expect(await screen.findByText("older translation")).toBeTruthy();
+    fireEvent.click(document.querySelector(".lib-head .primary")!);
+    const dialog = await screen.findByRole("dialog", { name: "Translate ahead" });
+    expect(dialog.textContent).toContain("Translate ahead: Korean");
+    fireEvent.click(screen.getByLabelText(/Make subtitles first/));
+    fireEvent.click(screen.getByText("Start"));
+    await waitFor(() => expect(calls.find((c) => c.path === "/library/prepare")?.o?.body).toEqual({ paths: ["Korean"], mediaIds: [], transcribe: false, redo: true }));
+    expect(await screen.findByText(/Translating 1 video ahead.*2 already translated/)).toBeTruthy();
   });
 });

@@ -115,3 +115,33 @@ def thumb(id: str, request: Request) -> FileResponse:
         except ClipError as e:
             raise ApiError(404, "not_found", f"no thumbnail: {e}") from e
     return FileResponse(out, media_type="image/webp", headers={"Cache-Control": "max-age=86400"})
+
+
+class PrepareBody(BaseModel):
+    paths: list[str] = []  # library paths: a folder means every video in it
+    mediaIds: list[str] = []
+    transcribe: bool = True  # make subtitles first for videos that have none
+    redo: bool = True  # translate again videos with an older (not line-by-line) translation
+    tgt: str | None = None
+
+
+@router.post("/library/prepare", responses=ERRORS)
+def prepare(body: PrepareBody, request: Request) -> dict[str, Any]:
+    """Translate ahead: queue videos to be made ready to watch (one prepare job each, run one at a time)."""
+    from app.media.prepare import media_for, queue
+    from app.subtitles.sessions import help_lang_for
+
+    ctx = get_ctx(request)
+    ids = _guard(lambda: media_for(ctx, body.paths, body.mediaIds))
+    return queue(ctx, ids, body.tgt or help_lang_for(ctx), transcribe=body.transcribe, redo=body.redo)
+
+
+@router.get("/library/ready", responses=ERRORS)
+def ready(request: Request) -> dict[str, Any]:
+    """Per video: translated, older, subtitles, none or busy (for the Library's badges)."""
+    from app.media.prepare import states
+    from app.subtitles.sessions import help_lang_for
+
+    ctx = get_ctx(request)
+    tgt = help_lang_for(ctx)
+    return {"tgt": tgt, "states": states(ctx, tgt)}

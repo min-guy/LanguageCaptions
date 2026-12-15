@@ -20,6 +20,7 @@ class KindOptions:
 
     needs_network: bool = False  # NEEDS_NETWORK: wait ("waiting for network") while offline
     isolation: str = "thread"  # ISOLATION: "thread" (default) or "process" (spawned child)
+    one_at_a_time: bool = False  # ONE_AT_A_TIME: never run two jobs of this kind together
 
 
 def kind_options(kind: str) -> KindOptions:
@@ -32,6 +33,7 @@ def kind_options(kind: str) -> KindOptions:
             return KindOptions(
                 needs_network=bool(getattr(mod, "NEEDS_NETWORK", False)),
                 isolation=str(getattr(mod, "ISOLATION", "thread")),
+                one_at_a_time=bool(getattr(mod, "ONE_AT_A_TIME", False)),
             )
     return KindOptions()
 
