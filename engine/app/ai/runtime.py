@@ -154,7 +154,7 @@ def translate(texts: list[str], src: str, tgt: str, *, timeout: float = 1800) ->
     if not texts:
         return []
     item = model_for("mt")
-    if item.entry.kind == "llm":
+    if item.entry.backend == "llamacpp":
         from app.ai.llm_tasks import llm_translate
 
         return llm_translate(texts, src, tgt)
@@ -195,6 +195,17 @@ def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,
     item = model_for("llm")
     server = llama_server.ensure(item, placement_for(item))
     yield from server.chat_stream(messages, max_tokens=max_tokens, temperature=temperature)
+
+
+def chat_with(item: Any, messages: list[dict[str, str]], *, max_tokens: int = 512,
+              temperature: float = 0.3) -> str:
+    """Whole answer of a specific llama.cpp model (e.g. the MT model when it is an LLM)."""
+    if "llm" in _overrides:
+        return "".join(_overrides["llm"](messages, max_tokens=max_tokens, temperature=temperature))
+    from app.ai import llama_server
+
+    server = llama_server.ensure(item, placement_for(item))
+    return "".join(server.chat_stream(messages, max_tokens=max_tokens, temperature=temperature))
 
 
 def chat(messages: list[dict[str, str]], **kw: Any) -> str:

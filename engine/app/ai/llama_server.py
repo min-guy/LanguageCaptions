@@ -8,10 +8,12 @@ process is stopped (unloading inside it is not enough).
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import socket
 import subprocess
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -22,6 +24,8 @@ import httpx
 
 from app.ai.backend import Placement
 from app.ai.registry import RegistryItem
+
+log = logging.getLogger(__name__)
 
 
 class LlamaServerError(RuntimeError):
@@ -55,6 +59,73 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
+def spawn_tied(args: list[str], **kw: Any) -> subprocess.Popen[bytes]:
+    """Start a child process that ends when this process ends, even after a crash or kill (otherwise a model
+    server would keep its GPU memory): Linux parent-death signal; Windows job object that kills on close."""
+    if sys.platform.startswith("linux"):
+        def tie() -> None:
+            import ctypes
+            import signal
+
+            ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGTERM)  # PR_SET_PDEATHSIG
+        # the signal fires when the *thread* that started the child ends: start it from one thread that lives as
+        # long as the process
+        return _spawner().submit(lambda: subprocess.Popen(args, preexec_fn=tie, **kw)).result()  # noqa: PLW1509
+    proc = subprocess.Popen(args, **kw)
+    if sys.platform == "win32":
+        _windows_kill_with_parent(proc)
+    return proc
+
+
+_job: Any = None
+_pool: Any = None
+
+
+def _spawner() -> Any:
+    global _pool
+    if _pool is None:
+        from concurrent.futures import ThreadPoolExecutor
+
+        _pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="lla-spawner")
+    return _pool
+
+
+def _windows_kill_with_parent(proc: subprocess.Popen[bytes]) -> None:
+    """Put the child in a job object whose handle only this process holds: Windows ends the job's processes when
+    the handle closes, i.e. when this process exits for any reason."""
+    global _job
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        if _job is None:
+            class Basic(ctypes.Structure):
+                _fields_ = [("PerProcessUserTimeLimit", ctypes.c_int64), ("PerJobUserTimeLimit", ctypes.c_int64),
+                            ("LimitFlags", wintypes.DWORD), ("MinimumWorkingSetSize", ctypes.c_size_t),
+                            ("MaximumWorkingSetSize", ctypes.c_size_t), ("ActiveProcessLimit", wintypes.DWORD),
+                            ("Affinity", ctypes.c_size_t), ("PriorityClass", wintypes.DWORD),
+                            ("SchedulingClass", wintypes.DWORD)]
+
+            class Io(ctypes.Structure):
+                _fields_ = [(n, ctypes.c_uint64) for n in ("r", "w", "o", "rb", "wb", "ob")]
+
+            class Extended(ctypes.Structure):
+                _fields_ = [("Basic", Basic), ("Io", Io), ("ProcessMemoryLimit", ctypes.c_size_t),
+                            ("JobMemoryLimit", ctypes.c_size_t), ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                            ("PeakJobMemoryUsed", ctypes.c_size_t)]
+
+            k32.CreateJobObjectW.restype = wintypes.HANDLE
+            job = k32.CreateJobObjectW(None, None)
+            info = Extended()
+            info.Basic.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            k32.SetInformationJobObject(job, 9, ctypes.byref(info), ctypes.sizeof(info))  # ExtendedLimitInformation
+            _job = job
+        k32.AssignProcessToJobObject(wintypes.HANDLE(_job), wintypes.HANDLE(int(proc._handle)))  # type: ignore[attr-defined]
+    except Exception:
+        log.debug("could not tie llama-server to this process", exc_info=True)
+
+
 class LlamaServer:
     """One llama-server child process serving a GGUF model over localhost HTTP."""
     def __init__(self, item: RegistryItem, placement: Placement, *, ctx_size: int = 4096) -> None:
@@ -76,11 +147,16 @@ class LlamaServer:
                 "-c", str(self.ctx_size), "-ngl", str(ngl), "--no-webui", "-np", "1"]
         if self.placement == Placement.CPU:
             args += ["--threads", str(max(1, (os.cpu_count() or 4) - 2))]
-        self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        # llama-server logs every request: a pipe nobody reads would fill up and stall it, so log to a file
+        import tempfile
+
+        self.log = Path(tempfile.gettempdir()) / f"lla-llama-server-{os.getpid()}.log"
+        with open(self.log, "wb") as log:
+            self.proc = spawn_tied(args, stdout=subprocess.DEVNULL, stderr=log)
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self.proc.poll() is not None:
-                err = self.proc.stderr.read().decode(errors="replace")[-600:] if self.proc.stderr else ""
+                err = self.log.read_bytes()[-600:].decode(errors="replace") if self.log.exists() else ""
                 raise LlamaServerError(f"llama-server exited: {err}")
             try:
                 if httpx.get(f"{self.url}/health", timeout=2).status_code == 200:
@@ -149,6 +225,11 @@ def stop() -> None:
         if _server:
             _server.stop()
             _server = None
+
+
+import atexit
+
+atexit.register(stop)
 
 
 def status() -> dict[str, Any]:

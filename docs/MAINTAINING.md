@@ -189,6 +189,20 @@ split over that sentence's cues, so panels and training screens show the whole s
 sentence-final endings too (`FINAL_ENDING`, track origin `GROUPING_V2`); older `mt` tracks are read back with the
 grouping they were made with. Re-translate a video (Player → "Translate to …") to get the better grouping.
 
+Line-by-line translation with context (`app/ai/translators.py`, Settings → Translation): when the user picked Gemini
+(own API key, online) or the selected MT model runs on llama.cpp (Hy-MT2 `mt-hymt2-*`, or a chat LLM), every cue is
+translated as its own line, 30 numbered lines per request with the 6 lines before (and their translations), the 3
+after and the title as background. Tracks made this way have origin `BY_LINE …` and are shown line by line (no
+sentence grouping). Gemini replies are a JSON array checked against the line count; a failed window (offline,
+429 quota, wrong count) falls back to the local translator, else NLLB per line. The Gemini key lives in
+`<data>/secrets/gemini.key` (0600, env `LLA_GEMINI_KEY` overrides) and is never returned by the API
+(`GET /translation` only says `hasGeminiKey`). Hy-MT2 entries in `registry.yaml` go from 1.8B Q4 (≈1 GB) to 7B Q8
+(≈7.4 GB); hardware defaults: low → 1.8B Q4, mid → 7B Q4, high → 7B Q8. NLLB stays for CPU-only machines.
+
+Model servers and AI workers end with their engine even when it is killed: the worker watches its parent
+(`worker._exit_with_parent`), llama-server is started with `llama_server.spawn_tied` (Linux parent-death signal from
+a long-lived thread; Windows kill-on-close job object). Leftovers used to keep their GPU memory.
+
 App volume (`renderer/src/lib/volume.ts`, slider at the bottom of the sidebar) applies to every <audio>/<video> the
 app plays, independent of the system volume.
 

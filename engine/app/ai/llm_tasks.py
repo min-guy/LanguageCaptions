@@ -126,7 +126,7 @@ def llm_translate(texts: list[str], src: str, tgt: str) -> list[str]:
             out += [str(x) for x in cached]
             continue
         numbered = "\n".join(f"{k + 1}. {t}" for k, t in enumerate(chunk))
-        reply = runtime.chat([
+        reply = runtime.chat_with(runtime.model_for("mt"), [
             {"role": "system", "content": (
                 f"Translate each numbered {name(src)} subtitle line into natural {name(tgt)}. "
                 "Keep names untranslated. Reply with the same numbering, one line each, nothing else.")},

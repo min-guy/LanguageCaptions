@@ -25,6 +25,8 @@ FINAL_ENDING = {
 # Version of the grouping a machine-translated track was made with (kept in its `origin`): reading a track
 # back must group its cues the same way, or one cue's share of a sentence lands on the wrong lines.
 GROUPING_V2 = "Machine translation (by sentence)"  # shown as the track label too
+# Tracks translated line by line with context (app.ai.translators): every cue has its own translation, no grouping.
+BY_LINE = "Machine translation (by line, with context)"
 
 
 def merge_sentences(cues: list[Cue], *, max_gap_ms: int = 1500, max_cues: int = 4,
@@ -52,6 +54,8 @@ def sentence_translations(cues: list[Cue], parts: list[str | None], tgt: str, *,
     share reads as a fragment ("I'll give" / "you a minute," / "Professor."). Give every cue of a sentence the
     whole sentence instead. `parts` is each cue's share, in `cues` order."""
     out = list(parts)
+    if origin and origin.startswith(BY_LINE):
+        return out
     for g in merge_sentences(cues, lang=src_lang if origin == GROUPING_V2 else None):
         whole = join_texts([p for i in g if (p := parts[i])], tgt)
         for i in g:
@@ -143,7 +147,37 @@ def translate_media(engine: Any, media_id: str, tgt: str | None = None, *,
                 "sessionId": s.id, "trackId": src.id,
                 "cues": [c.model_dump(mode="json", exclude_none=True) for c in cues]}}, session_id=s.id)
 
+    from app.ai import translators
+
+    if translators.choose(engine) is not None:
+        cues = list(src.cues or [])
+
+        def on_window(start: int, res: list[str]) -> None:
+            on_batch([c.model_copy(update={"translation": t}) for c, t in zip(cues[start:start + len(res)], res,
+                                                                              strict=True)])
+
+        texts, info = translators.translate_lines(engine, [c.text for c in cues], str(src.lang), tgt,
+                                                  title=_media_title(engine, media_id), on_window=on_window)
+        origin = f"{BY_LINE} · {'Gemini' if info['provider'] == 'gemini' else 'local model'}"
+        mt = SubtitleTrack(
+            id=f"{src.id}-mt-{tgt}", lang=tgt, kind="mt", label=origin,  # type: ignore[arg-type]
+            cues=[Cue(id=f"{c.id}-mt", startMs=c.startMs, endMs=c.endMs, text=t) for c, t in zip(cues, texts, strict=True)])
+        save_track(engine.db, media_id, mt, origin=origin)
+        refresh_sessions(engine, media_id)
+        res: dict[str, Any] = {"trackId": mt.id, "cues": len(cues), "src": src.lang, "tgt": tgt, **info}
+        return res
     mt = translate_track(src, tgt, runtime.translate, on_batch=on_batch)
     save_track(engine.db, media_id, mt, origin=GROUPING_V2)
     refresh_sessions(engine, media_id)
     return {"trackId": mt.id, "cues": len(mt.cues or []), "src": src.lang, "tgt": tgt}
+
+
+def _media_title(engine: Any, media_id: str) -> str | None:
+    """Title of the show/episode, given to the translator as background."""
+    try:
+        row = engine.db.query_one("SELECT title, episode FROM media WHERE id=?", (media_id,))
+    except Exception:  # noqa: BLE001
+        return None
+    if not row or not row["title"]:
+        return None
+    return " · ".join(str(x) for x in (row["title"], row["episode"]) if x)

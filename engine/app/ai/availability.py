@@ -26,11 +26,11 @@ _EPS = 1e-6
 PROFILE_DEFAULTS: dict[str, dict[str, str]] = {
     "cpu_only": {"asr": "asr-whisper-small-int8", "mt": "mt-nllb-600m-ct2-int8",
                  "llm": "llm-qwen3-1.7b-q4", "ocr": "ocr-rapidocr-ppocrv4-ch"},
-    "low": {"asr": "asr-whisper-large-v3-turbo-int8", "mt": "mt-nllb-600m-ct2-int8",
+    "low": {"asr": "asr-whisper-large-v3-turbo-int8", "mt": "mt-hymt2-1.8b-q4",
             "llm": "llm-qwen3-4b-instruct-q4", "ocr": "ocr-rapidocr-ppocrv4-ch"},
-    "mid": {"asr": "asr-whisper-large-v3-int8", "mt": "mt-nllb-1.3b-ct2-int8",
+    "mid": {"asr": "asr-whisper-large-v3-int8", "mt": "mt-hymt2-7b-q4",
             "llm": "llm-qwen3-8b-q4", "ocr": "ocr-rapidocr-ppocrv4-ch"},
-    "high": {"asr": "asr-whisper-large-v3-fp16", "mt": "mt-nllb-3.3b-ct2-int8",
+    "high": {"asr": "asr-whisper-large-v3-fp16", "mt": "mt-hymt2-7b-q8",
              "llm": "llm-qwen3-14b-q4", "ocr": "ocr-rapidocr-ppocrv4-ch"},
     "ultra": {"asr": "asr-whisper-large-v3-fp16", "mt": "llm-qwen3-32b-q4",
               "llm": "llm-qwen3-32b-q4", "ocr": "ocr-rapidocr-ppocrv4-ch"},
@@ -98,7 +98,7 @@ def base_availability(
                                  reason=why)
 
     total_need = req.weightsGb + (req.kvGbPer4kCtx or 0.0)
-    if spec.kind == "llm":
+    if spec.kind == "llm" or spec.backend == "llamacpp":
         if total_need <= vram + ram + _EPS:
             tps = _tps(spec, "offload")
             if has_gpu:

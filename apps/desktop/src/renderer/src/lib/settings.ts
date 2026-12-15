@@ -11,6 +11,8 @@ export type UserPrefs = Record<string, unknown> & {
   /** Downloads: read sign-in cookies from this browser for sites that need an account (off by default). */
   downloads?: { cookiesFrom?: "" | "brave" | "chrome" | "chromium" | "edge" | "firefox" | "opera" | "vivaldi" };
   library?: { watchFolders?: string[] };
+  /** Subtitle translation: "local" model or "gemini" (own API key, kept by the engine, never in settings). */
+  translation?: { provider?: "local" | "gemini"; geminiModel?: string };
 };
 
 /** Load settings once and patch them (top-level fields or `user.<key>` merges). */

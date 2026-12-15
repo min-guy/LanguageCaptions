@@ -99,7 +99,8 @@ def _avail_for(hw: HardwareProfile) -> dict[str, tuple[str]]:
 def test_low_simulated_matches_plan() -> None:
     a = _avail("low")
     assert a["asr-whisper-large-v3-turbo-int8"][0] == "recommended"
-    assert a["mt-nllb-600m-ct2-int8"][0] == "recommended"
+    assert a["mt-hymt2-1.8b-q4"][0] == "recommended"  # translates line by line with context
+    assert a["mt-hymt2-7b-q8"][0] == "slower"  # bigger hardware: runs here with CPU offload
     assert a["llm-qwen3-4b-instruct-q4"][0] == "recommended"
     assert a["llm-gemma3-4b-q4"][0] == "full_gpu"
     for m in ("llm-qwen3-8b-q4", "llm-gemma3-12b-q4", "llm-qwen3-14b-q4"):
@@ -129,7 +130,7 @@ def test_mid_high_ultra() -> None:
     assert mid["llm-qwen3-14b-q4"][0] == "slower"
     high = _avail("high")
     assert high["asr-whisper-large-v3-fp16"][0] == "recommended"
-    assert high["mt-nllb-3.3b-ct2-int8"][0] == "recommended"
+    assert high["mt-hymt2-7b-q8"][0] == "recommended"
     assert high["llm-qwen3-14b-q4"][0] == "recommended"
     assert high["llm-qwen3-32b-q4"][0] == "slower"
     ultra = _avail("ultra")

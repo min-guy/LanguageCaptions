@@ -334,6 +334,86 @@
     url: https://huggingface.co/OpenNMT/nllb-200-3.3B-ct2-int8/resolve/main/tokenizer.json
     sha256: e316b82de11d0f951f370943b3c438311629547285129b0b81dadabd01bca665
     sizeGb: 0.0161
+- id: mt-hymt2-1.8b-q4
+  kind: mt
+  backend: llamacpp
+  label: Hy-MT2 1.8B translation, with context (Q4_K_M)
+  dir: mt-hymt2-1.8b-q4
+  langs: [ja, ko, zh, vi, de, ru, en]
+  requires:
+    weightsGb: 1.06
+    kvGbPer4kCtx: 0.25
+    minVramGbFullGpu: 1.46
+    cpuOffload: true
+  quality: 3
+  speedHint:
+    fullGpuTps: 60
+    offloadTps: 12
+  files:
+  - name: Hy-MT2-1.8B-Q4_K_M.gguf
+    url: https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q4_K_M.gguf
+    sha256: dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699
+    sizeGb: 1.055
+- id: mt-hymt2-1.8b-q8
+  kind: mt
+  backend: llamacpp
+  label: Hy-MT2 1.8B translation, with context (Q8_0)
+  dir: mt-hymt2-1.8b-q8
+  langs: [ja, ko, zh, vi, de, ru, en]
+  requires:
+    weightsGb: 1.78
+    kvGbPer4kCtx: 0.25
+    minVramGbFullGpu: 2.18
+    cpuOffload: true
+  quality: 4
+  speedHint:
+    fullGpuTps: 45
+    offloadTps: 8
+  files:
+  - name: Hy-MT2-1.8B-Q8_0.gguf
+    url: https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/main/Hy-MT2-1.8B-Q8_0.gguf
+    sha256: 5c3fe0b1408a5ceb0143184ef247b11b579c525f4b02b060e6c851bb76fef1a4
+    sizeGb: 1.777
+- id: mt-hymt2-7b-q4
+  kind: mt
+  backend: llamacpp
+  label: Hy-MT2 7B translation, with context (Q4_K_M)
+  dir: mt-hymt2-7b-q4
+  langs: [ja, ko, zh, vi, de, ru, en]
+  requires:
+    weightsGb: 4.31
+    kvGbPer4kCtx: 0.5
+    minVramGbFullGpu: 4.96
+    cpuOffload: true
+  quality: 4
+  speedHint:
+    fullGpuTps: 30
+    offloadTps: 5
+  files:
+  - name: Hy-MT2-7B-Q4_K_M.gguf
+    url: https://huggingface.co/unsloth/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q4_K_M.gguf
+    sha256: bf746b9d01f39ca39e49bca03984f3f7c5d65f6d6ea954f4bc8e46dd2aac1fe5
+    sizeGb: 4.307
+- id: mt-hymt2-7b-q8
+  kind: mt
+  backend: llamacpp
+  label: Hy-MT2 7B translation, with context (Q8_0)
+  dir: mt-hymt2-7b-q8
+  langs: [ja, ko, zh, vi, de, ru, en]
+  requires:
+    weightsGb: 7.43
+    kvGbPer4kCtx: 0.5
+    minVramGbFullGpu: 8.08
+    cpuOffload: true
+  quality: 5
+  speedHint:
+    fullGpuTps: 20
+    offloadTps: 3
+  files:
+  - name: Hy-MT2-7B-Q8_0.gguf
+    url: https://huggingface.co/unsloth/Hy-MT2-7B-GGUF/resolve/main/Hy-MT2-7B-Q8_0.gguf
+    sha256: 26453d2f89e70dc34dc30bc87eae04da956a50e25855a16554619de58555fee2
+    sizeGb: 7.434
 - id: llm-qwen3-1.7b-q4
   kind: llm
   backend: llamacpp

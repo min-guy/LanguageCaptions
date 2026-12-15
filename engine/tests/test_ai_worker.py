@@ -64,3 +64,51 @@ def test_worker_exits_when_its_engine_is_killed(tmp_path) -> None:
     finally:
         if engine.poll() is None:
             engine.kill()
+
+
+def test_model_server_child_exits_with_its_engine(tmp_path) -> None:
+    """llama-server is started with spawn_tied: killing the engine must end it (it holds GPU memory)."""
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+
+    pidfile = tmp_path / "child.pid"
+    script = (
+        "import threading, time\nfrom app.ai.llama_server import spawn_tied\n"
+        "box = []\n"
+        "t = threading.Thread(target=lambda: box.append(spawn_tied([__import__('sys').executable, '-c', "
+        "'import time; time.sleep(600)'])))\n"
+        "t.start(); t.join()  # the starting thread ends: the child must survive that\n"
+        "time.sleep(1)\nassert box[0].poll() is None\n"
+        f"open({str(pidfile)!r}, 'w').write(str(box[0].pid))\n"
+        "time.sleep(600)\n")
+    engine = subprocess.Popen([sys.executable, "-c", script])
+    try:
+        deadline = time.monotonic() + 60
+        while not pidfile.exists() or not pidfile.read_text():
+            assert engine.poll() is None, "child died when its starting thread ended"
+            assert time.monotonic() < deadline, "child did not start"
+            time.sleep(0.1)
+        child = int(pidfile.read_text())
+        engine.kill()
+        engine.wait()
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            if sys.platform == "win32":
+                gone = subprocess.run(["tasklist", "/FI", f"PID eq {child}"], check=False, capture_output=True, text=True).stdout.find(str(child)) < 0
+            else:
+                try:
+                    os.kill(child, 0)
+                    gone = False
+                except ProcessLookupError:
+                    gone = True
+            if gone:
+                return
+            time.sleep(0.2)
+        os.kill(child, signal.SIGTERM)
+        raise AssertionError("model server outlived its engine")
+    finally:
+        if engine.poll() is None:
+            engine.kill()
