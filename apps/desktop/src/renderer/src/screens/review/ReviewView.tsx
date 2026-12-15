@@ -1,4 +1,5 @@
-import type { Card, ReviewNextResponse, ReviewAnswerRequest, ReviewAnswerResponse } from "@lla/shared-types";
+import type { Card, ReviewNextResponse, ReviewAnswerRequest, ReviewAnswerResponse, Token } from "@lla/shared-types";
+import { CueText, READING_CHOICES, type ReadingMode, type ReadingStyle } from "@lla/side-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { GoalBar, type GoalSource } from "../../components/GoalBar";
@@ -42,12 +43,22 @@ function useMediaUrl(client: ReviewClient, path: string | undefined, fetchImpl: 
 
 const TYPE_KEY = "lla.review.typeWhatYouHear";
 
-/** The card's word cut out of its sentence (cloze); null when the word isn't written in the sentence as is. */
-export function clozeParts(sentence: string, word: string | undefined): [string, string, string] | null {
+/** The card's word cut out of its sentence (cloze). A word written in another form in the sentence (그렇다 in
+ * "그럴 리가요", 食べる in 食べた) is found through the sentence's tokens; null when it isn't there at all. */
+export function clozeParts(sentence: string, word: string | undefined, tokens?: readonly Token[], lemmaId?: number): [string, string, string] | null {
   if (!word) return null;
   const i = sentence.indexOf(word);
-  return i < 0 ? null : [sentence.slice(0, i), word, sentence.slice(i + word.length)];
+  if (i >= 0) return [sentence.slice(0, i), word, sentence.slice(i + word.length)];
+  const t = tokens?.find((x) => x.isWord && ((lemmaId != null && x.lemmaId === lemmaId) || x.lemma === word));
+  if (!t || sentence.slice(t.start, t.end) !== t.surface) return null;
+  return [sentence.slice(0, t.start), t.surface, sentence.slice(t.end)];
 }
+
+/** Languages whose words get readings (furigana / pinyin / romanization). */
+const READING_LANGS = new Set(["ja", "zh", "ko", "ru"]);
+const READINGS_KEY = "lla.review.readings";
+const STYLE_KEY = "lla.review.readingStyle";
+const readingName = (lang: string | undefined) => lang === "ja" ? "Furigana" : lang === "zh" ? "Pinyin" : "Romanization";
 
 /** Stable default (a new function each render would re-run the card loading and hide the answer again). */
 const defaultFetch: typeof fetch = (...a) => fetch(...a);
@@ -58,6 +69,8 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
   const [counts, setCounts] = useState({ due: 0, news: 0 });
   const [progress, setProgress] = useState<DayProgress[]>([]);
   const [shown, setShown] = useState(false);
+  const [readings, setReadings] = useState<ReadingMode>(() => (localStorage.getItem(READINGS_KEY) as ReadingMode | null) ?? "unknown");
+  const [readingStyle, setReadingStyle] = useState<ReadingStyle>(() => (localStorage.getItem(STYLE_KEY) as ReadingStyle | null) ?? "native");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const startedAt = useRef(Date.now());
@@ -123,7 +136,8 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
   const tpl = card?.template;
   const dictation = !!card && !!audioUrl && typeIt && (tpl === "listening" || tpl === "sentence");
   const hideText = (tpl === "listening" || dictation) && !shown;
-  const cloze = card && tpl === "cloze" ? clozeParts(card.sentence, card.lemma) : null;
+  const cloze = card && tpl === "cloze" ? clozeParts(card.sentence, card.lemma, card.tokens, card.lemmaId) : null;
+  const hasReadings = !!card?.lang && READING_LANGS.has(card.lang) && !!card.tokens?.length;
   const submit = () => {
     if (!card) return;
     const r = checkDictation(card.sentence, typed);
@@ -132,10 +146,16 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
   const suggested = result ? suggestRating(result) : undefined;
   const sentence = (full: boolean) => {
     if (!card) return null;
-    if (cloze) return full
-      ? <>{cloze[0]}<mark className="target">{cloze[1]}</mark>{cloze[2]}</>
-      : <>{cloze[0]}<span className="cloze-gap" aria-label="missing word" />{cloze[2]}</>;
-    return card.sentence;
+    if (cloze && !full) return <>{cloze[0]}<span className="cloze-gap" aria-label="missing word" />{cloze[2]}</>;
+    const at = cloze ? (card.tokens ?? []).findIndex((t) => t.start === cloze[0].length) : -1;
+    const withReadings = hasReadings && card.lang
+      ? <span className="card-readings"><CueText cue={{ id: card.id, startMs: 0, endMs: 0, text: card.sentence, tokens: [...(card.tokens ?? [])] }}
+          lang={card.lang as never} readings={readings} readingStyle={readingStyle} {...(at >= 0 ? { selectedIndex: at } : {})} /></span>
+      : null;
+    if (cloze) return withReadings && (at >= 0 || readings === "off")
+      ? withReadings
+      : <>{cloze[0]}<mark className="target">{cloze[1]}</mark>{cloze[2]}</>;
+    return withReadings ?? card.sentence;
   };
   return (
     <div className="review">
@@ -152,6 +172,20 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
             </li>
           ))}
         </ul>
+        {hasReadings && (
+          <label className="toggle readings-pick">{readingName(card?.lang)}{" "}
+            <select aria-label="Readings on cards" data-testid="readings" value={readings}
+              onChange={(e) => { const v = e.target.value as ReadingMode; setReadings(v); localStorage.setItem(READINGS_KEY, v); }}>
+              {READING_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+            {card?.lang === "ja" && (
+              <select aria-label="Japanese reading style" value={readingStyle}
+                onChange={(e) => { const v = e.target.value as ReadingStyle; setReadingStyle(v); localStorage.setItem(STYLE_KEY, v); }}>
+                <option value="native">かな</option><option value="roman">romaji</option>
+              </select>
+            )}
+          </label>
+        )}
         <label className="toggle"><input type="checkbox" checked={typeIt} data-testid="type-toggle"
           onChange={(e) => { setTypeIt(e.target.checked); localStorage.setItem(TYPE_KEY, e.target.checked ? "1" : "0"); }} />
           Type what you hear</label>
@@ -176,6 +210,13 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
           )}
           {(tpl !== "word" || shown) && !hideText && !result && <p lang="und" className="prompt sentence" data-testid="sentence">{sentence(shown)}</p>}
           {hideText && !dictation && <p className="prompt dim">Listen, then show the answer</p>}
+          {shown && card.lemma && tpl !== "word" && (
+            <p className="card-word center small" data-testid="card-word">
+              {tpl === "cloze" ? "Word" : "Saved word"}: <b lang={card.lang}>{card.lemma}</b>
+              {card.reading && card.reading !== card.lemma ? <span className="dim"> · {card.reading}</span> : null}
+              {cloze && cloze[1] !== card.lemma ? <span className="dim"> · written here as <span lang={card.lang}>{cloze[1]}</span></span> : null}
+            </p>
+          )}
           {shown && card.translation && <p className="tr center" data-testid="translation">{card.translation}</p>}
           {shown ? (
             <div className="lesson-foot rate">

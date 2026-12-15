@@ -40,6 +40,17 @@
     },
     "reading": {
       "type": "string"
+    },
+    "lang": {
+      "type": "string",
+      "description": "Language of the sentence (from the word or the video)."
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "$ref": "Token.json"
+      },
+      "description": "The sentence's words with readings and the user's word states (for readings above words and the cloze gap)."
     }
   },
   "required": [

@@ -132,7 +132,15 @@ class _Part:
 
 
 def prepare(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
-    """Subtitles (Whisper) when the video has none and that was asked for, then the translation."""
+    """Subtitles (Whisper) when the video has none and that was asked for, then the translation. Nobody is
+    waiting, so the strongest installed models that fit the GPU are used (runtime.best_quality)."""
+    from app.ai import runtime
+
+    with runtime.best_quality():
+        return _prepare(payload, ctx)
+
+
+def _prepare(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     from app.jobs.kinds import transcribe as transcribe_job
     from app.subtitles.translate import translate_media
 

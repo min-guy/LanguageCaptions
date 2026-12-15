@@ -26,6 +26,11 @@ and local LLMs run through `llama-server`). Everything else in `PRODUCTION_PLAN.
 
 ## Ideas noted while working
 
+- **Vietnamese OCR** reads the letters but drops most tone marks (the PP-OCRv5 Latin recognizer has no Vietnamese
+  characters); a Vietnamese recognizer (e.g. a VietOCR model exported to ONNX) would fix it.
+- **Whisper large-v3 for Translate ahead** is used when installed but was not downloaded or timed on the 4 GB laptop.
+- **Duplicate subtitle tracks:** the same OnDemandKorea episode had six identical Korean tracks saved (one per visit);
+  saving could skip a track whose cues match an existing one.
 - **Names in machine translation:** both local models mangle character names and titles (Hy-MT2 more than Qwen).
   A per-show glossary (names kept from earlier episodes, or typed by the user) passed in the translation prompt would
   fix most of it.

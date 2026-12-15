@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .MediaRef import MediaRef
+from .Token import Token
 
 
 class Card(BaseModel):
@@ -38,3 +39,11 @@ class Card(BaseModel):
     The card's word or phrase (word and cloze cards).
     """
     reading: str | None = None
+    lang: str | None = None
+    """
+    Language of the sentence (from the word or the video).
+    """
+    tokens: list[Token] | None = None
+    """
+    The sentence's words with readings and the user's word states (for readings above words and the cloze gap).
+    """

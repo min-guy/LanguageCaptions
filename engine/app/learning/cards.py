@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import base64
 import binascii
+import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 from app.api.common import ApiError, EngineContext
-from app.contracts import Card, CreateCardRequest, MediaRef
+from app.contracts import Card, CreateCardRequest, MediaRef, Token
 from app.media import clips
+
+log = logging.getLogger(__name__)
 
 MAX_AUDIO_BYTES = 20 * 1024 * 1024
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -63,9 +66,11 @@ def card_from_row(ctx: EngineContext, row: Any) -> Card:
     media = ctx.media.get(row["media_id"]) if row["media_id"] else None
     ref = _media_ref(media, MediaRef(mediaId=row["media_id"] or "", source="generic"))
     cid = row["id"]
-    lex = ctx.db.query_one("SELECT lemma, reading FROM lexeme WHERE id=?", (row["lexeme_id"],)) \
+    lex = ctx.db.query_one("SELECT lemma, reading, lang FROM lexeme WHERE id=?", (row["lexeme_id"],)) \
         if row["lexeme_id"] is not None else None
+    lang = (lex["lang"] if lex else None) or (media.get("lang") if media else None)
     return Card(
+        lang=lang, tokens=card_tokens(ctx, lang, row["sentence"]) if lang else None,
         id=cid, template=row["template"], lemmaId=row["lexeme_id"], sentence=row["sentence"],
         translation=row["translation"],
         audioPath=f"/api/v1/cards/{cid}/audio" if row["audio_path"] else None,
@@ -144,8 +149,37 @@ def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
     )
     if lexeme_id is not None:
         mark_learning(ctx, lexeme_id)
+    try:  # a merged multi-line translation is replaced by the line's own (in the background)
+        from app.learning.card_translation import queue_if_merged
+
+        queue_if_merged(ctx, card_id)
+    except Exception:
+        log.debug("card translation check failed", exc_info=True)
     return get_card(ctx, card_id)
 
+
+
+def card_tokens(ctx: EngineContext, lang: str, sentence: str) -> list[Token] | None:
+    """The sentence's tokens with readings, lemma ids and word states of words already in the vocabulary
+    (read only: nothing is added). None when the sentence can't be tokenized."""
+    from app.dictionary.resolve import tokenize_text
+    from app.learning import vocab
+
+    try:
+        tokens = tokenize_text(lang, sentence, vocab.list_overrides(ctx.db, lang))
+    except Exception:
+        log.debug("card sentence not tokenized", exc_info=True)
+        return None
+    out: list[Token] = []
+    for t in tokens:
+        if not t.isWord:
+            out.append(t)
+            continue
+        r = ctx.db.query_one("SELECT l.id, COALESCE(w.state, 'unknown') AS state FROM lexeme l LEFT JOIN user_word w "
+                             "ON w.lexeme_id=l.id WHERE l.lang=? AND l.lemma=? ORDER BY l.reading=? DESC LIMIT 1",
+                             (lang, t.lemma, t.reading or ""))
+        out.append(t.model_copy(update={"lemmaId": r["id"] if r else None, "state": r["state"] if r else "unknown"}))
+    return out
 
 
 def mark_learning(ctx: EngineContext, lexeme_id: int) -> bool:

@@ -40,9 +40,9 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
     if (t.start > cursor) out.push(cue.text.slice(cursor, t.start));
     cursor = Math.max(cursor, t.end);
     if (!t.isWord) {
-      const r = readings === "replace" || readings === "all" ? readingFor(lang, t, readingStyle) : undefined;
+      const r = readings === "replace" || readings === "all" || readings === "hover" ? readingFor(lang, t, readingStyle) : undefined;
       const plain = readings === "replace" && readingStyle === "roman" || readings === "replace" && lang !== "ja" ? latinPunct(t.surface) : undefined;
-      out.push(<span key={i}>{r && readings === "all" ? <ruby>{t.surface}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby> : r ?? plain ?? t.surface}</span>);
+      out.push(<span key={i}>{r && readings !== "replace" ? <ruby>{t.surface}<rp>(</rp><rt>{r}</rt><rp>)</rp></ruby> : r ?? plain ?? t.surface}</span>);
       return;
     }
     const state = wordState ? wordState(t) : (t.state ?? "unknown");
@@ -74,7 +74,7 @@ export const CueText = memo(function CueText({ cue, lang, wordState, onTokenClic
       </span>,
     );
   });
-  return <span className="lla-cue-text" lang={rdLang(lang, readings)}>{out}</span>;
+  return <span className="lla-cue-text" lang={rdLang(lang, readings)} data-readings={readings === "hover" ? "hover" : undefined}>{out}</span>;
 });
 
 /** Plain text of a line, romanized word by word in "replace" mode (for the compact transcript rows). */

@@ -599,26 +599,75 @@
     url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx
     sha256: e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c
     sizeGb: 0.0005
-- id: ocr-rapidocr-korean
+- id: ocr-ppocrv5-cjk
   kind: ocr
   backend: rapidocr
-  label: RapidOCR Korean recognizer
-  dir: rapidocr-korean
-  langs:
-  - ko
+  label: PP-OCRv5 (Chinese, Japanese with kana, English)
+  dir: ppocrv5-cjk
+  langs: [zh, ja, en]
   requires:
     weightsGb: 0.05
-  quality: 2
+  quality: 5
   files:
-  - name: ch_PP-OCRv4_det_infer.onnx
-    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx
-    sha256: d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9
-    sizeGb: 0.0044
-  - name: korean_mobile_v2.0_rec_infer.onnx
-    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/korean_mobile_v2.0_rec_infer.onnx
-    sha256: b6558500138b43b46a4941957fb8c918546dae5fb0e71718536f1883acc80faf
-    sizeGb: 0.0031
-  - name: ch_ppocr_mobile_v2.0_cls_infer.onnx
-    url: https://huggingface.co/SWHL/RapidOCR/resolve/main/PP-OCRv1/ch_ppocr_mobile_v2.0_cls_infer.onnx
-    sha256: e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c
-    sizeGb: 0.0005
+  - name: rec.onnx
+    url: https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx/resolve/main/inference.onnx
+    sha256: da72dc72ca4dc220df0dfde68c1dedc31c58d3e76a25871122e5056227d50092
+    sizeGb: 0.0154
+  - name: dict.txt
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/chinese/dict.txt
+    sha256: d1979e9f794c464c0d2e0b70a7fe14dd978e9dc644c0e71f14158cdf8342af1b
+    sizeGb: 0.0001
+- id: ocr-ppocrv5-korean
+  kind: ocr
+  backend: rapidocr
+  label: PP-OCRv5 Korean
+  dir: ppocrv5-korean
+  langs: [ko]
+  requires:
+    weightsGb: 0.05
+  quality: 5
+  files:
+  - name: rec.onnx
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/korean/rec.onnx
+    sha256: 322f140154c820fcb83c3d24cfe42c9ec70dd1a1834163306a7338136e4f1eaa
+    sizeGb: 0.0125
+  - name: dict.txt
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/korean/dict.txt
+    sha256: a88071c68c01707489baa79ebe0405b7beb5cca229f4fc94cc3ef992328802d7
+    sizeGb: 0.0001
+- id: ocr-ppocrv5-eslav
+  kind: ocr
+  backend: rapidocr
+  label: PP-OCRv5 Cyrillic (Russian)
+  dir: ppocrv5-eslav
+  langs: [ru]
+  requires:
+    weightsGb: 0.05
+  quality: 5
+  files:
+  - name: rec.onnx
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/eslav/rec.onnx
+    sha256: dc6bf0e855247decce214ba6dae5bc135fa0ad725a5918a7fcfb59fad6c9cdee
+    sizeGb: 0.0073
+  - name: dict.txt
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/eslav/dict.txt
+    sha256: 3e95f1581557162870cacdba5af91a4c6be2890710d395b0c3c7578e7ee5e6eb
+    sizeGb: 0.0001
+- id: ocr-ppocrv5-latin
+  kind: ocr
+  backend: rapidocr
+  label: 'PP-OCRv5 Latin script (German; Vietnamese without tone marks)'
+  dir: ppocrv5-latin
+  langs: [de, vi, en]
+  requires:
+    weightsGb: 0.05
+  quality: 4
+  files:
+  - name: rec.onnx
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/latin/rec.onnx
+    sha256: 614ffc2d6d3902d360fad7f1b0dd455ee45e877069d14c4e51a99dc4ef144409
+    sizeGb: 0.0073
+  - name: dict.txt
+    url: https://huggingface.co/monkt/paddleocr-onnx/resolve/main/languages/latin/dict.txt
+    sha256: 3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff
+    sizeGb: 0.0001

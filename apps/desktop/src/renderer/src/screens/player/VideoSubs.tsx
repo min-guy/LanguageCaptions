@@ -75,7 +75,7 @@ export function VideoSubs({ line, showTranslation, client, helpLang, video, onWo
   return (
     <div className="vs" ref={boxRef} data-testid="video-subs" onMouseEnter={enterLine} onMouseLeave={leaveLine}
       style={{ "--vs-size": st.size, "--vs-bg": st.bg, width: `${st.width}%`, bottom: `calc(52px + ${st.pos}%)` } as React.CSSProperties}>
-      <div className="vs-line" lang={line.lang} data-ruby={line.rubyMode === "above" && line.tokens.some((t) => t.ruby) ? "above" : undefined}>{parts}</div>
+      <div className="vs-line" lang={line.lang} data-ruby={line.rubyMode !== "replace" && line.rubyMode && line.tokens.some((t) => t.ruby) ? "above" : undefined} data-readings={line.rubyMode === "hover" ? "hover" : undefined}>{parts}</div>
       {showTranslation && line.translation && <div className="vs-tr">{line.translation}</div>}
       {hover !== null && anchor && line.tokens[hover] && (
         <div className="vs-pop" role="tooltip" style={{ left: anchor.x, top: anchor.y }}>

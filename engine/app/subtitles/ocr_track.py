@@ -10,10 +10,13 @@ from __future__ import annotations
 
 import difflib
 import json
+import logging
 import threading
 from typing import Any
 
 from app.hub import audio_in
+
+log = logging.getLogger(__name__)
 
 
 def same_text(a: str, b: str) -> bool:
@@ -95,9 +98,32 @@ def frame(engine: Any, session: Any, image: bytes, wall_ms: float | None, media_
         media_ms = audio_in.stream(session.id).media_at(wall_ms)
     if media_ms is None:
         return {"skipped": "no playback position for this frame"}
+    _fetch_recognizer(engine, lang)
     lines = runtime.ocr(image, lang)
     done = track_for(engine, session, lang).add_frame(media_ms, lines)
     return {"text": "\n".join(x["text"] for x in lines), "closed": done}
+
+
+_asked: set[str] = set()
+
+
+def _fetch_recognizer(engine: Any, lang: str | None) -> None:
+    """Download the language's text recognizer (about 10 MB) the first time OCR runs for it; until it is
+    installed the bundled Chinese/English one is used. Not in Offline mode."""
+    from app.ai import runtime
+    from app.ai.state import offline_mode
+
+    model_id = runtime.missing_ocr_model(lang)
+    if not model_id or model_id in _asked or offline_mode():
+        return
+    _asked.add(model_id)
+    try:
+        from app.ai.downloads import enqueue_download
+
+        enqueue_download(model_id, engine)
+    except Exception:
+        _asked.discard(model_id)
+        log.info("could not queue the OCR model %s", model_id, exc_info=True)
 
 
 def stop(session_id: str) -> int:

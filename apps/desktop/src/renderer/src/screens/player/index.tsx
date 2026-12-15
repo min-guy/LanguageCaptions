@@ -3,7 +3,9 @@ import { useNavigate, useSearchParams } from "react-router";
 import { SessionView, type EngineClient } from "@lla/engine-client";
 import { VideoElementControls } from "@lla/adapters-core";
 import type { MediaDetail, PlaybackState } from "@lla/shared-types";
-import { SidePanel, type ActiveLine, type HotkeyAction, type PanelSettings, type SidePanelApi } from "@lla/side-panel";
+import { READING_CHOICES, SidePanel, type ActiveLine, type HotkeyAction, type PanelSettings, type ReadingMode, type SidePanelApi } from "@lla/side-panel";
+
+const READING_LANGS = new Set(["ja", "zh", "ko", "ru"]);
 import { VideoSubs } from "./VideoSubs";
 import { helpLangFor, useSettings } from "../../lib/settings";
 import { useEngine, useJobs } from "../../lib/engine";
@@ -60,6 +62,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
   const [subsOn, setSubsOn] = usePref("subs", true);
   const [trOn, setTrOn] = usePref("subsTr", true);
   const [line, setLine] = useState<ActiveLine | null>(null);
+  const panelPrefs = (user.panel ?? {}) as Partial<PanelSettings>;
   const panelApi = useRef<SidePanelApi>(undefined);
   const nav = useNavigate();
   useEffect(() => {
@@ -174,6 +177,13 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
           </>}
           <button aria-pressed={subsOn} title="Subtitles on the video (C)" onClick={() => setSubsOn(!subsOn)}>On-video subs</button>
           <button aria-pressed={trOn} disabled={!subsOn} title="Translation under the on-video subtitles" onClick={() => setTrOn(!trOn)}>Translation</button>
+          {line && READING_LANGS.has(line.lang) && (
+            <select className="readings-pick" aria-label={`${line.lang === "ja" ? "Furigana" : line.lang === "zh" ? "Pinyin" : "Romanization"} on the video`}
+              title="Readings above the on-video words (furigana / pinyin / romanization)" value={String(panelPrefs.videoReadings ?? "unknown")}
+              onChange={(e) => panelApi.current?.updateSettings({ videoReadings: e.target.value as ReadingMode })}>
+              {READING_CHOICES.map(([v, l]) => <option key={v} value={v}>{line.lang === "ja" ? "Furigana" : line.lang === "zh" ? "Pinyin" : "Romanization"}: {l}</option>)}
+            </select>
+          )}
           <button aria-pressed={!focus} title={focus ? "Show the app menu" : "Hide the app menu"} onClick={() => setFocus(!focus)}>☰</button>
           <button title="Fullscreen (F)" onClick={() => void toggleFullscreen(wrapRef.current)}>⛶</button>
           <button aria-pressed={panelOpen} title={panelOpen ? "Hide the side panel (P)" : "Show the side panel (P)"} onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "⇥" : "⇤"}</button>

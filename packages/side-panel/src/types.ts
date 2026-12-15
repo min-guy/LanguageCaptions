@@ -92,13 +92,15 @@ export interface ActiveLine {
     /** [start, end, text]: the ruby covers surface characters start..end (kana outside it stays plain) */
     rubyAt?: [number, number, string] }[];
   /** How the host should show token.ruby: above the word, or instead of it. Absent: no readings. */
-  rubyMode?: "above" | "replace";
+  rubyMode?: "above" | "hover" | "replace";
   /** Size / width / position / background of the on-video subtitles. */
   style?: SubStyle;
 }
 
 export interface SidePanelApi {
   openLookup(cueId: string, tokenIndex: number): void;
+  /** Change panel settings from the host (e.g. the readings switch in the player bar). */
+  updateSettings(patch: Partial<PanelSettings>): void;
 }
 
 /** Listening mode (src/modes/<mode>/index.ts default export). Controls how a translation is presented. */

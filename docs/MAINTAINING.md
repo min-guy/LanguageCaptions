@@ -142,7 +142,11 @@ To add a language:
 3. Make sure the ASR/MT models in `engine/app/ai/registry.yaml` list it.
 4. Add it to the language lists in the desktop app (`renderer/src/lib/langs.ts`, setup wizard) and the panel.
 5. If it uses a non-Latin script, add a reading rule in `packages/side-panel/src/reading.ts` and tests in
-   `packages/side-panel/test/reading.test.ts`.
+   `packages/side-panel/test/reading.test.ts`, and an OCR recognizer for its script in `registry.yaml`.
+
+Readings (`ReadingMode`): off, above new words (default), when pointing at a word (hover / keyboard focus), above
+every word, instead of the text. The same modes are in the side panel, on the video (player bar switch) and on review
+cards (Review bar, kept in localStorage).
 
 Be careful changing the lemma or POS a pack outputs. Saved words are keyed by `(lang, lemma, reading, pos)`, so
 existing vocabulary would stop matching.
@@ -207,7 +211,25 @@ survive restarts. `/library/ready` gives each video's badge: translated, older (
 translator could redo; only when one is selected), subtitles, none or busy. Both use the subtitles of the whole identity group
 (`sessions.group_tracks`), so a download linked to the page it came from uses that page's saved subtitles. When a
 video still needs speech-to-text and its (detected) language is not one the user learns, the job stops with a message
-and the Whisper track is removed; known-language videos are skipped up front (`otherLanguage`).
+and the Whisper track is removed; known-language videos are skipped up front (`otherLanguage`). The job runs inside
+`runtime.best_quality()`: speech-to-text and translation use the strongest installed model of the selected kind that
+still runs fully on the GPU (on a 4 GB card: Whisper large-v3 int8 instead of turbo, Hy-MT2 1.8B Q8 instead of Q4).
+Live subtitles keep the selected models, which are picked so Whisper and the translator fit the GPU together.
+
+OCR of burned-in subtitles (`runtime.ocr`, `subtitles/ocr_track.py`) picks the text recognizer by subtitle language:
+PP-OCRv5 Chinese/Japanese (kana too), Korean, Cyrillic (Russian) and Latin (German; Vietnamese loses its tone marks,
+no better ONNX recognizer was found) from the registry (`ocr-ppocrv5-*`). The detector and the PP-OCRv4
+Chinese/English recognizer ship inside `rapidocr_onnxruntime` and are used until the language's recognizer (about
+10 MB) is downloaded, which OCR queues itself the first time it runs for that language (not in Offline mode).
+`LLA_OCR_TEST_MODELS=<models folder>` runs the real-recognizer test in `tests/test_ocr_langs.py`.
+
+Card translations (`learning/card_translation.py`): older sentence-MT tracks split one translation over several
+subtitle lines, and mining a short line saved the whole merged sentence. A card whose translation equals the merged
+translation of its line's group gets its own line translated again (job `card_translation`, queued when the card is
+made and, for existing cards, at engine start by `plugins/cards.py`).
+
+Cards carry `lang` and `tokens` (the sentence tokenized, with readings and the user's word states, read only), used
+for readings on review cards and to find a conjugated word for the cloze gap (그렇다 in "그럴 리가요").
 
 Model servers and AI workers end with their engine even when it is killed: the worker watches its parent
 (`worker._exit_with_parent`), llama-server is started with `llama_server.spawn_tied` (Linux parent-death signal from

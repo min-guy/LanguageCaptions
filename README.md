@@ -1,6 +1,7 @@
 # LanguageCaptions
 
-Learn a language from video: interactive subtitles with word lookup, readings (furigana, pinyin, romanization),
+Learn a language from video: interactive subtitles with word lookup, readings (furigana, pinyin, romanization) above
+new words, every word or on hover, in subtitles and on review cards, OCR of burned-in subtitles in every studied language,
 saved vocabulary and spaced-repetition review. Subtitles are translated line by line with context (a local model or,
 opt-in, Gemini with your own key), and whole folders can be translated ahead of time for offline watching. Runs fully locally: a Python engine plus a desktop app (Electron)
 and a browser extension (Brave/Chromium). Runs on Linux and Windows (Windows installer and Linux AppImage built in CI). Languages studied: Japanese, Chinese, Korean, Vietnamese, German, Russian.

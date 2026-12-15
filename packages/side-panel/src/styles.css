@@ -100,3 +100,8 @@
 .lla-pitch > .h, .lla-pitch > .l { padding: 2px 0 0; border-top: 2px solid transparent; }
 .lla-pitch > .h { border-top-color: currentColor; }
 .lla-pitch > .drop { border-right: 2px solid currentColor; }
+
+/* readings "when I point at a word": room is kept above the line, the reading appears on hover / keyboard focus */
+.lla-cue-text[data-readings="hover"] rt { visibility: hidden; }
+.lla-cue-text[data-readings="hover"] .lla-tok:hover rt,
+.lla-cue-text[data-readings="hover"] .lla-tok:focus-visible rt { visibility: visible; }

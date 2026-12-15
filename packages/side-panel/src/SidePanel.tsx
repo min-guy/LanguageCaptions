@@ -316,13 +316,13 @@ export function SidePanel(props: SidePanelProps) {
           ...(ruby ? { ruby, rubyAt: textLang === "ja" && vStyle === "native" ? rubySpan(t.surface, ruby) : [0, [...t.surface].length, ruby] as [number, number, string] } : {}),
         };
       }),
-      ...(vMode !== "off" ? { rubyMode: vMode === "replace" ? "replace" as const : "above" as const } : {}),
+      ...(vMode !== "off" ? { rubyMode: vMode === "replace" ? "replace" as const : vMode === "hover" ? "hover" as const : "above" as const } : {}),
       style: subStyle,
     });
   }, [onActiveLine, activeCue, lineTr, textLang, wordState, vMode, vStyle, subStyle]);
   useEffect(() => {
-    onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); } });
-  }, [onReady, cues, openLookup]);
+    onReady?.({ openLookup: (cueId, i) => { const c = cues.find((x) => x.id === cueId); if (c) openLookup(c, i); }, updateSettings });
+  }, [onReady, cues, openLookup, updateSettings]);
 
   // ---- tabs
   const ctx: PanelContext = {

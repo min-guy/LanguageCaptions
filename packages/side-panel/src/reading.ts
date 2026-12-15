@@ -1,8 +1,13 @@
 /** Readings shown with subtitle words: furigana / pinyin / romanization, and when to show them. */
 import type { Lang, Token, WordState } from "@lla/shared-types";
 
-/** off · above words you don't know yet · above every word · instead of the original text */
-export type ReadingMode = "off" | "unknown" | "all" | "replace";
+/** off · above words you don't know yet · above every word, shown when pointed at (or focused) · above every
+ * word · instead of the original text */
+export type ReadingMode = "off" | "unknown" | "hover" | "all" | "replace";
+/** Reading choices with short labels (review cards, player bar). */
+export const READING_CHOICES: [ReadingMode, string][] = [
+  ["off", "Off"], ["unknown", "Above new words"], ["hover", "When I point at a word"], ["all", "Above every word"], ["replace", "Instead of the text"],
+];
 /** native = furigana for Japanese (pinyin / romanization elsewhere); roman = Latin letters everywhere */
 export type ReadingStyle = "native" | "roman";
 

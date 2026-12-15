@@ -17,13 +17,13 @@ export type CardTemplate = "sentence" | "listening" | "word" | "cloze";
  */
 export type MediaSource = "local" | "youtube" | "youtube_saved" | "site" | "generic";
 /**
- * Language code.
- */
-export type Lang = "ja" | "ko" | "zh" | "vi" | "de" | "ru" | "en";
-/**
  * User's state for a word.
  */
 export type WordState = "unknown" | "learning" | "known" | "ignored";
+/**
+ * Language code.
+ */
+export type Lang = "ja" | "ko" | "zh" | "vi" | "de" | "ru" | "en";
 /**
  * Hardware profile tier (A4.2).
  */
@@ -112,6 +112,14 @@ export interface Card {
    */
   lemma?: string;
   reading?: string;
+  /**
+   * Language of the sentence (from the word or the video).
+   */
+  lang?: string;
+  /**
+   * The sentence's words with readings and the user's word states (for readings above words and the cloze gap).
+   */
+  tokens?: Token[];
 }
 /**
  * Reference to a media item.
@@ -124,6 +132,21 @@ export interface MediaRef {
   episode?: string;
   url?: string;
   durationMs?: number;
+}
+/**
+ * A token of a cue. start/end are character offsets into Cue.text.
+ */
+export interface Token {
+  surface: string;
+  lemma: string;
+  lemmaId?: number;
+  reading?: string;
+  pos: string;
+  start: number;
+  end: number;
+  isWord: boolean;
+  state?: WordState;
+  inflection?: string;
 }
 /**
  * Comprehension score for a media item.
@@ -185,21 +208,6 @@ export interface Cue {
   tokens?: Token[];
   translation?: string;
   words?: WordTiming[];
-}
-/**
- * A token of a cue. start/end are character offsets into Cue.text.
- */
-export interface Token {
-  surface: string;
-  lemma: string;
-  lemmaId?: number;
-  reading?: string;
-  pos: string;
-  start: number;
-  end: number;
-  isWord: boolean;
-  state?: WordState;
-  inflection?: string;
 }
 /**
  * Per-word timing inside a cue (token index i).

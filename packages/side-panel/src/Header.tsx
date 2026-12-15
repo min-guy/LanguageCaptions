@@ -8,7 +8,7 @@ import type { ReadingMode, ReadingStyle } from "./reading.js";
 
 const READING_LANGS = new Set(["ja", "zh", "ko", "ru"]);
 const READING_OPTS: [ReadingMode, string][] = [
-  ["unknown", "above words I don't know"], ["all", "above every word"], ["replace", "instead of the text"], ["off", "off"],
+  ["unknown", "above words I don't know"], ["hover", "when I point at a word"], ["all", "above every word"], ["replace", "instead of the text"], ["off", "off"],
 ];
 
 export interface HeaderProps {

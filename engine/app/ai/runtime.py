@@ -10,10 +10,12 @@ Tests (and machines without models) can install overrides with `set_override(rol
 
 from __future__ import annotations
 
+import contextvars
 import os
 import site
 import threading
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +68,33 @@ def setup_cuda_env() -> None:
         os.environ["LD_LIBRARY_PATH"] = ":".join([*dirs, *[c for c in cur.split(":") if c]])
 
 
+_best = contextvars.ContextVar("lla_best_quality", default=False)
+
+
+@contextmanager
+def best_quality() -> Iterator[None]:
+    """Within this block, speech-to-text and translation use the strongest installed model of the chosen kind
+    that still runs fully on the GPU (work nobody waits on, like Translate ahead; live subtitles keep the
+    selected models, which are picked to fit the GPU together)."""
+    token = _best.set(True)
+    try:
+        yield
+    finally:
+        _best.reset(token)
+
+
+def _stronger(role: str, item: RegistryItem) -> RegistryItem:
+    from app.ai.availability import base_availability
+    from app.ai.hardware import get_profile
+
+    hw = get_profile()
+    better = [i for i in get_registry().by_kind(role)
+              if i.entry.backend == item.entry.backend and i.entry.quality > item.entry.quality and i.is_installed()
+              and base_availability(i.entry, hw, installed=True).status == "full_gpu"]
+    better.sort(key=lambda i: (-i.entry.quality, i.entry.requires.weightsGb))
+    return better[0] if better else item
+
+
 def model_for(role: str) -> RegistryItem:
     """The registry item serving `role`; raises ModelUnavailable if none is installed/runnable."""
     from app.ai.availability import base_availability, choose_defaults
@@ -90,6 +119,8 @@ def model_for(role: str) -> RegistryItem:
             )
         alt.sort(key=lambda i: -i.entry.quality)
         item = alt[0]
+    if _best.get() and role in ("asr", "mt"):
+        item = _stronger(role, item)
     return item
 
 
@@ -162,26 +193,49 @@ def translate(texts: list[str], src: str, tgt: str, *, timeout: float = 1800) ->
     return list(worker().run(item.entry, job, placement_for(item), timeout=timeout))
 
 
-_ocr_engine: Any = None
+_ocr_engines: dict[str, Any] = {}
 _ocr_lock = threading.Lock()
+BUNDLED_OCR = "ocr-rapidocr-ppocrv4-ch"  # the PP-OCRv4 models inside the rapidocr package (Chinese + English)
+
+
+def _ocr_candidates(lang: str | None) -> list[RegistryItem]:
+    items = [i for i in get_registry().by_kind("ocr") if i.id != BUNDLED_OCR and lang in (i.entry.langs or [])]
+    return sorted(items, key=lambda i: -i.entry.quality)
+
+
+def ocr_model_for(lang: str | None) -> RegistryItem | None:
+    """The best installed recognizer for the subtitle language (None: the bundled Chinese/English one)."""
+    return next((i for i in _ocr_candidates(lang) if i.is_installed()), None)
+
+
+def missing_ocr_model(lang: str | None) -> str | None:
+    """A better recognizer for `lang` that is not installed yet (to download), else None."""
+    if ocr_model_for(lang) is not None:
+        return None
+    return next((i.id for i in _ocr_candidates(lang)), None)
 
 
 def ocr(image: bytes, lang: str | None = None, *, timeout: float = 30) -> list[dict[str, Any]]:
-    """Burned-in subtitle OCR. RapidOCR runs on the CPU in-process (§A12.4 M8: cropped band at ~1 fps);
-    its PP-OCR models ship with the package, so it works offline without a separate download."""
+    """Burned-in subtitle OCR. RapidOCR runs on the CPU in-process (§A12.4 M8: cropped band at ~1 fps). The
+    text recognizer is chosen by subtitle language (PP-OCRv5: Chinese/Japanese, Korean, Cyrillic, Latin); the
+    detector and the Chinese/English fallback recognizer ship with the package, so it works offline."""
     if "ocr" in _overrides:
         return list(_overrides["ocr"](image, lang))
-    global _ocr_engine
     from app.ai.backends.ocr import recognize
 
+    item = ocr_model_for(lang)
+    key = item.id if item else BUNDLED_OCR
     with _ocr_lock:
-        if _ocr_engine is None:
+        engine = _ocr_engines.get(key)
+        if engine is None:
             try:
                 from rapidocr_onnxruntime import RapidOCR
             except ImportError as e:
                 raise ModelUnavailable("ocr", None, "RapidOCR is not installed") from e
-            _ocr_engine = RapidOCR()
-        return recognize(_ocr_engine, image)
+            kw = ({"rec_model_path": str(item.local_path("rec.onnx")), "rec_keys_path": str(item.local_path("dict.txt"))}
+                  if item else {})
+            engine = _ocr_engines[key] = RapidOCR(**kw)
+        return recognize(engine, image)
 
 
 def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,

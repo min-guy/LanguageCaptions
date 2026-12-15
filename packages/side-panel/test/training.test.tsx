@@ -38,3 +38,15 @@ describe("saved phrases", () => {
     expect(marked).toEqual(["keine", "Ahnung"]);
   });
 });
+
+describe("readings when pointing at a word", () => {
+  it("renders every reading, hidden until the word is hovered or focused", () => {
+    const cue: Cue = { id: "k", startMs: 0, endMs: 1, text: "그럴 리가요", tokens: [
+      { surface: "그럴", lemma: "그렇다", pos: "adj", reading: "geureol", start: 0, end: 2, isWord: true, state: "known" },
+      { surface: "리가요", lemma: "리", pos: "noun", reading: "rigayo", start: 3, end: 6, isWord: true, state: "unknown" },
+    ] };
+    const { container } = render(<CueText cue={cue} lang="ko" readings="hover" />);
+    expect(container.querySelector(".lla-cue-text")?.getAttribute("data-readings")).toBe("hover");
+    expect([...container.querySelectorAll("rt")].map((r) => r.textContent)).toEqual(["geureol", "rigayo"]);
+  });
+});
