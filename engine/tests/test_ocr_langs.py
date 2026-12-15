@@ -48,8 +48,8 @@ def test_recognizer_is_chosen_by_language(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(runtime, "_ocr_engines", {})
     assert runtime.ocr(b"img", "ko")[0]["text"] == "그럴 리가요"
     runtime.ocr(b"img", "zh")
-    assert made[0]["rec_model_path"].endswith("ppocrv5-korean/rec.onnx")
-    assert made[0]["rec_keys_path"].endswith("ppocrv5-korean/dict.txt") and made[1] == {}
+    assert Path(made[0]["rec_model_path"]).parts[-2:] == ("ppocrv5-korean", "rec.onnx")
+    assert Path(made[0]["rec_keys_path"]).parts[-2:] == ("ppocrv5-korean", "dict.txt") and made[1] == {}
 
 
 @pytest.mark.skipif(not (Path(os.environ.get("LLA_OCR_TEST_MODELS", "/nonexistent")) / "ppocrv5-korean").is_dir(),
