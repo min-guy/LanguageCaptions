@@ -12,8 +12,10 @@ from __future__ import annotations
 import itertools
 import logging
 import multiprocessing as mp
+import os
 import queue
 import threading
+import time
 from concurrent.futures import Future
 from typing import Any
 
@@ -29,11 +31,29 @@ class WorkerError(RuntimeError):
     """The AI worker reported an error for a request."""
 
 
+def _exit_with_parent(interval: float = 2.0) -> threading.Thread | None:
+    """Ends this worker when the engine that spawned it is gone. ``daemon=True`` only covers a clean engine exit;
+    after a crash or kill the worker would otherwise block on its queue forever, holding its GPU memory."""
+    parent = mp.parent_process()
+    if parent is None:
+        return None
+
+    def watch() -> None:
+        while parent.is_alive():
+            time.sleep(interval)
+        os._exit(0)
+
+    t = threading.Thread(target=watch, daemon=True, name="lla-ai-worker-watchdog")
+    t.start()
+    return t
+
+
 def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
     from .backends import discover_backends
     from .offline import setup_offline_env
 
     setup_offline_env()
+    _exit_with_parent()
     errors: dict[str, str] = {}
     factories = discover_backends(errors)
     vram = float(config.get("vram_gb", 0.0))
