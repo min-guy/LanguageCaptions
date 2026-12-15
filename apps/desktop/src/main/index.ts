@@ -41,7 +41,7 @@ async function boot(): Promise<void> {
   const bundled = app.isPackaged && !process.env.LLA_REPO_ROOT && existsSync(join(process.resourcesPath, "engine", "uv.lock"));
   const engine = new EngineLauncher({
     mode: engineMode(), repoRoot,
-    ...(bundled ? { bundle: { resources: process.resourcesPath, dataDir: engineDataDir(process.env), platform: process.platform } } : {}),
+    ...(bundled ? { bundle: { resources: process.resourcesPath, dataDir: engineDataDir(process.env), platform: process.platform, node: process.execPath } } : {}),
   });
   engine.on("info", (info) => { win?.webContents.send(IPC.engineInfoEvent, info); tray?.setToolTip(`LLA - engine ${info.status}`); });
 

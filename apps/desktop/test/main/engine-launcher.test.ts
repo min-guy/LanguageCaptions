@@ -145,6 +145,9 @@ describe("installed app (bundle)", () => {
     expect(withJre.PATH).toBe(`${join("/res", "bin")};${join(jre, "bin")};x`);
     expect(withJre.LLA_BUNDLE_BIN).toBe(join("/res", "bin"));
     expect(bundleEnv(b, { PATH: "x" }, () => false).JAVA_HOME).toBeUndefined();
+    const node = bundleEnv({ ...b, node: "C:/app/LanguageCaptions.exe" }, {}, () => false);
+    expect(node).toMatchObject({ LLA_NODE: "C:/app/LanguageCaptions.exe", ELECTRON_RUN_AS_NODE: "1" });
+    expect(bundleEnv(b, {}, () => false).ELECTRON_RUN_AS_NODE).toBeUndefined();
   });
 
   it("Windows data/runtime dirs follow the engine", () => {

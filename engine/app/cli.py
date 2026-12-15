@@ -91,6 +91,37 @@ def _lookup(ns: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ download-check
+def _dl_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("urls", nargs="+", help="page or stream URLs")
+
+
+@command("download-check", help="what the downloader would fetch from each URL (no download)", args=_dl_args)
+def _download_check(ns: argparse.Namespace) -> int:
+    from pathlib import Path
+    from tempfile import mkdtemp
+    from types import SimpleNamespace
+
+    from app.media import downloads as d
+
+    eng = SimpleNamespace(media=SimpleNamespace(get=lambda _m: {}),
+                          settings=SimpleNamespace(get=lambda: SimpleNamespace(targetLangs=[], helpLang="en", user={})))
+    bad = 0
+    for url in ns.urls:
+        payload = {"url": url, "mediaId": "check"}
+        opts = {**d.ytdlp_options(eng, payload, Path(mkdtemp())), "skip_download": True, "writesubtitles": False,
+                "writeautomaticsub": False}
+        try:
+            info = d._ytdlp_fetch(eng, url, opts, "check")
+            print(f"OK   {url}\n     {info.get('extractor')}: {info.get('title')!r}, format {info.get('format_id')} "
+                  f"({info.get('height') or '?'}p, {info.get('vcodec')}), {info.get('duration') or '?'} s")
+        except Exception as e:  # noqa: BLE001
+            bad += 1
+            msg = str(e)
+            print(f"FAIL {url}\n     {d.friendly_error(msg) or ''} {d._short(msg)}")
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point of `engine-cli`."""
     ap = argparse.ArgumentParser(prog="python -m app.cli")

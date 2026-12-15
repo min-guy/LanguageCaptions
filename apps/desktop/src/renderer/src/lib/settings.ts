@@ -8,6 +8,8 @@ export type UserPrefs = Record<string, unknown> & {
   panel?: Record<string, unknown>;
   general?: { theme?: "light" | "dark" | "auto"; uiLang?: string; autoResume?: boolean };
   implicitKnownSightings?: number;
+  /** Downloads: read sign-in cookies from this browser for sites that need an account (off by default). */
+  downloads?: { cookiesFrom?: "" | "brave" | "chrome" | "chromium" | "edge" | "firefox" | "opera" | "vivaldi" };
   library?: { watchFolders?: string[] };
 };
 

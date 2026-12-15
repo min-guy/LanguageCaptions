@@ -169,6 +169,54 @@ cd data-pipeline && uv run dictpipe build --sample
 - LLM prompts (definitions, Ask) are in `ai/llm_tasks.py`.
 - If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
 
+### Downloads (`engine/app/media/downloads.py`)
+
+The downloader has **no per-site code**: every site goes through the same path, and yt-dlp (1,800+ supported
+sites plus a generic page scanner) does the site-specific part. Keep it that way. A broken site is fixed by
+updating yt-dlp, not by adding special cases here.
+
+1. **What to fetch.** `POST /downloads` with strategy `url` (a page URL, from the app or the extension) or
+   `captured` (the extension saw the browser play a stream: HLS/DASH/MP4, recognised by URL *or* by
+   Content-Type, with the request headers the site needed). For `captured`, the page is tried first (title,
+   subtitles, best quality), then the stream, then plain ffmpeg with the browser's headers. Strategy `ingest`
+   (segments fetched inside the page) is the last resort for streams that only play in the browser.
+2. **Which video on the page.** `pick_video()`: a page with several videos (ads, teasers, a series) comes back as a
+   "playlist"; the longest entry wins. Live streams are refused with a clear message.
+3. **Which format.** `DEFAULT_QUALITY` + `FORMAT_SORT`: best video + best audio (or the best single file), up to
+   1080p, H.264/AAC/MP4 preferred, never HEVC (Chromium can't play it).
+4. **Subtitles** are a second, best-effort pass: the video's own language, the study languages and the help
+   language, with regional variants (`zh-Hans`, `pt-BR`) and original captions (`en-orig`), but never machine
+   translations. A subtitle that fails never fails the download.
+5. **Errors** are turned into plain language by `FRIENDLY_ERRORS` (sign-in needed, region-locked, removed, DRM,
+   no video on the page, HTTP 403). On HTTP 403 the download is retried once, impersonating Chrome (curl_cffi).
+
+What makes "all sites" work:
+
+| Need | How |
+|---|---|
+| YouTube's player code (JS challenges) | `yt-dlp-ejs` + a JavaScript runtime. `js_runtimes()` uses deno/node/bun/quickjs from PATH, or `LLA_NODE`: the installed desktop app passes its own Electron binary (run as Node), so every install has one |
+| Bot protection / TLS fingerprinting | `curl_cffi` (yt-dlp's `curl-cffi` extra) for impersonation |
+| Sites that need an account | Settings → General → "Downloads: use my sign-ins" (`user.downloads.cookiesFrom`; yt-dlp `cookiesfrombrowser`). Off by default; cookies are read locally only |
+| Sites that change often | yt-dlp updates itself weekly (`jobs/kinds/ytdlp_update.py`) |
+
+Not supported on purpose: DRM-protected streams (Netflix, Disney+, many paid services; some Vimeo videos), and
+live streams while they are live.
+
+**Checking sites** (real network, nothing downloaded):
+
+```bash
+cd engine && uv run python -m app.cli download-check <url> [<url> ...]
+```
+
+It prints what would be fetched (extractor, title, format) or the user-facing error. `tests/test_downloads_generic.py`
+covers the generic path offline: a local web server serves a page with an embedded `<video>`, a direct file and an
+HLS stream at a URL with no extension, and the real yt-dlp + download job runs against it.
+
+Checked against real sites (December 2026): YouTube, Dailymotion, TED, Niconico, Rutube, Twitch VODs, Streamable,
+SoundCloud (audio), Wikimedia Commons, Internet Archive, Vimeo embeds without DRM, plain MP4/HLS/DASH links and
+pages with an HTML5 `<video>` all download. Bilibili (region-locked), Reddit and vimeo.com pages (sign-in) and DRM
+videos fail with the matching message.
+
 ### Shared packages (`packages/`)
 
 The apps import packages from their **built `dist/`**. After changing a package, rebuild it (or build an app with
@@ -314,6 +362,7 @@ The installer is not code-signed, so Windows SmartScreen warns on first run ("Mo
 | Ask / AI definitions do nothing | `llama-server` missing (Settings → Extras) or no LLM model downloaded (Settings → Models) |
 | Vietnamese splits words badly | Java missing (Settings → Extras) or VnCoreNLP files not downloaded (Settings → Offline); it then falls back to underthesea |
 | Words have no definitions | `dict.db` missing or built without that language |
+| A site won't download | `uv run python -m app.cli download-check <url>` (engine folder). Sign-in → set the browser in Settings → General; otherwise let yt-dlp update (or `uv lock --upgrade-package yt-dlp`) |
 | Whisper misses lines | VAD settings in `ai/backends/asr.py`; try a larger Whisper model |
 | Wrong reading or tokenization for a word | That language's pack in `engine/app/langpacks/<code>`; romaji and transliteration in `packages/side-panel/src/reading.ts` |
 | Engine logs | Desktop: launch from a terminal (`scripts/launch-desktop.sh`) and read its output |

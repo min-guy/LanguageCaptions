@@ -21,6 +21,16 @@ export default function General() {
           onChange={(e) => void save({}, { implicitKnownSightings: Math.max(0, Number(e.target.value) || 0) })} />{" "}
         sightings without a lookup (0 = never)
       </label>
+      <label>Downloads: use my sign-ins from{" "}
+        <select aria-label="Use sign-ins from browser" value={user.downloads?.cookiesFrom ?? ""}
+          onChange={(e) => void save({}, { downloads: { ...user.downloads, cookiesFrom: e.target.value as "" } })}>
+          <option value="">No browser (default)</option>
+          <option value="brave">Brave</option><option value="chrome">Chrome</option><option value="chromium">Chromium</option>
+          <option value="edge">Edge</option><option value="firefox">Firefox</option><option value="opera">Opera</option><option value="vivaldi">Vivaldi</option>
+        </select>
+      </label>
+      <p><small>Only needed for sites that ask you to sign in before they show a video (members-only videos, some
+        social sites). The engine reads that browser's cookies when downloading; nothing is sent anywhere else.</small></p>
     </section>
   );
 }

@@ -43,7 +43,11 @@ export function buildCommand(mode: EngineMode, o: { repoRoot: string; execPath: 
  * the engine's Python environment in `<data>/engine-env` (uv downloads Python itself); the engine then runs
  * from that environment.
  */
-export interface Bundle { resources: string; dataDir: string; platform: NodeJS.Platform }
+export interface Bundle {
+  resources: string; dataDir: string; platform: NodeJS.Platform;
+  /** The app's own Electron binary: run with ELECTRON_RUN_AS_NODE=1 it is Node, which yt-dlp uses for YouTube. */
+  node?: string;
+}
 
 const exe = (b: Bundle, name: string) => (b.platform === "win32" ? `${name}.exe` : name);
 
@@ -61,6 +65,7 @@ export function bundleEnv(b: Bundle, env: NodeJS.ProcessEnv, exists: (p: string)
     [pathKey]: `${front}${sep}${env[pathKey] ?? ""}`,
     ...(hasJre ? { JAVA_HOME: jre } : {}),
     LLA_BUNDLE_BIN: bin,
+    ...(b.node ? { LLA_NODE: b.node, ELECTRON_RUN_AS_NODE: "1" } : {}),
     UV_PROJECT_ENVIRONMENT: join(b.dataDir, "engine-env"),
     UV_PYTHON_INSTALL_DIR: join(b.dataDir, "python"),
     UV_CACHE_DIR: env.UV_CACHE_DIR ?? join(b.dataDir, "uv-cache"),

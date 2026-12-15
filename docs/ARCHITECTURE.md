@@ -83,7 +83,7 @@ Entry point: `app/main.py` (`uv run python -m app.main --port 0`). It binds **12
 | `langpacks/<lang>/` | Per-language tokenizer, lemma, reading and inflection notes (interface in `base.py`). |
 | `dictionary/` | Word lookup chain (below). |
 | `jobs/` | Background job queue (`core/queue.py`, worker processes in `core/process.py`). Each job type is `kinds/<kind>.py`. |
-| `media/` | Library folders, importing, identity (fingerprinting), downloads via yt-dlp, transcoding for playback, audio clips, moving to Trash. |
+| `media/` | Library folders, importing, identity (fingerprinting), downloads via yt-dlp (one generic path for every site, see MAINTAINING.md "Downloads"), transcoding for playback, audio clips, moving to Trash. |
 | `learning/` | Vocabulary states, cards, FSRS scheduling (`srs.py`), activity and seed words. |
 | `export/` | Anki deck export (genanki). |
 | `ai/` | Local models: registry (`registry.yaml`), hardware detection, VRAM scheduler, model downloads, the AI worker process, `llama_server.py`, LLM tasks (definitions, Ask). |

@@ -30,5 +30,11 @@ def test_named_moves_subtitles_with_video(tmp_path: Path) -> None:
 
 def test_sub_langs_puts_original_first() -> None:
     langs = _sub_langs(_Engine(), "zh-Hans", "zh", None)
-    assert langs[:3] == ["zh-Hans", "zh-Hans.*", "zh-Hans-*"]
-    assert "zh" in langs and "ja" in langs and "en" in langs
+    assert langs[:3] == ["zh-Hans$", "zh-Hans-(?-i:[A-Z][A-Za-z]+)$", "zh-Hans-orig$"]
+    assert {"zh$", "ja$", "en$"} <= set(langs)
+    from yt_dlp.utils import orderedSet_from_options
+
+    have = ("ja", "ja-JP", "ja-en", "en", "en-orig", "en-GB", "en-de", "zh-Hans", "zh-Hant", "fr")
+    picked = list(orderedSet_from_options(_sub_langs(_Engine(), "ja"), {"all": have}, use_regex=True))
+    assert picked[:2] == ["ja", "ja-JP"] and "ja-en" not in picked and "en-de" not in picked
+    assert {"en", "en-orig", "en-GB"} <= set(picked) and "fr" not in picked

@@ -20,6 +20,15 @@ export function streamKind(url: string): StreamCandidate["kind"] | null {
   return null;
 }
 
+/** Stream kind from a response Content-Type, for URLs that don't say what they are (`/manifest?id=…`). */
+export function kindFromContentType(ct: string | undefined): StreamCandidate["kind"] | null {
+  const t = (ct ?? "").split(";")[0]!.trim().toLowerCase();
+  if (/^(application\/(vnd\.apple\.mpegurl|x-mpegurl)|audio\/(x-)?mpegurl)$/.test(t)) return "hls";
+  if (t === "application/dash+xml") return "dash";
+  if (/^video\/(mp4|webm|x-matroska|quicktime)$/.test(t)) return "file";
+  return null;
+}
+
 /** Best first: master playlists over media playlists, manifests over files, newest first. */
 export function rankCandidates(list: StreamCandidate[]): StreamCandidate[] {
   const score = (c: StreamCandidate) => (c.kind === "file" ? 0 : 2) + (/master|playlist|index|manifest/i.test(c.url) ? 1 : 0) - (/(chunk|seg|frag|audio|subtitle|_\d{3,4}p)/i.test(c.url) ? 1 : 0);
@@ -31,16 +40,31 @@ interface IngestRun { tabId: number; frameId: number; pageUrl: string; mediaId?:
 export function setup({ router, engine }: BackgroundContext): void {
   const byTab = new Map<number, StreamCandidate[]>();
   const drm = new Set<number>();
+  const remember = (tabId: number, url: string, kind: StreamCandidate["kind"], headers: Record<string, string>, frameId?: number) => {
+    const list = (byTab.get(tabId) ?? []).filter((c) => c.url !== url);
+    list.push({ url, kind, headers, at: Date.now(), ...(frameId !== undefined ? { frameId } : {}) });
+    byTab.set(tabId, list.slice(-30));
+  };
+  // Requests whose URL doesn't reveal a stream wait here (bounded) until the response's Content-Type does.
+  const pending = new Map<string, { tabId: number; url: string; headers: Record<string, string>; frameId?: number }>();
+  const filter = { urls: ["<all_urls>"], types: ["xmlhttprequest", "media", "other"] as chrome.webRequest.ResourceType[] };
   chrome.webRequest?.onBeforeSendHeaders?.addListener((d) => {
     if (d.tabId < 0) return;
-    const kind = streamKind(d.url);
-    if (!kind) return;
     const headers: Record<string, string> = {};
     for (const h of d.requestHeaders ?? []) if (h.value && KEEP.has(h.name.toLowerCase())) headers[h.name] = h.value;
-    const list = (byTab.get(d.tabId) ?? []).filter((c) => c.url !== d.url);
-    list.push({ url: d.url, kind, headers, at: Date.now(), frameId: d.frameId });
-    byTab.set(d.tabId, list.slice(-30));
-  }, { urls: ["<all_urls>"], types: ["xmlhttprequest", "media", "other"] }, ["requestHeaders", "extraHeaders"]);
+    const kind = streamKind(d.url);
+    if (kind) { remember(d.tabId, d.url, kind, headers, d.frameId); return undefined; }
+    pending.set(d.requestId, { tabId: d.tabId, url: d.url, headers, frameId: d.frameId });
+    if (pending.size > 500) pending.delete(pending.keys().next().value!);
+  }, filter, ["requestHeaders", "extraHeaders"]);
+  chrome.webRequest?.onHeadersReceived?.addListener((d) => {
+    const p = pending.get(d.requestId);
+    pending.delete(d.requestId);
+    if (!p) return;
+    const kind = kindFromContentType(d.responseHeaders?.find((h) => h.name.toLowerCase() === "content-type")?.value);
+    if (kind) remember(p.tabId, p.url, kind, p.headers, p.frameId);
+  }, filter, ["responseHeaders"]);
+  chrome.webRequest?.onErrorOccurred?.addListener((d) => { pending.delete(d.requestId); }, filter);
   chrome.webNavigation?.onCommitted?.addListener((d) => { if (d.frameId === 0) { byTab.delete(d.tabId); drm.delete(d.tabId); } });
   chrome.tabs?.onRemoved?.addListener((t) => { byTab.delete(t); drm.delete(t); });
 

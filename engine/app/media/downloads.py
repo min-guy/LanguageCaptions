@@ -13,12 +13,53 @@ DRM (Widevine/PlayReady) is out of scope: such downloads fail with a clear messa
 from __future__ import annotations
 
 import hashlib
+import logging
+import os
 from pathlib import Path
 from typing import Any
 
 from app.contracts import MediaRef
 
-DEFAULT_QUALITY = "bestvideo[height<=1080][vcodec!*=hevc]+bestaudio/best[height<=1080]/best"
+# Format choice works the same on every site: best video + best audio (or the best single file), with the sort
+# order deciding *which* best: up to 1080p, H.264/AAC/MP4 preferred (plays everywhere). HEVC is skipped because
+# Chromium (the app's player) can't decode it on most machines.
+log = logging.getLogger("lla.downloads")
+
+DEFAULT_QUALITY = "bv*[vcodec!*=hevc][vcodec!*=hvc1]+ba/b[vcodec!*=hevc][vcodec!*=hvc1]/bv*+ba/b"
+FORMAT_SORT = ["res:1080", "vcodec:h264", "acodec:aac", "ext:mp4:m4a"]
+
+#: yt-dlp error text -> what to tell the user (checked in order, case-insensitive). No site-specific rules.
+FRIENDLY_ERRORS: list[tuple[tuple[str, ...], str]] = [
+    (("drm",), "This stream is DRM-protected; downloading it is not supported."),
+    (("sign in", "log in", "login", "logged-in", "logged in", "authentication", "cookies", "members-only",
+      "member", "subscriber"),
+     ("This site needs you to be signed in. Pick your browser under Settings → General → \"Downloads: use my "
+      "sign-ins\" and try again.")),
+    (("geo", "not available in your country", "your location", "region"),
+     "This video isn't available in your region."),
+    (("private video", "has been removed", "was deleted", "been deleted", "no longer available",
+      "video unavailable", "does not exist", "http error 404"),
+     "The video is private, removed or no longer available."),
+    (("unsupported url",),
+     ("No video found on this page. Open the video's own page, or play it in the browser and use the "
+      "extension's download button.")),
+    (("http error 403", "forbidden"),
+     ("The site refused the download (HTTP 403). Play the video in the browser and use the extension's download "
+      "button, which sends the browser's own request.")),
+]
+
+
+def friendly_error(msg: str) -> str | None:
+    """A plain-language explanation for a yt-dlp error, or None."""
+    low = msg.lower()
+    for keys, text in FRIENDLY_ERRORS:
+        if any(k in low for k in keys):
+            return text
+    return None
+
+
+class DownloadFailed(RuntimeError):
+    """A download that can't succeed as is; the message is meant for the user."""
 
 
 def url_media_id(url: str) -> str:
@@ -68,7 +109,7 @@ def start_download(engine: Any, req: Any) -> tuple[str, str]:
                      title=req.pageUrl or req.streamUrl), None)
         job = engine.jobs.enqueue(
             "download",
-            {"strategy": "captured", "url": req.streamUrl, "headers": req.headers or {},
+            {"strategy": "captured", "url": req.streamUrl, "pageUrl": req.pageUrl, "headers": req.headers or {},
              "mediaId": media_id, "quality": req.quality, "linkTo": req.mediaId},
             media_id=media_id,
         )
@@ -81,7 +122,8 @@ def start_download(engine: Any, req: Any) -> tuple[str, str]:
 
 
 def _sub_langs(engine: Any, *extra: str | None) -> list[str]:
-    """Subtitle languages to save: the video's own language first, then study + help languages."""
+    """Subtitle language patterns (yt-dlp regexes) to save: the video's own language first, then study + help
+    languages."""
     try:
         s = engine.settings.get()
         langs = [*extra, *(s.targetLangs or []), s.helpLang or "en"]
@@ -89,14 +131,86 @@ def _sub_langs(engine: Any, *extra: str | None) -> list[str]:
         langs = [*extra, "en"]
     out: list[str] = []
     for lang in dict.fromkeys(x for x in langs if x):
-        out += [lang, f"{lang}.*", f"{lang}-*"]
+        # the language, its regional/script variants (zh-Hans, pt-BR) and the original-audio captions (en-orig);
+        # not machine translations, which YouTube names <target>-<source> in lower case (ja-en) and rate-limits
+        out += [f"{lang}$", f"{lang}-(?-i:[A-Z][A-Za-z]+)$", f"{lang}-orig$"]  # yt-dlp: prefix match, ignore case
     return out
+
+
+def js_runtimes() -> dict[str, dict[str, str]]:
+    """JavaScript runtimes yt-dlp may use (YouTube needs one to read its player). The desktop app passes its own
+    Electron binary as Node (`LLA_NODE`, run with ELECTRON_RUN_AS_NODE=1), so the installed app always has one."""
+    import shutil
+
+    found: dict[str, dict[str, str]] = {}
+    for name, exe in (("deno", "deno"), ("node", "node"), ("bun", "bun"), ("quickjs", "qjs")):
+        path = os.environ.get("LLA_NODE") if name == "node" and os.environ.get("LLA_NODE") else shutil.which(exe)
+        if path:
+            found[name] = {"path": path}
+    return found or {"deno": {}}
+
+
+def _cookies_browser(engine: Any) -> str | None:
+    try:
+        user = engine.settings.get().user or {}
+    except Exception:  # noqa: BLE001
+        return None
+    b = (user.get("downloads") or {}).get("cookiesFrom")
+    return str(b) if b else None
+
+
+def ytdlp_options(engine: Any, payload: dict[str, Any], out_dir: Path, hook: Any = None) -> dict[str, Any]:
+    """yt-dlp options shared by every site (no per-site settings)."""
+    opts: dict[str, Any] = {
+        "outtmpl": str(out_dir / f"{payload['mediaId']}.%(ext)s"),
+        "format": payload.get("quality") or DEFAULT_QUALITY,
+        "format_sort": FORMAT_SORT,
+        "merge_output_format": "mp4",
+        "writesubtitles": True,
+        "writeautomaticsub": True,
+        "subtitleslangs": _sub_langs(engine, (engine.media.get(payload["mediaId"]) or {}).get("lang")),
+        "subtitlesformat": "vtt/srt/best",
+        "noplaylist": True,
+        "quiet": True,
+        "no_warnings": True,
+        "progress_hooks": [hook] if hook else [],
+        "continuedl": True,
+        "retries": 5,
+        "fragment_retries": 10,
+        "extractor_retries": 3,
+        "socket_timeout": 30,
+        "concurrent_fragment_downloads": 4,
+        "allow_unplayable_formats": False,
+        "js_runtimes": js_runtimes(),
+        "ignore_no_formats_error": False,
+    }
+    if payload.get("headers"):
+        opts["http_headers"] = {k: v for k, v in dict(payload["headers"]).items()
+                                if k.lower() not in ("range", "content-length", "host")}
+    if browser := _cookies_browser(engine):
+        opts["cookiesfrombrowser"] = (browser,)
+    return opts
+
+
+def pick_video(info: dict[str, Any]) -> dict[str, Any]:
+    """The one video to download from what a page returned. A page with an embedded player often comes back as a
+    "playlist" (every <video> on it, or a series): take the entry that has the most to watch (longest; else the
+    first). Raises DownloadFailed for live streams and empty pages."""
+    seen = 0
+    while info.get("_type") in ("playlist", "multi_video") and seen < 5:
+        entries = [e for e in (info.get("entries") or []) if isinstance(e, dict)]
+        if not entries:
+            raise DownloadFailed("No video found on this page.")
+        info = max(entries, key=lambda e: float(e.get("duration") or 0)) if any(
+            e.get("duration") for e in entries) else entries[0]
+        seen += 1
+    if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming"):
+        raise DownloadFailed("This is a live stream. Download it after it ends, if the site keeps a recording.")
+    return info
 
 
 def run_ytdlp(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
     """Download with yt-dlp; returns the media file path. Raises NetworkUnavailable offline."""
-    import yt_dlp  # type: ignore[import-untyped]
-
     engine.net.guard("download")
     media_id = payload["mediaId"]
     out_dir = downloads_dir(engine)
@@ -111,53 +225,90 @@ def run_ytdlp(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
 
             raise OfflineError("Offline mode switched on during download")
 
-    opts: dict[str, Any] = {
-        "outtmpl": str(out_dir / f"{media_id}.%(ext)s"),
-        "format": payload.get("quality") or DEFAULT_QUALITY,
-        "merge_output_format": "mp4",
-        "writesubtitles": True,
-        "writeautomaticsub": True,
-        "subtitleslangs": _sub_langs(engine, (engine.media.get(media_id) or {}).get("lang")),
-        "subtitlesformat": "vtt/srt/best",
-        "noplaylist": True,
-        "quiet": True,
-        "no_warnings": True,
-        "progress_hooks": [hook],
-        "continuedl": True,
-        "retries": 5,
-        "fragment_retries": 10,
-        "concurrent_fragment_downloads": 4,
-        "allow_unplayable_formats": False,
-    }
-    if payload.get("headers"):
-        opts["http_headers"] = dict(payload["headers"])
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        try:
-            # look first, so the subtitles in the video's original language are saved too
-            info = ydl.extract_info(payload["url"], download=False)
-            orig = info.get("language") if isinstance(info, dict) else None
-            if orig:
-                ydl.params["subtitleslangs"] = _sub_langs(engine, orig, str(orig).split("-")[0],
-                                                          (engine.media.get(media_id) or {}).get("lang"))
-            info = ydl.process_ie_result(info, download=True)
-        except yt_dlp.utils.DownloadError as e:
-            msg = str(e)
-            if "DRM" in msg:
-                raise RuntimeError("This stream is DRM-protected; downloading it is not supported") from e
-            from app.net import is_network_error
+    opts = ytdlp_options(engine, payload, out_dir, hook)
+    try:
+        info = _ytdlp_fetch(engine, payload["url"], opts, media_id)
+    except DownloadFailed:
+        raise
+    except Exception as e:
+        from app.net import NetworkUnavailable, is_network_error
 
-            if is_network_error(e.exc_info[1] if e.exc_info else e):
-                from app.net import NetworkUnavailable
-
-                raise NetworkUnavailable(msg) from e
-            raise
-        path = Path(ydl.prepare_filename(info))
-    if not path.exists():
-        mp4 = path.with_suffix(".mp4")
-        path = mp4 if mp4.exists() else path
+        info_exc = getattr(e, "exc_info", None)  # yt-dlp DownloadError wraps the cause
+        exc = info_exc[1] if info_exc else e
+        if isinstance(e, NetworkUnavailable) or is_network_error(exc):
+            raise NetworkUnavailable(str(e)) from e
+        msg = str(e)
+        if "403" in msg or "forbidden" in msg.lower():  # e.g. bot protection: retry looking like a browser
+            try:
+                info = _ytdlp_fetch(engine, payload["url"], {**opts, "impersonate": _chrome()}, media_id)
+            except Exception as e2:
+                raise DownloadFailed(friendly_error(str(e2)) or str(e2)) from e2
+        else:
+            raise DownloadFailed(f"{friendly_error(msg) or 'Download failed.'} ({_short(msg)})") from e
+    path = _output_path(info)
     if title := info.get("title"):
         engine.db.execute("UPDATE media SET title=? WHERE id=?", (title, media_id))
     return path
+
+
+def _chrome() -> Any:
+    from yt_dlp.networking.impersonate import ImpersonateTarget  # type: ignore[import-untyped]
+
+    return ImpersonateTarget.from_str("chrome")
+
+
+def _short(msg: str) -> str:
+    msg = msg.replace("ERROR: ", "").strip()
+    return msg if len(msg) <= 160 else msg[:157] + "..."
+
+
+def _ytdlp_fetch(engine: Any, url: str, opts: dict[str, Any], media_id: str) -> dict[str, Any]:
+    """Look at the page, pick the video, download it, then (best effort) its subtitles.
+
+    Subtitles are a second pass with errors ignored: a site refusing one caption track (rate limits, a broken
+    translation) must never fail the video download itself.
+    """
+    import copy
+
+    import yt_dlp  # type: ignore[import-untyped]
+
+    video_opts = {**opts, "writesubtitles": False, "writeautomaticsub": False}
+    with yt_dlp.YoutubeDL(video_opts) as ydl:
+        info = ydl.extract_info(url, download=False, process=False)
+        if not isinstance(info, dict):
+            raise DownloadFailed("No video found on this page.")
+        if info.get("_type") in ("url", "url_transparent"):  # resolve redirects to another extractor first
+            info = ydl.extract_info(info["url"], download=False, process=False, ie_key=info.get("ie_key"))
+        if info.get("_type") in ("playlist", "multi_video"):
+            info = ydl.process_ie_result(info, download=False)  # resolve entries to compare them
+        info = pick_video(info)
+        picked = copy.deepcopy(info)
+        result = ydl.process_ie_result(info, download=True)
+    done = result if isinstance(result, dict) else info
+    if opts.get("writesubtitles") or opts.get("writeautomaticsub"):
+        orig = picked.get("language") or done.get("language")
+        langs = _sub_langs(engine, orig, str(orig).split("-")[0] if orig else None,
+                           (engine.media.get(media_id) or {}).get("lang"))
+        sub_opts = {**opts, "subtitleslangs": langs, "skip_download": True, "ignoreerrors": True,
+                    "progress_hooks": []}
+        try:
+            with yt_dlp.YoutubeDL(sub_opts) as ydl:
+                ydl.process_ie_result(picked, download=True)
+        except Exception as e:  # noqa: BLE001
+            log.warning("subtitles for %s not saved: %s", media_id, e)
+    return done
+
+
+def _output_path(info: dict[str, Any]) -> Path:
+    """Where yt-dlp wrote the (merged) file."""
+    for d in info.get("requested_downloads") or []:
+        if d.get("filepath") and Path(d["filepath"]).exists():
+            return Path(d["filepath"])
+    p = Path(info.get("filepath") or info.get("_filename") or "")
+    for cand in (p, p.with_suffix(".mp4")):
+        if str(cand) and cand.exists():
+            return cand
+    raise DownloadFailed("The download finished but no video file was written.")
 
 
 def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> Path:
@@ -218,15 +369,30 @@ def download_job(engine: Any, payload: dict[str, Any], progress: Any) -> dict[st
     """Download job: yt-dlp, falling back to ffmpeg with captured headers; then import."""
     from app.media.identity import link
     from app.media.library import process_media
+    from app.net import NetworkUnavailable
 
-    try:
-        path = run_ytdlp(engine, payload, progress)
-    except Exception as e:
-        from app.net import NetworkUnavailable
-
-        if payload.get("strategy") != "captured" or isinstance(e, NetworkUnavailable) or "DRM" in str(e):
+    path: Path | None = None
+    if payload.get("strategy") == "captured" and payload.get("pageUrl") and payload["pageUrl"] != payload["url"]:
+        # Same order for every site: the page first (title, subtitles, best quality when yt-dlp understands the
+        # site), then the stream the browser played, then ffmpeg with the browser's headers.
+        try:
+            # only the browser's User-Agent: the captured Cookie/Authorization belong to the stream's host
+            ua = {k: v for k, v in (payload.get("headers") or {}).items() if k.lower() == "user-agent"}
+            path = run_ytdlp(engine, {**payload, "url": payload["pageUrl"], "headers": ua}, progress)
+        except NetworkUnavailable:
             raise
-        path = run_ffmpeg_capture(engine, payload, progress)  # 6J fallback (403/410, odd players)
+        except Exception as e:
+            if "DRM" in str(e) or "live stream" in str(e):
+                raise
+            log.info("page %s: %s; using the captured stream", payload["pageUrl"], e)
+    if path is None:
+        try:
+            path = run_ytdlp(engine, payload, progress)
+        except Exception as e:
+            if payload.get("strategy") != "captured" or isinstance(e, NetworkUnavailable) or "DRM" in str(e) \
+                    or "live stream" in str(e):
+                raise
+            path = run_ffmpeg_capture(engine, payload, progress)  # 6J fallback (403/410, odd players)
     media_id = payload["mediaId"]
     path = _named(engine, media_id, path)
     engine.db.execute("UPDATE media SET local_path=? WHERE id=?", (str(path), media_id))
