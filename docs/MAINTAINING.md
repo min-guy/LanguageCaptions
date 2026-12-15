@@ -226,7 +226,15 @@ Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (
 - Adding or upgrading a model means adding an entry. Users then download it in Settings → Models, which keeps old
   models until they are deleted.
 - Whisper quality knobs (voice-activity thresholds) are in `ai/backends/asr.py`.
+- Live subtitles (`ai/live_asr.py`) are rough (short chunks). When live subtitles stop and a video file of that
+  episode is on this computer (the media itself or a linked download), a whole-episode `transcribe` job is queued
+  (`queue_full_transcribe`) so a rewatch gets the full-quality transcript.
 - LLM prompts (definitions, Ask) are in `ai/llm_tasks.py`.
+- Subtitle translation prompts (numbered lines with context) are in `ai/translators.py`. Compared on 60 Korean lines
+  of a drama (December 2026, 4 GB GPU): Hy-MT2 1.8B Q4 took 34 s against 59 s for Qwen3-4B Q4 and wrote more natural,
+  more often correct everyday lines, but got names and titles wrong more often (e.g. 오대인 "Lord O" became
+  "The Great Emperor"). Hy-MT2 is the default translation model with a GPU (1.8B on low, 7B on mid/high profiles);
+  Qwen3 is the better pick when names matter more.
 - If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
 
 ### Downloads (`engine/app/media/downloads.py`)
@@ -335,6 +343,11 @@ The apps import packages from their **built `dist/`**. After changing a package,
 - The engine is started by the app itself (`src/main/engine-launcher.ts`). If the app says the engine is down, run
   the engine by hand (above) to see the error.
 - Screens live in `src/renderer/src/screens/<screen>/`. Settings pages are auto-discovered from `screens/settings/*/`.
+- UI conventions (from a human-centred design pass against the NN/g usability heuristics and WCAG 2.2 AA): background
+  work is always visible (sidebar `Activity`) and cancellable (`POST /jobs/{id}/cancel`); errors say what happened and
+  link to the fix (e.g. "Open Settings → Models"); secondary text uses `--muted` (4.5:1 contrast) rather than
+  opacity; every focusable element shows a focus ring; click targets are at least 24×24 px; menus are visible
+  without hovering; animations stop under "reduce motion". Keep new screens to these.
 
 ### Extension (`apps/extension/`)
 

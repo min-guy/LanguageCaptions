@@ -1,6 +1,7 @@
 import { collectModules } from "@lla/adapters-core";
 import type { ComponentType } from "react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 export const route = { label: "Settings", order: 6 };
 export { ModelsSection } from "./models";
@@ -15,7 +16,9 @@ export function sections(): SectionModule[] {
 
 export default function SettingsScreen() {
   const all = sections();
-  const [active, setActive] = useState(all[0]?.section.id ?? "general");
+  const [params] = useSearchParams();
+  const wanted = params.get("section");
+  const [active, setActive] = useState(all.find((s) => s.section.id === wanted)?.section.id ?? all[0]?.section.id ?? "general");
   const Current = all.find((s) => s.section.id === active)?.default;
   return (
     <div className="settings">

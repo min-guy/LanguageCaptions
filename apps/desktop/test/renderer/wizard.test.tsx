@@ -30,7 +30,7 @@ beforeAll(async () => {
 afterAll(async () => { client.close(); await engine.close(); });
 
 describe("setup wizard", () => {
-  it("runs hardware -> languages -> models -> download -> dictionaries -> finish", async () => {
+  it("runs hardware -> languages -> models -> download -> dictionaries -> known words -> finish", async () => {
     const user = userEvent.setup();
     let done = false;
     render(<EngineProvider client={client}><Wizard onDone={() => { done = true; }} /></EngineProvider>);
@@ -45,6 +45,9 @@ describe("setup wizard", () => {
     await user.click(await screen.findByRole("button", { name: /Download everything/ }));
     await waitFor(() => expect(screen.getByTestId("offline-status")).toBeInTheDocument());
     await waitFor(() => expect(screen.getByRole("button", { name: "Next" })).toBeEnabled(), { timeout: 8000 });
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByText("Words you already know")).toBeInTheDocument();
+    expect(screen.getByTestId("seed-de")).toBeInTheDocument(); // one known-words picker per language
     await user.click(screen.getByRole("button", { name: "Next" }));
     await user.click(await screen.findByRole("button", { name: "Finish" }));
     expect(done).toBe(true);

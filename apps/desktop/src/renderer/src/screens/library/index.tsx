@@ -9,7 +9,8 @@ import { langLabel } from "../../lib/langs";
 export const route = { label: "Library", order: 1 };
 
 const ACTIVE: Job["status"][] = ["queued", "running", "waiting_network"];
-const ALL = "\u0000all"; // sidebar entry: every video the app knows, in or outside the library folder
+const ALL = "\u0000all";
+const CANCELLABLE = ["prepare", "translate", "transcribe", "library_copy"]; // sidebar entry: every video the app knows, in or outside the library folder
 
 /** A8: ≥95% comfortable, 85–95% ideal, <80% hard. */
 export function comprehensionBand(score: number): { label: string; cls: string } {
@@ -173,15 +174,19 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
         {error && <p className="error">{error}</p>}
         {failed.map((j) => (
           <p key={j.id} className="error lib-failed">
-            {jobLabel(j, byId)} stopped: {(j.error ?? "unknown error").replace(/^\w+: /, "")}
-            <button aria-label="Dismiss" onClick={() => setDismissed((d) => [...d, j.id])}>×</button>
+            <span>{jobLabel(j, byId)} stopped: {(j.error ?? "unknown error").replace(/^\w+: /, "")}</span>
+            {/Settings → Models/.test(j.error ?? "") && <button className="link" onClick={() => nav("/settings?section=models")}>Open Settings → Models</button>}
+            <button className="icon" aria-label="Dismiss" onClick={() => setDismissed((d) => [...d, j.id])}>×</button>
           </p>
         ))}
         {jobs.length > 0 && (
           <div className="lib-jobs" aria-label="Processing">
             {jobs.map((j) => (
               <div key={j.id} className="job">
-                <span>{jobLabel(j, byId)} · {j.message ?? j.status}</span>
+                <div className="job-head">
+                  <span>{jobLabel(j, byId)} · {j.status === "queued" ? "waiting its turn" : j.message ?? j.status}</span>
+                  {CANCELLABLE.includes(j.kind) && <button className="link" onClick={() => void act((c) => c.request("POST", `/jobs/${j.id}/cancel`))}>Cancel</button>}
+                </div>
                 <ProgressBar value={j.progress} label={j.kind} />
               </div>
             ))}

@@ -124,9 +124,12 @@ by how the word is used in the sentence (`resolve.rank_by_pos`). `dict.db` is re
 | Role | Model | How it runs |
 |---|---|---|
 | ASR (speech → subtitles) | faster-whisper (small … large-v3, int8) | AI worker process (one CUDA context) |
-| MT (translation) | NLLB (CTranslate2) | AI worker process |
+| MT (translation) | Line by line with context: Hy-MT2 or a Qwen3 GGUF (llama.cpp), or Gemini with the user's own key (online, opt-in, falls back to local). Fallback: NLLB (CTranslate2) | `llama-server` / Gemini API / AI worker process (`ai/translators.py`) |
 | OCR (burned-in subtitles) | RapidOCR (ONNX) | AI worker process |
 | LLM (Ask, definitions) | Qwen3 GGUF via llama.cpp | separate `llama-server` process |
+
+Model servers and AI workers end with their engine (parent-death signal on Linux, a job object on Windows), so a
+crash or force-quit never leaves GPU memory held.
 
 `registry.yaml` lists every model, its files, size and VRAM needs. `hardware.py` profiles the machine,
 `availability.py` decides GPU / partial offload / CPU, and `scheduler.py` keeps loaded models within the VRAM budget.
@@ -179,6 +182,10 @@ be on `PATH` or set via `LLA_LLAMA_SERVER`.
 2. Opening a video starts a session; existing subtitle files, embedded tracks or a **transcribe** job (Whisper)
    supply the cues. The spoken language comes from the player's picker or is detected and saved on the media.
 3. The player screen renders the same `<SidePanel/>` and draws the ActiveLine itself (`screens/player/VideoSubs.tsx`).
+4. **Translate ahead** (Library button or a card's ⋯ menu) queues one `prepare` job per video: subtitles first when
+   there are none (Whisper), then the translation, saved for later and offline viewing. A download uses the saved
+   subtitles of the page it came from (identity group). Jobs run one at a time; the sidebar shows background work
+   from any screen and the Library lists it with Cancel.
 
 Because both apps render `packages/side-panel`, a panel fix applies to both. The on-video subtitles have two
 renderers (extension overlay and desktop `VideoSubs`) that must be kept in step.
@@ -218,8 +225,10 @@ renderers (extension overlay and desktop `VideoSubs`) that must be kept in step.
 
 - `main/` — Electron main process: window, engine launcher, pairing, settings store, launch flags (GPU/ozone).
 - `preload/` — exposes a small, typed IPC API to the renderer.
-- `renderer/src/` — React app. `screens/` = library, player, review, vocabulary, stats, settings, setup (first-run
-  wizard). `lib/` = engine hook, routes, languages (`langs.ts`), settings. `components/` = shared widgets.
+- `renderer/src/` — React app. `screens/` = library, player, review, practice, vocabulary, stats, settings, setup
+  (first-run wizard: hardware, languages, models, downloads, dictionaries, known words, browser). `lib/` = engine
+  hook, routes, languages (`langs.ts`), settings. `components/` = shared widgets (e.g. `Activity.tsx`, the sidebar's
+  background-work indicator). Settings sections can be opened by link: `#/settings?section=models`.
 - `shared/ipc.ts` — IPC types shared by main and renderer.
 
 ## Extension (`apps/extension/src`)

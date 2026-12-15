@@ -6,10 +6,11 @@ import { ALL, TARGETS, langLabel } from "../lib/langs";
 import { useSettings } from "../lib/settings";
 import { applySelections, recommendedModels, startModelDownloads, summarizeJobs } from "../lib/setup";
 import { ProgressBar } from "./ProgressBar";
+import { SeedWords } from "./SeedWords";
 
-export const STEPS = ["Hardware", "Languages", "Models", "Download", "Dictionaries", "Browser"] as const;
+export const STEPS = ["Hardware", "Languages", "Models", "Download", "Dictionaries", "Known words", "Browser"] as const;
 
-/** Setup wizard: hardware probe -> languages -> recommended models -> download -> dictionaries -> pair extension (A9.3). */
+/** Setup wizard: hardware probe -> languages -> recommended models -> download -> dictionaries -> known words -> pair extension (A9.3). */
 export function Wizard({ onDone }: { onDone(): void }) {
   const { client, info } = useEngine();
   const jobs = useJobs(client);
@@ -136,6 +137,22 @@ export function Wizard({ onDone }: { onDone(): void }) {
       )}
 
       {step === 5 && (
+        <section aria-label="Known words">
+          <h2>Words you already know</h2>
+          <p>So the app doesn't treat words you know as new: take a one-minute quiz or pick your level, for each language.
+            You can skip this and do it later in Settings → Languages.</p>
+          {targets.map((l) => (
+            <div key={l} className="card-box">
+              <h3>{langLabel(l, settings?.helpLang ?? "en")}</h3>
+              <SeedWords lang={l} />
+            </div>
+          ))}
+          <button onClick={() => setStep(4)}>Back</button>
+          <button onClick={() => setStep(6)}>Next</button>
+        </section>
+      )}
+
+      {step === 6 && (
         <section aria-label="Browser connection">
           <h2>Connect your browser</h2>
           <p>Install the browser extension; it finds this app automatically through the native messaging host, so no code is needed. You can also do this later from Settings.</p>

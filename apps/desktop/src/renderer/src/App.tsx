@@ -1,5 +1,6 @@
 /** Desktop app shell: sidebar of auto-discovered screens, engine connection state, first-run setup redirect. */
 import { HashRouter, NavLink, Navigate, Route, Routes } from "react-router";
+import { Activity } from "./components/Activity";
 import { EngineGate } from "./components/EngineGate";
 import { NavIcon } from "./components/NavIcon";
 import { VolumeControl } from "./components/VolumeControl";
@@ -15,7 +16,7 @@ export function App({ routes = screens() }: { routes?: ScreenRoute[] }) {
         <nav>
           <div className="brand"><span className="brand-mark">字</span>Language Learning</div>
           {routes.filter((r) => !r.hidden).map((r) => <NavLink key={r.name} to={r.path}><NavIcon name={r.name} />{r.label}</NavLink>)}
-          <div className="nav-foot"><VolumeControl /></div>
+          <div className="nav-foot"><Activity /><VolumeControl /></div>
         </nav>
         <main>
           <EngineGate>

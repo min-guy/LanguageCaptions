@@ -198,7 +198,31 @@ def stop(session_id: str) -> int:
     if lt is None:
         return 0
     lt.stop()
+    if lt.cues:
+        try:
+            queue_full_transcribe(lt.engine, lt.session.media.mediaId, lt.lang)
+        except Exception:
+            log.exception("could not queue the whole-episode transcription")
     return len(lt.cues)
+
+
+def queue_full_transcribe(engine: Any, media_id: str, lang: str | None) -> str | None:
+    """After live subtitles: transcribe the whole episode properly once a video file of it is on this computer
+    (the media itself or a linked download). Live cues are rough (short chunks, no lookahead); the full pass
+    replaces them for rewatching. Returns the job id, or None when there is no file or it was done/queued."""
+    from pathlib import Path
+
+    from app.media.identity import group
+
+    for mid in [media_id, *[g for g in group(engine, media_id) if g != media_id]]:
+        row = engine.db.query_one("SELECT local_path FROM media WHERE id=?", (mid,))
+        if not (row and row["local_path"] and Path(row["local_path"]).is_file()):
+            continue
+        if engine.db.query_one("SELECT id FROM subtitle_track WHERE id=?", (f"{mid}-whisper",)) or engine.db.query_one(
+                "SELECT id FROM job WHERE media_id=? AND kind='transcribe' AND status IN ('queued','running')", (mid,)):
+            return None
+        return str(engine.jobs.enqueue("transcribe", {"mediaId": mid, "lang": lang}, media_id=mid).id)
+    return None
 
 
 def status(session_id: str) -> dict[str, Any]:

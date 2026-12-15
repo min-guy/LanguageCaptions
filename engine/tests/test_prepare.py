@@ -106,3 +106,13 @@ def test_speech_in_a_language_not_being_learned_stops(engine_with_track: Any, tm
     # its language is known now: asked again, it is skipped without running Whisper
     again = client.post("/api/v1/library/prepare", json={"mediaIds": ["zh1"]}).json()
     assert again["jobIds"] == [] and again["skipped"]["otherLanguage"] == 1
+
+
+def test_a_queued_job_can_be_cancelled(tmp_path: Path) -> None:
+    from app.api.common import make_test_client
+
+    client, app = make_test_client(tmp_path / "data")  # no lifespan: the job stays queued
+    job = app.state.engine.jobs.enqueue("echo", {})
+    r = client.post(f"/api/v1/jobs/{job.id}/cancel")
+    assert r.status_code == 200 and r.json()["status"] == "cancelled"
+    assert client.post("/api/v1/jobs/nope/cancel").status_code == 404
