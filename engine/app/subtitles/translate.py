@@ -120,11 +120,11 @@ def translate_media(engine: Any, media_id: str, tgt: str | None = None, *,
                     progress: Callable[[float, str], object] | None = None, force: bool = False) -> dict[str, Any]:
     """Translate the media's main target-language track into the help language and store it."""
     from app.ai import runtime
-    from app.subtitles.sessions import help_lang_for, refresh_sessions, target_langs
-    from app.subtitles.store import load_tracks, order_tracks, save_track
+    from app.subtitles.sessions import group_tracks, help_lang_for, refresh_sessions, target_langs
+    from app.subtitles.store import order_tracks, save_track
 
     tgt = tgt or help_lang_for(engine)
-    tracks = load_tracks(engine.db, media_id)
+    tracks = group_tracks(engine, media_id)  # a download uses the subtitles of the page it came from
     if not force and any(t.lang == tgt and t.kind != "mt" and t.cues for t in tracks):
         return {"skipped": "a human translation track exists"}
     src_tracks = [t for t in order_tracks(tracks, target_langs(engine), tgt)

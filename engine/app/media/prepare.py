@@ -18,26 +18,32 @@ def _by_line(origin: str | None) -> bool:
 def states(engine: Any, tgt: str, media_ids: list[str] | None = None, *, jobs: bool = True) -> dict[str, str]:
     """Per media: "translated" (line by line, or a human track in `tgt`), "older" (an older machine
     translation), "subtitles" (subtitles to translate), "none" (no subtitles yet) or "busy" (queued)."""
-    rows = engine.db.query("SELECT id FROM media") if media_ids is None else [{"id": m} for m in media_ids]
-    out = {str(r["id"]): "none" for r in rows}
     from app.ai import translators
+    from app.media.identity import group
 
+    rows = engine.db.query("SELECT id FROM media") if media_ids is None else [{"id": m} for m in media_ids]
     better = translators.choose(engine) is not None  # "older" only when redoing it would use context
+    rank = {"none": 0, "subtitles": 1, "older": 2, "translated": 3}
+    own: dict[str, str] = {}  # each media's own tracks
     for t in engine.db.query(
             "SELECT t.media_id, t.lang, t.kind, t.origin, (SELECT COUNT(*) FROM subtitle_line l WHERE l.track_id=t.id) n "
             "FROM subtitle_track t"):
-        mid = str(t["media_id"])
-        if mid not in out or not t["n"]:
+        if not t["n"]:
             continue
-        rank = {"none": 0, "subtitles": 1, "older": 2, "translated": 3}
         if t["lang"] == tgt:
             s = "translated" if t["kind"] != "mt" or _by_line(t["origin"]) or not better else "older"
         elif t["lang"] != "und" and t["kind"] != "mt":
             s = "subtitles"
         else:
             continue
-        if rank[s] > rank[out[mid]]:
-            out[mid] = s
+        mid = str(t["media_id"])
+        if rank[s] > rank[own.get(mid, "none")]:
+            own[mid] = s
+    out: dict[str, str] = {}
+    for r in rows:  # a download counts the subtitles of the page it came from (its identity group)
+        mid = str(r["id"])
+        ids = [mid, *group(engine, mid)] if own.keys() else [mid]
+        out[mid] = max((own.get(i, "none") for i in ids), key=lambda x: rank[x])
     for j in [] if not jobs else engine.db.query(f"SELECT media_id FROM job WHERE status IN ({','.join('?' * len(ACTIVE))}) "
                              f"AND kind IN ({','.join('?' * len(KINDS))})", (*ACTIVE, *KINDS)):
         if j["media_id"] in out:
@@ -63,7 +69,7 @@ def queue(engine: Any, media_ids: list[str], tgt: str, *, transcribe: bool, redo
     """Queue one `prepare` job per video that needs work; say what was skipped and why."""
     st = states(engine, tgt, media_ids)
     jobs: list[str] = []
-    skipped = {"ready": 0, "busy": 0, "noSubtitles": 0}
+    skipped = {"ready": 0, "busy": 0, "noSubtitles": 0, "otherLanguage": 0}
     for mid in media_ids:
         s = st.get(mid, "none")
         if s == "translated" or (s == "older" and not redo):
@@ -72,6 +78,8 @@ def queue(engine: Any, media_ids: list[str], tgt: str, *, transcribe: bool, redo
             skipped["busy"] += 1
         elif s == "none" and not (transcribe and _has_file(engine, mid)):
             skipped["noSubtitles"] += 1
+        elif s == "none" and _other_language(engine, mid):
+            skipped["otherLanguage"] += 1
         else:
             jobs.append(str(engine.jobs.enqueue(
                 "prepare", {"mediaId": mid, "tgt": tgt, "transcribe": transcribe, "force": s == "older"},
@@ -79,9 +87,35 @@ def queue(engine: Any, media_ids: list[str], tgt: str, *, transcribe: bool, redo
     return {"jobIds": jobs, "skipped": skipped}
 
 
+class OtherLanguage(RuntimeError):
+    """The video's speech is not in a language the user is learning."""
+
+
+def _other_language(engine: Any, media_id: str, lang: str | None = None) -> str | None:
+    """The video's (detected) language when it is not one the user is learning, else None."""
+    from app.subtitles.sessions import target_langs
+
+    if lang is None:
+        row = engine.db.query_one("SELECT lang FROM media WHERE id=?", (media_id,))
+        lang = row["lang"] if row else None
+    learning = target_langs(engine)
+    return lang if lang and learning and lang not in learning else None
+
+
+def _lang_name(code: str) -> str:
+    return {"zh": "Chinese", "ja": "Japanese", "ko": "Korean", "vi": "Vietnamese", "de": "German", "ru": "Russian",
+            "en": "English"}.get(code, code)
+
+
 def _has_file(engine: Any, media_id: str) -> bool:
     row = engine.db.query_one("SELECT local_path FROM media WHERE id=?", (media_id,))
     return bool(row and row["local_path"] and Path(row["local_path"]).is_file())
+
+
+def _other_message(lang: str) -> str:
+    return (f"The audio is {_lang_name(lang)}, not a language you're learning, so no subtitles were made. "
+            "Add a subtitle file in your language next to the video (same name, e.g. .ko.srt), or watch it on the "
+            "site it came from first so its subtitles are saved")
 
 
 class _Part:
@@ -107,7 +141,16 @@ def prepare(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     if states(engine, tgt, [mid], jobs=False)[mid] == "none":
         if not payload.get("transcribe"):
             return {"skipped": "no subtitles"}
+        if other := _other_language(engine, mid):
+            raise OtherLanguage(_other_message(other))
         out["transcribed"] = transcribe_job.handler({"mediaId": mid}, _Part(ctx, 0.0, 0.5))
+        heard = out["transcribed"].get("language")
+        if other := _other_language(engine, mid, heard):
+            # don't keep (or translate) subtitles of speech the user isn't learning
+            tid = out["transcribed"]["trackId"]
+            engine.db.execute("DELETE FROM subtitle_line WHERE track_id=?", (tid,))
+            engine.db.execute("DELETE FROM subtitle_track WHERE id=?", (tid,))
+            raise OtherLanguage(_other_message(other))
         lo = 0.5
     else:
         lo = 0.0

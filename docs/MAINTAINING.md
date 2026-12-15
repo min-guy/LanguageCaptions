@@ -204,7 +204,10 @@ queues one `prepare` job per video (folders mean every video inside). A job runs
 subtitles (if asked), then `translate_media`, so the saved track is ready for later, offline too. The kind sets
 `ONE_AT_A_TIME`, which the job queue honours (never two of that kind at once: they share the GPU); queued jobs
 survive restarts. `/library/ready` gives each video's badge: translated, older (a sentence-MT track that a context
-translator could redo; only when one is selected), subtitles, none or busy.
+translator could redo; only when one is selected), subtitles, none or busy. Both use the subtitles of the whole identity group
+(`sessions.group_tracks`), so a download linked to the page it came from uses that page's saved subtitles. When a
+video still needs speech-to-text and its (detected) language is not one the user learns, the job stops with a message
+and the Whisper track is removed; known-language videos are skipped up front (`otherLanguage`).
 
 Model servers and AI workers end with their engine even when it is killed: the worker watches its parent
 (`worker._exit_with_parent`), llama-server is started with `llama_server.spawn_tied` (Linux parent-death signal from

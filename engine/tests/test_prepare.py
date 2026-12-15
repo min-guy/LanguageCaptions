@@ -23,13 +23,13 @@ def test_translate_ahead_queues_translates_and_skips_ready(engine_with_track: An
     assert client.get("/api/v1/library/ready").json()["states"] == {"m1": "subtitles", "m2": "none"}
 
     r = client.post("/api/v1/library/prepare", json={"mediaIds": ["m1", "m2"]}).json()
-    assert len(r["jobIds"]) == 1 and r["skipped"] == {"ready": 0, "busy": 0, "noSubtitles": 1}  # m2 has no file
+    assert len(r["jobIds"]) == 1 and r["skipped"] == {"ready": 0, "busy": 0, "noSubtitles": 1, "otherLanguage": 0}  # m2 has no file
     done = _wait_job(client, r["jobIds"][0])
     assert done["status"] == "done", done
     assert done["result"]["provider"] == "local"
     assert client.get("/api/v1/library/ready").json()["states"]["m1"] == "translated"
     again = client.post("/api/v1/library/prepare", json={"mediaIds": ["m1"]}).json()
-    assert again == {"jobIds": [], "skipped": {"ready": 1, "busy": 0, "noSubtitles": 0}}
+    assert again == {"jobIds": [], "skipped": {"ready": 1, "busy": 0, "noSubtitles": 0, "otherLanguage": 0}}
 
 
 def test_older_translations_are_redone_only_when_asked(engine_with_track: Any) -> None:  # noqa: F811
@@ -66,3 +66,43 @@ def test_one_at_a_time_kinds_never_overlap(tmp_path: Path) -> None:
     finally:
         q.stop()
     assert peak[0] == 1
+
+
+def test_a_download_uses_the_subtitles_of_the_page_it_came_from(engine_with_track: Any) -> None:  # noqa: F811
+    client, app, _mid = engine_with_track
+    engine = app.state.engine
+    engine.db.execute("INSERT INTO media(id, source, title, episode) VALUES ('dl', 'local', 'Episode 1', 'E01')")
+    from app.media.identity import link
+
+    link(engine, "dl", "m1", "offline_copy")  # the downloaded file of the page m1 (which has Korean subtitles)
+    runtime.set_override("mt_lines", lambda chunk, src, tgt, **kw: [f"EN:{t}" for t in chunk])
+    assert client.get("/api/v1/library/ready").json()["states"]["dl"] == "subtitles"
+    r = client.post("/api/v1/library/prepare", json={"mediaIds": ["dl"], "transcribe": True}).json()
+    done = _wait_job(client, r["jobIds"][0])
+    assert done["status"] == "done" and "transcribed" not in done["result"] and done["result"]["src"] == "ko", done
+    assert client.get("/api/v1/library/ready").json()["states"]["dl"] == "translated"
+
+
+def test_speech_in_a_language_not_being_learned_stops(engine_with_track: Any, tmp_path: Path,  # noqa: F811
+                                                      monkeypatch: Any) -> None:
+    client, app, _mid = engine_with_track
+    engine = app.state.engine
+    video = tmp_path / "Episode 1.mp4"
+    video.write_bytes(b"x")
+    engine.db.execute("INSERT INTO media(id, source, title, local_path) VALUES ('zh1', 'local', 'Episode 1', ?)", (str(video),))
+    from app.jobs.kinds import transcribe as transcribe_job
+    from app.subtitles.sessions import ingest_and_store
+
+    def heard_chinese(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
+        engine.db.execute("UPDATE media SET lang='zh' WHERE id=?", (payload["mediaId"],))
+        t = ingest_and_store(engine, payload["mediaId"], {"format": "srt", "lang": "zh", "kind": "whisper",
+                                                          "body": "1\n00:00:00,000 --> 00:00:01,000\n我叫范贤\n\n"}, "zh1-whisper")
+        return {"trackId": t.id, "cues": 1, "language": "zh"}
+    monkeypatch.setattr(transcribe_job, "handler", heard_chinese)
+    r = client.post("/api/v1/library/prepare", json={"mediaIds": ["zh1"]}).json()
+    done = _wait_job(client, r["jobIds"][0])
+    assert done["status"] == "failed" and "The audio is Chinese, not a language you're learning" in done["error"], done
+    assert engine.db.query_one("SELECT id FROM subtitle_track WHERE media_id='zh1'") is None  # not kept
+    # its language is known now: asked again, it is skipped without running Whisper
+    again = client.post("/api/v1/library/prepare", json={"mediaIds": ["zh1"]}).json()
+    assert again["jobIds"] == [] and again["skipped"]["otherLanguage"] == 1

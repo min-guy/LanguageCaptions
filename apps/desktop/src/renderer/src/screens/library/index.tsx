@@ -40,7 +40,7 @@ const READY: Record<Ready, { label: string; cls: string; title: string }> = {
   none: { label: "no subtitles", cls: "off", title: "No subtitles yet (Translate ahead can make them)" },
   busy: { label: "in progress", cls: "ok", title: "Queued or being translated now" },
 };
-interface PrepareResult { jobIds: string[]; skipped: { ready: number; busy: number; noSubtitles: number } }
+interface PrepareResult { jobIds: string[]; skipped: { ready: number; busy: number; noSubtitles: number; otherLanguage?: number } }
 /** What Translate ahead was asked for: library paths (folders = every video inside) and/or media ids. */
 interface PrepareTarget { name: string; paths: string[]; mediaIds: string[] }
 
@@ -126,7 +126,8 @@ export function LibraryBrowser({ folder, onFolder }: { folder: string; onFolder:
       const r = await client.request("POST", "/library/prepare", { body: { paths: t.paths, mediaIds: t.mediaIds, ...opts } }) as PrepareResult;
       const n = r.jobIds.length;
       const why = [r.skipped.ready && `${r.skipped.ready} already translated`, r.skipped.busy && `${r.skipped.busy} already queued`,
-        r.skipped.noSubtitles && `${r.skipped.noSubtitles} without subtitles`].filter(Boolean).join(", ");
+        r.skipped.noSubtitles && `${r.skipped.noSubtitles} without subtitles`,
+        r.skipped.otherLanguage && `${r.skipped.otherLanguage} spoken in a language you're not learning`].filter(Boolean).join(", ");
       setMsg(`${n ? `Translating ${n} video${n === 1 ? "" : "s"} ahead, one at a time. You can keep using the app.` : "Nothing to translate."}${why ? ` (${why})` : ""}`);
     } catch (e) { setMsg((e as Error).message); }
     reloadReady();

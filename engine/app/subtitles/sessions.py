@@ -99,11 +99,11 @@ def queue_translation(engine: Any, media_id: str, tgt: str) -> str | None:
     return str(engine.jobs.enqueue("translate", {"mediaId": media_id, "tgt": tgt}, media_id=media_id).id)
 
 
-def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> list[dict[str, Any]]:
-    """Tracks to show for a media item (its whole identity group), best first."""
+def group_tracks(engine: Any, media_id: str) -> list[Any]:
+    """Stored tracks of a media item and of everything linked to it (e.g. a download and the page it came from:
+    the site's subtitles belong to the downloaded file too)."""
     from app.media.identity import group
 
-    hl = help_lang_for(engine, help_lang)
     seen: set[str] = set()
     raw = []
     for mid in [media_id, *[g for g in group(engine, media_id) if g != media_id]]:
@@ -111,6 +111,13 @@ def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> 
             if t.id not in seen:
                 seen.add(t.id)
                 raw.append(t)
+    return raw
+
+
+def session_tracks(engine: Any, media_id: str, help_lang: str | None = None) -> list[dict[str, Any]]:
+    """Tracks to show for a media item (its whole identity group), best first."""
+    hl = help_lang_for(engine, help_lang)
+    raw = group_tracks(engine, media_id)
     tracks = with_translations(raw, hl)
     tracks = order_tracks(tracks, target_langs(engine), hl)
     return [t.model_dump(mode="json", exclude_none=True) for t in tracks]
