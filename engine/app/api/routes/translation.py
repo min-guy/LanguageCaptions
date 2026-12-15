@@ -26,6 +26,7 @@ class GeminiKeyBody(BaseModel):
 class GeminiTest(BaseModel):
     ok: bool
     sample: str | None = None
+    model: str | None = None  # the model that answered (a backup when the chosen one was busy)
     error: str | None = None
 
 
@@ -62,8 +63,8 @@ def test_gemini(request: Request) -> GeminiTest:
         return GeminiTest(ok=False, error="No Gemini API key saved")
     model = str(translators.settings(ctx).get("geminiModel") or translators.GEMINI_MODEL)
     try:
-        out = translators.gemini_window(["안녕하세요, 만나서 반가워요."], "ko", "en", before=[], after=[], title=None,
-                                        key=key, model=model)
+        out, used = translators.gemini_call(["안녕하세요, 만나서 반가워요."], "ko", "en", before=[], after=[],
+                                            title=None, key=key, model=model)
     except translators.TranslatorError as e:
         return GeminiTest(ok=False, error=str(e))
-    return GeminiTest(ok=True, sample=out[0])
+    return GeminiTest(ok=True, sample=out[0], model=used)

@@ -141,3 +141,31 @@ def test_gemini_key_is_stored_privately_and_never_returned(tmp_path: Path, monke
         assert "secret-123" not in json.dumps(client.get("/api/v1/settings").json())
         assert client.put("/api/v1/translation/gemini-key", json={"key": ""}).json()["hasGeminiKey"] is False
         assert not f.exists()
+
+
+def test_gemini_busy_model_moves_to_a_backup(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.net import NetGateway
+
+    asked: list[str] = []
+
+    def fake(self: Any, method: str, url: str, **kw: Any) -> httpx.Response:
+        model = url.split("/models/")[1].split(":")[0]
+        asked.append(model)
+        if model == "gemini-flash-lite-latest":
+            return httpx.Response(503, json={"error": {"message": "This model is currently experiencing high demand."}})
+        if model == "gemini-3.5-flash-lite":
+            return httpx.Response(404, json={"error": {"message": "not found"}})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": '["Hello"]'}]}}]})
+
+    monkeypatch.setattr(NetGateway, "request", fake)
+    monkeypatch.setattr(translators, "_sleep", lambda s: None)
+    out, used = translators.gemini_call(["안녕"], "ko", "en", before=[], after=[], title=None, key="k",
+                                        model="gemini-flash-lite-latest")
+    assert (out, used) == (["Hello"], "gemini-3.1-flash-lite")
+    assert asked == ["gemini-flash-lite-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite",
+                     "gemini-3.1-flash-lite"]
+
+    monkeypatch.setattr(NetGateway, "request", lambda self, m, u, **kw: httpx.Response(
+        400, json={"error": {"message": "API key not valid"}}))
+    with pytest.raises(translators.TranslatorError, match="400"):
+        translators.gemini_call(["a"], "ko", "en", before=[], after=[], title=None, key="k")

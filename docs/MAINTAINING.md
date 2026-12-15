@@ -194,7 +194,7 @@ Line-by-line translation with context (`app/ai/translators.py`, Settings → Tra
 translated as its own line, 30 numbered lines per request with the 6 lines before (and their translations), the 3
 after and the title as background. Tracks made this way have origin `BY_LINE …` and are shown line by line (no
 sentence grouping). Gemini replies are a JSON array checked against the line count; a failed window (offline,
-429 quota, wrong count) falls back to the local translator, else NLLB per line. The Gemini key lives in
+429 quota, wrong count) falls back to the local translator. Before that, a 503/429/500/504 or 404 from Gemini retries the chosen model once after 3 s, then tries each `GEMINI_BACKUPS` model once (lighter Flash-Lite first; each model has its own demand and free quota); update that list when Google retires models, else NLLB per line. The Gemini key lives in
 `<data>/secrets/gemini.key` (0600, env `LLA_GEMINI_KEY` overrides) and is never returned by the API
 (`GET /translation` only says `hasGeminiKey`). Hy-MT2 entries in `registry.yaml` go from 1.8B Q4 (≈1 GB) to 7B Q8
 (≈7.4 GB); hardware defaults: low → 1.8B Q4, mid → 7B Q4, high → 7B Q8. NLLB stays for CPU-only machines.

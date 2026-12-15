@@ -28,8 +28,10 @@ export default function Translation() {
   const test = async () => {
     if (!client) return;
     setMsg("Testing…");
-    const r = await client.request<{ ok: boolean; sample?: string; error?: string }>("POST", "/translation/gemini-test");
-    setMsg(r.ok ? `Works: "안녕하세요, 만나서 반가워요." → "${r.sample}"` : `Didn't work: ${r.error}`);
+    const r = await client.request<{ ok: boolean; sample?: string; model?: string; error?: string }>("POST", "/translation/gemini-test");
+    const chosen = t.geminiModel ?? st?.geminiModel;
+    const via = r.model && r.model !== chosen ? ` (${chosen} was busy, so ${r.model} answered; this happens automatically)` : "";
+    setMsg(r.ok ? `Works: "안녕하세요, 만나서 반가워요." → "${r.sample}"${via}` : `Didn't work: ${r.error}`);
   };
   return (
     <section aria-label="Translation">
@@ -65,7 +67,8 @@ export default function Translation() {
         <label>Model{" "}
           <input aria-label="Gemini model" value={t.geminiModel ?? st.geminiModel} style={{ width: 240 }}
             onChange={(e) => void save({}, { translation: { ...t, geminiModel: e.target.value.trim() || undefined } })} />
-          <small className="dim"> "gemini-flash-latest" follows Google's current fast model</small>
+          <small className="dim"> "gemini-flash-latest" follows Google's current fast model; when the model is busy a
+            lighter Gemini model is tried, then this computer's model</small>
         </label>
         {st.offline && <p className="note">Offline mode is on: Gemini is not used.</p>}
       </div>

@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import re
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -30,6 +31,12 @@ BEFORE = 6         # earlier lines given as background (with their translations)
 AFTER = 3          # later lines given as background
 GEMINI_MODEL = "gemini-flash-latest"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Tried in order when the chosen model is busy (503), rate limited (429) or gone (404); each model has its own
+# demand and free-tier quota, so a lighter one usually answers when another is overloaded.
+GEMINI_BACKUPS = ("gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite",
+                  "gemini-flash-latest", "gemini-2.5-flash-lite")
+_BUSY = (429, 500, 503, 504)
+_sleep = time.sleep
 
 LineTranslator = Callable[[list[str], str, str], list[str]]
 
@@ -116,7 +123,39 @@ class TranslatorError(RuntimeError):
 
 def gemini_window(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
                   title: str | None, key: str, model: str = GEMINI_MODEL) -> list[str]:
-    """Translate one window with the Gemini API (JSON array reply, one string per line)."""
+    """Translate one window with Gemini, moving to a backup model when the chosen one is busy."""
+    return gemini_call(lines, src, tgt, before=before, after=after, title=title, key=key, model=model)[0]
+
+
+def gemini_call(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
+                title: str | None, key: str, model: str = GEMINI_MODEL) -> tuple[list[str], str]:
+    """(translations, model that answered). The chosen model gets one retry after a short wait; then each backup
+    model is tried once. Errors other than busy / rate limited / unknown model stop at once (bad key, bad request)."""
+    models = [model, *(m for m in GEMINI_BACKUPS if m != model)]
+    first: TranslatorError | None = None
+    for i, m in enumerate(models):
+        for attempt in range(2 if i == 0 else 1):
+            if attempt:
+                _sleep(3)
+            try:
+                return _gemini_once(lines, src, tgt, before=before, after=after, title=title, key=key, model=m), m
+            except _GeminiBusy as e:
+                first = first or TranslatorError(str(e))
+                if e.status == 404:
+                    break
+    assert first is not None
+    raise first
+
+
+class _GeminiBusy(TranslatorError):
+    def __init__(self, msg: str, status: int) -> None:
+        super().__init__(msg)
+        self.status = status
+
+
+def _gemini_once(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
+                 title: str | None, key: str, model: str) -> list[str]:
+    """One request to one Gemini model (JSON array reply, one string per line)."""
     from app.net import NetworkUnavailable, get_gateway
 
     body = {
@@ -139,7 +178,10 @@ def gemini_window(lines: list[str], src: str, tgt: str, *, before: list[tuple[st
             msg = str(r.json().get("error", {}).get("message", ""))[:200]
         except ValueError:
             pass
-        raise TranslatorError(f"Gemini error {r.status_code}{': ' + msg if msg else ''}")
+        text = f"Gemini error {r.status_code} ({model}){': ' + msg if msg else ''}"
+        if r.status_code in (*_BUSY, 404):
+            raise _GeminiBusy(text, r.status_code)
+        raise TranslatorError(text)
     try:
         text = "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
         arr = json.loads(text)

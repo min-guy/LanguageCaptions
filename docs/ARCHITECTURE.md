@@ -124,7 +124,7 @@ by how the word is used in the sentence (`resolve.rank_by_pos`). `dict.db` is re
 | Role | Model | How it runs |
 |---|---|---|
 | ASR (speech → subtitles) | faster-whisper (small … large-v3, int8) | AI worker process (one CUDA context) |
-| MT (translation) | Line by line with context: Hy-MT2 or a Qwen3 GGUF (llama.cpp), or Gemini with the user's own key (online, opt-in, falls back to local). Fallback: NLLB (CTranslate2) | `llama-server` / Gemini API / AI worker process (`ai/translators.py`) |
+| MT (translation) | Line by line with context: Hy-MT2 or a Qwen3 GGUF (llama.cpp), or Gemini with the user's own key (online, opt-in; a busy or rate-limited model moves to a lighter Gemini model, then to local). Fallback: NLLB (CTranslate2) | `llama-server` / Gemini API / AI worker process (`ai/translators.py`) |
 | OCR (burned-in subtitles) | RapidOCR (ONNX) | AI worker process |
 | LLM (Ask, definitions) | Qwen3 GGUF via llama.cpp | separate `llama-server` process |
 
