@@ -12,7 +12,17 @@ export interface AlmostItem extends LineHit {
 }
 /** The word blanked out for a listening gap-fill: [start, end) in `text`. */
 export interface Gap { start: number; end: number; answer: string; lemma: string; lemmaId?: number | null; pos?: string; options?: string[] }
-export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number; gap?: Gap | null }
+export interface DictationItem { id: string; text: string; translation?: string | null; audioPath: string; mediaId?: string | null; mediaTitle?: string; startMs: number; endMs: number; gap?: Gap | null;
+  /** The line's words in order (word bank), and a few words that are not in it. */
+  tiles?: string[] | null; extraTiles?: string[] | null }
+
+/** Word-bank tiles for a line: its words (from the engine, else split on spaces) and distractors, shuffled. */
+export function bankTiles(item: DictationItem, rnd: () => number = Math.random): string[] {
+  const words = item.tiles?.length ? item.tiles : item.text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const all = [...words, ...(item.extraTiles ?? [])];
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j]!, all[i]!]; }
+  return all;
+}
 
 /** A gap answer is right when it is the word as heard, or its dictionary form (ignoring case, punctuation and
  * width); `close` when only one character is off. */

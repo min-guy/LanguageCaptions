@@ -100,9 +100,9 @@ def create_card(ctx: EngineContext, req: CreateCardRequest) -> Card:
     if media_row is None:
         ctx.media.upsert(req.media)
         media_row = ctx.media.get(req.media.mediaId)
-    local = Path(media_row["local_path"]) if media_row and media_row.get("local_path") else None
-    if local is not None and not local.is_file():
-        local = None
+    from app.media.identity import local_file
+
+    local = local_file(ctx, req.media.mediaId)  # own file, or a download linked to this streamed video
 
     if req.audioBase64:
         raw, ext = _decode(req.audioBase64, req.audioMime, _AUDIO_EXT, MAX_AUDIO_BYTES, "audio")

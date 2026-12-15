@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { GoalBar } from "../../src/renderer/src/components/GoalBar";
-import { checkDictation, checkGap, normalize, suggestRating, type Goal } from "../../src/renderer/src/lib/training";
-import { GapFill } from "../../src/renderer/src/screens/practice";
+import { bankTiles, checkDictation, checkGap, normalize, suggestRating, type Goal } from "../../src/renderer/src/lib/training";
+import { GapFill, WordBank } from "../../src/renderer/src/screens/practice";
 import { clozeParts, ReviewView, type ReviewClient } from "../../src/renderer/src/screens/review/ReviewView";
 
 describe("dictation checking", () => {
@@ -135,5 +135,24 @@ describe("listening gap-fill", () => {
     await user.click(screen.getByTestId("gap-save"));
     await waitFor(() => expect(cards).toEqual([expect.objectContaining({ template: "cloze", lemmaId: 3, sentence: "Mein Hund schläft" })]));
     localStorage.removeItem("lla.practice.gapInput");
+  });
+});
+
+describe("word bank", () => {
+  it("tiles are the line's words plus distractors; tapping builds the answer, tapping again removes", async () => {
+    const item = { id: "line-1", text: "Guten Tag, Anna", audioPath: "/a", startMs: 0, endMs: 1, tiles: ["Guten", "Tag", "Anna"], extraTiles: ["Hund"] };
+    expect([...bankTiles(item)].sort()).toEqual(["Anna", "Guten", "Hund", "Tag"]);
+    expect(bankTiles({ ...item, tiles: null, extraTiles: null }).sort()).toEqual(["Anna", "Guten", "Tag,"]);
+    const user = userEvent.setup();
+    let typed = "";
+    let submitted = 0;
+    render(<WordBank item={item} lang="de" onChange={(t) => { typed = t; }} onSubmit={() => { submitted++; }} />);
+    for (const w of ["Guten", "Tag", "Anna"]) await user.click(screen.getAllByRole("button", { name: w }).at(-1)!);
+    expect(typed).toBe("Guten Tag Anna");
+    expect(checkDictation(item.text, typed).correct).toBe(true);
+    await user.click(screen.getByTestId("bank-answer").querySelector("button")!);
+    expect(typed).toBe("Tag Anna");
+    await user.keyboard("{Enter}");
+    expect(submitted).toBe(1);
   });
 });

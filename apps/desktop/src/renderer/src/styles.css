@@ -166,4 +166,12 @@ button.suggested { outline: 2px solid var(--accent); }
 .gap-line mark.miss { background: rgba(217, 83, 79, 0.2); color: inherit; }
 .segmented button[aria-pressed="true"] { font-weight: 600; text-decoration: underline; }
 .gap-blank { margin: 0 0.3em; letter-spacing: 0.1em; opacity: 0.7; }
+.gap-options { margin-bottom: 0.5rem; }
 .gap-options button { min-width: 6em; }
+.word-bank { display: grid; gap: 0.6rem; margin: 0.4rem 0; }
+.bank-answer { min-height: 2.6em; border-bottom: 1px solid var(--border, #8884); padding: 0.2em 0; display: flex; flex-wrap: wrap; gap: 0.3em; align-items: center; }
+.bank-tiles { display: flex; flex-wrap: wrap; gap: 0.4em; }
+.tile { font: inherit; font-size: 1.05em; padding: 0.25em 0.6em; border-radius: 6px; }
+.tile:disabled { opacity: 0.25; }
+.radio-card { min-height: 6em; padding: 1rem 0; }
+.radio-text { font-size: 1.4em; }

@@ -6,7 +6,21 @@ canonical media id. 6D adds title normalization and audio fingerprints on top of
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
+
+# SQL for a media row `m`'s video file: its own, else that of a downloaded copy linked to it (a download is its
+# own row, an "offline_copy" resolving to the streamed original, which keeps the subtitles).
+LOCAL_SQL = ("COALESCE(m.local_path, (SELECT o.local_path FROM media_alias a JOIN media o ON o.id=a.media_id "
+             "WHERE a.url_pattern='link:canonical' AND a.title_norm=m.id AND o.local_path IS NOT NULL "
+             "ORDER BY o.added_at DESC LIMIT 1))")
+
+
+def local_file(engine: Any, media_id: str) -> Path | None:
+    """The existing video file to cut audio/pictures from for `media_id` (see LOCAL_SQL)."""
+    row = engine.db.query_one("SELECT " + LOCAL_SQL + " AS p FROM media m WHERE m.id=?", (media_id,))
+    p = Path(row["p"]) if row and row["p"] else None
+    return p if p is not None and p.is_file() else None
 
 
 def _canon_row(engine: Any, media_id: str) -> str:

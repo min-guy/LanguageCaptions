@@ -60,11 +60,9 @@ def rank_lexemes(ctx: EngineContext, lang: str) -> None:
 
 
 # -- lines ------------------------------------------------------------------------------------------
-# A video's file: its own, else that of a downloaded copy linked to it (identity.link: the subtitles stay on
-# the streamed original, the download is an "offline_copy" that resolves to it).
-LOCAL = ("COALESCE(m.local_path, (SELECT o.local_path FROM media_alias a JOIN media o ON o.id=a.media_id "
-         "WHERE a.url_pattern='link:canonical' AND a.title_norm=m.id AND o.local_path IS NOT NULL "
-         "ORDER BY o.added_at DESC LIMIT 1))")
+from app.media.identity import LOCAL_SQL as LOCAL
+from app.media.identity import local_file
+
 _LINE = ("SELECT sl.id, sl.start_ms, sl.end_ms, sl.text, sl.translation, st.lang, st.media_id, "
          "COALESCE(m.title, m.id) AS title, m.episode, " + LOCAL + " AS local_path "
          "FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id JOIN media m ON m.id=st.media_id ")
@@ -87,7 +85,7 @@ def _translation(ctx: EngineContext, media_id: str, lang: str, start: int, end: 
     row = ctx.db.query_one(
         "SELECT sl.text FROM subtitle_line sl JOIN subtitle_track st ON st.id=sl.track_id "
         "WHERE st.media_id=? AND st.lang!=? AND sl.start_ms<=? AND sl.end_ms>=? "
-        "ORDER BY st.lang=? DESC LIMIT 1", (media_id, lang, mid, mid, help_lang_for(ctx)))
+        "ORDER BY st.lang=? DESC, st.kind='mt', st.kind='auto' LIMIT 1", (media_id, lang, mid, mid, help_lang_for(ctx)))
     return str(row["text"]) if row else None
 
 
@@ -215,23 +213,34 @@ def almost_understood(ctx: EngineContext, lang: str, limit: int = 50) -> dict[st
     return {"items": items, "total": len(best)}
 
 
+CONTENT_SHARE = 0.7  # how often the gap is a noun/verb/adjective/adverb; the rest of the time any word
+
+
 def _gap(words: list[dict[str, Any]], text: str, states: dict[int, str],
          ranks: dict[int, int]) -> dict[str, Any] | None:
-    """The word to blank out for a listening gap-fill: a word being learned first (that is what the drill is
-    for), else the rarest known word, else any word; never grammar bits, names or numbers. Blanks are chosen,
-    not every n-th word, and the rest of the line stays as context."""
-    cands = [t for t in words if _target_word(t) and isinstance(t.get("start"), int) and isinstance(t.get("end"), int)
+    """The word to blank out for a listening gap-fill. Every word can be chosen (particles, endings and names
+    too); a word being learned comes first (that is what the drill is for), otherwise most gaps are content
+    words, rarest known first, and the rest any word of the line. Blanks are chosen, not every n-th word, and
+    the rest of the line stays as context."""
+    cands = [t for t in words if any(c.isalpha() for c in str(t.get("surface") or ""))
+             and isinstance(t.get("start"), int) and isinstance(t.get("end"), int)
              and text[t["start"]:t["end"]] == t.get("surface")]
     if not cands:
         return None
     order = {"learning": 0, "known": 1}
 
-    def key(t: dict[str, Any]) -> tuple[bool, int, int, float]:
+    def key(t: dict[str, Any]) -> tuple[int, int, float]:
         lid = int(t.get("lemmaId") or 0)
-        content = str(t.get("pos") or "").lower() in CONTENT_POS  # 사람/먹다, not an ending like 요 or 이야
-        return not content, order.get(states.get(lid, "unknown"), 2), -ranks.get(lid, 0), random.random()
+        return order.get(states.get(lid, "unknown"), 2), -ranks.get(lid, 0), random.random()
 
-    t = min(cands, key=key)
+    learning = [t for t in cands if states.get(int(t.get("lemmaId") or 0)) == "learning"]
+    content = [t for t in cands if str(t.get("pos") or "").lower() in CONTENT_POS]
+    if learning:
+        t = min(learning, key=lambda t: (str(t.get("pos") or "").lower() not in CONTENT_POS, random.random()))
+    elif content and random.random() < CONTENT_SHARE:
+        t = min(content, key=key)
+    else:
+        t = random.choice(cands)
     return {"start": t["start"], "end": t["end"], "answer": t["surface"], "lemma": t.get("lemma") or t["surface"],
             "lemmaId": int(t.get("lemmaId") or 0) or None, "pos": str(t.get("pos") or "").lower()}
 
@@ -258,6 +267,14 @@ def _card_gap(sentence: str, lemma: str | None, lemma_id: int | None) -> dict[st
     if i < 0 or not lemma:
         return None
     return {"start": i, "end": i + len(lemma), "answer": lemma, "lemma": lemma, "lemmaId": lemma_id}
+
+
+def _tiles(text: str, words: list[dict[str, Any]]) -> list[str]:
+    """Word-bank tiles: the line's written words where the language spaces them (Korean 리가요 stays one tile,
+    not 리/가/요), else its tokens (Japanese, Chinese)."""
+    if " " in text.strip():
+        return [w for w in text.split() if any(c.isalnum() for c in w)]
+    return [str(t["surface"]) for t in words if any(c.isalnum() for c in str(t.get("surface") or ""))]
 
 
 def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
@@ -299,7 +316,7 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
     for *_, words in scored:
         for t in words:
             pos = str(t.get("pos") or "").lower()
-            if pos in CONTENT_POS and t.get("surface") and len(pool.setdefault(pos, [])) < 200:
+            if any(c.isalpha() for c in str(t.get("surface") or "")) and len(pool.setdefault(pos, [])) < 200:
                 pool[pos].append(str(t["surface"]))
     pool = {k: list(dict.fromkeys(v)) for k, v in pool.items()}
     for _, _, r, words in scored:
@@ -312,13 +329,20 @@ def dictation(ctx: EngineContext, lang: str, limit: int = 10) -> dict[str, Any]:
         lines.append({"id": f"line-{r['id']}", "text": h["text"], "translation": h["translation"],
                       "audioPath": h["audioPath"], "mediaId": h["mediaId"], "mediaTitle": h["mediaTitle"],
                       "startMs": h["startMs"], "endMs": h["endMs"],
-                      "gap": _gap(words, h["text"], states, ranks)})
+                      "gap": _gap(words, h["text"], states, ranks),
+                      "tiles": _tiles(h["text"], words)})
     half = max(limit - len(lines), limit // 2)  # about half from saved cards, the rest from the videos
     out = cards[:half]
     out += lines[:limit - len(out)]
+    every = [w for ws in pool.values() for w in ws]
+    if any(" " in x["text"].strip() for x in out):  # spaced language: tiles are the written words (Korean eojeol)
+        every = list(dict.fromkeys(w for *_, r, _w in scored[:300] for w in _tiles(r["text"], [])))
     for x in out:
         if x.get("gap"):
             x["gap"]["options"] = _options(x["gap"], pool)
+        if x.get("tiles"):  # word bank ("tap what you hear", as in Duolingo): the line's words and a few others
+            x["extraTiles"] = random.sample([w for w in every if w not in x["tiles"]],
+                                            k=min(3, len([w for w in every if w not in x["tiles"]])))
     random.shuffle(out)
     return {"items": out[:limit]}
 
@@ -341,9 +365,8 @@ def clip_file(ctx: EngineContext, media_id: str, start_ms: int, end_ms: int) -> 
 
     if not 0 <= start_ms < end_ms or end_ms - start_ms > MAX_CLIP_MS:
         raise ValueError("clip range out of bounds")
-    row = ctx.db.query_one("SELECT " + LOCAL + " AS local_path FROM media m WHERE m.id=?", (media_id,))
-    src = Path(row["local_path"]) if row and row["local_path"] else None
-    if src is None or not src.is_file():
+    src = local_file(ctx, media_id)
+    if src is None:
         raise FileNotFoundError("this video has no local file")
     _, cache = media_dirs(ctx)
     key = hashlib.sha1(f"{src}:{src.stat().st_mtime_ns}:{start_ms}:{end_ms}".encode()).hexdigest()[:20]

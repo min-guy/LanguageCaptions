@@ -176,11 +176,12 @@ Everything here works without AI models, from the stored subtitle lines, their t
 | Search subtitles | `GET /lines/search?q=&lang=` (LIKE over `subtitle_line.text`) | Practice → Search subtitles |
 | A word in your videos | `GET /lines/word/{lemmaId}` (lines whose tokens hold the lemma id); audio `GET /clips/{mediaId}/audio?startMs&endMs` (ffmpeg cut, cached under `<data>/media/cache/clips`) | Vocabulary → ▶ |
 | Almost understood | `GET /lines/almost-understood?lang=`: lines with exactly one unknown word (learning/known/ignored don't block; grammar bits in `NOT_A_TARGET` are skipped), most frequent words first | Practice → Almost understood (saves a cloze card) |
-| Dictation | `GET /practice/dictation?lang=` (card audio + lines of local videos; each item has a `gap`: the word to blank, a learning word first, else the rarest known one, never grammar bits or names), `POST /practice/result` | Practice → Dictation: "Fill the gap" (line shown, one word missing, preferring nouns/verbs/adjectives/adverbs; type it, with dictionary form accepted, one near miss fixable and hints, or choose from 4 as in Clozemaster; 🐢 slower replay as in Duolingo; save the line as a cloze card) or "Whole line"; Review → "Type what you hear" |
+| Dictation | `GET /practice/dictation?lang=` (card audio + lines of local videos; each item has a `gap`: the word to blank, a learning word first, else the rarest known one, never grammar bits or names), `POST /practice/result` | Practice → Dictation: "Fill the gap" (line shown, one word missing: any word can be chosen, learning words first, otherwise nouns/verbs/adjectives/adverbs 70% of the time; type it, with dictionary form accepted, one near miss fixable and hints, or choose from 4 as in Clozemaster; 🐢 slower replay as in Duolingo; save the line as a cloze card); "Whole line" typed or built from word tiles ("tap what you hear", Duolingo; tiles are written words where the language uses spaces, else tokens); Practice → Radio plays lines hands-free, then shows text and translation (Clozemaster Radio) or "Whole line"; Review → "Type what you hear" |
 | Phrases | `POST/GET/DELETE /phrases` (lexemes with pos `saved-phrase`) | Panel: select words in the current line → "＋ Save" (also makes a cloze card); highlighted everywhere |
 
 A downloaded copy is its own media row linked to the streamed original (`identity.link`, "offline_copy"); the
-subtitles stay on the original, so lines take their file from `training.LOCAL` (own file, else a linked copy's).
+subtitles stay on the original, so lines and new cards take their file from `identity.local_file` / `LOCAL_SQL` (own
+file, else a linked copy's).
 
 Audio is the whole line: a single word can't be cut out without word timings, which only a speech model gives.
 Streamed videos have no local file, so their lines have no audio here (cards keep the audio captured when saved).

@@ -17,6 +17,10 @@ describe("REST", () => {
     expect(c.token).toBe(r.token);
     expect((await c.health()).status).toBe("ok");
   });
+  it("an empty 204 reply resolves (no JSON to parse)", async () => {
+    const c = mk({ token: "t", fetch: (async () => new Response(null, { status: 204 })) as typeof fetch });
+    await expect(c.request("POST", "/practice/result", { body: { kind: "dictation", correct: true } })).resolves.toBeUndefined();
+  });
   it("types errors", async () => {
     const c = mk({ token: "nope" });
     await expect(c.health()).rejects.toBeInstanceOf(EngineError);

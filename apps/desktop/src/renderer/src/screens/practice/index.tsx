@@ -8,13 +8,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { GoalBar, type GoalSource } from "../../components/GoalBar";
 import { useEngine } from "../../lib/engine";
-import { checkDictation, checkGap, type AlmostItem, type DictationItem, type DictationResult, type Goal, type LineHit } from "../../lib/training";
+import { bankTiles, checkDictation, checkGap, type AlmostItem, type DictationItem, type DictationResult, type Goal, type LineHit } from "../../lib/training";
 
 export const route = { label: "Practice", order: 3.5 };
 
-type Tab = "dictation" | "almost" | "search";
+type Tab = "dictation" | "radio" | "almost" | "search";
 const TABS: { id: Tab; label: string }[] = [
-  { id: "dictation", label: "Dictation" }, { id: "almost", label: "Almost understood" }, { id: "search", label: "Search subtitles" },
+  { id: "dictation", label: "Dictation" }, { id: "radio", label: "Radio" }, { id: "almost", label: "Almost understood" }, { id: "search", label: "Search subtitles" },
 ];
 
 /** Plays an engine audio path (card audio or a line cut from a local video). */
@@ -61,7 +61,93 @@ const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.fl
 
 type Mode = "gap" | "line";
 const MODE_KEY = "lla.practice.dictationMode";
+const RADIO_KEY = "lla.practice.radioTwice";
 const INPUT_KEY = "lla.practice.gapInput";
+const BANK_KEY = "lla.practice.wordBank";
+
+/** "Tap what you hear" (Duolingo): build the line from shuffled word tiles, a few of which are not in it. */
+export function WordBank({ item, lang, onChange, onSubmit }: { item: DictationItem; lang: string; onChange(text: string): void; onSubmit(): void }) {
+  const tiles = useMemo(() => bankTiles(item), [item]);
+  const [picked, setPicked] = useState<number[]>([]);
+  const spaced = /\s/.test(item.text.trim());
+  const update = (p: number[]) => { setPicked(p); onChange(p.map((k) => tiles[k]).join(spaced ? " " : "")); };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter") { e.preventDefault(); onSubmit(); }
+      if (e.key === "Backspace") { e.preventDefault(); setPicked((p) => { const n = p.slice(0, -1); onChange(n.map((k) => tiles[k]).join(spaced ? " " : "")); return n; }); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  return (
+    <div className="word-bank" data-testid="word-bank">
+      <div className="bank-answer text" lang={lang} data-testid="bank-answer">
+        {picked.length ? picked.map((k, n) => <button key={k} className="tile" onClick={() => update(picked.filter((_, m) => m !== n))}>{tiles[k]}</button>)
+          : <span className="dim">Tap the words in the order you hear them (Backspace removes the last)</span>}
+      </div>
+      <div className="bank-tiles" lang={lang}>
+        {tiles.map((w, k) => <button key={k} className="tile" disabled={picked.includes(k)} onClick={() => update([...picked, k])}>{w}</button>)}
+      </div>
+    </div>
+  );
+}
+
+/** Radio (Clozemaster's hands-free mode): each line plays, then its text and translation appear, then the
+ * next one; optional second listen. Nothing to type, so it is not counted in the daily goal. */
+export function Radio({ client, lang }: { client: EngineClient; lang: string }) {
+  const [items, setItems] = useState<DictationItem[]>();
+  const [error, setError] = useState<string>();
+  const [i, setI] = useState(0);
+  const [phase, setPhase] = useState<"listen" | "show">("listen");
+  const [playing, setPlaying] = useState(false);
+  const [twice, setTwice] = useState(() => localStorage.getItem(RADIO_KEY) === "1");
+  const [pause, setPause] = useState(3);
+  const audio = useRef<HTMLAudioElement>(null);
+  const plays = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const load = useCallback(() => {
+    setItems(undefined); setI(0); setPhase("listen");
+    client.request<{ items: DictationItem[] }>("GET", `/practice/dictation?lang=${lang}&limit=20`).then((r) => setItems(r.items), (e: Error) => setError(e.message));
+  }, [client, lang]);
+  useEffect(load, [load]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const item = items?.[i];
+  const start = () => { const a = audio.current; if (a) { a.currentTime = 0; void a.play?.()?.catch?.(() => setPlaying(false)); } };
+  useEffect(() => { plays.current = 0; setPhase("listen"); clearTimeout(timer.current); if (playing) start(); }, [i, item?.id]);
+  useEffect(() => { if (playing && phase === "listen") start(); else if (!playing) { audio.current?.pause(); clearTimeout(timer.current); } }, [playing]);
+  const ended = () => {
+    plays.current += 1;
+    if (!playing) return;
+    if (plays.current === 1) {
+      setPhase("show");
+      timer.current = setTimeout(() => (twice ? start() : setI((x) => x + 1)), pause * 1000);
+    } else {
+      timer.current = setTimeout(() => setI((x) => x + 1), 1200);
+    }
+  };
+  if (error) return <p className="error">{error}</p>;
+  if (!items) return <p>Loading…</p>;
+  if (!items.length) return <p data-testid="radio-empty">Nothing to play yet: save lines with audio while watching, or download a video.</p>;
+  if (!item) return <div><p data-testid="radio-done">That was {items.length} lines.</p><button onClick={load}>Play more</button></div>;
+  return (
+    <div className="radio" data-testid="radio">
+      <audio ref={audio} src={client.mediaUrl(item.audioPath)} preload="auto" onEnded={ended} />
+      <div className="row">
+        <button onClick={() => setPlaying(!playing)} data-testid="radio-play">{playing ? "⏸ Pause" : "▶ Play"}</button>
+        <button onClick={() => setI((x) => x + 1)}>Skip ⏭</button>
+        <label><input type="checkbox" checked={twice} onChange={(e) => { setTwice(e.target.checked); localStorage.setItem(RADIO_KEY, e.target.checked ? "1" : "0"); }} /> Hear each line again after the text</label>
+        <label>Pause <select value={pause} onChange={(e) => setPause(Number(e.target.value))}>{[1, 2, 3, 5, 8].map((n) => <option key={n} value={n}>{n} s</option>)}</select></label>
+        <span className="dim">Line {i + 1} of {items.length} · {item.mediaTitle}</span>
+      </div>
+      <div className="radio-card">
+        {phase === "show" ? <>
+          <p className="text radio-text" lang={lang} data-testid="radio-text">{item.text}</p>
+          {item.translation && <p className="dim">{item.translation}</p>}
+        </> : <p className="dim radio-listen" data-testid="radio-listen">{playing ? "Listen…" : "Press Play: each line plays, then its text and translation appear."}</p>}
+      </div>
+    </div>
+  );
+}
 
 /** Listening gap-fill: the whole line is shown with one word missing (a word you are learning, else the
  * rarest one you know); listen and type it. Hint shows the first letter; Enter checks, Enter again goes on. */
@@ -159,6 +245,8 @@ export function GapFill({ client, lang, item, onResult, onNext }: {
 function Dictation({ client, lang, onDone }: { client: EngineClient; lang: string; onDone(): void }) {
   const [mode, setModeState] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === "line" ? "line" : "gap"));
   const setMode = (m: Mode) => { setModeState(m); localStorage.setItem(MODE_KEY, m); };
+  const [bank, setBankState] = useState(() => localStorage.getItem(BANK_KEY) === "1");
+  const setBank = (b: boolean) => { setBankState(b); setTyped(""); localStorage.setItem(BANK_KEY, b ? "1" : "0"); };
   const [items, setItems] = useState<DictationItem[]>();
   const [i, setI] = useState(0);
   const [typed, setTyped] = useState("");
@@ -198,7 +286,7 @@ function Dictation({ client, lang, onDone }: { client: EngineClient; lang: strin
       </div>
       <div className="row"><PlayButton client={client} path={item.audioPath} label="▶ Play again" auto slow /> <span className="dim small">Ctrl+Space plays again</span></div>
       {gapItem ? <GapFill client={client} lang={lang} item={gapItem} onResult={report} onNext={next} /> : !result ? (
-        <input type="text" lang={lang} autoFocus aria-label="What you hear" placeholder="Type what you hear, then Enter" value={typed} data-testid="dictation-input"
+        bank ? <WordBank key={item.id} item={item} lang={lang} onChange={setTyped} onSubmit={check} /> : <input type="text" lang={lang} autoFocus aria-label="What you hear" placeholder="Type what you hear, then Enter" value={typed} data-testid="dictation-input"
           onChange={(e) => setTyped(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") { e.preventDefault(); check(); }
@@ -215,7 +303,10 @@ function Dictation({ client, lang, onDone }: { client: EngineClient; lang: strin
           <button autoFocus onClick={next}>Next (Enter)</button>
         </>
       )}
-      {!gapItem && !result && <button onClick={check}>Check</button>}
+      {!gapItem && !result && <div className="row">
+        <button onClick={check}>Check</button>
+        <button className="link" data-testid="bank-toggle" onClick={() => setBank(!bank)}>{bank ? "Type it instead" : "Tap words instead"}</button>
+      </div>}
     </div>
   );
 }
@@ -318,6 +409,7 @@ export default function Practice() {
       </div>
       {!lang ? <p>Pick the language you study in Settings → Languages first.</p>
         : tab === "dictation" ? <Dictation client={client} lang={lang} onDone={() => setTick((x) => x + 1)} />
+        : tab === "radio" ? <Radio client={client} lang={lang} />
         : tab === "almost" ? <Almost client={client} lang={lang} onSaved={() => setTick((x) => x + 1)} />
         : <Search client={client} lang={lang} />}
     </div>

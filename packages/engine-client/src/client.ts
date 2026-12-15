@@ -109,6 +109,7 @@ export class EngineClient {
 
   private async req<T>(method: string, path: string, o: Parameters<EngineClient["raw"]>[2] = {}): Promise<T> {
     const res = await this.raw(method, path, o);
+    if (res.status === 204) return undefined as T; // e.g. POST /practice/result: nothing to parse
     return (await res.json()) as T;
   }
 

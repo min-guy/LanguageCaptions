@@ -90,6 +90,11 @@ def test_downloaded_copy_gives_the_streamed_original_audio(rig: Any) -> None:
     assert hit["audioPath"] and client.get(hit["audioPath"]).status_code == 200
     items = client.get("/api/v1/practice/dictation", params={"lang": "ja", "limit": 10}).json()["items"]
     assert any(x["mediaId"] == "m2" for x in items)
+    cat = vocab.upsert_lexeme(ctx.db, "ja", "猫")
+    card = client.post("/api/v1/cards", json={"template": "cloze", "lemmaId": cat, "sentence": "猫 私 日本",
+                                              "media": {"mediaId": "m2", "source": "generic"},
+                                              "startMs": 0, "endMs": 900}).json()
+    assert card["card"]["audioPath"]  # cut from the linked download
 
 
 def test_word_lines_playable_first(rig: Any) -> None:
@@ -116,6 +121,9 @@ def test_dictation_and_daily_goal(rig: Any) -> None:
     client, _ = rig
     items = client.get("/api/v1/practice/dictation", params={"lang": "ja", "limit": 5}).json()["items"]
     assert items and all(x["audioPath"] for x in items)
+    lines = [x for x in items if x.get("tiles")]
+    assert lines and all("".join(x["tiles"]) == x["text"].replace(" ", "") or x["tiles"] == x["text"].split() for x in lines)
+    assert all(not set(x["extraTiles"]) & set(x["tiles"]) for x in lines)
     gaps = [x for x in items if x.get("gap")]
     assert gaps and all(x["text"][x["gap"]["start"]:x["gap"]["end"]] == x["gap"]["answer"] for x in gaps)
     assert all(x["gap"]["answer"] in x["gap"]["options"] and len(set(x["gap"]["options"])) == len(x["gap"]["options"]) >= 2
@@ -173,3 +181,17 @@ def test_dictionary_phrases_are_not_saved_phrases(rig: Any) -> None:
     client, ctx = rig
     vocab.upsert_lexeme(ctx.db, "zh", "一石二鳥", "", "phrase")  # a Chinese idiom from the dictionary
     assert client.get("/api/v1/phrases").json()["items"] == []
+
+
+def test_gap_can_be_any_word() -> None:
+    """Content words are favoured, but particles, endings and names can be the gap too."""
+    from app.learning.training import _gap
+
+    text = "猫が好き"
+    words = [{"surface": "猫", "lemma": "猫", "lemmaId": 1, "pos": "noun", "start": 0, "end": 1},
+             {"surface": "が", "lemma": "が", "lemmaId": 2, "pos": "part", "start": 1, "end": 2},
+             {"surface": "好き", "lemma": "好き", "lemmaId": 3, "pos": "adj", "start": 2, "end": 4}]
+    seen = {_gap(words, text, {}, {})["answer"] for _ in range(300)}  # type: ignore[index]
+    assert seen == {"猫", "が", "好き"}
+    assert _gap(words, text, {2: "learning"}, {})["answer"] == "が"  # type: ignore[index]
+    assert _gap(words[1:2], text, {}, {})["answer"] == "が"  # type: ignore[index]
