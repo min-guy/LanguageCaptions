@@ -35,7 +35,19 @@ export function rankCandidates(list: StreamCandidate[]): StreamCandidate[] {
   return [...list].sort((a, b) => score(b) - score(a) || b.at - a.at);
 }
 
-interface IngestRun { tabId: number; frameId: number; pageUrl: string; mediaId?: string; title?: string; ingestId?: string; resolve(r: unknown): void }
+interface IngestRun { tabId: number; frameId: number; pageUrl: string; mediaId?: string; title?: string; ingestId?: string; done?: number; total?: number; resolve(r: IngestResult): void }
+export interface IngestResult { ok: boolean; jobId?: string; mediaId?: string; error?: string; paused?: boolean }
+
+/** The same page, for resuming: the fragment never matters. */
+export const samePage = (a: string | undefined, b: string | undefined): boolean => !!a && !!b && a.split("#")[0] === b.split("#")[0];
+
+const pct = (r: IngestRun) => (r.total ? ` at ${Math.floor((100 * (r.done ?? 0)) / r.total)}%` : "");
+/** A run that stopped after the engine-side download existed is paused, not lost. */
+export function stoppedResult(r: Pick<IngestRun, "ingestId" | "done" | "total">, why: string): IngestResult {
+  return r.ingestId
+    ? { ok: false, paused: true, error: `${why} Paused${pct(r as IngestRun)}: open this page again and play the video to continue.` }
+    : { ok: false, error: why };
+}
 
 export function setup({ router, engine }: BackgroundContext): void {
   const byTab = new Map<number, StreamCandidate[]>();
@@ -44,6 +56,7 @@ export function setup({ router, engine }: BackgroundContext): void {
     const list = (byTab.get(tabId) ?? []).filter((c) => c.url !== url);
     list.push({ url, kind, headers, at: Date.now(), ...(frameId !== undefined ? { frameId } : {}) });
     byTab.set(tabId, list.slice(-30));
+    if (kind === "hls") void maybeResume(tabId);
   };
   // Requests whose URL doesn't reveal a stream wait here (bounded) until the response's Content-Type does.
   const pending = new Map<string, { tabId: number; url: string; headers: Record<string, string>; frameId?: number }>();
@@ -65,8 +78,8 @@ export function setup({ router, engine }: BackgroundContext): void {
     if (kind) remember(p.tabId, p.url, kind, p.headers, p.frameId);
   }, filter, ["responseHeaders"]);
   chrome.webRequest?.onErrorOccurred?.addListener((d) => { pending.delete(d.requestId); }, filter);
-  chrome.webNavigation?.onCommitted?.addListener((d) => { if (d.frameId === 0) { byTab.delete(d.tabId); drm.delete(d.tabId); } });
-  chrome.tabs?.onRemoved?.addListener((t) => { byTab.delete(t); drm.delete(t); });
+  chrome.webNavigation?.onCommitted?.addListener((d) => { if (d.frameId === 0) { byTab.delete(d.tabId); drm.delete(d.tabId); resumeChecked.delete(d.tabId); stopRuns(d.tabId, "The page was left."); } });
+  chrome.tabs?.onRemoved?.addListener((t) => { byTab.delete(t); drm.delete(t); resumeChecked.delete(t); stopRuns(t, "The tab was closed."); });
 
   router.on("page.isDrm", (m, from) => (from.kind === "background" ? drm.has((m.payload as { tabId: number }).tabId) : false));
   router.on("page.drm", (_m, from) => { if (from.kind === "frame" && from.tabId !== undefined) drm.add(from.tabId); return { ok: true }; });
@@ -90,29 +103,54 @@ export function setup({ router, engine }: BackgroundContext): void {
     const r = token ? runs.get(token) : undefined;
     return r && from.kind === "frame" && from.tabId === r.tabId && (from.frameId ?? 0) === r.frameId ? r : null;
   };
-  router.on("download.ingest", async (m, from) => {
-    if (from.kind === "frame") return { ok: false, error: "forbidden" };
-    const p = m.payload as { tabId: number; mediaId?: string; title?: string };
-    if (drm.has(p.tabId)) return { ok: false, error: "This video is DRM-protected; it can't be saved." };
-    const hls = rankCandidates(byTab.get(p.tabId) ?? []).find((c) => c.kind === "hls");
+  /** Run an in-page download on a tab; resolves when it finishes, fails or is paused (tab closed / page left). */
+  const startRun = async (tabId: number, opts: { mediaId?: string; title?: string }): Promise<IngestResult> => {
+    if (drm.has(tabId)) return { ok: false, error: "This video is DRM-protected; it can't be saved." };
+    const hls = rankCandidates(byTab.get(tabId) ?? []).find((c) => c.kind === "hls");
     if (!hls) return { ok: false, error: "No HLS stream seen on this page yet — play the video for a few seconds first." };
-    const tab = await chrome.tabs.get(p.tabId).catch(() => undefined);
+    if ([...runs.values()].some((r) => r.tabId === tabId)) return { ok: false, error: "This page is already being saved." };
+    const tab = await chrome.tabs.get(tabId).catch(() => undefined);
     const token = crypto.randomUUID();
-    const done = new Promise((resolve) => runs.set(token, { tabId: p.tabId, frameId: hls.frameId ?? 0, pageUrl: tab?.url ?? "", ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.title ?? tab?.title ? { title: p.title ?? tab?.title } : {}), resolve }));
-    const started = (await router.handle(env("ingest.run", { url: hls.url, token }, { kind: "frame", tabId: p.tabId, frameId: hls.frameId ?? 0 }), { kind: "background" }).catch(() => null)) as { ok?: boolean } | null;
+    const title = opts.title ?? tab?.title;
+    const done = new Promise<IngestResult>((resolve) => runs.set(token, { tabId, frameId: hls.frameId ?? 0, pageUrl: tab?.url ?? "", ...(opts.mediaId ? { mediaId: opts.mediaId } : {}), ...(title ? { title } : {}), resolve }));
+    const started = (await router.handle(env("ingest.run", { url: hls.url, token }, { kind: "frame", tabId, frameId: hls.frameId ?? 0 }), { kind: "background" }).catch(() => null)) as { ok?: boolean } | null;
     if (!started?.ok) { runs.delete(token); return { ok: false, error: "The video's frame didn't answer (reload the page?)" }; }
     const r = await done;
     runs.delete(token);
     return r;
+  };
+  const stopRuns = (tabId: number, why: string) => {
+    for (const [token, r] of runs) if (r.tabId === tabId) { runs.delete(token); r.resolve(stoppedResult(r, why)); }
+  };
+  // Resume: when a page with an unfinished in-page download plays its stream again, continue it automatically
+  // (only the missing segments are fetched; the engine kept the rest). Checked once per page load.
+  const resumeChecked = new Map<number, string>();
+  const maybeResume = async (tabId: number) => {
+    const c = client();
+    if (!c || drm.has(tabId) || [...runs.values()].some((r) => r.tabId === tabId)) return;
+    const tab = await chrome.tabs.get(tabId).catch(() => undefined);
+    if (!tab?.url || resumeChecked.get(tabId) === tab.url) return;
+    resumeChecked.set(tabId, tab.url);
+    const list = await c.request<{ ingests: { pageUrl?: string; title?: string; done: number; total: number }[] }>("GET", "/downloads/ingest").catch(() => null);
+    const u = list?.ingests.find((x) => samePage(x.pageUrl, tab.url));
+    if (!u) return;
+    router.toPanels(panelEvent("ingest.resuming", { done: u.done, total: u.total, title: u.title }), tabId);
+    const r = await startRun(tabId, {});
+    router.toPanels(panelEvent("ingest.finished", r), tabId);
+  };
+  router.on("download.ingest", async (m, from) => {
+    if (from.kind === "frame") return { ok: false, error: "forbidden" };
+    const p = m.payload as { tabId: number; mediaId?: string; title?: string };
+    return startRun(p.tabId, { ...(p.mediaId ? { mediaId: p.mediaId } : {}), ...(p.title ? { title: p.title } : {}) });
   });
   router.on("ingest.begin", async (m, from) => {
     const r = runFor(m, from); const c = client();
     if (!r || !c) return { ok: false, error: r ? "engine offline" : "forbidden" };
     const p = m.payload as { segments: number; hasInit: boolean; tracks?: unknown[] };
     try {
-      const res = await c.request<{ ingestId: string }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 13) } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
+      const res = await c.request<{ ingestId: string; received?: Record<string, number[]> }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 13) } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
       r.ingestId = res.ingestId;
-      return { ok: true, ingestId: res.ingestId };
+      return { ok: true, ingestId: res.ingestId, ...(res.received ? { received: res.received } : {}) };
     } catch (e) { return { ok: false, error: (e as Error).message }; }
   });
   router.on("ingest.segment", async (m, from) => {
@@ -131,12 +169,14 @@ export function setup({ router, engine }: BackgroundContext): void {
   });
   router.on("ingest.progress", (m, from) => {
     const r = runFor(m, from);
-    if (r) router.toPanels(panelEvent("ingest.progress", m.payload), r.tabId);
+    const p = m.payload as { done: number; total: number };
+    if (r) { r.done = p.done; r.total = p.total; router.toPanels(panelEvent("ingest.progress", m.payload), r.tabId); }
     return { ok: true };
   });
   router.on("ingest.done", (m, from) => {
     const r = runFor(m, from);
-    if (r) r.resolve(m.payload);
+    const p = m.payload as IngestResult;
+    if (r) r.resolve(p.ok ? p : stoppedResult(r, p.error ?? "The download stopped."));
     return { ok: true };
   });
 }

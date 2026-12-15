@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { samePage, stoppedResult } from "../src/background/plugins/streams/index.js";
 import { runIngest } from "../src/download/fetcher.js";
 import { ivFor, parseMaster, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
 
@@ -78,6 +79,34 @@ v/720.m3u8`;
     expect(puts.filter((p) => p.startsWith("a:")).length).toBe(3);
     expect(puts.filter((p) => p.startsWith("s0:")).length).toBe(2);
     expect(puts.filter((p) => p.startsWith("s1:")).length).toBeLessThan(2); // failed (429): left out, video still saved
+  });
+  it("resumes: skips what the engine already has, and a failure keeps the partial download", async () => {
+    const media = `#EXTM3U\n${Array.from({ length: 6 }, (_, i) => `#EXTINF:2,\nseg${i}.ts`).join("\n")}\n#EXT-X-ENDLIST`;
+    const fetched: string[] = [];
+    const ends: boolean[] = [];
+    let fail = true;
+    const deps = {
+      fetchText: async () => media,
+      fetchBytes: async (u: string) => { if (fail && u.endsWith("seg4.ts")) throw new Error("tab closing"); fetched.push(u.split("/").pop()!); return new ArrayBuffer(2); },
+      begin: async () => ({ ingestId: "same", received: { v: [0, 1, 2] } }),
+      put: async () => {},
+      end: async (_id: string, ok: boolean) => { ends.push(ok); return { jobId: "j", mediaId: "m" }; },
+      progress: (d: number, t: number) => { last = [d, t]; },
+    };
+    let last: [number, number] = [0, 0];
+    await expect(runIngest("https://s.test/v.m3u8", deps, 1)).rejects.toThrow(/tab closing/);
+    expect(ends).toEqual([]); // nothing thrown away: the next visit continues
+    fetched.length = 0; fail = false;
+    await runIngest("https://s.test/v.m3u8", deps, 1);
+    expect(fetched).toEqual(["seg3.ts", "seg4.ts", "seg5.ts"]);
+    expect(last).toEqual([6, 6]);
+    expect(ends).toEqual([true]);
+  });
+  it("a stopped run is paused once the engine has part of it", () => {
+    expect(stoppedResult({ ingestId: "i", done: 30, total: 120 }, "The tab was closed.")).toEqual({ ok: false, paused: true, error: "The tab was closed. Paused at 25%: open this page again and play the video to continue." });
+    expect(stoppedResult({}, "403")).toEqual({ ok: false, error: "403" });
+    expect(samePage("https://s.test/ep/1#t=30", "https://s.test/ep/1")).toBe(true);
+    expect(samePage("https://s.test/ep/1", "https://s.test/ep/2")).toBe(false);
   });
   it("refuses live and SAMPLE-AES", async () => {
     const base = { fetchBytes: async () => new ArrayBuffer(1), begin: async () => "x", put: async () => {}, end: async () => null };

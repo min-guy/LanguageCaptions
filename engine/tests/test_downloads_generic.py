@@ -253,3 +253,66 @@ def test_ingest_with_separate_audio_and_subtitles(tmp_path: Path, monkeypatch: p
         assert [p.name for p in f.parent.glob(f"{f.stem}.*.vtt")] == [f"{f.stem}.ja.vtt"]
         tracks_out = client.get(f"/api/v1/media/{res['mediaId']}").json()["tracks"]
         assert [t["lang"] for t in tracks_out] == ["ja"]
+
+
+def test_ingest_resumes_after_the_tab_was_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Closing the tab half way keeps what arrived; starting again on the same page continues the same download."""
+    import base64
+    import os
+    import time as _t
+
+    from app.media import ingest
+
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    monkeypatch.setenv("LLA_WATCH_FOLDERS", "0")
+    src = tmp_path / "src"
+    src.mkdir()
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=d=4:s=160x120:r=10", "-f",
+                    "lavfi", "-i", "sine=f=440:d=4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "10", "-c:a",
+                    "aac", "-shortest", "-f", "segment", "-segment_time", "1", "-segment_format", "mpegts",
+                    str(src / "%02d.ts")], check=True)
+    segs = sorted(src.glob("*.ts"))
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        def begin(page: str, n: int = len(segs)) -> dict[str, Any]:
+            r = client.post("/api/v1/downloads/ingest", json={"segments": n, "pageUrl": page, "title": "Ep 3"})
+            assert r.status_code == 200, r.text
+            return r.json()
+
+        def put(iid: str, i: int) -> None:
+            assert client.post(f"/api/v1/downloads/ingest/{iid}/segments/{i}",
+                               json={"dataB64": base64.b64encode(segs[i].read_bytes()).decode()}).status_code == 200
+
+        first = begin("https://x.test/ep3")
+        assert first["resumed"] is False and first["received"] == {}
+        put(first["ingestId"], 0)
+        put(first["ingestId"], 1)
+        # … the tab is closed here: nothing else arrives, nothing is thrown away
+        assert client.get("/api/v1/downloads/ingest").json()["ingests"] == [
+            {"ingestId": first["ingestId"], "pageUrl": "https://x.test/ep3", "title": "Ep 3",
+             "mediaId": ingest.unfinished(app.state.engine)[0]["mediaId"], "done": 2, "total": len(segs)}]
+        assert begin("https://x.test/ep4")["ingestId"] != first["ingestId"]  # another page: a new download
+        assert begin("https://x.test/ep3", len(segs) + 1)["ingestId"] != first["ingestId"]  # another stream
+
+        again = begin("https://x.test/ep3#t=40")  # the page reopened
+        assert again == {"ingestId": first["ingestId"], "resumed": True, "received": {"v": [0, 1]}}
+        for i in range(2, len(segs)):
+            put(again["ingestId"], i)
+        res = client.post(f"/api/v1/downloads/ingest/{again['ingestId']}/end", json={}).json()
+        assert all(u["ingestId"] != again["ingestId"] for u in ingest.unfinished(app.state.engine))
+        for _ in range(150):
+            job = next(j for j in client.get("/api/v1/jobs").json()["jobs"] if str(j["id"]) == res["jobId"])
+            if job["status"] in ("done", "failed"):
+                break
+            _t.sleep(0.2)
+        assert job["status"] == "done", job
+
+        # partial downloads nobody came back to are dropped after KEEP_UNFINISHED_DAYS
+        stale = ingest.unfinished(app.state.engine)
+        assert stale
+        old = _t.time() - (ingest.KEEP_UNFINISHED_DAYS + 1) * 86400
+        for u in stale:
+            for p in (ingest._root(app.state.engine) / u["ingestId"]).rglob("*"):
+                os.utime(p, (old, old))
+        begin("https://x.test/ep9")
+        assert {u["pageUrl"] for u in ingest.unfinished(app.state.engine)} == {"https://x.test/ep9"}

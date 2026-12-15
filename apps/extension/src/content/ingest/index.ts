@@ -15,9 +15,9 @@ export default function ingestModule(ctx: ContentContext): void {
         return r.arrayBuffer();
       },
       begin: async (info) => {
-        const r = (await ctx.send("ingest.begin", { token, ...info })) as { ok: boolean; ingestId?: string; error?: string };
+        const r = (await ctx.send("ingest.begin", { token, ...info })) as { ok: boolean; ingestId?: string; received?: Record<string, number[]>; error?: string };
         if (!r?.ok || !r.ingestId) throw new Error(r?.error ?? "engine unavailable");
-        return r.ingestId;
+        return { ingestId: r.ingestId, ...(r.received ? { received: r.received } : {}) };
       },
       put: async (id, index, data, track) => {
         const r = (await ctx.send("ingest.segment", { token, ingestId: id, index, dataB64: toBase64(data), ...(track ? { track } : {}) })) as { ok: boolean; error?: string };

@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ from app.contracts import MediaRef
 MAX_SEGMENT = 64 * 1024 * 1024
 MAX_SEGMENTS = 20_000
 _BOXES = (b"ftyp", b"styp", b"moof", b"moov", b"sidx")
+KEEP_UNFINISHED_DAYS = 14
 _TRACK = re.compile(r"^(v|a|s\d{1,2})$")  # v = video (the main playlist), a = separate audio, sN = subtitles
 
 
@@ -74,6 +76,15 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
             raise ValueError(f"bad track {tid!r}")
         extra[tid] = {"segments": int(t["segments"]), "init": bool(t.get("hasInit")),
                       "lang": (str(t.get("lang") or "")[:35] or None), "name": (str(t.get("name") or "")[:80] or None)}
+    _drop_stale(engine)
+    page = _page(page_url)
+    if page:  # the same stream of the same page stopped half way (tab closed, network gone): continue it
+        for old in _unfinished_meta(engine):
+            m = old["meta"]
+            if (_page(m.get("pageUrl")) == page and m["segments"] == segments and m["init"] == has_init
+                    and {k: (v["segments"], v["init"]) for k, v in (m.get("tracks") or {}).items()}
+                    == {k: (v["segments"], v["init"]) for k, v in extra.items()}):
+                return old["id"], m["mediaId"]
     ingest_id = uuid.uuid4().hex
     media_id = url_media_id((page_url or ingest_id) + "#ingest")
     d = _root(engine) / ingest_id
@@ -82,6 +93,59 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
                                              "linkTo": link_to, "pageUrl": page_url, "title": title,
                                              "tracks": extra}))
     return ingest_id, media_id
+
+
+def _page(url: str | None) -> str:
+    return (url or "").split("#", 1)[0]
+
+
+def _unfinished_meta(engine: Any) -> list[dict[str, Any]]:
+    out = []
+    for d in _root(engine).iterdir():
+        try:
+            meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not meta.get("finished"):
+            out.append({"id": d.name, "dir": d, "meta": meta})
+    return out
+
+
+def _drop_stale(engine: Any) -> None:
+    """Partial downloads nobody came back to within KEEP_UNFINISHED_DAYS are thrown away."""
+    cutoff = time.time() - KEEP_UNFINISHED_DAYS * 86400
+    for d in _root(engine).iterdir():
+        try:
+            if max((p.stat().st_mtime for p in d.rglob("*")), default=d.stat().st_mtime) < cutoff:
+                shutil.rmtree(d, ignore_errors=True)
+        except OSError:
+            continue
+
+
+def received(engine: Any, ingest_id: str) -> dict[str, list[int]]:
+    """Segment indexes already stored, per track (-1 = init segment): what a resumed download can skip."""
+    d = _dir(engine, ingest_id)
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+    out: dict[str, list[int]] = {}
+    for tid in ["v", *(meta.get("tracks") or {})]:
+        t, td = _track(meta, d, tid)
+        gaps = set(_gaps(t, td))
+        have = [i for i in ([-1] if t["init"] else []) + list(range(t["segments"])) if i not in gaps]
+        if have:
+            out[tid] = have
+    return out
+
+
+def unfinished(engine: Any) -> list[dict[str, Any]]:
+    """Partial in-page downloads that can still be resumed (by opening their page again)."""
+    out = []
+    for u in _unfinished_meta(engine):
+        m = u["meta"]
+        total = m["segments"] + sum(t["segments"] for t in (m.get("tracks") or {}).values())
+        done = sum(len([i for i in v if i >= 0]) for v in received(engine, u["id"]).values())
+        out.append({"ingestId": u["id"], "pageUrl": m.get("pageUrl"), "title": m.get("title"),
+                    "mediaId": m["mediaId"], "done": done, "total": total})
+    return out
 
 
 def _track(meta: dict[str, Any], d: Path, track: str) -> tuple[dict[str, Any], Path]:
@@ -136,8 +200,10 @@ def finish(engine: Any, ingest_id: str) -> tuple[str, str]:
     gaps = missing(engine, ingest_id)
     if gaps:
         raise ValueError(f"{len(gaps)} segments missing (first: {gaps[0]})")
-    meta = json.loads((_dir(engine, ingest_id) / "meta.json").read_text(encoding="utf-8"))
+    d = _dir(engine, ingest_id)
+    meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     media_id = meta["mediaId"]
+    (d / "meta.json").write_text(json.dumps({**meta, "finished": True}))  # no longer resumable: the job owns it
     engine.media.upsert(MediaRef(mediaId=media_id, source="local", url=meta.get("pageUrl") or None,
                                  title=meta.get("title") or meta.get("pageUrl") or "Saved stream"), None)
     job = engine.jobs.enqueue("ingest", {"ingestId": ingest_id, "mediaId": media_id, "linkTo": meta.get("linkTo")},

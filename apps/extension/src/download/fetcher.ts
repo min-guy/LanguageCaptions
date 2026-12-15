@@ -6,10 +6,14 @@ export interface IngestTrack { id: string; segments: number; hasInit: boolean; l
 export interface IngestDeps {
   fetchText(url: string): Promise<string>;
   fetchBytes(url: string, range?: { offset: number; length: number }): Promise<ArrayBuffer>;
-  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[] }): Promise<string>;
+  /** Starts (or, for the same page and stream, resumes) the engine-side download; `received` lists the segments
+   *  the engine already has per track, which are skipped. */
+  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[] }): Promise<string | { ingestId: string; received?: Record<string, number[]> }>;
   /** track: "v" (video, the default), "a" or "sN" */
   put(ingestId: string, index: number, data: ArrayBuffer, track?: string): Promise<void>;
   end(ingestId: string, ok: boolean): Promise<{ jobId: string; mediaId: string } | null>;
+  /** Called once the engine-side download exists: after this, a failure leaves a partial download to resume. */
+  started?(ingestId: string, done: number, total: number): void;
   progress?(done: number, total: number): void;
   decrypt?(data: ArrayBuffer, key: ArrayBuffer, iv: Uint8Array): Promise<ArrayBuffer>;
 }
@@ -65,41 +69,43 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
   const keys = new Map<string, Promise<ArrayBuffer>>();
   const keyFor = (uri: string) => { let k = keys.get(uri); if (!k) { k = retry(() => d.fetchBytes(uri)); keys.set(uri, k); } return k; };
   const decrypt = d.decrypt ?? webDecrypt;
-  const id = await d.begin({ segments: pl.segments.length, hasInit: !!pl.init, ...(tracks.length ? { tracks } : {}) });
-  try {
-    const work: { track: string; i: number; s?: HlsSegment; init?: MediaPlaylist["init"]; optional: boolean }[] = [];
-    for (const p of parts) {
-      if (p.pl.init) work.push({ track: p.id, i: -1, init: p.pl.init, optional: p.optional });
-      p.pl.segments.forEach((s, i) => work.push({ track: p.id, i, s, optional: p.optional }));
-    }
-    const failed = new Set<string>();
-    let next = 0;
-    let done = 0;
-    const one = async (w: (typeof work)[number]) => {
-      if (failed.has(w.track)) return;
-      try {
-        let data: ArrayBuffer;
-        if (w.init) { const init = w.init; data = await retry(() => d.fetchBytes(init.url, init.range)); }
-        else {
-          const s = w.s!;
-          data = await retry(() => d.fetchBytes(s.url, s.range));
-          if (s.key?.uri) data = await decrypt(data, await keyFor(s.key.uri), ivFor(s.seq, s.key.iv));
-        }
-        await retry(() => (w.track === "v" ? d.put(id, w.i, data) : d.put(id, w.i, data, w.track)));
-      } catch (e) {
-        if (!w.optional) throw e;
-        failed.add(w.track); // the engine leaves an incomplete subtitle track out
-      }
-      d.progress?.(++done, work.length);
-    };
-    await Promise.all(Array.from({ length: Math.min(concurrency, work.length) }, async () => {
-      while (next < work.length) { const w = work[next++]!; await one(w); }
-    }));
-    const r = await d.end(id, true);
-    if (!r) throw new Error("engine refused the download");
-    return r;
-  } catch (e) {
-    await d.end(id, false).catch(() => null);
-    throw e;
+  const begun = await d.begin({ segments: pl.segments.length, hasInit: !!pl.init, ...(tracks.length ? { tracks } : {}) });
+  const id = typeof begun === "string" ? begun : begun.ingestId;
+  const have = typeof begun === "string" ? {} : begun.received ?? {};
+  // No try/finally abort: whatever reached the engine stays there, so closing the tab or losing the network only
+  // pauses the download — begin() on the same page later continues from here.
+  const all: { track: string; i: number; s?: HlsSegment; init?: MediaPlaylist["init"]; optional: boolean }[] = [];
+  for (const p of parts) {
+    if (p.pl.init) all.push({ track: p.id, i: -1, init: p.pl.init, optional: p.optional });
+    p.pl.segments.forEach((s, i) => all.push({ track: p.id, i, s, optional: p.optional }));
   }
+  const skip = new Set(Object.entries(have).flatMap(([t, idx]) => idx.map((i) => `${t}:${i}`)));
+  const work = all.filter((w) => !skip.has(`${w.track}:${w.i}`));
+  const failed = new Set<string>();
+  let next = 0;
+  let done = all.length - work.length;
+  d.started?.(id, done, all.length);
+  const one = async (w: (typeof work)[number]) => {
+    if (failed.has(w.track)) return;
+    try {
+      let data: ArrayBuffer;
+      if (w.init) { const init = w.init; data = await retry(() => d.fetchBytes(init.url, init.range)); }
+      else {
+        const s = w.s!;
+        data = await retry(() => d.fetchBytes(s.url, s.range));
+        if (s.key?.uri) data = await decrypt(data, await keyFor(s.key.uri), ivFor(s.seq, s.key.iv));
+      }
+      await retry(() => (w.track === "v" ? d.put(id, w.i, data) : d.put(id, w.i, data, w.track)));
+    } catch (e) {
+      if (!w.optional) throw e;
+      failed.add(w.track); // the engine leaves an incomplete subtitle track out
+    }
+    d.progress?.(++done, all.length);
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, work.length) }, async () => {
+    while (next < work.length) { const w = work[next++]!; await one(w); }
+  }));
+  const r = await d.end(id, true);
+  if (!r) throw new Error("engine refused the download");
+  return r;
 }

@@ -216,6 +216,14 @@ and writes complete subtitle tracks next to it as `<file>.<lang>.vtt` (`merge_we
 Video and audio must be complete; a subtitle track that failed is simply left out. DASH and DRM streams are not
 fetched this way (DASH goes through yt-dlp; DRM can't be saved).
 
+Segments are fetched 4 at a time as fast as the site allows; playback only has to start so the extension sees
+the playlist. **Resuming:** what reached the engine stays in `<library>/Downloads/.ingest/<id>/` (no abort on
+failure). Closing the tab or leaving the page pauses the save (`stoppedResult()`); when that page is opened again
+and its stream plays, the background worker finds the unfinished download (`GET /downloads/ingest`, matched by
+page URL without `#…`) and restarts it. `begin()` returns the same ingest when page and segment counts match and
+lists what it already has (`received`), so only the missing segments are fetched. Unfinished downloads nobody
+returns to are deleted after `KEEP_UNFINISHED_DAYS` (14).
+
 **Checking sites** (real network, nothing downloaded):
 
 ```bash

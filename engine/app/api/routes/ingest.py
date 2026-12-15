@@ -26,6 +26,21 @@ class IngestBegin(BaseModel):
 
 class IngestBegun(BaseModel):
     ingestId: str
+    resumed: bool = False
+    received: dict[str, list[int]] = {}  # segments already stored per track (a resumed download skips them)
+
+
+class IngestUnfinished(BaseModel):
+    ingestId: str
+    pageUrl: str | None = None
+    title: str | None = None
+    mediaId: str
+    done: int
+    total: int
+
+
+class IngestUnfinishedList(BaseModel):
+    ingests: list[IngestUnfinished]
 
 
 class IngestSegment(BaseModel):
@@ -53,10 +68,20 @@ def _call(fn, *a):  # type: ignore[no-untyped-def]
 def ingest_begin(body: IngestBegin, request: Request) -> IngestBegun:
     from app.media import ingest
 
-    iid, _ = _call(lambda: ingest.begin(get_ctx(request), page_url=body.pageUrl, link_to=body.mediaId,
+    ctx = get_ctx(request)
+    iid, _ = _call(lambda: ingest.begin(ctx, page_url=body.pageUrl, link_to=body.mediaId,
                                         title=body.title, segments=body.segments, has_init=body.hasInit,
                                         tracks=body.tracks))
-    return IngestBegun(ingestId=iid)
+    have = ingest.received(ctx, iid)
+    return IngestBegun(ingestId=iid, resumed=bool(have), received=have)
+
+
+@router.get("/downloads/ingest", response_model=IngestUnfinishedList, responses=ERRORS)
+def ingest_unfinished(request: Request) -> IngestUnfinishedList:
+    """In-page downloads that stopped half way (tab closed…); opening their page again resumes them."""
+    from app.media import ingest
+
+    return IngestUnfinishedList(ingests=[IngestUnfinished(**u) for u in ingest.unfinished(get_ctx(request))])
 
 
 @router.post("/downloads/ingest/{ingest_id}/segments/{index}", response_model=IngestPut, responses=ERRORS)
