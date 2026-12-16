@@ -153,6 +153,12 @@ def create_app(config: EngineConfig | None = None) -> FastAPI:
 
     app = FastAPI(title="Language Learning Engine", version=ENGINE_VERSION, lifespan=lifespan)
     app.state.engine = ctx
+    _assemble(app, config)
+    return app
+
+
+def _assemble(app: FastAPI, config: EngineConfig) -> None:
+    """Middleware, error handlers and routers (only the worker's for a worker)."""
     app.add_middleware(OriginGuard, config=config)
 
     @app.exception_handler(ApiError)
@@ -185,7 +191,22 @@ def create_app(config: EngineConfig | None = None) -> FastAPI:
         (api_public if name in PUBLIC_ROUTERS else api_private).include_router(router)
     app.include_router(api_public)
     app.include_router(api_private)
+
+
+def create_share_app(ctx: EngineContext) -> FastAPI:
+    """8B: the app another computer's engine reaches when this one shares its models ("Let other computers use
+    this one"): only /worker/*, /pair and /health, with its own pairing code and tokens (`<data>/share/`), so a
+    pairing over the network never gives access to this computer's own engine."""
+    import dataclasses
+
+    from app.auth import AuthManager
+
+    config = dataclasses.replace(ctx.config, worker_mode=True, dev_token=None)
+    share_ctx = dataclasses.replace(ctx, config=config, auth=AuthManager(config.data_dir / "share"))
+    app = FastAPI(title="Language Learning Engine (shared)", version=ENGINE_VERSION)
+    app.state.engine = share_ctx
+    _assemble(app, config)
     return app
 
 
-__all__ = ["API_PREFIX", "EngineContext", "create_app", "discover_routers"]
+__all__ = ["API_PREFIX", "EngineContext", "create_app", "create_share_app", "discover_routers"]

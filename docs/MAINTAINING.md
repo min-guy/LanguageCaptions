@@ -281,13 +281,16 @@ Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (
   "The Great Emperor"). Hy-MT2 is the default translation model with a GPU (1.8B on low, 7B on mid/high profiles);
   Qwen3 is the better pick when names matter more.
 - If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
-- **Another computer as worker (8B).** On the stronger computer: `uv run python -m app.main --worker --port 8765`
-  (engine folder; listens on all addresses, serves only `/worker/*`, `/pair`, `/health`, writes no discovery file, prints
-  a pairing code). On this one: Settings → Other computer, address `http://<its address>:8765` and the code. Work for
-  the ticked roles (speech recognition, translation, LLM) goes there through `ai/remote.py` while it answers, else this
-  computer's model is used (retried after a minute). Only private/link-local addresses are accepted; the worker stays
-  reachable in Offline mode. Traffic is plain HTTP on your network (audio and subtitle text included), so only pair
-  computers on a network you trust. The worker needs its own models (Settings → Models on it, or copy `models/`).
+- **Another computer at home (8B), Settings → Home network.** On the strong computer, "Let other computers use this
+  one" (`ai/share.py`, prefs `share_compute`) starts a second server on port 8765 (`create_share_app`: only
+  `/worker/*`, `/pair`, `/health`, with its own code and tokens in `<data>/share/`, so pairing over the network never
+  reaches this engine) and answers UDP broadcasts on the same port. The other computer lists what answers
+  (`/remote-worker/discover`), the user picks it and types the 6-digit code; `ai/remote.py` then sends the ticked work
+  (speech recognition, translation, LLM) there while it answers, else uses its own model (retried after a minute).
+  Only private/link-local addresses are accepted; the worker stays reachable in Offline mode. The page shows the
+  firewall command (ufw/firewalld) or the Windows/macOS prompt to accept. Traffic is plain HTTP at home (audio and
+  subtitle text included). Without the app: `uv run python -m app.main --worker --port 8765` (engine folder; no
+  discovery answer, no discovery file; models come from the same data folder).
 
 ### Downloads (`engine/app/media/downloads.py`)
 

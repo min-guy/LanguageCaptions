@@ -20,7 +20,8 @@ Live streams and SAMPLE-AES (DRM) streams are refused by the in-browser download
 - **Dictionary rebuild:** Russian stress and Hán-Việt readings only appear after rebuilding `dict.db` from the full Wiktionary dumps.
 - **Test fixtures:** `fixtures/sites/` holds 3 hand-written bundles. Replace them with bundles recorded on real sites (panel → Developer → Test corpus mode).
 - **6J exit check:** 5 unofficial sites downloading complete, playable episodes.
-- **LAN worker (8B):** tested with two engines on one computer, not yet across two computers.
+- **Home network (8B):** tested with two engines on one computer (loopback standing in for the network), not yet
+  across two computers; broadcast discovery depends on the router passing broadcasts.
 - **Audio fingerprints (6D):** tested on generated audio; thresholds (same ≥0.85 with a 0.15 peak, different <0.75 or
   <0.08 peak) may need tuning on real mirrors.
 - **Subtitle band (6G):** tested on generated frames, not on live sites.

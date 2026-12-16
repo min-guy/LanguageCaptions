@@ -111,3 +111,38 @@ def test_only_this_network() -> None:
         remote._validated("ftp://192.168.1.2")
     remote.configure(None)
     assert gateway.lan_hosts == set()
+
+
+def test_share_switch_find_and_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The easy way: switch sharing on in one engine, find it from the other, pair with the code it shows."""
+    from app.ai import share
+
+    monkeypatch.setattr(share, "_private", lambda ip: True)  # loopback stands in for the home network here
+    runtime.set_override("mt", lambda texts, src, tgt: [t[::-1] for t in texts])
+    big, bapp = make_test_client(tmp_path / "big")
+    try:
+        with big:
+            share.start(bapp.state.engine, port=0)
+            bapp.state.engine.prefs.set(share.PREF, True)
+            st = big.get("/api/v1/share").json()
+            assert st["on"] and st["code"] and len(st["code"]) == 6 and set(st["models"]) == {"asr", "mt", "llm"}
+            assert st["code"] != bapp.state.engine.auth.code  # its own code: pairing never opens this engine
+            found = share.discover(timeout=1.0, port=st["port"], targets={"127.0.0.1"})
+            assert [f["name"] for f in found] == [share.computer_name()] and found[0]["port"] == st["port"]
+
+            small, _ = make_test_client(tmp_path / "small")
+            with small:
+                url = f"http://127.0.0.1:{found[0]['port']}"
+                r = small.post("/api/v1/remote-worker/pair", json={"url": url, "code": st["code"]})
+                assert r.status_code == 200, r.text
+                assert remote.current() is not None and remote.current().translate(["abc"], "en", "de", 5) == ["cba"]  # type: ignore[union-attr]
+                assert big.get("/api/v1/share").json()["paired"] == 1
+                # forgetting paired computers: the old token stops working
+                big.post("/api/v1/share/forget")
+                with pytest.raises(remote.RemoteError):
+                    remote.current().translate(["abc"], "en", "de", 5)  # type: ignore[union-attr]
+            assert big.put("/api/v1/share", json={"on": False}).json()["on"] is False
+    finally:
+        share.stop()
+        remote.configure(None)
+        runtime.set_override("mt", None)

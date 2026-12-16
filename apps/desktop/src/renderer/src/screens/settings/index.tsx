@@ -1,6 +1,6 @@
 import { collectModules } from "@lla/adapters-core";
 import type { ComponentType } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 export const route = { label: "Settings", order: 6 };
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const [params] = useSearchParams();
   const wanted = params.get("section");
   const [active, setActive] = useState(all.find((s) => s.section.id === wanted)?.section.id ?? all[0]?.section.id ?? "general");
+  useEffect(() => { if (wanted && all.some((s) => s.section.id === wanted)) setActive(wanted); }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
   const Current = all.find((s) => s.section.id === active)?.default;
   return (
     <div className="settings">

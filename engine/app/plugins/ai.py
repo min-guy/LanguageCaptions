@@ -24,6 +24,10 @@ def setup(ctx: Any) -> None:
         from app.ai import remote
 
         remote.load(ctx)
+        from app.ai import share
+
+        ctx.extras.setdefault("on_start", []).append(lambda: share.load(ctx))  # "Let other computers use this one"
+        ctx.extras.setdefault("on_stop", []).append(share.stop)
 
 
 class _WhisperAligner:
