@@ -15,6 +15,7 @@ import threading
 from typing import Any
 
 from app.hub import audio_in
+from app.subtitles import ocr_region
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class OcrTrack:
         self.cues: list[dict[str, Any]] = []
         self.cur: dict[str, Any] | None = None
         self.lock = threading.Lock()
+        self.region = ocr_region.RegionFinder()
 
     def add_frame(self, media_ms: float, lines: list[dict[str, Any]]) -> dict[str, Any] | None:
         """Feed one frame's OCR lines; returns a finished cue when the text changed."""
@@ -103,9 +105,21 @@ def frame(engine: Any, session: Any, image: bytes, wall_ms: float | None, media_
     if media_ms is None:
         return {"skipped": "no playback position for this frame"}
     _fetch_recognizer(engine, lang)
-    lines = runtime.ocr(image, lang)
-    done = track_for(engine, session, lang).add_frame(media_ms, lines)
-    return {"text": "\n".join(x["text"] for x in lines), "closed": done}
+    track = track_for(engine, session, lang)
+    finder = track.region
+    if finder.region is not None:
+        lines = runtime.ocr(ocr_region.crop_band(image, finder.region), lang)
+        finder.band_result(bool(lines))
+    else:  # still looking for the subtitles: read the whole frame
+        width, height = ocr_region.size_of(image)
+        whole = runtime.ocr(image, lang)
+        finder.feed(whole, width, height)
+        lines = finder.in_default_band(whole, height)
+    done = track.add_frame(media_ms, lines)
+    out: dict[str, Any] = {"text": "\n".join(x["text"] for x in lines), "closed": done}
+    if finder.region is not None:
+        out["region"] = {"y": round(finder.region[0], 4), "h": round(finder.region[1] - finder.region[0], 4)}
+    return out
 
 
 _asked: set[str] = set()

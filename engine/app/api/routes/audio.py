@@ -80,14 +80,20 @@ class OcrFrame(BaseModel):
     lang: str | None = None
 
 
+class OcrRegion(BaseModel):
+    y: float  # top of the subtitle band, fraction of the frame height
+    h: float
+
+
 class OcrFrameResult(BaseModel):
     text: str = ""
     skipped: str | None = None
+    region: OcrRegion | None = None  # where the subtitles were found (6G), once known
 
 
 @router.post("/sessions/{id}/ocr-frame", response_model=OcrFrameResult, responses=ERRORS)
 def ocr_frame(id: str, body: OcrFrame, request: Request) -> OcrFrameResult:
-    """6G: one cropped video frame of burned-in subtitles."""
+    """6G: one video frame with burned-in subtitles (the whole video; the engine finds the subtitle band)."""
     from app.ai import runtime
     from app.subtitles import ocr_track
     from app.subtitles.sessions import spoken_lang, target_langs
@@ -107,7 +113,9 @@ def ocr_frame(id: str, body: OcrFrame, request: Request) -> OcrFrameResult:
         r = ocr_track.frame(ctx, session, image, body.wallMs, body.mediaMs, lang)
     except runtime.ModelUnavailable as e:
         raise ApiError(503, "model_unavailable", str(e)) from e
-    return OcrFrameResult(text=str(r.get("text", "")), skipped=r.get("skipped"))
+    region = r.get("region")
+    return OcrFrameResult(text=str(r.get("text", "")), skipped=r.get("skipped"),
+                          region=OcrRegion(**region) if region else None)
 
 
 @router.post("/sessions/{id}/ocr-stop", response_model=LiveStatus, responses=ERRORS)

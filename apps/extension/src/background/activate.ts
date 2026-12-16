@@ -10,6 +10,8 @@ import { sessions } from "./session/index.js";
  */
 export function setup({ router, engine, offscreen }: BackgroundContext): void {
   let activeTab: number | null = null;
+  /** OCR frames are the tab's top-frame video (so the engine's subtitle band is in video coordinates) */
+  let ocrOnVideo = false;
   const toOffscreen = (type: string, payload: unknown) => offscreen.send(env(type, payload, { kind: "offscreen" }));
   const announce = (tabId: number) => router.toPanels(panelEvent("activate.changed", { tabId, active: activeTab === tabId }), tabId);
 
@@ -107,7 +109,14 @@ export function setup({ router, engine, offscreen }: BackgroundContext): void {
     const p = m.payload as { sessionId: string; wallMs: number; b64: string };
     const client = engine.status.state === "open" ? engine.client : null;
     if (!client) return { ok: false };
-    try { await client.request("POST", `/sessions/${encodeURIComponent(p.sessionId)}/ocr-frame`, { body: { imageB64: p.b64, wallMs: p.wallMs } }); return { ok: true }; } catch { return { ok: false }; }
+    try {
+      const r = await client.request<{ region?: { y: number; h: number } | null }>("POST", `/sessions/${encodeURIComponent(p.sessionId)}/ocr-frame`, { body: { imageB64: p.b64, wallMs: p.wallMs } });
+      // the engine found where the subtitles are: the blur mask covers that band
+      if (r?.region && ocrOnVideo && activeTab !== null) {
+        await router.handle(env("blurmask.set", { region: true, y: r.region.y, h: r.region.h }, { kind: "frame", tabId: activeTab, frameId: 0 }), { kind: "background" }).catch(() => undefined);
+      }
+      return { ok: true };
+    } catch { return { ok: false }; }
   });
   router.on("ocr.toggle", async (m, from) => {
     if (from.kind === "frame") return { ok: false, error: "forbidden" };
@@ -120,13 +129,15 @@ export function setup({ router, engine, offscreen }: BackgroundContext): void {
       await engine.client?.request("POST", `/sessions/${encodeURIComponent(sid)}/ocr-stop`, { body: {} }).catch(() => undefined);
       return { ok: true, on: false };
     }
-    // crop: the bottom 30% of the video (top-frame videos), else the bottom band of the tab
-    let crop = { x: 0, y: 0.7, w: 1, h: 0.3 };
+    // crop: the whole video (top-frame videos), else the whole tab; the engine finds the subtitle band (6G)
+    let crop = { x: 0, y: 0, w: 1, h: 1 };
     const main = mgr?.mainRect(p.tabId);
     const tab = await chrome.tabs.get(p.tabId).catch(() => undefined);
+    ocrOnVideo = false;
     if (main && main.frameId === 0 && tab?.width && tab.height) {
       const r = main.rect;
-      crop = { x: Math.max(0, r.x / tab.width), y: Math.max(0, (r.y + r.height * 0.7) / tab.height), w: Math.min(1, r.width / tab.width), h: Math.min(1, (r.height * 0.3) / tab.height) };
+      crop = { x: Math.max(0, r.x / tab.width), y: Math.max(0, r.y / tab.height), w: Math.min(1, r.width / tab.width), h: Math.min(1, r.height / tab.height) };
+      ocrOnVideo = true;
     }
     const r = await toOffscreen("offscreen.message", { module: "tabcapture", message: { op: "ocr.start", sessionId: sid, crop } });
     return { ok: (r as { ok?: boolean })?.ok !== false, on: true };

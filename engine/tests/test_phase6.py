@@ -257,3 +257,36 @@ def test_ingest_strategy3_disguised_ts(tmp_path: Path) -> None:
         assert job["status"] == "done", job
         media = client.get(f"/api/v1/media/{res['mediaId']}").json()
         assert media.get("durationMs", 0) >= 2000 or media.get("localPath")
+
+
+def test_ocr_finds_the_subtitle_band(tmp_path: Path) -> None:
+    """Subtitles at the top, a fixed caption at the bottom: the band that keeps changing is found, reported,
+    and later frames are read only there."""
+    import base64
+    import subprocess
+
+    from app.hub import audio_in
+
+    def png(text: str) -> bytes:
+        out = tmp_path / "f.png"
+        vf = ("drawtext=text='CHANNEL SEVEN':fontcolor=white:fontsize=30:x=(w-tw)/2:y=300,"
+              f"drawtext=text='{text}':fontcolor=white:fontsize=32:x=(w-tw)/2:y=24")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=640x360",
+                        "-vf", vf, "-frames:v", "1", str(out)], check=True)
+        return out.read_bytes()
+
+    client, _ = make_test_client(tmp_path / "data")
+    with client:
+        sid = client.post("/api/v1/sessions", json={"media": {"mediaId": "site:top", "source": "site"}}).json()["sessionId"]
+        audio_in.log_playback(sid, 10_000, 1.0, False, wall_ms=5_000_000)
+        texts = ["I like cats", "It is raining today", "Where are you going", "See you tomorrow", "Good morning"]
+        results = []
+        for i, text in enumerate(texts):
+            b64 = base64.b64encode(png(text)).decode()
+            r = client.post(f"/api/v1/sessions/{sid}/ocr-frame", json={"imageB64": b64, "wallMs": 5_000_000 + i * 1000, "lang": "en"})
+            assert r.status_code == 200, r.text
+            results.append(r.json())
+        region = results[-1]["region"]
+        assert region and region["y"] < 0.1 and region["y"] + region["h"] < 0.4, region
+        assert results[-1]["text"] == "Good morning"  # the bottom caption is outside the band
+        assert results[0]["region"] is None

@@ -17,7 +17,9 @@ export default function blurMaskModule(ctx: ContentContext): void {
   };
   ctx.onMessage((type, payload) => {
     if (type !== "blurmask.set") return undefined;
-    const p = (payload ?? {}) as { on?: boolean; y?: number; h?: number };
+    const p = (payload ?? {}) as { on?: boolean; y?: number; h?: number; region?: boolean };
+    // the subtitle band found by OCR: move the mask there (it stays off if it is off)
+    if (p.region) { band = { y: p.y ?? band.y, h: p.h ?? band.h }; return { ok: true }; }
     if (p.on === false) { mask?.remove(); mask = null; cancelAnimationFrame(raf); return { ok: true }; }
     if (!mainVideo()) return undefined;
     band = { y: p.y ?? band.y, h: p.h ?? band.h };
