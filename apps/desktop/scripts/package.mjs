@@ -28,7 +28,9 @@ const plat = win ? "win" : "linux";
 
 if (!existsSync(join(app, "out", "main", "index.js"))) throw new Error("out/ missing: build the desktop app first");
 const vendor = join(app, "vendor", plat, "bin");
-if (win && !existsSync(join(vendor, "uv.exe"))) throw new Error(`${vendor}/uv.exe missing (see .github/workflows/windows.yml)`);
+// The installed app builds its engine environment with this uv on first start (see .github/workflows/ci.yml, windows.yml).
+const uv = join(vendor, win ? "uv.exe" : "uv");
+if (!existsSync(uv)) throw new Error(`${uv} missing: fetch the bundled tools first (see .github/workflows/${win ? "windows" : "ci"}.yml)`);
 
 const pkg = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
 const electronVersion = createRequire(join(app, "package.json"))("electron/package.json").version;

@@ -37,6 +37,12 @@ export function buildCommand(mode: EngineMode, o: { repoRoot: string; execPath: 
   return { cmd: o.execPath, args: ["--import", "tsx", join(dir, "src", "cli.ts"), "--port", "0"], cwd: dir, env };
 }
 
+/** Dev checkout, real engine: `uv sync` of `<repo>/engine` before `uv run`. The first sync downloads Python and
+ *  several GB of packages, far longer than the start timeout, so it runs as its own step without a time limit. */
+export function devSyncCommand(o: { repoRoot: string; env: NodeJS.ProcessEnv }): LaunchCommand {
+  return { cmd: o.env.LLA_UV ?? "uv", args: ["sync", "--project", join(o.repoRoot, "engine")], cwd: o.repoRoot, env: o.env };
+}
+
 /**
  * Installed (packaged) app: the engine's Python source ships in `<resources>/engine`, with `uv` and the tools
  * (ffmpeg, fpcalc) in `<resources>/bin`. On first start (and after an update changes uv.lock) `uv sync` builds
@@ -74,10 +80,12 @@ export function bundleEnv(b: Bundle, env: NodeJS.ProcessEnv, exists: (p: string)
   };
 }
 
-/** `uv sync` that (re)builds the engine environment of an installed app. */
-export function syncCommand(b: Bundle, env: NodeJS.ProcessEnv): LaunchCommand {
+/** `uv sync` that (re)builds the engine environment of an installed app. Uses the bundled uv; if the package was
+ *  built without it (no vendor/<platform>/bin), `$LLA_UV` or `uv` on PATH instead of failing every start. */
+export function syncCommand(b: Bundle, env: NodeJS.ProcessEnv, exists: (p: string) => boolean = existsSync): LaunchCommand {
+  const bundled = join(b.resources, "bin", exe(b, "uv"));
   return {
-    cmd: join(b.resources, "bin", exe(b, "uv")),
+    cmd: exists(bundled) ? bundled : (env.LLA_UV ?? "uv"),
     args: ["sync", "--frozen", "--no-dev", "--no-editable", "--project", join(b.resources, "engine")],
     cwd: b.dataDir, env: bundleEnv(b, env),
   };
@@ -143,6 +151,8 @@ export class EngineLauncher extends EventEmitter {
   private healthTimer: unknown;
   private healthMisses = 0;
   private generation = 0;
+  /** Dev checkout: the engine environment was synced by this launcher (again after a manual restart). */
+  private devSynced = false;
   private readonly o: Required<Pick<LauncherOptions, "startTimeoutMs" | "healthyAfterMs" | "healthIntervalMs" | "healthFailures">> & LauncherOptions;
 
   constructor(opts: LauncherOptions) {
@@ -192,6 +202,7 @@ export class EngineLauncher extends EventEmitter {
     if (this.child) this.kill(this.child, "SIGTERM");
     this.child = null;
     this.info = { ...this.info, restarts: 0 };
+    this.devSynced = false;
     this.stopped = false;
     this.launch();
   }
@@ -223,16 +234,27 @@ export class EngineLauncher extends EventEmitter {
       try { stamp = lockStamp(b); } catch (e) { return this.crashed(gen, `engine files missing: ${(e as Error).message}`); }
       let synced = false;
       try { synced = readFileSync(stampFile(b), "utf8").trim() === stamp; } catch { /* first start */ }
-      if (!synced) return this.prepare(gen, b, stamp, env);
+      if (!synced) {
+        mkdirSync(b.dataDir, { recursive: true });
+        return this.prepare(gen, syncCommand(b, env), () => {
+          try { writeFileSync(stampFile(b), stamp); } catch { /* re-checks next start */ }
+          this.run(gen, bundledEngineCommand(b, env));
+        });
+      }
       return this.run(gen, bundledEngineCommand(b, env));
+    }
+    if (this.o.mode === "real" && !this.devSynced) {
+      return this.prepare(gen, devSyncCommand({ repoRoot: this.o.repoRoot, env }), () => {
+        this.devSynced = true;
+        this.launch();
+      });
     }
     this.run(gen, buildCommand(this.o.mode, { repoRoot: this.o.repoRoot, execPath: this.o.execPath ?? process.execPath, env }));
   }
 
-  /** Installed app, first start or after an update: build the engine's Python environment (no time limit). */
-  private prepare(gen: number, b: Bundle, stamp: string, env: NodeJS.ProcessEnv): void {
-    const c = syncCommand(b, env);
-    mkdirSync(b.dataDir, { recursive: true });
+  /** Build the engine's Python environment with `uv sync` (no time limit), then `then()`: installed app on first
+   *  start or after an update, dev checkout on each launcher start. */
+  private prepare(gen: number, c: LaunchCommand, then: () => void): void {
     this.lines = ["Setting up the engine (first start downloads Python and its libraries; this can take several minutes)..."];
     this.set({ status: "starting", error: undefined, nextRetryMs: undefined, token: undefined, baseUrl: undefined });
     let child: ChildLike;
@@ -250,9 +272,8 @@ export class EngineLauncher extends EventEmitter {
     child.on("exit", (code: number | null) => {
       if (gen !== this.generation) return;
       if (code !== 0) return this.crashed(gen, `engine setup failed (uv exit ${code}); check the network connection`);
-      try { writeFileSync(stampFile(b), stamp); } catch { /* re-checks next start */ }
       this.child = null;
-      this.run(gen, bundledEngineCommand(b, env));
+      then();
     });
   }
 
