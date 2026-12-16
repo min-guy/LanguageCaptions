@@ -11,6 +11,15 @@ from .MediaRef import MediaRef
 from .Token import Token
 
 
+class GrammarItem(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    id: str
+    name: str
+    meaning: str
+
+
 class Card(BaseModel):
     """
     A study card.
@@ -50,4 +59,8 @@ class Card(BaseModel):
     gloss: str | None = None
     """
     Short dictionary meaning of the card's word in the help language.
+    """
+    grammar: list[GrammarItem] | None = None
+    """
+    Grammar patterns the sentence uses (8F).
     """

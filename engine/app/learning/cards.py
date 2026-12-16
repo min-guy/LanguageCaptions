@@ -12,6 +12,7 @@ from typing import Any
 
 from app.api.common import ApiError, EngineContext
 from app.contracts import Card, CreateCardRequest, MediaRef, Token
+from app.learning import grammar
 from app.media import clips
 
 log = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ def card_from_row(ctx: EngineContext, row: Any) -> Card:
     return Card(
         lang=lang, tokens=card_tokens(ctx, lang, row["sentence"]) if lang else None,
         gloss=card_gloss(ctx, lang, lex["lemma"], lex["reading"] or None) if lex and lang else None,
+        grammar=[grammar.brief(p) for p in grammar.find(lang, row["sentence"])] or None,
         id=cid, template=row["template"], lemmaId=row["lexeme_id"], sentence=row["sentence"],
         translation=row["translation"],
         audioPath=f"/api/v1/cards/{cid}/audio" if row["audio_path"] else None,

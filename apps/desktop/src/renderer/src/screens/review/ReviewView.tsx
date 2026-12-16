@@ -228,6 +228,10 @@ export function ReviewView({ client, fetchImpl = defaultFetch }: { client: Revie
                 <dt>{tpl === "word" ? "Example" : "Sentence"}</dt>
                 <dd className="tr" data-testid="translation">{card.translation}</dd>
               </>}
+              {card.grammar?.length ? <>
+                <dt>Grammar</dt>
+                <dd data-testid="grammar">{card.grammar.map((g, i) => <span key={g.id}>{i ? "; " : ""}<span lang={card.lang}>{g.name}</span> <span className="dim">({g.meaning})</span></span>)}</dd>
+              </> : null}
             </dl>
           )}
           {shown ? (

@@ -441,3 +441,15 @@ input.answer:focus-visible { outline: 2px solid var(--accent); outline-offset: 1
 .answer-parts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding-top: 4px; }
 .answer-parts dd { margin: 0; }
 .answer-parts dd b { font-weight: 600; }
+
+/* 8F grammar */
+.grammar .row { display: flex; gap: 12px; align-items: center; }
+.grammar-list { list-style: none; padding: 0; margin: 0; }
+.grammar-list > li { padding: 10px 0; border-bottom: 1px solid rgba(127, 127, 127, .2); }
+.grammar-list > li[data-status="known"] { opacity: .6; }
+.grammar-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.grammar-seen { margin-left: auto; font-size: .9em; opacity: .75; }
+.grammar .seg button { padding: 2px 8px; font-size: .85em; }
+.grammar .seg button[aria-pressed="true"] { background: var(--accent, #4a8cff); color: #fff; }
+.grammar-examples { margin: 6px 0 0 16px; padding: 0; font-size: .95em; }
+.grammar-examples button.link { background: none; border: none; color: var(--accent, #4a8cff); cursor: pointer; padding: 0 4px; }

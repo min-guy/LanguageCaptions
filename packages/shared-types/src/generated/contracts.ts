@@ -124,6 +124,14 @@ export interface Card {
    * Short dictionary meaning of the card's word in the help language.
    */
   gloss?: string;
+  /**
+   * Grammar patterns the sentence uses (8F).
+   */
+  grammar?: {
+    id: string;
+    name: string;
+    meaning: string;
+  }[];
 }
 /**
  * Reference to a media item.

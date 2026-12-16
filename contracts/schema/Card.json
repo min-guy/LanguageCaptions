@@ -55,6 +55,20 @@
     "gloss": {
       "type": "string",
       "description": "Short dictionary meaning of the card's word in the help language."
+    },
+    "grammar": {
+      "type": "array",
+      "description": "Grammar patterns the sentence uses (8F).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "meaning"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "meaning": { "type": "string" }
+        }
+      }
     }
   },
   "required": [
