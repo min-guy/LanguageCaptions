@@ -13,8 +13,10 @@ npx --yes pnpm@10 --filter @lla/extension test
 ## Load unpacked in Brave (or Chromium)
 1. `pnpm --filter @lla/extension build`, then open `brave://extensions`, enable **Developer mode**.
 2. **Load unpacked** and pick `apps/extension/dist/chrome-mv3`. Note the extension id.
-3. Native host (automatic pairing): `cd engine && uv run python -m app.native_host install --ext-id <id>`
-   (writes `com.lla.engine.json` for Brave and Chromium), then reload the extension.
+3. Native host (automatic pairing): desktop app **Settings → Browser**, paste the id (the extension's popup shows
+   it while not connected) and press **Set up**; or `cd engine && uv run python -m app.native_host install
+   --browser detected --ext-id <id>`. Then press **Retry connection** in the extension.
+   That page also shows the 6-digit pairing code and engine address for pairing by hand.
 4. Without the host / for dev: start the mock engine (`pnpm --filter @lla/mock-engine start`, port 47100),
    open the extension **Options** (or popup), set Engine URL = `http://127.0.0.1:47100` ("Mock engine" button),
    then enter any 6-digit code (e.g. `123456`) and **Pair**. The side panel then shows the fixture transcript.

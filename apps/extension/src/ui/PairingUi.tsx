@@ -4,9 +4,13 @@ import { request, watchStatus } from "./bg.js";
 
 /**
  * Pairing UI shared by the options page and the popup.
- * Normal path: the native host pairs automatically (no UI). Fallback: type the 6-digit code shown in the desktop app.
+ * Normal path: the native host pairs automatically (set up in the desktop app's Settings → Browser with this extension's
+ * id, shown here). Fallback: the 6-digit code and engine address shown on that same page.
  * Dev: override the engine URL (mock engine = http://127.0.0.1:47100).
  */
+/** This extension's id (what the desktop app's native host registration allows). */
+const extensionId: string | undefined = (globalThis as { chrome?: { runtime?: { id?: string } } }).chrome?.runtime?.id;
+
 export function PairingUi({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<EngineStatus>({ state: "unconfigured" });
   const [code, setCode] = useState("");
@@ -27,6 +31,13 @@ export function PairingUi({ compact = false }: { compact?: boolean }) {
       <h2 style={{ marginTop: 0 }}>Engine connection</h2>
       <p data-testid="status">Status: <b>{status.state}</b>{status.via ? ` (via ${status.via})` : ""}{status.baseUrl ? ` - ${status.baseUrl}` : ""}</p>
       {status.error && <p role="alert">{status.error}</p>}
+      {status.state !== "open" && (
+        <p data-testid="connect-help">
+          To connect automatically, paste this extension's ID into the desktop app (Settings → Browser), then press Retry connection:{" "}
+          {extensionId ? <code style={{ userSelect: "all" }} data-testid="extension-id">{extensionId}</code> : "(see your browser's extensions page)"}.
+          {" "}Or enter the engine address and the 6-digit code shown on that page.
+        </p>
+      )}
       <form onSubmit={(e) => { e.preventDefault(); void run("engine.pair", { code, ...(url ? { baseUrl: url } : {}) }); }}>
         <label>Pairing code (6 digits){" "}
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" maxLength={6} aria-label="Pairing code" />

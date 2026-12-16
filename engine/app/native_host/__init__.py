@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 import struct
 import sys
 import urllib.error
@@ -37,6 +39,7 @@ BROWSER_DIRS = {
     "edge": ".config/microsoft-edge/NativeMessagingHosts",
 }
 DEFAULT_BROWSERS = ("brave", "chromium")
+EXT_ID_RE = re.compile(r"^[a-p]{32}$")  # Chrome extension ids: 32 letters a-p
 # Windows: Chrome-family browsers find hosts through registry keys (HKCU) pointing at the manifest file.
 WINDOWS_REG_KEYS = {
     "brave": r"Software\BraveSoftware\Brave-Browser\NativeMessagingHosts",
@@ -147,8 +150,76 @@ def run(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None,
 
 # -- install --------------------------------------------------------------------------------
 def launcher_path() -> Path:
-    """Path of the native host launcher script."""
+    """Path of the repo's native host launcher script (dev checkouts; `install` writes its own launcher)."""
     return Path(__file__).resolve().parents[2] / "native-host" / "lla-native-host.sh"
+
+
+def posix_launcher(directory: Path) -> Path:
+    """Write `lla-native-host.sh` that runs this Python with the engine package importable.
+
+    Lives in the data dir, not the engine folder: an installed app's engine source sits in a path that
+    can change (an AppImage mounts it anew on every start) and does not ship the repo launcher. The
+    data/runtime dir overrides of the process that installs it are kept, so the host finds the same engine.
+    """
+    engine_dir = Path(__file__).resolve().parents[2]
+    directory.mkdir(parents=True, exist_ok=True)
+    keep = "".join(
+        f"export {k}={shlex.quote(os.environ[k])}\n" for k in ("LLA_DATA_DIR", "LLA_RUNTIME_DIR") if os.environ.get(k)
+    )
+    f = directory / "lla-native-host.sh"
+    f.write_text(
+        "#!/bin/sh\n"
+        "# Written by `python -m app.native_host install`; the browser starts it with a minimal environment.\n"
+        f"{keep}"
+        f"export PYTHONPATH={shlex.quote(str(engine_dir))}${{PYTHONPATH:+:$PYTHONPATH}}\n"
+        f"exec {shlex.quote(sys.executable)} -m app.native_host run\n",
+        encoding="utf-8",
+    )
+    f.chmod(0o755)
+    return f
+
+
+def detected_browsers(home: Path | None = None) -> tuple[str, ...]:
+    """Browsers whose config folder exists (Linux/macOS layout), else the defaults."""
+    home = home or Path.home()
+    found = tuple(b for b, d in BROWSER_DIRS.items() if (home / d).parent.is_dir())
+    return found or DEFAULT_BROWSERS
+
+
+def check_ext_ids(ids: list[str]) -> list[str]:
+    """Normalise extension ids; ValueError for anything that is not a Chrome extension id."""
+    out = [i.strip().lower() for i in ids]
+    bad = [i for i in out if not EXT_ID_RE.match(i)]
+    if bad:
+        raise ValueError(f"not an extension id (32 letters a-p): {', '.join(bad)}")
+    return out
+
+
+def status(home: Path | None = None) -> list[dict[str, Any]]:
+    """Installed manifests: `[{browser, manifest, extensionIds}]` (Windows: via the registry keys)."""
+    out: list[dict[str, Any]] = []
+    for b, rel in BROWSER_DIRS.items():
+        f: Path | None = home / rel / f"{HOST_NAME}.json" if home else None
+        if os.name == "nt" and home is None:
+            import winreg  # type: ignore[import-not-found,unused-ignore]
+
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, f"{WINDOWS_REG_KEYS[b]}\\{HOST_NAME}") as k:  # type: ignore[attr-defined,unused-ignore]
+                    f = Path(winreg.QueryValue(k, None))  # type: ignore[attr-defined,unused-ignore]
+            except OSError:
+                continue
+        elif f is None:
+            f = Path.home() / rel / f"{HOST_NAME}.json"
+        try:
+            m = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        origins = [str(o) for o in m.get("allowed_origins", [])]
+        ids = [o.removeprefix("chrome-extension://").rstrip("/") for o in origins]
+        out.append({"browser": b, "manifest": str(f), "launcher": m.get("path"),
+                    "launcherExists": bool(m.get("path")) and Path(str(m.get("path"))).exists(),
+                    "extensionIds": ids})
+    return out
 
 
 def manifest(ext_ids: list[str], path: Path) -> dict[str, Any]:
@@ -204,14 +275,13 @@ def install(
     ext_ids: list[str] | None = None,
     browsers: tuple[str, ...] = DEFAULT_BROWSERS,
     home: Path | None = None,
+    launcher_dir: Path | None = None,
 ) -> list[Path]:
     """Install the native host manifest for Chromium-based browsers."""
-    ids = ext_ids or [os.environ.get("LLA_EXTENSION_ID", PLACEHOLDER_EXT_ID)]
+    ids = check_ext_ids(ext_ids or [os.environ.get("LLA_EXTENSION_ID", PLACEHOLDER_EXT_ID)])
     if os.name == "nt" and home is None:
         return install_windows(ids, browsers)
-    launcher = launcher_path()
-    if launcher.exists():
-        launcher.chmod(launcher.stat().st_mode | 0o111)
+    launcher = posix_launcher(launcher_dir or paths.data_dir() / "native-host")
     home = home or Path.home()
     written: list[Path] = []
     for b in browsers:

@@ -43,6 +43,28 @@ export interface SystemInfo {
   gpuCrashed: boolean;
 }
 
+/** One browser's registration of the native messaging host (the extension's automatic connection). */
+export interface BrowserHost {
+  browser: string;
+  manifest: string;
+  /** The launcher the manifest points at still exists. */
+  launcherExists: boolean;
+  /** Extensions allowed to use it. */
+  extensionIds: string[];
+}
+
+/** Settings → Browser: what the extension needs to connect. */
+export interface BrowserLinkStatus {
+  /** False in mock mode or while the engine environment is not set up yet (see `reason`). */
+  available: boolean;
+  reason?: string;
+  hosts: BrowserHost[];
+  /** The engine's current one-time code (it changes after every pairing). */
+  pairingCode?: string;
+  /** The engine's address (its port changes when it restarts). */
+  engineUrl?: string;
+}
+
 /** API exposed on `window.lla` by the preload script. */
 export interface LlaBridge {
   getEngineInfo(): Promise<EngineInfo>;
@@ -57,6 +79,10 @@ export interface LlaBridge {
   relaunch(): Promise<void>;
   /** Native open dialog: media files, or a folder when `directory` is set. Empty if cancelled. */
   openPaths(opts: { directory?: boolean; multiple?: boolean; subtitles?: boolean }): Promise<string[]>;
+  /** Browser connection: native host registrations, pairing code and engine address. */
+  getBrowserLink(): Promise<BrowserLinkStatus>;
+  /** Register the native host for every installed Chromium-family browser, for this extension id. */
+  installBrowserLink(extensionId: string): Promise<BrowserLinkStatus>;
 }
 
 export const IPC = {
@@ -69,4 +95,6 @@ export const IPC = {
   system: "lla:system",
   relaunch: "lla:relaunch",
   openPaths: "lla:open-paths",
+  browserLink: "lla:browser-link",
+  browserLinkInstall: "lla:browser-link-install",
 } as const;

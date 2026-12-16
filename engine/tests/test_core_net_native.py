@@ -122,3 +122,37 @@ def test_install_manifests(tmp_path: Path) -> None:
     assert m["allowed_origins"] == ["chrome-extension://" + "b" * 32 + "/"]
     assert Path(m["path"]).is_absolute() and Path(m["path"]).exists()
     assert len(nh.uninstall(home=tmp_path)) == 2
+
+
+def test_install_writes_its_own_launcher_and_reports_status(tmp_path: Path) -> None:
+    import os
+    import subprocess
+    import sys
+
+    files = nh.install(["c" * 32], ("brave",), home=tmp_path, launcher_dir=tmp_path / "nh")
+    launcher = Path(json.loads(files[0].read_text(encoding="utf-8"))["path"])
+    assert launcher == tmp_path / "nh" / "lla-native-host.sh"
+    if os.name != "nt":
+        assert os.access(launcher, os.X_OK)
+        text = launcher.read_text(encoding="utf-8")
+        assert sys.executable in text and "-m app.native_host run" in text
+        # The launcher really starts the host: one ping over native messaging framing.
+        i = io.BytesIO()
+        nh.write_message(i, {"type": "ping"})
+        r = subprocess.run([str(launcher)], input=i.getvalue(), capture_output=True, timeout=60, check=False,
+                            env={"PATH": "/usr/bin:/bin"})
+        assert nh.read_message(io.BytesIO(r.stdout)) == {"ok": True, "type": "pong"}
+    st = nh.status(home=tmp_path)
+    assert [(s["browser"], s["extensionIds"], s["launcherExists"]) for s in st] == [("brave", ["c" * 32], True)]
+
+
+def test_install_rejects_bad_extension_ids(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        nh.install(["not-an-id"], home=tmp_path, launcher_dir=tmp_path / "nh")
+    assert nh.check_ext_ids([" " + "P" * 32 + " "]) == ["p" * 32]
+
+
+def test_detected_browsers(tmp_path: Path) -> None:
+    assert nh.detected_browsers(tmp_path) == nh.DEFAULT_BROWSERS  # nothing installed: defaults
+    (tmp_path / ".config" / "google-chrome").mkdir(parents=True)
+    assert nh.detected_browsers(tmp_path) == ("chrome",)

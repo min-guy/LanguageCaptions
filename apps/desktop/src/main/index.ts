@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { DEFAULT_LAUNCH_SETTINGS, IPC, type EngineMode, type LaunchSettings, type SystemInfo } from "../shared/ipc.js";
 import { existsSync } from "node:fs";
 import { EngineLauncher } from "./engine-launcher.js";
-import { engineDataDir } from "./pairing.js";
+import { engineDataDir, readPairingCodeFile } from "./pairing.js";
+import { browserLinkStatus, installBrowserLink, type BrowserLinkDeps } from "./native-host.js";
 import { makeIconPng } from "./icon.js";
 import { computeSwitches, detectWayland, formatSwitch, resolveLaunchSettings } from "./launch-flags.js";
 import { LaunchSettingsStore } from "./settings-store.js";
@@ -50,6 +51,13 @@ async function boot(): Promise<void> {
     appliedFlags: switches.map(formatSwitch), gpuCrashed,
   });
 
+  const link: BrowserLinkDeps = {
+    python: (args) => engine.pythonCommand(args),
+    pairingCode: () => readPairingCodeFile(process.env),
+    engineUrl: () => engine.current.baseUrl,
+  };
+  ipcMain.handle(IPC.browserLink, () => browserLinkStatus(link));
+  ipcMain.handle(IPC.browserLinkInstall, (_e, id: unknown) => installBrowserLink(link, String(id)));
   ipcMain.handle(IPC.engineInfo, () => engine.current);
   ipcMain.handle(IPC.engineRestart, () => { engine.restart(); return engine.current; });
   ipcMain.handle(IPC.pair, (_e, code: unknown) => engine.pair(String(code)));

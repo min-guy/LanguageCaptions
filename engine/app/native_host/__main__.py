@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import sys
 from pathlib import Path
 
 from app.native_host import (
@@ -11,8 +13,10 @@ from app.native_host import (
     DEFAULT_BROWSERS,
     PLACEHOLDER_EXT_ID,
     WINDOWS_REG_KEYS,
+    detected_browsers,
     install,
     run,
+    status,
     uninstall,
 )
 
@@ -22,10 +26,12 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="app.native_host")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run", help="serve native messaging requests on stdin/stdout")
+    st = sub.add_parser("status", help="print the installed manifests as JSON")
+    st.add_argument("--home", type=Path, default=None, help="home dir (for tests)")
     for name in ("install", "uninstall"):
         sp = sub.add_parser(name)
-        sp.add_argument("--browser", action="append", choices=[*WINDOWS_REG_KEYS, "all"],
-                        help=f"default: {', '.join(DEFAULT_BROWSERS)}")
+        sp.add_argument("--browser", action="append", choices=[*WINDOWS_REG_KEYS, "all", "detected"],
+                        help=f"default: {', '.join(DEFAULT_BROWSERS)}; detected: those with a config folder")
         sp.add_argument("--home", type=Path, default=None, help="home dir (for tests)")
         if name == "install":
             sp.add_argument("--ext-id", action="append", default=None,
@@ -34,12 +40,23 @@ def main(argv: list[str] | None = None) -> None:
     a = p.parse_args(argv)
     if a.cmd == "run":
         return run()
+    if a.cmd == "status":
+        print(json.dumps(status(a.home)))
+        return None
     every = tuple(WINDOWS_REG_KEYS if os.name == "nt" else BROWSER_DIRS)
-    browsers = every if a.browser and "all" in a.browser else tuple(
-        a.browser or DEFAULT_BROWSERS
-    )
+    if a.browser and "all" in a.browser:
+        browsers = every
+    elif a.browser and "detected" in a.browser:
+        browsers = every if os.name == "nt" else detected_browsers(a.home)
+    else:
+        browsers = tuple(a.browser or DEFAULT_BROWSERS)
     if a.cmd == "install":
-        for f in install(a.ext_id, browsers, a.home):
+        try:
+            files = install(a.ext_id, browsers, a.home)
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            sys.exit(2)
+        for f in files:
             print(f"wrote {f}")
     else:
         for f in uninstall(browsers, a.home):

@@ -417,10 +417,14 @@ The apps import packages from their **built `dist/`**. After changing a package,
 
 2. Load (once) or reload `apps/extension/dist/chrome-mv3` in `brave://extensions` (Developer mode → Load unpacked
    / the reload icon). Reload open video tabs afterwards.
-3. Install the native host once per extension id:
+3. Connect it once per extension id: in the desktop app, **Settings → Browser**, paste the id (shown on the
+   extension's card and on its Engine connection page) and press **Set up**. This registers the native host for
+   every installed Chromium-family browser; the launcher it points at is written to `<data>/native-host/`.
+   The same page shows the pairing code and engine address for pairing by hand. From a terminal instead:
 
    ```bash
-   cd engine && uv run python -m app.native_host install --ext-id <id>
+   cd engine && uv run python -m app.native_host install --browser detected --ext-id <id>
+   uv run python -m app.native_host status   # what is registered, as JSON
    ```
 
 - The manifest (permissions, commands) is in `wxt.config.ts`. See `apps/extension/README.md` for the folder layout.
@@ -503,7 +507,7 @@ Build the installer:
 From a source checkout (and on Linux) these programs come from the system; Settings → Extras gives the install
 command when one is missing. `LLA_LLAMA_SERVER` overrides which `llama-server` is used; `JAVA_HOME` which Java.
 
-Connect the extension on Windows (once per extension id, from a terminal):
+Connect the extension on Windows: desktop app **Settings → Browser** (paste the extension id), or from a terminal:
 
 ```bash
 "%LOCALAPPDATA%\lla\engine-env\Scripts\python.exe" -m app.native_host install --ext-id <id>

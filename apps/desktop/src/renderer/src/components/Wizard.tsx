@@ -5,6 +5,7 @@ import { KIND_LABEL } from "../lib/availability";
 import { ALL, TARGETS, langLabel } from "../lib/langs";
 import { useSettings } from "../lib/settings";
 import { applySelections, recommendedModels, startModelDownloads, summarizeJobs } from "../lib/setup";
+import { BrowserConnection } from "./BrowserConnection";
 import { ProgressBar } from "./ProgressBar";
 import { SeedWords } from "./SeedWords";
 
@@ -155,7 +156,8 @@ export function Wizard({ onDone }: { onDone(): void }) {
       {step === 6 && (
         <section aria-label="Browser connection">
           <h2>Connect your browser</h2>
-          <p>Install the browser extension; it finds this app automatically through the native messaging host, so no code is needed. You can also do this later from Settings.</p>
+          <p>The browser extension shows subtitles on video sites and sends your words here. You can also do this later in Settings → Browser.</p>
+          <BrowserConnection />
           <button onClick={onDone}>Finish</button>
         </section>
       )}

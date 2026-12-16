@@ -207,6 +207,16 @@ export class EngineLauncher extends EventEmitter {
     this.launch();
   }
 
+  /** Run `python -m <args>` with the engine's Python (null in mock mode, which has none). */
+  pythonCommand(args: string[]): LaunchCommand | null {
+    if (this.o.mode !== "real") return null;
+    const env = this.o.env ?? process.env;
+    const b = this.o.bundle;
+    if (b) return { ...bundledEngineCommand(b, env), args: ["-m", ...args] };
+    const dev = buildCommand("real", { repoRoot: this.o.repoRoot, execPath: this.o.execPath ?? process.execPath, env });
+    return { ...dev, args: ["run", "--project", join(this.o.repoRoot, "engine"), "python", "-m", ...args] };
+  }
+
   /** Manual pairing with a code shown by the engine. */
   async pair(code: string): Promise<EngineInfo> {
     if (!this.info.baseUrl) throw new Error("engine is not running");
