@@ -57,7 +57,8 @@ def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
     errors: dict[str, str] = {}
     factories = discover_backends(errors)
     vram = float(config.get("vram_gb", 0.0))
-    probe = NvmlVramProbe() if vram > 0 else None  # measured free VRAM (respects other processes' usage)
+    # Measured free VRAM (respects other processes' usage).
+    probe = NvmlVramProbe() if vram > 0 and config.get("measure_free_vram", True) else None
     sched = GPUScheduler(vram, reserve_gb=float(config.get("reserve_gb", 0.5)),
                          probe=probe if probe is not None and probe.available else None)
 
@@ -101,8 +102,9 @@ def _serve(req: Any, resp: Any, config: dict[str, Any]) -> None:
 
 class WorkerClient:
     """Parent-side handle of the AI worker process: request/response over queues."""
-    def __init__(self, vram_gb: float = 0.0, reserve_gb: float = 0.5) -> None:
-        self._config = {"vram_gb": vram_gb, "reserve_gb": reserve_gb}
+    def __init__(self, vram_gb: float = 0.0, reserve_gb: float = 0.5, *, measure_free_vram: bool = True) -> None:
+        """`measure_free_vram=False`: plan against `vram_gb` alone, not the GPU's free memory right now (tests)."""
+        self._config = {"vram_gb": vram_gb, "reserve_gb": reserve_gb, "measure_free_vram": measure_free_vram}
         self._ctx = mp.get_context("spawn")
         self._proc: Any = None
         self._req: Any = None

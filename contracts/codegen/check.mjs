@@ -14,6 +14,7 @@ function snapshot() {
   const walk = (dir) => {
     if (!existsSync(dir)) return;
     for (const e of readdirSync(dir)) {
+      if (e === "__pycache__" || e.endsWith(".pyc")) continue; // Python's bytecode cache (git-ignored; codegen clears it)
       const p = join(dir, e);
       if (statSync(p).isDirectory()) walk(p);
       else snap.set(relative(root, p), readFileSync(p, "utf8"));

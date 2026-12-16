@@ -14,7 +14,8 @@ def test_discovery_finds_echo() -> None:
 
 
 def test_worker_process_roundtrip() -> None:
-    w = WorkerClient(vram_gb=4.0)
+    # Not the real GPU's free memory: the roundtrip must not depend on what else uses this machine's GPU.
+    w = WorkerClient(vram_gb=4.0, measure_free_vram=False)
     w.start()
     try:
         assert w.call("ping") == "pong"
