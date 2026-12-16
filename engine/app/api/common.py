@@ -92,6 +92,7 @@ class EngineConfig:
     allowed_extension_ids: frozenset[str] = frozenset()  # empty = any chrome-extension://
     extra_origins: frozenset[str] = frozenset()
     port: int = 0  # filled in by main for Host-header checks (0 = any)
+    worker_mode: bool = False  # 8B: serves only compute (ASR/MT/LLM) to another computer's engine on the LAN
 
     @classmethod
     def from_env(cls, data_dir: Path | None = None) -> EngineConfig:

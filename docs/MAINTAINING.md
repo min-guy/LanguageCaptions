@@ -228,6 +228,18 @@ frames. The PP-OCRv5 detector was tried and read worse than the bundled v4 one (
 not used. On noisy JPEG test frames: Korean, Chinese, Russian, German 100%, Japanese 99%, Vietnamese 98%.
 `LLA_OCR_TEST_MODELS=<models folder>` runs the real-recognizer test in `tests/test_ocr_langs.py`.
 
+The extension sends whole video frames; `subtitles/ocr_region.py` finds where the subtitles are: rows near the
+horizontal centre whose text keeps changing at one height (3 different texts, or 2 after 40 frames; logos and signs
+keep their text and never win). Until then the bottom 60% of each frame counts; afterwards only that band (plus room
+for a second line) is read, the band is returned with each frame and the extension moves the blur mask there. After
+about 3 minutes with nothing in the band it looks again.
+
+Grammar patterns (`learning/grammar.py`, route `/grammar`, desktop screen Grammar): a short list per studied language,
+each a regular expression over the line's text. Counts are distinct lines of non-MT subtitle tracks; your status is in
+prefs (`grammar:<id>`). Cards list the patterns of their sentence. To add a pattern, add a `_p(...)` line and a case
+to `tests/test_grammar.py`; check it against real lines first (it is easy to match too much, e.g. 습니까 is a question,
+not 니까 "because").
+
 Card translations (`learning/card_translation.py`): older sentence-MT tracks split one translation over several
 subtitle lines, and mining a short line saved the whole merged sentence. A card whose translation equals the merged
 translation of its line's group gets its own line translated again (job `card_translation`, queued when the card is
@@ -269,6 +281,13 @@ Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (
   "The Great Emperor"). Hy-MT2 is the default translation model with a GPU (1.8B on low, 7B on mid/high profiles);
   Qwen3 is the better pick when names matter more.
 - If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
+- **Another computer as worker (8B).** On the stronger computer: `uv run python -m app.main --worker --port 8765`
+  (engine folder; listens on all addresses, serves only `/worker/*`, `/pair`, `/health`, writes no discovery file, prints
+  a pairing code). On this one: Settings → Other computer, address `http://<its address>:8765` and the code. Work for
+  the ticked roles (speech recognition, translation, LLM) goes there through `ai/remote.py` while it answers, else this
+  computer's model is used (retried after a minute). Only private/link-local addresses are accepted; the worker stays
+  reachable in Offline mode. Traffic is plain HTTP on your network (audio and subtitle text included), so only pair
+  computers on a network you trust. The worker needs its own models (Settings → Models on it, or copy `models/`).
 
 ### Downloads (`engine/app/media/downloads.py`)
 
@@ -507,6 +526,7 @@ The installer is not code-signed, so Windows SmartScreen warns on first run ("Mo
 | A site won't download | `uv run python -m app.cli download-check <url>` (engine folder). Sign-in → set the browser in Settings → General; otherwise let yt-dlp update (or `uv lock --upgrade-package yt-dlp`) |
 | Whisper misses lines | VAD settings in `ai/backends/asr.py`; try a larger Whisper model |
 | Wrong reading or tokenization for a word | That language's pack in `engine/app/langpacks/<code>`; romaji and transliteration in `packages/side-panel/src/reading.ts` |
+| Mirror pages wrongly linked or not confirmed | `media/fingerprint.py` needs `fpcalc` (Chromaprint: `chromaprint` package on Arch, `libchromaprint-tools` on Debian/Ubuntu); it only runs while tab audio streams to the engine |
 | Engine logs | Desktop: launch from a terminal (`scripts/launch-desktop.sh`) and read its output |
 
 ## Conventions

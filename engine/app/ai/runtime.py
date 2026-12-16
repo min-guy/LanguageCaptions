@@ -11,6 +11,7 @@ Tests (and machines without models) can install overrides with `set_override(rol
 from __future__ import annotations
 
 import contextvars
+import logging
 import os
 import site
 import threading
@@ -19,8 +20,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from app.ai import remote
 from app.ai.backend import Placement
 from app.ai.registry import RegistryItem, get_registry
+
+log = logging.getLogger(__name__)
 
 ROLES = ("asr", "mt", "llm", "ocr")
 
@@ -36,6 +40,10 @@ class ModelUnavailable(RuntimeError):
 _overrides: dict[str, Callable[..., Any]] = {}
 _lock = threading.Lock()
 _worker: Any = None
+
+
+def has_override(role: str) -> bool:
+    return role in _overrides
 
 
 def set_override(role: str, fn: Callable[..., Any] | None) -> None:
@@ -173,6 +181,11 @@ def transcribe(audio_path: str, lang: str | None, *, word_timestamps: bool = Tru
     """Batch ASR. Returns {"language", "segments": [{start, end, text, avg_logprob, words: [...]}]}"""
     if "asr" in _overrides:
         return dict(_overrides["asr"](audio_path, lang, word_timestamps=word_timestamps))
+    if (w := remote.for_role("asr")) is not None:  # 8B: the paired computer on the LAN
+        try:
+            return w.transcribe(audio_path, lang, word_timestamps, timeout)
+        except remote.RemoteError as e:
+            log.warning("speech recognition on this computer instead: %s", e)
     item = model_for("asr")
     job = {"audio": audio_path, "lang": lang, "word_timestamps": word_timestamps}
     return dict(worker().run(item.entry, job, placement_for(item), timeout=timeout))
@@ -184,6 +197,11 @@ def translate(texts: list[str], src: str, tgt: str, *, timeout: float = 1800) ->
         return list(_overrides["mt"](texts, src, tgt))
     if not texts:
         return []
+    if (w := remote.for_role("mt")) is not None:
+        try:
+            return w.translate(texts, src, tgt, timeout)
+        except remote.RemoteError as e:
+            log.warning("translation on this computer instead: %s", e)
     item = model_for("mt")
     if item.entry.backend == "llamacpp":
         from app.ai.llm_tasks import llm_translate
@@ -245,11 +263,22 @@ def ocr(image: bytes, lang: str | None = None, *, timeout: float = 30) -> list[d
 
 
 def chat_stream(messages: list[dict[str, str]], *, max_tokens: int = 512,
-                temperature: float = 0.3) -> Iterator[str]:
-    """Stream LLM text pieces for a chat prompt."""
+                temperature: float = 0.3, here: bool = False) -> Iterator[str]:
+    """Stream LLM text pieces for a chat prompt (`here`: on this computer, never on the paired worker)."""
     if "llm" in _overrides:
         yield from _overrides["llm"](messages, max_tokens=max_tokens, temperature=temperature)
         return
+    if not here and (w := remote.for_role("llm")) is not None:
+        started = False
+        try:
+            for piece in w.chat_stream(messages, max_tokens, temperature):
+                started = True
+                yield piece
+            return
+        except remote.RemoteError as e:
+            if started:
+                raise
+            log.warning("LLM on this computer instead: %s", e)
     from app.ai import llama_server
 
     item = model_for("llm")

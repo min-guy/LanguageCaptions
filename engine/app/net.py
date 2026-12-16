@@ -37,6 +37,9 @@ class NetGateway:
         self._offline = offline
         self._lock = threading.Lock()
         self._listeners: list[Callable[[bool], None]] = []
+        # 8B: the paired worker computer on the LAN (private addresses only) stays reachable in Offline mode,
+        # which keeps the internet out, not this home network
+        self.lan_hosts: set[str] = set()
 
     @property
     def offline(self) -> bool:
@@ -64,7 +67,8 @@ class NetGateway:
 
     # -- httpx helpers: every request/stream is guarded --------------------------------
     def _hook(self, request: httpx.Request) -> None:
-        self.guard(str(request.url.host))
+        if str(request.url.host) not in self.lan_hosts:
+            self.guard(str(request.url.host))
 
     def client(self, **kwargs: Any) -> httpx.Client:
         hooks = kwargs.pop("event_hooks", {}) or {}
@@ -85,6 +89,20 @@ class NetGateway:
 
 
 gateway = NetGateway()
+
+
+def lan_addresses(host: str) -> set[str]:
+    """`host` and its addresses if every one of them is on this network (private, link-local or loopback);
+    raises ValueError otherwise (a worker must not be somewhere on the internet)."""
+    infos = socket.getaddrinfo(host, None)
+    ips = {str(i[4][0]).split("%")[0] for i in infos}
+    if not ips:
+        raise ValueError(f"{host} has no address")
+    for ip in ips:
+        a = ipaddress.ip_address(ip)
+        if not (a.is_private or a.is_link_local or a.is_loopback):
+            raise ValueError(f"{host} ({ip}) is not on this network")
+    return {host, *ips}
 
 
 def get_gateway() -> NetGateway:
@@ -112,7 +130,7 @@ def install_socket_guard(gw: NetGateway | None = None) -> None:
         host = addr[0] if isinstance(addr, tuple) and addr else None
         if not isinstance(host, str):
             return False
-        if host in ("localhost", ""):
+        if host in ("localhost", "") or host in gw.lan_hosts:
             return True
         try:
             return ipaddress.ip_address(host.split("%")[0]).is_loopback

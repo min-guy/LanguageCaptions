@@ -20,6 +20,10 @@ def setup(ctx: Any) -> None:
 
     register_whisper_aligner(_WhisperAligner())
     ctx.extras.setdefault("on_stop", []).append(runtime.shutdown)
+    if not ctx.config.worker_mode:  # 8B: the paired worker computer, if any
+        from app.ai import remote
+
+        remote.load(ctx)
 
 
 class _WhisperAligner:

@@ -30,7 +30,8 @@ from app.api.common import (
 )
 
 API_PREFIX = "/api/v1"
-PUBLIC_ROUTERS = {"pair", "health", "ws"}  # no REST bearer dependency (ws authenticates itself)
+PUBLIC_ROUTERS = {"pair", "health", "ws"}
+WORKER_ROUTERS = {"pair", "health", "worker"}  # all a `--worker` engine serves (8B)  # no REST bearer dependency (ws authenticates itself)
 
 _ALLOWED_HOSTS = {"127.0.0.1", "localhost", "[::1]", "testserver"}
 _LOCAL_ORIGIN = re.compile(r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$")
@@ -87,7 +88,7 @@ class OriginGuard:
         hostname = host.rsplit(":", 1)[0] if not host.endswith("]") else host
         origin = headers.get("origin")
         problem: tuple[str, str] | None = None
-        if hostname not in _ALLOWED_HOSTS:
+        if hostname not in _ALLOWED_HOSTS and not self.config.worker_mode:  # a worker is reached by its LAN address
             problem = ("bad_host", f"Host {host!r} is not allowed")
         elif origin is not None and not self.origin_allowed(origin):
             problem = ("origin_not_allowed", f"Origin {origin!r} is not allowed")
@@ -179,6 +180,8 @@ def create_app(config: EngineConfig | None = None) -> FastAPI:
     api_public = APIRouter(prefix=API_PREFIX)
     api_private = APIRouter(prefix=API_PREFIX, dependencies=[Depends(require_auth)])
     for name, router in discover_routers():
+        if config.worker_mode and name not in WORKER_ROUTERS:
+            continue
         (api_public if name in PUBLIC_ROUTERS else api_private).include_router(router)
     app.include_router(api_public)
     app.include_router(api_private)
