@@ -102,3 +102,21 @@ def test_thumbnail_of_a_short_video_with_unknown_length(lib: Path, mkv: Path, tm
         cached = [p for p in thumbs.rglob("short.webp")]
         assert cached and all(p.stat().st_size > 0 for p in cached)
         assert not [p for p in thumbs.rglob("*.tmp.webp")]
+
+
+def test_streamed_item_plays_its_downloaded_copy_or_points_to_its_page(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa: F811
+    from app.contracts import MediaRef
+    from app.media.identity import link
+
+    client, app = make_test_client(tmp_path / "data")
+    ctx = app.state.engine
+    ctx.media.upsert(MediaRef(mediaId="site:ep1", source="site", url="https://ondemand.example/watch/ep-1", title="Ep 1"), "ko")
+    with client:
+        info = client.get("/api/v1/media/site:ep1/playback").json()
+        assert info["status"] == "missing" and info["pageUrl"] == "https://ondemand.example/watch/ep-1"
+        ctx.media.upsert(MediaRef(mediaId="copy1", source="local", title="Ep 1"), "ko")
+        ctx.db.execute("UPDATE media SET local_path=? WHERE id='copy1'", (str(mkv),))
+        link(ctx, "copy1", "site:ep1", "offline_copy")
+        info = client.get("/api/v1/media/site:ep1/playback").json()
+        assert info["status"] == "ready" and info["streamPath"] == "/api/v1/media/site:ep1/stream"
+        assert client.get("/api/v1/media/site:ep1/stream", headers={"Range": "bytes=0-3"}).status_code in (200, 206)

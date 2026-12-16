@@ -14,7 +14,7 @@ import { LibraryBrowser } from "../library";
 
 export const route = { label: "Player", order: 2 };
 
-interface PlaybackInfo { mediaId: string; status: "ready" | "processing" | "missing"; streamPath?: string; jobId?: string; subOffsetMs: number; lastPositionMs?: number }
+interface PlaybackInfo { mediaId: string; status: "ready" | "processing" | "missing"; streamPath?: string; jobId?: string; subOffsetMs: number; lastPositionMs?: number; pageUrl?: string }
 
 export function playbackState(sessionId: string, v: HTMLVideoElement): PlaybackState {
   return { sessionId, timeMs: Math.round(v.currentTime * 1000), rate: v.playbackRate, paused: v.paused };
@@ -27,6 +27,36 @@ export default function Player() {
   const { client } = useEngine();
   if (!mediaId || !client) return <PlayerPicker />;
   return <PlayerView key={mediaId} client={client} mediaId={mediaId} startMs={Number.isFinite(startMs) ? startMs : undefined} />;
+}
+
+/** Page URL that opens at `ms`: YouTube's own `t=`, else `#lla-t=` (the extension seeks there once the video loads). */
+export function pageAt(url: string, ms: number | undefined): string {
+  if (!ms || ms <= 0) return url;
+  const u = new URL(url);
+  if (/(^|\.)youtube\.com$|^youtu\.be$/.test(u.hostname)) { u.searchParams.set("t", `${Math.floor(ms / 1000)}s`); return u.href; }
+  u.hash = `lla-t=${Math.round(ms)}`;
+  return u.href;
+}
+
+const clock = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+
+/** A streamed video with no file here: watch it on its page at this moment, or download it to watch here. */
+function MissingFile({ client, mediaId, pageUrl, startMs, onError }: { client: EngineClient; mediaId: string; pageUrl?: string; startMs?: number; onError: (e: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  if (!pageUrl) return <p>The file for this media is missing.</p>;
+  const host = new URL(pageUrl).hostname.replace(/^www\./, "");
+  return (
+    <div className="missing-file" data-testid="missing-file">
+      <p>This video was watched on {host}; it has no file on this computer.</p>
+      <p>
+        <a className="button primary" href={pageAt(pageUrl, startMs)} target="_blank" rel="noreferrer">Watch on {host}{startMs ? ` at ${clock(startMs)}` : ""}</a>{" "}
+        <button className="ghost" disabled={busy} onClick={() => { setBusy(true); client.startDownload({ strategy: "url", pageUrl, mediaId }).catch((e: Error) => { onError(e.message); setBusy(false); }); }}>
+          {busy ? "Downloading…" : "Download it to watch here"}
+        </button>
+      </p>
+      <p className="hint">The extension jumps to that moment when the page's video loads.</p>
+    </div>
+  );
 }
 
 /** Nothing playing: browse the Library and pick a video. */
@@ -197,7 +227,7 @@ function PlayerView({ client, mediaId, startMs }: { client: EngineClient; mediaI
           </div>
         ) : (
           <div className="player-status">
-            {info?.status === "missing" ? <p>The file for this media is missing.</p> : <p>Preparing media…</p>}
+            {info?.status === "missing" ? <MissingFile client={client} mediaId={mediaId} pageUrl={info.pageUrl} startMs={startMs ?? info.lastPositionMs} onError={setError} /> : <p>Preparing media…</p>}
             {job && <ProgressBar value={job.progress} label={job.message ?? job.kind} />}
           </div>
         )}

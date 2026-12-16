@@ -174,14 +174,21 @@ def process_media(engine: Any, media_id: str, path: Path, progress: Any = None) 
             "bitmapSubtitles": sum(1 for s in info.subtitles if not s.text)}
 
 
-def playable_path(engine: Any, media_id: str) -> Path | None:
-    """File to play for a media item (transcoded cache if needed)."""
+def playable_path(engine: Any, media_id: str, _copies: bool = True) -> Path | None:
+    """File to play for a media item (transcoded cache if needed); for a streamed item with no file of its own,
+    that of a downloaded copy linked to it (the copy resolves to the streamed original, which keeps the subtitles)."""
     p = engine.prefs.get(f"playable:{media_id}")
     if p and Path(p).is_file():
         return Path(p)
     row = engine.db.query_one("SELECT local_path FROM media WHERE id=?", (media_id,))
     if row and row["local_path"] and Path(row["local_path"]).is_file():
         return Path(row["local_path"])
+    if _copies:
+        for c in engine.db.query(
+            "SELECT o.id FROM media_alias a JOIN media o ON o.id=a.media_id WHERE a.url_pattern='link:canonical' "
+            "AND a.title_norm=? AND o.id != ? ORDER BY o.added_at DESC", (media_id, media_id)):
+            if (found := playable_path(engine, c["id"], False)) is not None:
+                return found
     return None
 
 

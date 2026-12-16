@@ -59,6 +59,8 @@ body.lla-focus .shell > nav { display: none; }
   font-size: 14px; font-weight: 400; text-align: left; color: #eee; background: #1d2027; border: 1px solid #343945; border-radius: 8px; padding: 6px 10px; box-shadow: 0 6px 20px #0008; pointer-events: none; }
 .vs-pop b { color: #ff9a4d; }
 .player-status { color: #ddd; padding: 24px; }
+.missing-file .button { display: inline-block; padding: 6px 14px; border-radius: 6px; background: var(--accent, #4a8cff); color: #fff; text-decoration: none; }
+.missing-file .hint { opacity: .7; font-size: .9em; }
 .panel-slot { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .panel-slot > * { flex: 1; min-height: 0; }
 section { margin-bottom: 24px; } label { display: block; margin: 4px 0; }

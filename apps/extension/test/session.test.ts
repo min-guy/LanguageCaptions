@@ -42,6 +42,17 @@ describe("session manager (5B)", () => {
     expect(mgr.wallFor(5, 6000)! - Date.now()).toBeGreaterThan(900);
   });
 
+  it("Watch in context: seeks to the #lla-t start once the main video is known, once, same media id", async () => {
+    const { mgr, calls } = setup("https://ondemand.example/watch/ep-1#lla-t=83500");
+    await mgr.onVideo(7, 3, rep(1280 * 720));
+    await mgr.onVideo(7, 3, rep(1280 * 720, false));
+    await flush();
+    const seeks = calls.frames.filter((f) => (f as { payload: { op?: string } }).payload?.op === "seek");
+    expect(seeks).toEqual([{ tabId: 7, frameId: 3, type: "player.cmd", payload: { op: "seek", value: 83.5 } }]);
+    expect(mgr.info(7).media?.mediaId).toBe(genericMediaRef("https://ondemand.example/watch/ep-1").mediaId);
+    expect(mgr.info(7).media?.url).toBe("https://ondemand.example/watch/ep-1");
+  });
+
   it("YouTube: adapter identity, wanted tracks, upload kinds, SPA navigation switches sessions", async () => {
     const { mgr, calls } = setup("https://www.youtube.com/watch?v=AAAAAAAAAAA");
     await mgr.onVideo(9, 0, rep(1280 * 720));

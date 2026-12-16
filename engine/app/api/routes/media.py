@@ -139,6 +139,7 @@ class PlaybackInfo(BaseModel):
     jobId: str | None = None
     subOffsetMs: int = 0
     lastPositionMs: int | None = None
+    pageUrl: str | None = None  # the web page a streamed item was watched on (no file here: watch it there)
 
 
 @router.get("/media/{id}/playback", response_model=PlaybackInfo, responses=ERRORS)
@@ -158,6 +159,7 @@ def playback_info(id: str, request: Request) -> PlaybackInfo:
         mediaId=id, status=status, jobId=running["id"] if running else None,
         streamPath=f"/api/v1/media/{id}/stream" if path else None,
         subOffsetMs=row.get("sub_offset_ms") or 0, lastPositionMs=row.get("last_position_ms"),
+        pageUrl=url if (url := row.get("source_ref")) and str(url).startswith(("https://", "http://")) else None,
     )
 
 

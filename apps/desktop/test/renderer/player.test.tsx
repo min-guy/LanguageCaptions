@@ -57,3 +57,12 @@ describe("desktop player host (3A)", () => {
     expect(playbackState("s", v)).toEqual({ sessionId: "s", timeMs: 1250, rate: 0.9, paused: false });
   });
 });
+
+describe("watch in context on the site", () => {
+  it("builds a page link at the card's moment", async () => {
+    const { pageAt } = await import("../../src/renderer/src/screens/player/index.js");
+    expect(pageAt("https://www.ondemandkorea.com/en/player/vod/joy-of-life?contentId=500959", 83500)).toBe("https://www.ondemandkorea.com/en/player/vod/joy-of-life?contentId=500959#lla-t=83500");
+    expect(pageAt("https://www.youtube.com/watch?v=AAAAAAAAAAA", 83500)).toBe("https://www.youtube.com/watch?v=AAAAAAAAAAA&t=83s");
+    expect(pageAt("https://x.example/a", undefined)).toBe("https://x.example/a");
+  });
+});

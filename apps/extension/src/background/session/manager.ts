@@ -29,6 +29,14 @@ export interface TabSession {
   lastState?: PlaybackState;
   /** wall-clock anchor of the last playing state (media time → wall time for clip cutting) */
   anchor?: { wall: number; mediaMs: number; rate: number };
+  /** the page URL whose `#lla-t=` start time was applied ("Watch in context" from the app) */
+  startedAt?: string;
+}
+
+/** Start time (ms) the app asked for in a page URL's `#lla-t=<ms>` (from "Watch in context"). */
+export function startFromUrl(url: string | undefined): number | undefined {
+  const m = /[#&]lla-t=(\d+)/.exec(url ?? "");
+  return m ? Number(m[1]) : undefined;
 }
 
 export interface SessionDeps {
@@ -50,7 +58,7 @@ const hash = (s: string): string => {
 export function genericMediaRef(url: string, title?: string): MediaRef {
   let key = url;
   let site: string | undefined;
-  try { const u = new URL(url); key = u.origin + u.pathname; site = u.hostname; } catch { /* keep raw */ }
+  try { const u = new URL(url); key = u.origin + u.pathname; site = u.hostname; if (/lla-t=/.test(u.hash)) { u.hash = ""; url = u.href; } } catch { /* keep raw */ }
   return { mediaId: `site:${hash(key)}`, source: "site", ...(site ? { site } : {}), url, ...(title ? { title } : {}) };
 }
 
@@ -87,10 +95,17 @@ export class SessionManager {
     const t = this.tab(tabId);
     if (report) t.frames.set(frameId, report); else t.frames.delete(frameId);
     this.updateMain(t);
-    if (t.mainFrame !== undefined && !t.media) {
-      const tab = await this.deps.getTab(tabId);
-      // pages with a site adapter announce their own identity (page.media)
-      if (tab?.url && !t.media && !t.adapter && !isYouTube(tab.url) && !officialWatchPage(tab.url)) await this.setMedia(tabId, genericMediaRef(tab.url, tab.title), false);
+    if (t.mainFrame === undefined) return;
+    const needsMedia = !t.media;
+    const wantsStart = report !== null && frameId === t.mainFrame && (report.duration || 0) > 0;
+    if (!needsMedia && !wantsStart) return;
+    const tab = await this.deps.getTab(tabId);
+    // pages with a site adapter announce their own identity (page.media)
+    if (needsMedia && tab?.url && !t.media && !t.adapter && !isYouTube(tab.url) && !officialWatchPage(tab.url)) await this.setMedia(tabId, genericMediaRef(tab.url, tab.title), false);
+    const start = startFromUrl(tab?.url);
+    if (wantsStart && start !== undefined && t.startedAt !== tab?.url) {
+      t.startedAt = tab?.url;
+      await this.command(tabId, { op: "seek", value: start / 1000 });
     }
   }
 
