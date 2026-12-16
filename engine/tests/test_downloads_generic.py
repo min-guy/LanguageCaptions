@@ -125,6 +125,14 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
             return "application/vnd.apple.mpegurl" if str(path).endswith("m3u8") else super().guess_type(path)
 
         def do_GET(self) -> None:
+            if self.path.startswith(("/refused/", "/page/")):  # a host that answers with a web page, not video
+                body = b"<!DOCTYPE html><html><body>Checking your browser...</body></html>"
+                self.send_response(403 if self.path.startswith("/refused/") else 200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if self.path.startswith("/manifest"):  # a stream URL that doesn't say what it is
                 body = (root / "hls" / "index.m3u8").read_text(encoding="utf-8").replace("\ns", "\n/hls/s").encode()
                 self.send_response(200)
@@ -375,3 +383,16 @@ def test_resume_when_the_subtitle_tracks_changed(tmp_path: Path, monkeypatch: py
                                     ingest._root(app.state.engine) / iid, out)
         assert sorted(p.name for p in written) == ["x.ja.vtt", "x.ko.vtt"]  # English never completed: left out
         assert "ja 1" in (tmp_path / "x.ja.vtt").read_text()
+
+
+@pytest.mark.parametrize("path", ["/refused/master.m3u8", "/page/master.m3u8"])
+def test_a_stream_host_that_sends_a_web_page_gets_a_plain_answer(site: str, path: str, tmp_path: Path,
+                                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    monkeypatch.setenv("LLA_WATCH_FOLDERS", "0")
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        engine = app.state.engine
+        with pytest.raises(D.DownloadFailed, match="In-browser"):
+            D.download_job(engine, {"strategy": "captured", "url": site + path, "pageUrl": site + "/page/watch",
+                                    "headers": {"User-Agent": "UA"}, "mediaId": "m-blocked"}, lambda *_: None)

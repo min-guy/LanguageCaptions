@@ -9,7 +9,7 @@ interface IngestResult { ok: boolean; error?: string; jobId?: string; paused?: b
 export function SaveOffline({ client, mediaId, tabId }: { client: EngineClient; pageUrl: string; mediaId: string; tabId?: number }) {
   const [open, setOpen] = useState(false);
   const [quality, setQuality] = useState("720");
-  const [job, setJob] = useState<{ id: string; status: string; progress?: number; message?: string } | null>(null);
+  const [job, setJob] = useState<{ id: string; status: string; progress?: number; message?: string; error?: string } | null>(null);
   const [error, setError] = useState("");
   const [fallback, setFallback] = useState(false);
   const [fetchPct, setFetchPct] = useState<number | null>(null);
@@ -36,7 +36,7 @@ export function SaveOffline({ client, mediaId, tabId }: { client: EngineClient; 
     if (type === "ingest.finished") finished(payload as IngestResult);
   })), [tabId]);
   useEffect(() => client.on("job.progress", (p) => {
-    if (job && p.id === job.id) setJob({ id: p.id, status: p.status, progress: p.progress, message: p.message ?? undefined });
+    if (job && p.id === job.id) setJob({ id: p.id, status: p.status, progress: p.progress, message: p.message ?? undefined, error: p.error?.replace(/^\w+: /, "") ?? undefined });
   }), [client, job]);
   const start = async () => {
     setError("");
@@ -53,7 +53,7 @@ export function SaveOffline({ client, mediaId, tabId }: { client: EngineClient; 
   return (
     <span className="lla-save" role="dialog" aria-label="Save for offline">
       {fetchPct !== null ? <span>{resumed ? "Resuming the unfinished save" : "Fetching in the page"}… {fetchPct}%</span> : job ? (
-        <span>{job.status === "done" ? "Saved ✓ (open it in the desktop app)" : job.status === "waiting_network" ? "Waiting for network…" : job.status === "failed" ? `Failed: ${job.message ?? ""}` : `${Math.round((job.progress ?? 0) * 100)}% ${job.message ?? ""}`}</span>
+        <span>{job.status === "done" ? "Saved ✓ (open it in the desktop app)" : job.status === "waiting_network" ? "Waiting for network…" : job.status === "failed" ? `Failed: ${job.error ?? job.message ?? ""}` : `${Math.round((job.progress ?? 0) * 100)}% ${job.message ?? ""}`}</span>
       ) : (
         <>
           <select aria-label="Quality" value={quality} onChange={(e) => setQuality(e.target.value)}>

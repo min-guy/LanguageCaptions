@@ -379,8 +379,38 @@ def run_ffmpeg_capture(engine: Any, payload: dict[str, Any], progress: Any) -> P
     r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600, check=False)
     if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
         out.unlink(missing_ok=True)
-        raise RuntimeError(f"stream download failed: {r.stderr[-300:]}")
+        raise DownloadFailed(_explain_stream_failure(payload["url"], payload.get("headers") or {}, r.stderr))
     return out
+
+
+BLOCKED = ("This site won't hand the video to the app: it sent a web page (or refused) instead of the video. "
+           "Use the extension's \"In-browser\" save, which saves it inside the page you're watching.")
+
+
+def _explain_stream_failure(url: str, headers: dict[str, str], stderr: str) -> str:
+    """Why ffmpeg couldn't read a captured stream, in plain words: one short request for the start of the URL
+    tells a refused request or a web page (sign-in, error or bot-check page) apart from a broken stream."""
+    import urllib.error
+    import urllib.request
+
+    last = (stderr.strip().splitlines() or ["no details"])[-1][:200]
+    keep = {k: v for k, v in headers.items() if k.lower() not in ("range", "content-length", "host")}
+    if not url.lower().startswith(("http://", "https://")):
+        return f"The video stream couldn't be read ({last})."
+    try:
+        req = urllib.request.Request(url, headers={**keep, "Range": "bytes=0-4095"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            ctype = resp.headers.get("Content-Type", "").lower()
+            head = resp.read(4096).lstrip()[:64].lower()
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403, 429, 503):
+            return f"{BLOCKED} (HTTP {e.code})"
+        return f"The video stream couldn't be fetched (HTTP {e.code})."
+    except (OSError, ValueError):
+        return f"The video stream couldn't be read ({last})."
+    if "html" in ctype or head.startswith((b"<!doctype", b"<html", b"<head")):
+        return BLOCKED
+    return f"The video stream couldn't be read ({last})."
 
 
 def _named(engine: Any, media_id: str, path: Path) -> Path:
