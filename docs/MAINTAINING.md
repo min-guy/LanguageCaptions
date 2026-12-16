@@ -282,9 +282,12 @@ Review renders cards by template (`ReviewView.tsx`): sentence, listening, word (
   Qwen3 is the better pick when names matter more.
 - If GPU memory runs out, check `scheduler.py` (VRAM budget) and `availability.py` (GPU/offload/CPU rules).
 - **Another computer at home (8B), Settings → Home network.** On the strong computer, "Let other computers use this
-  one" (`ai/share.py`, prefs `share_compute`) starts a second server on port 8765 (`create_share_app`: only
+  one" (`ai/share.py`, prefs `share_compute`) starts a second server on the first free port from 8765 (up to 8774) (`create_share_app`: only
   `/worker/*`, `/pair`, `/health`, with its own code and tokens in `<data>/share/`, so pairing over the network never
-  reaches this engine) and answers UDP broadcasts on the same port. The other computer lists what answers
+  reaches this engine) and answers discovery probes on UDP 8765 (each start has an id, so a computer reached through Wi-Fi and cable is
+  listed once). The other computer sends broadcasts and, for networks of up to 1024 addresses, a probe to every
+  address too (some firewalls drop replies to broadcasts). On Windows SO_REUSEADDR is not used and "port
+  unreachable" replies are ignored. The other computer lists what answers
   (`/remote-worker/discover`), the user picks it and types the 6-digit code; `ai/remote.py` then sends the ticked work
   (speech recognition, translation, LLM) there while it answers, else uses its own model (retried after a minute).
   Only private/link-local addresses are accepted; the worker stays reachable in Offline mode. The page shows the

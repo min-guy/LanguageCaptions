@@ -57,7 +57,7 @@ def test_pair_translate_chat_and_fall_back(worker: tuple[str, Any], tmp_path: Pa
         assert w.token and w.url == url
         assert w.translate(["안녕"], "ko", "en", 10) == ["en:안녕"]
         assert "".join(w.chat_stream([{"role": "user", "content": "hi"}], 16, 0.1)) == "Hello"
-        with pytest.raises(remote.RemoteError):
+        with pytest.raises(remote.RemoteError, match="code isn.t right"):
             remote.pair(url, "000000" if code != "000000" else "111111")
 
         # this engine: pair through its API, then work goes to the worker while it answers
@@ -122,12 +122,16 @@ def test_share_switch_find_and_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     big, bapp = make_test_client(tmp_path / "big")
     try:
         with big:
-            share.start(bapp.state.engine, port=0)
+            probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            probe.bind(("127.0.0.1", 0))
+            udp_port = probe.getsockname()[1]
+            probe.close()
+            share.start(bapp.state.engine, port=0, discovery_port=udp_port)
             bapp.state.engine.prefs.set(share.PREF, True)
             st = big.get("/api/v1/share").json()
             assert st["on"] and st["code"] and len(st["code"]) == 6 and set(st["models"]) == {"asr", "mt", "llm"}
             assert st["code"] != bapp.state.engine.auth.code  # its own code: pairing never opens this engine
-            found = share.discover(timeout=1.0, port=st["port"], targets={"127.0.0.1"})
+            found = share.discover(timeout=1.0, port=udp_port, targets={"127.0.0.1"})
             assert [f["name"] for f in found] == [share.computer_name()] and found[0]["port"] == st["port"]
 
             small, _ = make_test_client(tmp_path / "small")
@@ -146,3 +150,25 @@ def test_share_switch_find_and_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         share.stop()
         remote.configure(None)
         runtime.set_override("mt", None)
+
+
+def test_one_computer_with_two_addresses_is_listed_once_and_busy_port_moves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.ai import share
+
+    monkeypatch.setattr(share, "_private", lambda ip: True)
+    busy = socket.socket()
+    busy.bind(("0.0.0.0", 0))
+    taken = busy.getsockname()[1]
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.bind(("127.0.0.1", 0))
+    udp_port = probe.getsockname()[1]
+    probe.close()
+    _, app = make_test_client(tmp_path / "x")
+    try:
+        share.start(app.state.engine, port=taken, discovery_port=udp_port)
+        assert share.running() and share._s.port != taken  # the next free port
+        found = share.discover(timeout=1.0, port=udp_port, targets={"127.0.0.1", "127.0.0.2"})
+        assert len(found) == 1 and found[0]["port"] == share._s.port
+    finally:
+        share.stop()
+        busy.close()

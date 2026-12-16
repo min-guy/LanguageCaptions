@@ -177,7 +177,12 @@ def pair(url: str, code: str) -> Worker:
             r = c.post("/pair", json={"code": code.strip(), "clientName": "Language Learning engine",
                                       "clientKind": "other"})
     except (httpx.TransportError, NetworkUnavailable) as e:
-        raise RemoteError(f"{base} did not answer: {e}") from e
+        raise RemoteError(f"Couldn't reach {base}. Is the app open there with sharing on? If it is, its firewall may "
+                          "block this computer: see \"can't find this one?\" on that computer.") from e
+    if r.status_code == 403:
+        raise RemoteError("That code isn't right. Type the 6-digit code shown on the other computer.")
+    if r.status_code == 429:
+        raise RemoteError("Too many wrong codes: wait a minute, then try again.")
     if r.status_code >= 400:
         try:
             msg = r.json().get("message") or r.text

@@ -19,7 +19,10 @@ from typing import Any
 
 log = logging.getLogger(__name__)
 
-PORT = 8765
+PORT = 8765  # TCP (first free of PORT..PORT+PORT_TRIES-1) and UDP discovery
+PORT_TRIES = 10
+WINDOWS = platform.system() == "Windows"
+MAX_SWEEP = 1024  # also probe each address of networks up to this size (some firewalls drop replies to broadcasts)
 PREF = "share_compute"
 PROBE = b"LLA-DISCOVER-1"
 
@@ -58,16 +61,18 @@ def firewall_help(networks: list[str]) -> dict[str, str] | None:
     net = networks[0] if networks else "192.168.0.0/16"
     system = platform.system()
     if system == "Windows":
-        return {"kind": "windows", "text": "When Windows asks whether to allow the engine on private networks, choose "
-                "Allow. If you missed it: Windows Security → Firewall → Allow an app through firewall → allow Python "
-                "on Private networks."}
+        return {"kind": "windows", "text": "When Windows asks whether to allow Language Learning (or Python) on private "
+                "networks, choose Allow. If you missed it: Windows Security → Firewall & network protection → Allow an "
+                "app through firewall → tick Private for it. Also check that your home Wi-Fi is set to Private, not "
+                "Public: Settings → Network & internet → your network → Private network."}
     if system == "Linux":
         if shutil.which("ufw"):
-            return {"kind": "ufw", "command": f"sudo ufw allow from {net} to any port {PORT}",
+            return {"kind": "ufw", "command": f"sudo ufw allow from {net} to any port {PORT}:{PORT + PORT_TRIES - 1}",
                     "text": "If the other computer can't find this one, run this once in a terminal here:"}
         if shutil.which("firewall-cmd"):
             return {"kind": "firewalld",
-                    "command": f"sudo firewall-cmd --permanent --add-port={PORT}/tcp --add-port={PORT}/udp && "
+                    "command": f"sudo firewall-cmd --permanent --add-port={PORT}-{PORT + PORT_TRIES - 1}/tcp "
+                               f"--add-port={PORT}/udp && "
                                "sudo firewall-cmd --reload",
                     "text": "If the other computer can't find this one, run this once in a terminal here:"}
     if system == "Darwin":
@@ -85,6 +90,7 @@ class _Sharing:
         self.app: Any = None
         self.port = 0
         self.error: str | None = None
+        self.instance = ""  # tells apart one computer seen through two addresses (Wi-Fi and cable)
 
 
 _s = _Sharing()
@@ -96,11 +102,14 @@ def _answer_probes(sock: socket.socket) -> None:
     while True:
         try:
             data, (ip, port) = sock.recvfrom(256)
+        except ConnectionResetError:  # Windows reports an earlier reply that bounced; keep listening
+            continue
         except OSError:
             return  # closed
         if data.strip() != PROBE or not _private(ip):
             continue
-        reply = json.dumps({"lla": 1, "name": computer_name(), "port": _s.port, "version": ENGINE_VERSION,
+        reply = json.dumps({"lla": 1, "id": _s.instance, "name": computer_name(), "port": _s.port,
+                            "version": ENGINE_VERSION,
                             "gpu": _gpu_name()}).encode()
         try:
             sock.sendto(reply, (ip, port))
@@ -118,8 +127,18 @@ def _gpu_name() -> str | None:
         return None
 
 
-def start(ctx: Any, port: int = PORT) -> None:
-    """Listen on the home network (idempotent). Errors are kept in `status()`."""
+def _socket(kind: int) -> socket.socket:
+    sock = socket.socket(socket.AF_INET, kind)
+    if not WINDOWS:  # on Windows SO_REUSEADDR lets another program take the same port; not wanted
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    return sock
+
+
+def start(ctx: Any, port: int = PORT, discovery_port: int | None = PORT) -> None:
+    """Listen on the home network (idempotent). TCP takes the first free port from `port` (another program may
+    hold 8765); discovery answers on UDP `discovery_port` (None: not at all). Errors are kept in `status()`."""
+    import uuid
+
     import uvicorn
 
     from app.api.app import create_share_app
@@ -128,24 +147,39 @@ def start(ctx: Any, port: int = PORT) -> None:
         if _s.server is not None:
             return
         _s.error = None
-        try:
-            tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            tcp.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            tcp.bind(("0.0.0.0", port))
-            udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            udp.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            udp.bind(("0.0.0.0", tcp.getsockname()[1]))
-        except OSError as e:
-            _s.error = f"port {port} is in use or not allowed ({e})"
+        tcp: socket.socket | None = None
+        last: OSError | None = None
+        for p in ([port] if port == 0 else range(port, port + PORT_TRIES)):
+            sock = _socket(socket.SOCK_STREAM)
+            try:
+                sock.bind(("0.0.0.0", p))
+                tcp = sock
+                break
+            except OSError as e:
+                sock.close()
+                last = e
+        if tcp is None:
+            _s.error = f"no free port from {port} ({last})"
             log.warning("could not share this computer: %s", _s.error)
             return
+        udp: socket.socket | None = None
+        if discovery_port is not None:
+            udp = _socket(socket.SOCK_DGRAM)
+            try:
+                udp.bind(("0.0.0.0", discovery_port))
+            except OSError:
+                udp.close()
+                udp = None
+                log.warning("UDP %s is taken: other computers must type this one's address", discovery_port)
         _s.port = tcp.getsockname()[1]
+        _s.instance = uuid.uuid4().hex
         _s.app = create_share_app(ctx)
         _s.server = uvicorn.Server(uvicorn.Config(_s.app, log_level="warning"))
         _s.thread = threading.Thread(target=_s.server.run, kwargs={"sockets": [tcp]}, name="share", daemon=True)
         _s.thread.start()
         _s.udp = udp
-        threading.Thread(target=_answer_probes, args=(udp,), name="share-discovery", daemon=True).start()
+        if udp is not None:
+            threading.Thread(target=_answer_probes, args=(udp,), name="share-discovery", daemon=True).start()
     log.info("sharing this computer's models on the home network (port %s)", _s.port)
 
 
@@ -211,26 +245,36 @@ def status(ctx: Any) -> dict[str, Any]:
 
 
 # -- finding sharing computers (the other side) --------------------------------------------------------------
-def discover(timeout: float = 1.5, port: int = PORT, targets: set[str] | None = None) -> list[dict[str, Any]]:
-    """Computers on the home network sharing their models: [{name, address, port, gpu, version}]."""
+def _targets() -> list[str]:
+    """Broadcast addresses of this computer's home networks, then every address of the small ones."""
     import ipaddress
 
+    out = ["255.255.255.255"]
+    sweep: list[str] = []
+    for a in local_addresses():
+        net = ipaddress.ip_network(a["network"])
+        out.append(str(net.broadcast_address))
+        if net.num_addresses <= MAX_SWEEP and len(sweep) < 2 * MAX_SWEEP:
+            sweep += [str(h) for h in net.hosts() if str(h) != a["address"]]
+    return list(dict.fromkeys(out + sweep))
+
+
+def discover(timeout: float = 1.5, port: int = PORT, targets: set[str] | None = None) -> list[dict[str, Any]]:
+    """Computers on the home network sharing their models: [{name, address, port, gpu, version}], each once."""
     mine = {a["address"] for a in local_addresses()}
     if targets is None:  # everyone at home; else (tests) just these, own computer included
-        targets = {"255.255.255.255"}
+        send = _targets()
     else:
-        mine = set()
-    try:
-        for a in local_addresses():
-            targets.add(str(ipaddress.ip_network(a["network"]).broadcast_address))
-    except Exception:
-        log.debug("no interface broadcast addresses", exc_info=True)
+        send, mine = sorted(targets), set()
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    ioctl, flag = getattr(sock, "ioctl", None), getattr(socket, "SIO_UDP_CONNRESET", None)
+    if ioctl is not None and flag is not None:  # Windows: don't fail on "port unreachable" from silent hosts
+        ioctl(flag, False)
     sock.bind(("0.0.0.0", 0))
     found: dict[str, dict[str, Any]] = {}
     try:
-        for t in targets:
+        for t in send:
             try:
                 sock.sendto(PROBE, (t, port))
             except OSError:
@@ -240,6 +284,8 @@ def discover(timeout: float = 1.5, port: int = PORT, targets: set[str] | None = 
             sock.settimeout(left)
             try:
                 data, (ip, _) = sock.recvfrom(1024)
+            except ConnectionResetError:
+                continue
             except (TimeoutError, OSError):
                 break
             if not _private(ip) or ip in mine:
@@ -250,12 +296,14 @@ def discover(timeout: float = 1.5, port: int = PORT, targets: set[str] | None = 
                 continue
             if not isinstance(info, dict) or info.get("lla") != 1:
                 continue
-            found[ip] = {"name": str(info.get("name") or ip)[:80], "address": ip, "port": int(info.get("port") or port),
-                         "gpu": info.get("gpu"), "version": info.get("version")}
+            key = str(info.get("id") or ip)
+            if key in found:
+                continue  # the same computer answering on another of its addresses
+            found[key] = {"name": str(info.get("name") or ip)[:80], "address": ip, "port": int(info.get("port") or port),
+                          "gpu": info.get("gpu"), "version": info.get("version")}
     finally:
         sock.close()
     return sorted(found.values(), key=lambda f: str(f["name"]))
-
 
 
 def forget_all(ctx: Any) -> None:
