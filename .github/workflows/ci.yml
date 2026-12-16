@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libchromaprint-tools
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run mypy app tests
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libchromaprint-tools
       - name: Allow unprivileged user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - run: bash scripts/offline-test.sh

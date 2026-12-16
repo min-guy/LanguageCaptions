@@ -106,7 +106,7 @@ def auto_link(engine: Any, media_id: str, title: str | None) -> str | None:
             "INSERT INTO media_alias(media_id, url_pattern, title_norm) VALUES (?,?,?)",
             (media_id, "key:episode", key),
         )
-    if row is None:
+    if row is None or identity.kept_apart(engine, media_id, row["media_id"]):
         return None
     if identity.canonical(engine, media_id) == identity.canonical(engine, row["media_id"]):
         return identity.canonical(engine, media_id)

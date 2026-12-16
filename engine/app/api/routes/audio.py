@@ -38,6 +38,9 @@ def push_audio(id: str, body: AudioChunk, request: Request) -> AudioAck:
         raise ApiError(422, "bad_audio", "chunk too large or not 16-bit PCM")
     s = audio_in.stream(id)
     s.push(audio_in.Chunk(body.startWallMs, pcm))
+    from app.media import fingerprint
+
+    fingerprint.maybe_check(ctx, ctx.hub.get(id))  # 6D: confirm a title-based mirror link by its audio
     return AudioAck(bufferedSeconds=round(s.seconds(), 3))
 
 

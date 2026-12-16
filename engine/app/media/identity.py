@@ -72,3 +72,39 @@ def group(engine: Any, media_id: str) -> list[str]:
         if canonical(engine, row["media_id"]) == root:
             ids.add(row["media_id"])
     return sorted(ids)
+
+
+def mark(engine: Any, media_id: str, other_id: str, what: str) -> None:
+    """Note that `media_id`'s link to `other_id` was checked (6D: "confirmed" by audio)."""
+    if not engine.db.query_one(
+        "SELECT 1 FROM media_alias WHERE media_id=? AND url_pattern=? AND title_norm=?",
+        (media_id, f"link:{what}", other_id),
+    ):
+        engine.db.execute("INSERT INTO media_alias(media_id, url_pattern, title_norm) VALUES (?,?,?)",
+                          (media_id, f"link:{what}", other_id))
+
+
+def confirmed(engine: Any, media_id: str) -> bool:
+    return engine.db.query_one(
+        "SELECT 1 FROM media_alias WHERE media_id=? AND url_pattern='link:confirmed'", (media_id,)) is not None
+
+
+def unlink(engine: Any, media_id: str, other_id: str) -> None:
+    """Separate two items linked by mistake (6D: different audio); they are not linked again by title."""
+    for x in (media_id, other_id):
+        row = engine.db.query_one(
+            "SELECT title_norm FROM media_alias WHERE media_id=? AND url_pattern='link:canonical'", (x,))
+        other = other_id if x == media_id else media_id
+        if row and row["title_norm"] in (canonical(engine, other), other):
+            engine.db.execute(
+                "DELETE FROM media_alias WHERE media_id=? AND url_pattern IN ('link:canonical','link:mirror','link:confirmed')",
+                (x,))
+    mark(engine, media_id, other_id, "not")
+    mark(engine, other_id, media_id, "not")
+
+
+def kept_apart(engine: Any, media_id: str, other_id: str) -> bool:
+    """Audio showed these are different episodes."""
+    return engine.db.query_one(
+        "SELECT 1 FROM media_alias WHERE media_id=? AND url_pattern='link:not' AND title_norm IN (?,?)",
+        (media_id, other_id, canonical(engine, other_id))) is not None
