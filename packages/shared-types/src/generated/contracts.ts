@@ -263,6 +263,21 @@ export interface DownloadRequest {
   };
   quality?: string;
   mediaId?: string;
+  /**
+   * The page's title (names the saved file).
+   */
+  title?: string;
+  /**
+   * Subtitle files the page lists besides the stream (<track> elements, player data, files the player loaded); the engine saves those in the languages you study or read.
+   *
+   * @maxItems 80
+   */
+  subtitles?: {
+    url: string;
+    lang?: string;
+    label?: string;
+    format?: "vtt" | "srt" | "ass";
+  }[];
 }
 /**
  * POST /downloads response.

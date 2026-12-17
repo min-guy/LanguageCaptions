@@ -467,4 +467,17 @@ def parse_subtitles(body: str, fmt: str | None = None) -> ParseResult:
     chosen = sniffed or (fmt if fmt and fmt != "other" else None)
     if chosen is None or chosen not in PARSERS:
         raise SubtitleError(f"unrecognised subtitle format (declared {fmt!r})")
-    return PARSERS[chosen](body)
+    res = PARSERS[chosen](body)
+    if _image_track(res.cues):
+        raise SubtitleError("this is the player's thumbnail-preview track (its lines are picture links), not subtitles")
+    return res
+
+
+# A player's seek-bar previews are WebVTT too: every cue is a picture (`sprite_0.webp#xywh=0,0,160,90`).
+_IMAGE_CUE = re.compile(r"^\S+\.(?:jpe?g|png|webp|gif|avif|bmp)(?:\?\S*)?(?:#xywh=[\d,]+)?$|#xywh=\d+,\d+,\d+,\d+",
+                        re.IGNORECASE)
+
+
+def _image_track(cues: list[Cue]) -> bool:
+    texts = [c.text.strip() for c in cues if c.text.strip()]
+    return bool(texts) and sum(bool(_IMAGE_CUE.search(t)) for t in texts) * 2 > len(texts)

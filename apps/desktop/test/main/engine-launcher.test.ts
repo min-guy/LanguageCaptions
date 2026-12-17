@@ -18,7 +18,7 @@ describe("command + parsing", () => {
   it("builds real and mock commands", () => {
     const real = buildCommand("real", { repoRoot: "/r", execPath: "/e", env: {} });
     expect(real.cmd).toBe("uv");
-    expect(real.args).toEqual(["run", "--project", join("/r", "engine"), "python", "-m", "app.main", "--port", "0"]);
+    expect(real.args).toEqual(["run", "--project", join("/r", "engine"), "python", "-m", "app.main", "--port", "auto"]);
     const built = buildCommand("mock", { repoRoot: "/r", execPath: "/e", env: {}, exists: () => true });
     expect(built.args[0]).toBe(join("/r", "tools", "mock-engine", "dist", "cli.js"));
     expect(built.env.ELECTRON_RUN_AS_NODE).toBe("1");
@@ -161,7 +161,7 @@ describe("installed app (bundle)", () => {
     expect(sync.env.UV_PROJECT_ENVIRONMENT).toBe(join("/data", "engine-env"));
     const run = bundledEngineCommand(b, {});
     expect(run.cmd).toBe(join("/data", "engine-env", "Scripts", "python.exe"));
-    expect(run.args).toEqual(["-m", "app.main", "--port", "0"]);
+    expect(run.args).toEqual(["-m", "app.main", "--port", "auto"]);
     expect(bundledEngineCommand({ ...b, platform: "linux" }, {}).cmd).toBe(join("/data", "engine-env", "bin", "python"));
   });
 

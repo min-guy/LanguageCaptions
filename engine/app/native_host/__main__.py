@@ -11,11 +11,12 @@ from pathlib import Path
 from app.native_host import (
     BROWSER_DIRS,
     DEFAULT_BROWSERS,
-    PLACEHOLDER_EXT_ID,
+    EXTENSION_ID,
     WINDOWS_REG_KEYS,
     detected_browsers,
     install,
     run,
+    running_profiles,
     status,
     uninstall,
 )
@@ -31,12 +32,15 @@ def main(argv: list[str] | None = None) -> None:
     for name in ("install", "uninstall"):
         sp = sub.add_parser(name)
         sp.add_argument("--browser", action="append", choices=[*WINDOWS_REG_KEYS, "all", "detected"],
-                        help=f"default: {', '.join(DEFAULT_BROWSERS)}; detected: those with a config folder")
+                        help=f"default: {', '.join(DEFAULT_BROWSERS)}; detected: those with a config folder, plus "
+                             "running browsers started with --user-data-dir")
         sp.add_argument("--home", type=Path, default=None, help="home dir (for tests)")
         if name == "install":
+            sp.add_argument("--user-data-dir", action="append", type=Path, default=[],
+                            help="also install into this browser profile folder (a browser started with --user-data-dir)")
             sp.add_argument("--ext-id", action="append", default=None,
-                            help=f"extension id (default $LLA_EXTENSION_ID or placeholder "
-                                 f"{PLACEHOLDER_EXT_ID})")
+                            help=f"another extension id to allow besides the extension's own {EXTENSION_ID} "
+                                 "(default $LLA_EXTENSION_ID)")
     a = p.parse_args(argv)
     if a.cmd == "run":
         return run()
@@ -51,8 +55,11 @@ def main(argv: list[str] | None = None) -> None:
     else:
         browsers = tuple(a.browser or DEFAULT_BROWSERS)
     if a.cmd == "install":
+        profiles = [("custom", d.expanduser().resolve()) for d in a.user_data_dir]
+        if a.browser and "detected" in a.browser and a.home is None:
+            profiles += running_profiles()
         try:
-            files = install(a.ext_id, browsers, a.home)
+            files = install(a.ext_id, browsers, a.home, profiles=profiles)
         except ValueError as e:
             print(str(e), file=sys.stderr)
             sys.exit(2)

@@ -45,3 +45,20 @@ export function subtitleFormatFor(name: string): "srt" | "vtt" | "ass" | "ssa" |
     default: return "other";
   }
 }
+
+// Characters that differ between the scripts and are common in subtitles (traditional form, simplified form).
+const ZH_TRAD = "們這個來說時為會學國後還開關點體麼對應讓過頭嗎沒錯樣與裡話謝見覺給從認經";
+const ZH_SIMP = "们这个来说时为会学国后还开关点体么对应让过头吗没错样与里话谢见觉给从认经";
+
+/** Which script a Chinese subtitle track is in: from its label (Traditional, 繁體, zh-Hant, zh-TW…), else its text. */
+export function zhScriptOf(track: { label?: string | undefined; cues?: readonly { text: string }[] | undefined }): "simplified" | "traditional" {
+  const label = track.label ?? "";
+  if (/trad|繁|hant|zh[-_]?(tw|hk|mo)|taiwan|hong ?kong/i.test(label)) return "traditional";
+  if (/simp|简|簡|hans|zh[-_]?(cn|sg)|mainland/i.test(label)) return "simplified";
+  let t = 0, sc = 0;
+  for (const c of track.cues ?? []) for (const ch of c.text) {
+    if (ZH_TRAD.includes(ch) && !ZH_SIMP.includes(ch)) t++;
+    else if (ZH_SIMP.includes(ch) && !ZH_TRAD.includes(ch)) sc++;
+  }
+  return t > sc ? "traditional" : "simplified";
+}

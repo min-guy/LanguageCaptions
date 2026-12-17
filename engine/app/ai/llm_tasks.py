@@ -13,7 +13,9 @@ from collections.abc import Iterator
 from typing import Any
 
 LANG_NAMES = {"ja": "Japanese", "ko": "Korean", "zh": "Chinese", "vi": "Vietnamese", "de": "German",
-              "ru": "Russian", "en": "English"}
+              "ru": "Russian", "en": "English",
+              # script-specific targets (generated subtitles): what to write, not a language of their own
+              "zh-Hans": "Simplified Chinese", "zh-Hant": "Traditional Chinese"}
 
 
 def name(code: str | None) -> str:

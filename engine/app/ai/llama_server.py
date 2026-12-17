@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import logging
 import os
-import shutil
 import socket
 import subprocess
 import sys
@@ -32,14 +31,20 @@ class LlamaServerError(RuntimeError):
     """llama-server is missing, failed to start, or returned an error."""
 
 
-def binary() -> str:
-    """Path of the llama-server binary (env override, models dir, then PATH)."""
-    for cand in (os.environ.get("LLA_LLAMA_SERVER"), "llama-server", "llama.cpp-server"):
-        if cand and (shutil.which(cand) or Path(cand).is_file()):
-            return shutil.which(cand) or cand
-    raise LlamaServerError(
-        "llama-server is not installed (Arch/CachyOS: `sudo pacman -S llama-cpp ggml-cuda`, or set LLA_LLAMA_SERVER)"
-    )
+def binary(*, install: bool = False) -> str:
+    """Path of the llama-server binary: the user's own (LLA_LLAMA_SERVER or PATH), else the one the engine
+    installed (app/ai/llama_install.py). With `install`, a missing one is installed now."""
+    from app.ai import llama_install
+
+    found = llama_install.user_binary() or llama_install.installed_binary()
+    if found:
+        return str(found)
+    if install:
+        try:
+            return str(llama_install.install())
+        except Exception as e:
+            raise LlamaServerError(f"llama-server couldn't be installed automatically: {e}") from e
+    raise LlamaServerError("llama-server isn't installed yet (the engine installs it with the first translation model)")
 
 
 def gpu_layers(item: RegistryItem, placement: Placement, vram_budget_gb: float, n_layers: int = 48) -> int:
@@ -143,7 +148,7 @@ class LlamaServer:
 
         model = self.item.local_path()
         ngl = gpu_layers(self.item, self.placement, vram_budget_gb(get_profile()))
-        args = [binary(), "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
+        args = [binary(install=True), "-m", str(model), "--host", "127.0.0.1", "--port", str(self.port),
                 "-c", str(self.ctx_size), "-ngl", str(ngl), "--no-webui", "-np", "1"]
         if self.placement == Placement.CPU:
             args += ["--threads", str(max(1, (os.cpu_count() or 4) - 2))]

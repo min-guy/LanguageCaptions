@@ -301,6 +301,24 @@ The downloader has **no per-site code**: every site goes through the same path, 
 sites plus a generic page scanner) does the site-specific part. Keep it that way. A broken site is fixed by
 updating yt-dlp, not by adding special cases here.
 
+**The panel's Download button** (`apps/extension/src/sidepanel/downloadChain.ts`) tries every way, easiest first,
+and moves to the next when one fails (at once, or when its engine job fails): (1) the host's original file, for
+hosts whose download page hands one out (`app/media/hosts.py`: FlixCloud), (2) the engine download below,
+(3) the site's own Download button or the host's download page (`hostdl`), (4) saving in the page (the player's
+lists, a capture from the player, or the stream's segments). DRM, or an in-page save that paused, stops it. The
+**In-browser** button runs (4) alone. The chain runs in a per-tab `SaveController`, not in the component, so the
+panel redrawing (the page's session changing) doesn't lose it. The one exception to "no per-site code" is
+`hosts.py`, which only reads a link the host's own download page gives out.
+
+**Subtitles the page lists besides the stream.** Many players get their tracks from the site (an API answer turned
+into `<track>` elements) while the stream has none. The extension gathers every frame's `<track>` elements and inline
+player data plus the subtitle files the tab loaded (`src/download/pagesubs.ts`; seek-bar previews and numbered
+subtitle pieces left out) and sends them as `DownloadRequest.subtitles`, or as the in-page save's subtitle files. The
+engine (`app/media/pagesubs.py`) fetches the wanted languages (through a site proxy's real address with the proxy's
+referrer first) and writes `<mediaId>.<lang>.vtt` sidecars before the video is named. `norm_lang` reads labels as
+sites write them (`Japanese (SDH)`, `chinese (simplified)`, `nob`), so labelled tracks in other languages are left
+out. The parser refuses thumbnail-preview tracks (every line a picture link), whatever path brought them.
+
 1. **What to fetch.** `POST /downloads` with strategy `url` (a page URL, from the app or the extension) or
    `captured` (the extension saw the browser play a stream: HLS/DASH/MP4, recognised by URL *or* by
    Content-Type, with the request headers the site needed). For `captured`, the page is tried first (title,
@@ -347,7 +365,7 @@ when there is one, never a subtitle playlist. DASH and DRM streams are not
 fetched this way (DASH goes through yt-dlp; DRM can't be saved).
 
 Segments are fetched 4 at a time as fast as the site allows; playback only has to start so the extension sees
-the playlist. **Resuming:** what reached the engine stays in `<library>/Downloads/.ingest/<id>/` (no abort on
+the playlist. **Resuming:** what reached the engine stays in `<library>/.downloading/.ingest/<id>/` (finished videos are moved to the library's top folder, named after the title) (no abort on
 failure). Closing the tab or leaving the page pauses the save (`stoppedResult()`); when that page is opened again
 and its stream plays, the background worker finds the unfinished download (`GET /downloads/ingest`, matched by
 page URL without `#…`) and restarts it. `begin()` returns the same ingest when page and segment counts match and
@@ -417,13 +435,18 @@ The apps import packages from their **built `dist/`**. After changing a package,
 
 2. Load (once) or reload `apps/extension/dist/chrome-mv3` in `brave://extensions` (Developer mode → Load unpacked
    / the reload icon). Reload open video tabs afterwards.
-3. Connect it once per extension id: in the desktop app, **Settings → Browser**, paste the id (shown on the
-   extension's card and on its Engine connection page) and press **Set up**. This registers the native host for
-   every installed Chromium-family browser; the launcher it points at is written to `<data>/native-host/`.
-   The same page shows the pairing code and engine address for pairing by hand. From a terminal instead:
+3. Nothing to connect by hand: the extension's id is fixed (`likjfggeckcdpcncckocadmigfafcjna`, from the public
+   `key` in `wxt.config.ts`, the same wherever the folder is), and the desktop app registers the native host for it
+   when the engine starts (every installed Chromium-family browser, and a running browser started with
+   `--user-data-dir`: it reads manifests only from `<that folder>/NativeMessagingHosts`; such folders are remembered
+   in `<data>/native-host/profiles.json`). The extension then finds the engine and pairs by itself, and keeps its
+   token when the engine restarts. The launcher the manifests point at is written to `<data>/native-host/`.
+   **Settings → Browser** shows what is registered, takes another extension id (a copy with a different id), and
+   shows the pairing code and engine address for pairing by hand (the engine keeps `127.0.0.1:41923` when that
+   port is free, so a hand-paired extension survives restarts too). From a terminal instead:
 
    ```bash
-   cd engine && uv run python -m app.native_host install --browser detected --ext-id <id>
+   cd engine && uv run python -m app.native_host install --browser detected   # --ext-id <id> for another copy
    uv run python -m app.native_host status   # what is registered, as JSON
    ```
 

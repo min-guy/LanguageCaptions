@@ -19,6 +19,7 @@ describe("Settings → Browser", () => {
     expect(await screen.findByTestId("pairing-code")).toHaveTextContent("654321");
     expect(screen.getByTestId("engine-url")).toHaveTextContent("http://127.0.0.1:4000");
     expect(screen.getByText(/Not set up yet/)).toBeInTheDocument();
+    expect(screen.getByTestId("extension-id")).toHaveTextContent("likjfggeckcdpcncckocadmigfafcjna");
   });
 
   it("sets up the automatic connection for a pasted extension id", async () => {
@@ -40,5 +41,13 @@ describe("Settings → Browser", () => {
   it("explains why it is unavailable (mock engine)", async () => {
     render(<EngineProvider info={info} bridge={bridge({ available: false, reason: "The mock engine has no browser connection.", hosts: [] })}><BrowserConnection /></EngineProvider>);
     expect(await screen.findByText("The mock engine has no browser connection.")).toBeInTheDocument();
+  });
+});
+
+describe("Settings → Browser, custom profile", () => {
+  it("names the profile folder of a browser started with --user-data-dir", async () => {
+    const host = { browser: "brave", manifest: "/p/NativeMessagingHosts/com.lla.engine.json", launcherExists: true, extensionIds: [ID], profile: "/home/u/.cache/profile" };
+    render(<EngineProvider info={info} bridge={bridge({ available: true, hosts: [host] })}><BrowserConnection /></EngineProvider>);
+    expect(await screen.findByLabelText("Browsers set up")).toHaveTextContent("Brave (profile /home/u/.cache/profile): set up for extension");
   });
 });

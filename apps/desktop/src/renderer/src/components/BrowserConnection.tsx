@@ -1,6 +1,6 @@
 /** Connect the browser extension: register the native host (automatic pairing), or pair by hand with the engine's code. */
 import { useCallback, useEffect, useState } from "react";
-import type { BrowserLinkStatus } from "../../../shared/ipc";
+import { EXTENSION_ID, type BrowserLinkStatus } from "../../../shared/ipc";
 import { useEngine } from "../lib/engine";
 
 const BROWSER_LABEL: Record<string, string> = { brave: "Brave", chromium: "Chromium", chrome: "Google Chrome", edge: "Microsoft Edge" };
@@ -45,20 +45,23 @@ export function BrowserConnection() {
           {setUp.length ? (
             <ul aria-label="Browsers set up">
               {setUp.map((h) => (
-                <li key={h.browser}>{BROWSER_LABEL[h.browser] ?? h.browser}: set up for extension {h.extensionIds.filter((x) => x !== PLACEHOLDER).map((x) => <code key={x}>{x}</code>)}
+                <li key={h.manifest}>{BROWSER_LABEL[h.browser] ?? h.browser}{h.profile ? <> (profile <code>{h.profile}</code>)</> : null}: set up for extension {h.extensionIds.filter((x) => x !== PLACEHOLDER).map((x) => <code key={x}>{x}</code>)}
                   {!h.launcherExists && <span className="error"> (its helper is missing: set it up again below)</span>}</li>
               ))}
             </ul>
-          ) : <p>Not set up yet: the extension can't find this app on its own.</p>}
+          ) : <p>Not set up yet: it is set up by itself while the engine runs (press Refresh).</p>}
           <ol>
             <li>Install the extension: on your browser's extensions page (for example <code>brave://extensions</code>) turn on <b>Developer mode</b>, choose <b>Load unpacked</b> and pick <code>apps/extension/dist/chrome-mv3</code>.</li>
-            <li>Copy its <b>ID</b> (32 letters, shown on its card on that page, and in the extension's own Engine connection page).</li>
-            <li>Paste it here. This sets up the connection for every Chromium-based browser on this computer (Brave, Chromium, Chrome, Edge).</li>
+            <li>That's all: this app sets up the connection by itself for every Chromium-based browser on this computer (Brave, Chromium, Chrome, Edge), and the extension pairs on its own, also after restarts. Its ID is always <code data-testid="extension-id">{EXTENSION_ID}</code>.</li>
           </ol>
-          <form onSubmit={(e) => { e.preventDefault(); if (validId) void install(); }}>
-            <label>Extension ID <input value={id} onChange={(e) => setId(e.target.value)} placeholder="abcdefghijklmnopabcdefghijklmnop" spellCheck={false} size={36} aria-label="Extension ID" /></label>{" "}
-            <button type="submit" disabled={!validId || busy}>{busy ? "Setting up…" : setUp.length ? "Set up again" : "Set up"}</button>
-          </form>
+          <details>
+            <summary>A copy of the extension with another ID</summary>
+            <form onSubmit={(e) => { e.preventDefault(); if (validId) void install(); }}>
+              <label>Extension ID <input value={id} onChange={(e) => setId(e.target.value)} placeholder="abcdefghijklmnopabcdefghijklmnop" spellCheck={false} size={36} aria-label="Extension ID" /></label>{" "}
+              <button type="submit" disabled={!validId || busy}>{busy ? "Setting up…" : "Set up"}</button>
+            </form>
+            <button type="button" disabled={busy} onClick={() => { setId(EXTENSION_ID); }}>Use the usual ID</button>
+          </details>
           {id && !validId && <p className="hint">An extension ID is 32 letters from a to p.</p>}
         </>
       )}
@@ -72,7 +75,7 @@ export function BrowserConnection() {
         <dt>Pairing code</dt>
         <dd>{st?.pairingCode ? <><code data-testid="pairing-code" className="pairing-code">{st.pairingCode}</code> <Copy text={st.pairingCode} label="Copy pairing code" /></> : "not available"}</dd>
       </dl>
-      <p className="hint">The code works once and changes after every pairing; the address changes when the engine restarts (the automatic connection follows it, a hand-paired extension has to be paired again).</p>
+      <p className="hint">The code works once and changes after every pairing. The address stays the same after restarts (port 41923) unless another program has that port; the automatic connection follows it either way.</p>
       <button type="button" onClick={refresh}>Refresh</button>
     </div>
   );

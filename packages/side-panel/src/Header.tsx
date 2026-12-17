@@ -36,6 +36,8 @@ export interface HeaderProps {
 }
 
 const SPOKEN = ["ja", "ko", "zh", "vi", "de", "ru", "en"];
+/** Menu value for Traditional Chinese (the media itself stays "zh"). */
+const ZH_HANT = "zh#traditional";
 
 export function Header(p: HeaderProps) {
   const [open, setOpen] = useState(false);
@@ -52,9 +54,19 @@ export function Header(p: HeaderProps) {
         <span className="lla-pair" data-testid="lang-pair">
           {p.onSpokenLang ? (
             <select className="lla-spoken" aria-label="Language spoken in the video" title="Language spoken in the video (used for live subtitles, OCR and lookups)"
-              value={p.spokenLang ?? ""} onChange={(e) => p.onSpokenLang?.(e.target.value || null)}>
+              value={p.spokenLang === "zh" && p.settings.zhScript === "traditional" ? ZH_HANT : p.spokenLang ?? ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                // Simplified and Traditional Chinese are the same spoken language ("zh", used for Whisper and
+                // lookups); the script only decides which subtitles are shown.
+                if (v === "zh" || v === ZH_HANT) p.onSettings({ zhScript: v === ZH_HANT ? "traditional" : "simplified" });
+                p.onSpokenLang?.(v === ZH_HANT ? "zh" : v || null);
+              }}>
               <option value="">{p.targetLang !== "und" ? `${langLabel(p.targetLang, p.helpLang)} · auto` : "Detect language"}</option>
-              {SPOKEN.map((l) => <option key={l} value={l}>{langLabel(l, p.helpLang)}</option>)}
+              {SPOKEN.flatMap((l) => l === "zh"
+                ? [<option key="zh" value="zh">{langLabel("zh", p.helpLang)}, Simplified</option>,
+                   <option key={ZH_HANT} value={ZH_HANT}>{langLabel("zh", p.helpLang)}, Traditional</option>]
+                : [<option key={l} value={l}>{langLabel(l, p.helpLang)}</option>])}
             </select>
           ) : langLabel(p.targetLang, p.helpLang)}
           {" → "}{langLabel(p.helpLang, p.helpLang)}
@@ -66,6 +78,7 @@ export function Header(p: HeaderProps) {
         <div className="lla-settings">
           <Field label="Target subtitles">
             <select aria-label="Target track" value={p.targetId ?? ""} onChange={(e) => p.onTarget(e.target.value)}>
+              {p.targetId === null && p.tracks.length > 0 && <option value="" disabled>None in this language</option>}
               {p.tracks.map((t) => <option key={t.id} value={t.id}>{label(t)}</option>)}
             </select>
           </Field>

@@ -9,3 +9,4 @@ os.environ.setdefault("LLA_DEV_TOKEN", "test-token")
 os.environ.setdefault("LLA_WATCH_FOLDERS", "0")
 os.environ.setdefault("LLA_LIBRARY_DIR", tempfile.mkdtemp(prefix="lla-test-lib-"))
 os.environ.setdefault("LLA_YTDLP_AUTO_UPDATE", "0")
+os.environ.setdefault("LLA_LLAMA_AUTO_INSTALL", "0")  # tests never download llama.cpp

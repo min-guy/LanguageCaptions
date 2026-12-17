@@ -118,8 +118,9 @@ export class EngineConnection {
       this.setStatus({ state: "discovering", ...(stored ? { baseUrl: stored.baseUrl } : {}) });
       const found = await discoverEngine(this.d.readers ?? []);
       if (found) {
-        const reuseToken = stored && stored.baseUrl === found.baseUrl ? stored.token : undefined;
-        const token = found.token ?? reuseToken;
+        // A token belongs to the engine's data, not to its address: keep it when the engine comes back on
+        // another port (it is checked below, and a rejected one is replaced by pairing through the native host).
+        const token = found.token ?? stored?.token;
         next = { baseUrl: found.baseUrl, ...(token ? { token } : {}), ...(found.via ? { via: found.via } : {}) };
         if (!token && this.d.nativePair) {
           const t = await this.d.nativePair(found.baseUrl).catch(() => null);
@@ -133,7 +134,7 @@ export class EngineConnection {
     await this.adopt(next);
   }
 
-  private async adopt(cfg: StoredEngineConfig): Promise<void> {
+  private async adopt(cfg: StoredEngineConfig, repaired = false): Promise<void> {
     this.teardownClient();
     this.cfg = cfg;
     await saveEngineConfig(this.d.storage, cfg);
@@ -150,6 +151,10 @@ export class EngineConnection {
       await client.getSettings();
     } catch (e) {
       if (e instanceof EngineError && (e.status === 401 || e.status === 403)) {
+        if (!repaired && !cfg.override && this.d.nativePair) { // another engine (or its tokens were reset): pair again by itself
+          const t = await this.d.nativePair(cfg.baseUrl).catch(() => null);
+          if (t) return this.adopt({ ...cfg, token: t, via: `${(cfg.via ?? "native").replace(/\+pair$/, "")}+pair` }, true);
+        }
         this.teardownClient();
         this.cfg = { ...cfg };
         delete this.cfg.token;

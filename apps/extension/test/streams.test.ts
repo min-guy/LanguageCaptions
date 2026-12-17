@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kindFromContentType, rankCandidates, streamKind } from "../src/background/plugins/streams/index.js";
+import { kindFromContentType, notAStream, rankCandidates, streamKind } from "../src/background/plugins/streams/index.js";
 
 describe("stream candidates (6J)", () => {
   it("classifies and ranks master manifests first", () => {
@@ -18,5 +18,15 @@ describe("stream candidates (6J)", () => {
     expect(kindFromContentType("video/mp2t")).toBeNull(); // a segment, not something to download on its own
     expect(kindFromContentType("text/html")).toBeNull();
     expect(kindFromContentType(undefined)).toBeNull();
+  });
+});
+
+describe("pieces labelled as playlists", () => {
+  it("subtitle pieces, segments, keys and images are never taken for the stream (amasian.tv labels its WebVTT pieces as HLS)", () => {
+    for (const u of ["https://hls-mh.ondemandkorea.com/prod/video_3353564/manifests/X_amasian_1080p_en_11.vtt",
+                     "https://cdn.test/a/seg-12.ts?token=1", "https://cdn.test/a/key.bin", "https://fernbucket.test/ep/seg-1-f1.webp",
+                     "https://cdn.test/subs/en.srt", "https://cdn.test/init.m4s"]) expect(notAStream(u), u).toBe(true);
+    for (const u of ["https://cdn.test/manifest?id=42", "https://cdn.test/api/hls/master", "https://cdn.test/v.m3u8", "https://cdn.test/playlist.php?v=1"])
+      expect(notAStream(u), u).toBe(false);
   });
 });

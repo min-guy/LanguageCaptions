@@ -3,12 +3,13 @@ import type { Cue, Lang, SubtitleTrack, Token, WordState } from "@lla/shared-typ
 import { findActiveCueIndex } from "@lla/engine-client";
 import { Tabs, ThemeProvider } from "@lla/ui-kit";
 import { ControlsBar } from "./ControlsBar.js";
+import { GenerateMissing } from "./GenerateMissing.js";
 import { Header } from "./Header.js";
 import { ExplainDrawer, LookupDrawer, type ExplainData, type LookupData } from "./LookupDrawer.js";
 import { matchHotkey, type HotkeyAction } from "./hotkeys.js";
 import { MODES, TABS } from "./registry.js";
 import { DEFAULT_SETTINGS, DEFAULT_SUB_STYLE, type SubStyle, type PanelContext, type PanelSettings, type PanelStats, type SidePanelProps } from "./types.js";
-import { lastStartedIndex, subtitleFormatFor } from "./utils.js";
+import { langLabel, lastStartedIndex, subtitleFormatFor, zhScriptOf } from "./utils.js";
 import { latinPunct, readingFor, rubySpan, showsReading } from "./reading.js";
 
 const EMPTY_CUES: readonly Cue[] = [];
@@ -29,7 +30,24 @@ export function SidePanel(props: SidePanelProps) {
   const withCues = useMemo(() => snapshot.tracks.filter((t) => t.cues && t.cues.length > 0), [snapshot.tracks]);
   const [targetPick, setTargetPick] = useState<string | null>(null);
   const [translationId, setTranslationId] = useState<string | null>(null);
-  const track: SubtitleTrack | null = withCues.find((t) => t.id === targetPick) ?? withCues.find((t) => t.kind !== "mt") ?? withCues[0] ?? null;
+  // Choosing the spoken language in the header also switches to that language's subtitles (a file with many
+  // embedded tracks otherwise kept showing its first one, e.g. Chinese, read as the chosen language). A track picked
+  // by hand in the source picker wins until the language is changed again. When the video has no subtitles in the
+  // chosen language, none are shown and the panel says so: another language's text read as this one is wrong
+  // (2026-12-16: Japanese and Korean both showed the file's Chinese track).
+  const spokenLang = props.spokenLang;
+  // Chinese has two scripts, chosen as separate entries in the language menu (settings.zhScript).
+  const zhScript = settings.zhScript ?? "simplified";
+  useEffect(() => { setTargetPick(null); }, [spokenLang, zhScript]);
+  const picked = withCues.find((t) => t.id === targetPick);
+  const sameLang = spokenLang ? withCues.filter((t) => t.lang === spokenLang) : [];
+  const inScript = spokenLang === "zh" ? sameLang.filter((t) => zhScriptOf(t) === zhScript) : sameLang;
+  const otherScript = spokenLang === "zh" && sameLang.length > 0 && inScript.length === 0 && !picked;
+  const inSpoken = inScript.length ? inScript : sameLang;
+  const missingLang = !picked && spokenLang && withCues.length > 0 && inSpoken.length === 0 ? spokenLang : null;
+  const track: SubtitleTrack | null = picked
+    ?? (spokenLang ? inSpoken.find((t) => t.kind !== "mt") ?? inSpoken[0] ?? null
+      : withCues.find((t) => t.kind !== "mt") ?? withCues[0] ?? null);
   const cues = track?.cues ?? EMPTY_CUES;
   // Language of the text being studied: the user's pick, else the track's, else the help language.
   const textLang = (props.spokenLang ?? (track?.lang && track.lang !== "und" ? track.lang : helpLang)) as Lang;
@@ -112,7 +130,9 @@ export function SidePanel(props: SidePanelProps) {
 
   // ---- saved phrases (multi-word expressions): highlighted in lines, saved as one vocabulary item + a cloze card
   const [phrases, setPhrases] = useState<readonly string[]>([]);
-  const requester = (engine as { request?: <T>(m: string, p: string, o?: { body?: unknown }) => Promise<T> }).request?.bind(engine);
+  // Stable across renders: a new function each render re-ran the phrase fetch below on every render, and each
+  // answer caused another render (an endless stream of GET /phrases while a video was open).
+  const requester = useMemo(() => (engine as { request?: <T>(m: string, p: string, o?: { body?: unknown }) => Promise<T> }).request?.bind(engine), [engine]);
   useEffect(() => {
     if (!requester || !textLang) return;
     let live = true;
@@ -367,6 +387,20 @@ export function SidePanel(props: SidePanelProps) {
         onStartOcr={props.onStartOcr}
         onFile={onFile}
       />
+      {missingLang && (
+        <div className="lla-notice" role="status" data-testid="no-subs-in-lang">
+          No {langLabel(missingLang, helpLang)} subtitles in this video.
+          {requester && media?.mediaId && <GenerateMissing request={requester} mediaId={media.mediaId} lang={missingLang}
+            script={missingLang === "zh" ? zhScript : undefined} tracks={withCues} helpLang={helpLang} />}
+        </div>
+      )}
+      {otherScript && (
+        <div className="lla-notice" role="status" data-testid="other-zh-script">
+          No {zhScript === "traditional" ? "Traditional" : "Simplified"} Chinese subtitles; showing {zhScript === "traditional" ? "Simplified" : "Traditional"}.
+          {requester && media?.mediaId && <GenerateMissing request={requester} mediaId={media.mediaId} lang="zh"
+            script={zhScript} tracks={withCues} helpLang={helpLang} />}
+        </div>
+      )}
       <Tabs tabs={tabItems} value={tab?.id ?? ""} onChange={setTabId} label="Panel tabs" idPrefix="lla" />
       <div className="lla-body" role="tabpanel" id={`lla-panel-${tab?.id}`} aria-labelledby={`lla-tab-${tab?.id}`}>
         {Active && <Active ctx={ctx} />}

@@ -193,12 +193,24 @@ def unique_dest(folder: Path, name: str) -> Path:
     return d
 
 
-def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = None) -> dict[str, Any]:
-    """Copy a video (and its sidecar subtitles) into a library folder, then import it."""
+def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = None, move: bool = False) -> dict[str, Any]:
+    """Copy a video (and its sidecar subtitles) into a library folder, then import it. With `move`, the video is
+    moved instead (a rename on the same disk; copied then removed across disks)."""
     source = source.expanduser().resolve()
     if not is_media_file(source):
         raise LibraryError(f"not a video or audio file: {source}")
     dest = unique_dest(resolve(folder_rel), source.name)
+    if move:
+        try:
+            source.rename(dest)
+        except OSError:  # another disk: copy below, then remove the original
+            pass
+        else:
+            if progress:
+                progress(0.95, f"moved {source.name}")
+            imported = import_path(engine, dest)
+            return {"path": rel_of(dest), "mediaId": imported[0][0] if imported else None,
+                    "jobId": imported[0][1] if imported else None}
     total = source.stat().st_size or 1
     done = 0
     tmp = dest.with_name("." + dest.name + ".part")
@@ -210,6 +222,8 @@ def copy_in(engine: Any, source: Path, folder_rel: str | None, progress: Any = N
                 progress(done / total * 0.95, f"copying {source.name}")
     shutil.copystat(source, tmp)
     tmp.replace(dest)
+    if move:
+        source.unlink(missing_ok=True)
     for f in source.parent.glob(glob_escape(source.stem) + ".*"):
         if f.suffix.lower() in (".srt", ".vtt", ".ass", ".ssa") and f.is_file():
             t = dest.parent / (dest.stem + f.name[len(source.stem):])

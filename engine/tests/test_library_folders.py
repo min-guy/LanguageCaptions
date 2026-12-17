@@ -120,3 +120,22 @@ def test_streamed_item_plays_its_downloaded_copy_or_points_to_its_page(lib: Path
         info = client.get("/api/v1/media/site:ep1/playback").json()
         assert info["status"] == "ready" and info["streamPath"] == "/api/v1/media/site:ep1/stream"
         assert client.get("/api/v1/media/site:ep1/stream", headers={"Range": "bytes=0-3"}).status_code in (200, 206)
+
+
+def test_add_with_move_leaves_no_copy_behind(lib: Path, mkv: Path, tmp_path: Path) -> None:  # noqa: F811
+    """A video the extension just downloaded is moved into the library, not copied (no second copy in Downloads)."""
+    import shutil
+
+    downloads = tmp_path / "Downloads"
+    downloads.mkdir()
+    src = downloads / "Episode 03.mkv"
+    shutil.copy2(mkv, src)
+    client, _app = make_test_client(tmp_path / "data")
+    with client:
+        job = client.post("/api/v1/library/add", json={"sources": [str(src)], "folder": "", "move": True}).json()["jobIds"][0]
+        res = _wait_job(client, job)
+        assert res["status"] == "done", res
+        assert not src.exists()
+        assert (lib / "Episode 03.mkv").is_file()
+        (item,) = client.get("/api/v1/library").json()["items"]
+        assert item["name"] == "Episode 03.mkv" and item["mediaId"]

@@ -80,18 +80,19 @@ def forget(id: str, request: Request) -> dict[str, bool]:
 class AddBody(BaseModel):
     sources: list[str]
     folder: str = ""
+    move: bool = False  # move instead of copy (a file the app just downloaded: no second copy left in Downloads)
 
 
 @router.post("/library/add", responses=ERRORS)
 def add(body: AddBody, request: Request) -> dict[str, list[str]]:
-    """Copy files from elsewhere on disk into a library folder (one library_copy job each)."""
+    """Copy (or with `move`, move) files from elsewhere on disk into a library folder (one library_copy job each)."""
     ctx = get_ctx(request)
     _guard(lambda: folders.resolve(body.folder))
     jobs = []
     for s in body.sources:
         if not Path(s).expanduser().is_file():
             raise ApiError(404, "not_found", f"no such file: {s}")
-        jobs.append(str(ctx.jobs.enqueue("library_copy", {"source": s, "folder": body.folder}).id))
+        jobs.append(str(ctx.jobs.enqueue("library_copy", {"source": s, "folder": body.folder, "move": body.move}).id))
     return {"jobIds": jobs}
 
 

@@ -14,7 +14,7 @@ from app.contracts import HardwareProfile, ModelAvailability, ModelRegistryEntry
 BACKEND_NAME = "ctranslate2"
 
 # §A12.4 M6
-NLLB_CODES = {"ja": "jpn_Jpan", "ko": "kor_Hang", "zh": "zho_Hans", "zh-Hant": "zho_Hant",
+NLLB_CODES = {"ja": "jpn_Jpan", "ko": "kor_Hang", "zh": "zho_Hans", "zh-Hans": "zho_Hans", "zh-Hant": "zho_Hant",
               "vi": "vie_Latn", "de": "deu_Latn", "ru": "rus_Cyrl", "en": "eng_Latn"}
 
 

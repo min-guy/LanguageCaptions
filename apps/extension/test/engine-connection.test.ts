@@ -37,6 +37,24 @@ describe("EngineConnection against the mock engine", () => {
     await until(() => conn!.status.state === "open");
   });
 
+  it("keeps its token when the engine comes back on another port (no pairing again)", async () => {
+    const storage = memoryArea({ [STORAGE_KEYS.engine]: { baseUrl: "http://127.0.0.1:9", token: "mock-token-dev", via: "native-messaging" } });
+    const nativePair = vi.fn(async () => "other");
+    conn = new EngineConnection({ storage, readers: [{ name: "native-messaging", read: async () => ({ baseUrl: engine.url }) }], nativePair });
+    await conn.start();
+    await until(() => conn!.status.state === "open");
+    expect(conn.status.baseUrl).toBe(engine.url);
+    expect(nativePair).not.toHaveBeenCalled();
+  });
+
+  it("a rejected token is replaced by pairing through the native host, without asking", async () => {
+    const storage = memoryArea({ [STORAGE_KEYS.engine]: { baseUrl: engine.url, token: "revoked" } });
+    conn = new EngineConnection({ storage, readers: [{ name: "native-messaging", read: async () => ({ baseUrl: engine.url }) }], nativePair: async () => "mock-token-dev" });
+    await conn.start();
+    await until(() => conn!.status.state === "open");
+    expect((storage.data[STORAGE_KEYS.engine] as any).token).toBe("mock-token-dev");
+  });
+
   it("override URL (dev mock engine) without token -> needs-pairing, then pair", async () => {
     conn = new EngineConnection({ storage: memoryArea() });
     await conn.start();

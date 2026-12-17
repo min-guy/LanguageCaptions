@@ -29,6 +29,9 @@ from app.store import paths
 
 HOST_NAME = "com.lla.engine"
 PLACEHOLDER_EXT_ID = "a" * 32  # replace with the real extension id via --ext-id / LLA_EXTENSION_ID
+# The extension's own id: fixed by the public `key` in apps/extension/wxt.config.ts, so the same on every computer
+# and wherever the unpacked folder lives. Always allowed, so setting up the connection needs no id from the user.
+EXTENSION_ID = "likjfggeckcdpcncckocadmigfafcjna"
 MAX_IN_BYTES = 1 << 20  # Chrome allows 64 MiB ext->host; we never need more than 1 MiB
 MAX_OUT_BYTES = 1 << 20  # Chrome's host->ext limit
 
@@ -186,6 +189,69 @@ def detected_browsers(home: Path | None = None) -> tuple[str, ...]:
     return found or DEFAULT_BROWSERS
 
 
+# Executable names of the Chromium-family browsers (first argument of their main process).
+BROWSER_EXES = {
+    "brave": ("brave", "brave-browser"),
+    "chromium": ("chromium", "chromium-browser"),
+    "chrome": ("chrome", "google-chrome", "google-chrome-stable"),
+    "edge": ("msedge", "microsoft-edge", "microsoft-edge-stable"),
+}
+Profile = tuple[str, Path]  # (browser, --user-data-dir)
+
+
+def running_profiles(proc: Path = Path("/proc")) -> list[Profile]:
+    """Browsers running with `--user-data-dir` (Linux). Such a browser reads native host manifests only from
+    `<user-data-dir>/NativeMessagingHosts`, not from its usual config folder."""
+    found: dict[Path, str] = {}
+    try:
+        entries = list(proc.iterdir())
+    except OSError:
+        return []
+    for e in entries:
+        if not e.name.isdigit():
+            continue
+        try:
+            # Chromium rewrites its argv as one space-joined string, so parse the joined command line.
+            cmd = " ".join(x for x in (e / "cmdline").read_bytes().decode("utf-8", "replace").split("\0") if x)
+        except OSError:
+            continue
+        try:
+            exe = Path(os.readlink(e / "exe")).name
+        except OSError:
+            exe = Path(cmd.split(" --", 1)[0]).name
+        browser = next((b for b, names in BROWSER_EXES.items() if exe in names), None)
+        if browser is None or " --type=" in cmd:  # child processes repeat the flags
+            continue
+        m = re.search(r"--user-data-dir[= ](.+?)(?= --|$)", cmd)
+        if m:
+            found.setdefault(Path(m.group(1).strip().strip('"')).expanduser().resolve(), browser)
+    return [(b, d) for d, b in found.items()]
+
+
+def _profiles_file(store_dir: Path | None) -> Path:
+    return (store_dir or paths.data_dir() / "native-host") / "profiles.json"
+
+
+def remembered_profiles(store_dir: Path | None = None) -> list[Profile]:
+    """Custom profile folders the host was installed into (kept so status still lists them while closed)."""
+    try:
+        raw = json.loads(_profiles_file(store_dir).read_text(encoding="utf-8"))
+        return [(str(x["browser"]), Path(x["dir"])) for x in raw]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def _remember_profiles(profiles: list[Profile], store_dir: Path | None) -> None:
+    merged = {d: b for b, d in [*remembered_profiles(store_dir), *profiles]}
+    f = _profiles_file(store_dir)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps([{"browser": b, "dir": str(d)} for d, b in merged.items()], indent=2) + "\n", encoding="utf-8")
+
+
+def profile_manifest(profile_dir: Path) -> Path:
+    return profile_dir / "NativeMessagingHosts" / f"{HOST_NAME}.json"
+
+
 def check_ext_ids(ids: list[str]) -> list[str]:
     """Normalise extension ids; ValueError for anything that is not a Chrome extension id."""
     out = [i.strip().lower() for i in ids]
@@ -195,8 +261,37 @@ def check_ext_ids(ids: list[str]) -> list[str]:
     return out
 
 
-def status(home: Path | None = None) -> list[dict[str, Any]]:
-    """Installed manifests: `[{browser, manifest, extensionIds}]` (Windows: via the registry keys)."""
+def _manifest_info(browser: str, f: Path, profile: Path | None) -> dict[str, Any] | None:
+    try:
+        m = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    ids = [str(o).removeprefix("chrome-extension://").rstrip("/") for o in m.get("allowed_origins", [])]
+    launcher = m.get("path")
+    return {"browser": browser, "manifest": str(f), "launcher": launcher,
+            "launcherExists": bool(launcher) and Path(str(launcher)).exists(), "extensionIds": ids,
+            **({"profile": str(profile)} if profile else {})}
+
+
+def status(home: Path | None = None, profiles: list[Profile] | None = None,
+           store_dir: Path | None = None) -> list[dict[str, Any]]:
+    """Installed manifests: `[{browser, manifest, extensionIds, profile?}]` (Windows: via the registry keys).
+    Also custom profile folders: those given, remembered from earlier installs and (default) running ones."""
+    out = _status_default(home)
+    if os.name != "nt":
+        extra = [*remembered_profiles(store_dir), *(running_profiles() if profiles is None and home is None else profiles or [])]
+        seen: set[Path] = set()
+        for b, d in extra:
+            if d in seen:
+                continue
+            seen.add(d)
+            info = _manifest_info(b, profile_manifest(d), d)
+            if info:
+                out.append(info)
+    return out
+
+
+def _status_default(home: Path | None) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for b, rel in BROWSER_DIRS.items():
         f: Path | None = home / rel / f"{HOST_NAME}.json" if home else None
@@ -210,15 +305,9 @@ def status(home: Path | None = None) -> list[dict[str, Any]]:
                 continue
         elif f is None:
             f = Path.home() / rel / f"{HOST_NAME}.json"
-        try:
-            m = json.loads(f.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        origins = [str(o) for o in m.get("allowed_origins", [])]
-        ids = [o.removeprefix("chrome-extension://").rstrip("/") for o in origins]
-        out.append({"browser": b, "manifest": str(f), "launcher": m.get("path"),
-                    "launcherExists": bool(m.get("path")) and Path(str(m.get("path"))).exists(),
-                    "extensionIds": ids})
+        info = _manifest_info(b, f, None)
+        if info:
+            out.append(info)
     return out
 
 
@@ -276,9 +365,12 @@ def install(
     browsers: tuple[str, ...] = DEFAULT_BROWSERS,
     home: Path | None = None,
     launcher_dir: Path | None = None,
+    profiles: list[Profile] | None = None,
 ) -> list[Path]:
-    """Install the native host manifest for Chromium-based browsers."""
-    ids = check_ext_ids(ext_ids or [os.environ.get("LLA_EXTENSION_ID", PLACEHOLDER_EXT_ID)])
+    """Install the native host manifest for Chromium-based browsers, and into `<dir>/NativeMessagingHosts` of
+    each custom profile folder given (`--user-data-dir` browsers; remembered for `status`)."""
+    extra = ext_ids or ([os.environ["LLA_EXTENSION_ID"]] if os.environ.get("LLA_EXTENSION_ID") else [])
+    ids = check_ext_ids(list(dict.fromkeys([EXTENSION_ID, *(x for x in extra if x != PLACEHOLDER_EXT_ID)])))
     if os.name == "nt" and home is None:
         return install_windows(ids, browsers)
     launcher = posix_launcher(launcher_dir or paths.data_dir() / "native-host")
@@ -290,6 +382,13 @@ def install(
         f = d / f"{HOST_NAME}.json"
         f.write_text(json.dumps(manifest(ids, launcher), indent=2) + "\n", encoding="utf-8")
         written.append(f)
+    for _, d in profiles or []:
+        f = profile_manifest(d)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(manifest(ids, launcher), indent=2) + "\n", encoding="utf-8")
+        written.append(f)
+    if profiles:
+        _remember_profiles(profiles, launcher_dir)
     return written
 
 
@@ -301,6 +400,11 @@ def uninstall(browsers: tuple[str, ...] = tuple(BROWSER_DIRS), home: Path | None
     removed: list[Path] = []
     for b in browsers:
         f = home / BROWSER_DIRS[b] / f"{HOST_NAME}.json"
+        if f.exists():
+            f.unlink()
+            removed.append(f)
+    for _, d in remembered_profiles():
+        f = profile_manifest(d)
         if f.exists():
             f.unlink()
             removed.append(f)

@@ -119,7 +119,7 @@ def test_install_manifests(tmp_path: Path) -> None:
     assert ".config/chromium/NativeMessagingHosts/com.lla.engine.json" in names
     m = json.loads(files[0].read_text(encoding="utf-8"))
     assert m["name"] == "com.lla.engine" and m["type"] == "stdio"
-    assert m["allowed_origins"] == ["chrome-extension://" + "b" * 32 + "/"]
+    assert m["allowed_origins"] == [f"chrome-extension://{x}/" for x in (nh.EXTENSION_ID, "b" * 32)]  # its own id always
     assert Path(m["path"]).is_absolute() and Path(m["path"]).exists()
     assert len(nh.uninstall(home=tmp_path)) == 2
 
@@ -143,7 +143,7 @@ def test_install_writes_its_own_launcher_and_reports_status(tmp_path: Path) -> N
                             env={"PATH": "/usr/bin:/bin"})
         assert nh.read_message(io.BytesIO(r.stdout)) == {"ok": True, "type": "pong"}
     st = nh.status(home=tmp_path)
-    assert [(s["browser"], s["extensionIds"], s["launcherExists"]) for s in st] == [("brave", ["c" * 32], True)]
+    assert [(s["browser"], s["extensionIds"], s["launcherExists"]) for s in st] == [("brave", [nh.EXTENSION_ID, "c" * 32], True)]
 
 
 def test_install_rejects_bad_extension_ids(tmp_path: Path) -> None:
@@ -156,3 +156,36 @@ def test_detected_browsers(tmp_path: Path) -> None:
     assert nh.detected_browsers(tmp_path) == nh.DEFAULT_BROWSERS  # nothing installed: defaults
     (tmp_path / ".config" / "google-chrome").mkdir(parents=True)
     assert nh.detected_browsers(tmp_path) == ("chrome",)
+
+
+def test_running_profiles_and_custom_profile_install(tmp_path: Path) -> None:
+    import os
+
+    proc = tmp_path / "proc"
+    def fake(pid: str, exe: str, cmdline: bytes) -> None:
+        d = proc / pid
+        d.mkdir(parents=True)
+        (d / "cmdline").write_bytes(cmdline)
+        os.symlink(exe, d / "exe")
+    prof = tmp_path / "my profile"
+    # Chromium rewrites argv into one space-joined string; its child processes carry --type=.
+    fake("10", "/opt/brave-bin/brave", f"/opt/brave-bin/brave --remote-debugging-port=9222 --user-data-dir={prof}\0".encode())
+    fake("11", "/opt/brave-bin/brave", f"/opt/brave-bin/brave --type=renderer --user-data-dir={tmp_path / 'child'}".encode())
+    fake("12", "/usr/bin/chromium", b"/usr/bin/chromium\0--user-data-dir\0/tmp/other\0")
+    fake("13", "/usr/bin/python3", b"python3\0--user-data-dir=/tmp/not-a-browser\0")
+    (proc / "self").mkdir()
+    found = {str(d): b for b, d in nh.running_profiles(proc)}
+    assert found == {str(prof.resolve()): "brave", str(Path("/tmp/other").resolve()): "chromium"}
+
+    store = tmp_path / "nh"
+    files = nh.install(["d" * 32], ("brave",), home=tmp_path, launcher_dir=store, profiles=[("brave", prof)])
+    assert prof / "NativeMessagingHosts" / "com.lla.engine.json" in files
+    # Listed while that browser is closed too (remembered), with its profile folder.
+    st = [s for s in nh.status(home=tmp_path, profiles=[], store_dir=store) if s.get("profile")]
+    assert [(s["browser"], s["profile"], s["extensionIds"]) for s in st] == [("brave", str(prof), [nh.EXTENSION_ID, "d" * 32])]
+
+
+def test_install_allows_the_extension_without_an_id(tmp_path: Path) -> None:
+    """The extension's id is fixed by its manifest key, so nobody has to paste it."""
+    files = nh.install(None, ("brave",), home=tmp_path, launcher_dir=tmp_path / "nh")
+    assert json.loads(files[0].read_text())["allowed_origins"] == [f"chrome-extension://{nh.EXTENSION_ID}/"]

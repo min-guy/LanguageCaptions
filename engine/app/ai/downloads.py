@@ -95,6 +95,7 @@ class LocalJobs:
 
         try:
             downloader.download_item(item, progress=progress, cancel=self._cancel[job_id])
+            after_download(item)
         except downloader.Cancelled:
             self._update(job_id, status="cancelled", message="Cancelled")
         except Exception as e:  # network down, hash mismatch, disk full, ...
@@ -144,4 +145,15 @@ def download_job_handler(payload: dict[str, Any], ctx: Any = None) -> dict[str, 
             ctx.progress(min(done / total, 0.999), f"Downloading {item.entry.label or item.id}")
 
     downloader.download_item(item, progress=progress)
+    after_download(item, None if ctx is None else (lambda f, m: ctx.progress(min(f, 0.999), m)))
     return {"modelId": item.id}
+
+
+def after_download(item: Any, progress: Any = None) -> None:
+    """A model that runs in llama-server brings llama-server with it (app/ai/llama_install.py)."""
+    if item.entry.backend != "llamacpp":
+        return
+    from . import llama_install
+
+    if llama_install.needed():
+        llama_install.install(progress)

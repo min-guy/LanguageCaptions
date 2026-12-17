@@ -5,7 +5,7 @@ import { DEFAULT_LAUNCH_SETTINGS, IPC, type EngineMode, type LaunchSettings, typ
 import { existsSync } from "node:fs";
 import { EngineLauncher } from "./engine-launcher.js";
 import { engineDataDir, readPairingCodeFile } from "./pairing.js";
-import { browserLinkStatus, installBrowserLink, type BrowserLinkDeps } from "./native-host.js";
+import { browserLinkStatus, ensureBrowserLink, installBrowserLink, type BrowserLinkDeps } from "./native-host.js";
 import { makeIconPng } from "./icon.js";
 import { computeSwitches, detectWayland, formatSwitch, resolveLaunchSettings } from "./launch-flags.js";
 import { LaunchSettingsStore } from "./settings-store.js";
@@ -56,6 +56,14 @@ async function boot(): Promise<void> {
     pairingCode: () => readPairingCodeFile(process.env),
     engineUrl: () => engine.current.baseUrl,
   };
+  // Once the engine runs, register the native host for the extension (fixed id) in every browser found: the
+  // extension then finds the engine and pairs by itself, nothing to paste or type.
+  let linked = false;
+  engine.on("info", (info) => {
+    if (linked || info.status !== "running") return;
+    linked = true;
+    void ensureBrowserLink(link).catch((e: unknown) => { linked = false; console.warn("browser connection setup failed:", e); });
+  });
   ipcMain.handle(IPC.browserLink, () => browserLinkStatus(link));
   ipcMain.handle(IPC.browserLinkInstall, (_e, id: unknown) => installBrowserLink(link, String(id)));
   ipcMain.handle(IPC.engineInfo, () => engine.current);

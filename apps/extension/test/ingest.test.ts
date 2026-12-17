@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { samePage, stoppedResult } from "../src/background/plugins/streams/index.js";
-import { pickStream, runIngest } from "../src/download/fetcher.js";
+import { finishedPlaylist, pickStream, runIngest } from "../src/download/fetcher.js";
 import { classifyPlaylist, ivFor, parseMaster, parseMediaPlaylist, pickVariant } from "../src/download/hls.js";
 
 const MASTER = `#EXTM3U
@@ -121,7 +121,7 @@ v.m3u8`;
     expect(puts.sort()).toEqual(["s2:0", "s2:1", "v:1"]);
   });
   it("a stopped run is paused once the engine has part of it", () => {
-    expect(stoppedResult({ ingestId: "i", done: 30, total: 120 }, "The tab was closed.")).toEqual({ ok: false, paused: true, error: "The tab was closed. Paused at 25%: open this page again and play the video to continue." });
+    expect(stoppedResult({ ingestId: "i", done: 30, total: 120 }, "The tab was closed.")).toEqual({ ok: false, paused: true, ingestId: "i", done: 30, error: "The tab was closed. Paused at 25%: open this page again and play the video to continue." });
     expect(stoppedResult({}, "403")).toEqual({ ok: false, error: "403" });
     expect(samePage("https://s.test/ep/1#t=30", "https://s.test/ep/1")).toBe(true);
     expect(samePage("https://s.test/ep/1", "https://s.test/ep/2")).toBe(false);
@@ -140,9 +140,22 @@ v.m3u8`;
     expect(await pickStream(["https://s.test/s_ja/index.m3u8", "https://s.test/a/index.m3u8"], fetchText)).toEqual({ url: "https://s.test/a/index.m3u8", kind: "media" });
     expect(await pickStream(["https://s.test/s_ja/index.m3u8"], fetchText)).toBeNull();
   });
-  it("refuses live and SAMPLE-AES", async () => {
+  it("tells a live playlist (it grows) from a finished one without an end tag", async () => {
+    const now = async () => undefined;
+    const pl = (seq: number, n: number) => `#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:${seq}\n` + Array.from({ length: n }, (_, i) => `#EXTINF:4,\n${seq + i}.ts`).join("\n");
+    // declared VOD, no end tag: finished, nothing fetched again
+    expect(parseMediaPlaylist("#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:4,\na.ts", "https://s.test/p.m3u8").live).toBe(false);
+    // no markers, unchanged on the second look: finished
+    const same = await finishedPlaylist({ fetchText: async () => pl(0, 3) }, "https://s.test/p.m3u8", pl(0, 3), now);
+    expect([same.live, same.segments.length]).toEqual([false, 3]);
+    // sliding window moved on: live, and the error says what changed
+    const orig = console.error; console.error = () => undefined;
+    try {
+      await expect(finishedPlaylist({ fetchText: async () => pl(1, 3) }, "https://s.test/p.m3u8", pl(0, 3), now)).rejects.toThrow("live streams can't be saved (playlist grew from 3 to 3 segments, first 0→1; type=none, no end tag)");
+    } finally { console.error = orig; }
+  });
+  it("refuses SAMPLE-AES", async () => {
     const base = { fetchBytes: async () => new ArrayBuffer(1), begin: async () => "x", put: async () => {}, end: async () => null };
-    await expect(runIngest("https://s.test/p.m3u8", { ...base, fetchText: async () => "#EXTM3U\n#EXTINF:4,\na.ts" })).rejects.toThrow(/live/);
     await expect(runIngest("https://s.test/p.m3u8", { ...base, fetchText: async () => '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="k"\n#EXTINF:4,\na.ts\n#EXT-X-ENDLIST' })).rejects.toThrow(/SAMPLE-AES/);
   });
 });

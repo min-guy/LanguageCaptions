@@ -37,7 +37,11 @@ export interface PanelSettings {
   subWidth?: number;
   subPos?: number;
   subBg?: number;
+  /** Chinese: which script's subtitles to show when a video has both (a separate choice in the language menu). */
+  zhScript?: ZhScript;
 }
+
+export type ZhScript = "simplified" | "traditional";
 
 /** How the host draws the on-video subtitles (from PanelSettings). */
 export interface SubStyle { size: number; width: number; pos: number; bg: number }

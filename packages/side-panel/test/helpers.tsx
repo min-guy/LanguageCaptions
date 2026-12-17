@@ -7,7 +7,7 @@ import { EchoPlayerControls } from "@lla/adapters-core";
 import type { Lang, LookupResult, SubtitleTrack } from "@lla/shared-types";
 import { SidePanel } from "../src/SidePanel.js";
 import { FakeEngine } from "../src/testing/fake-engine.js";
-import type { PanelExtras } from "../src/types.js";
+import type { PanelExtras, SidePanelProps } from "../src/types.js";
 
 export const LANGS = ["ja", "ko", "zh", "vi", "de", "ru"] as const;
 const fx = (p: string) => JSON.parse(readFileSync(resolve(process.cwd(), "../../fixtures/episodes", p), "utf8"));
@@ -17,7 +17,7 @@ export const loadEpisode = (lang: string) => ({
   media: fx(`${lang}/media.json`),
 });
 
-export async function mount(tracks: SubtitleTrack[], extra: PanelExtras & { lookups?: Record<string, LookupResult> } = {}) {
+export async function mount(tracks: SubtitleTrack[], extra: PanelExtras & Pick<SidePanelProps, "spokenLang" | "onSpokenLang"> & { lookups?: Record<string, LookupResult> } = {}) {
   const fake = new FakeEngine({ tracks, ...(extra.lookups ? { lookups: extra.lookups } : {}) });
   const session = new SessionView(fake.asClient(), "s1");
   const controls = new EchoPlayerControls();

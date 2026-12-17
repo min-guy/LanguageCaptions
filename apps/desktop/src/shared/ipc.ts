@@ -1,6 +1,10 @@
 /** Types shared by the main process, the preload bridge and the renderer. */
 
 export type EngineMode = "real" | "mock";
+/** The browser extension's id, fixed by the `key` in apps/extension/wxt.config.ts (same as EXTENSION_ID in
+ *  engine/app/native_host): the app sets up the browser connection for it without asking. */
+export const EXTENSION_ID = "likjfggeckcdpcncckocadmigfafcjna";
+
 export type EngineStatus = "stopped" | "starting" | "running" | "restarting" | "failed";
 
 /** What the renderer needs to talk to the engine. `token` is only set once pairing succeeded. */
@@ -51,6 +55,8 @@ export interface BrowserHost {
   launcherExists: boolean;
   /** Extensions allowed to use it. */
   extensionIds: string[];
+  /** Set for a browser started with `--user-data-dir`: its profile folder (it reads only the manifest there). */
+  profile?: string;
 }
 
 /** Settings → Browser: what the extension needs to connect. */

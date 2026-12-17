@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { BrowserHost, BrowserLinkStatus } from "../shared/ipc.js";
+import { EXTENSION_ID, type BrowserHost, type BrowserLinkStatus } from "../shared/ipc.js";
 import type { LaunchCommand } from "./engine-launcher.js";
 
 /** Chrome extension ids: 32 letters a-p. */
@@ -55,4 +55,13 @@ export async function installBrowserLink(d: BrowserLinkDeps, extensionId: string
   const r = await (d.run ?? runCommand)(cmd);
   if (r.code !== 0) throw new Error(`Could not set up the browser connection: ${lastLine(r.stderr) || `exit ${r.code}`}`);
   return browserLinkStatus(d);
+}
+
+/** Set up the browser connection for the extension (its id is fixed) unless every registration already allows it:
+ *  run when the engine starts, so the extension connects and pairs by itself. Null when unavailable (mock engine). */
+export async function ensureBrowserLink(d: BrowserLinkDeps): Promise<BrowserLinkStatus | null> {
+  const st = await browserLinkStatus(d);
+  if (!st.available) return null;
+  if (st.hosts.length && st.hosts.every((h) => h.launcherExists && h.extensionIds.includes(EXTENSION_ID))) return st;
+  return installBrowserLink(d, EXTENSION_ID);
 }

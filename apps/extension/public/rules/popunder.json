@@ -1,0 +1,74 @@
+[
+ {
+  "id": 1,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "d2pf0ys5xus6n.cloudfront.net"
+   ],
+   "resourceTypes": [
+    "script",
+    "sub_frame",
+    "main_frame",
+    "xmlhttprequest"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "dvwztnx4ab3fl.cloudfront.net"
+   ],
+   "resourceTypes": [
+    "script",
+    "sub_frame",
+    "main_frame",
+    "xmlhttprequest"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "llvpn.com"
+   ],
+   "resourceTypes": [
+    "script",
+    "sub_frame",
+    "main_frame",
+    "xmlhttprequest"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "acscdn.com"
+   ],
+   "resourceTypes": [
+    "script",
+    "sub_frame",
+    "main_frame",
+    "xmlhttprequest"
+   ]
+  }
+ }
+]

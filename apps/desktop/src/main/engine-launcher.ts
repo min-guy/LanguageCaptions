@@ -27,7 +27,7 @@ export interface LaunchCommand { cmd: string; args: string[]; cwd: string; env: 
 export function buildCommand(mode: EngineMode, o: { repoRoot: string; execPath: string; env: NodeJS.ProcessEnv; exists?: (p: string) => boolean }): LaunchCommand {
   const exists = o.exists ?? existsSync;
   if (mode === "real") {
-    return { cmd: o.env.LLA_UV ?? "uv", args: ["run", "--project", join(o.repoRoot, "engine"), "python", "-m", "app.main", "--port", "0"], cwd: o.repoRoot, env: o.env };
+    return { cmd: o.env.LLA_UV ?? "uv", args: ["run", "--project", join(o.repoRoot, "engine"), "python", "-m", "app.main", "--port", "auto"], cwd: o.repoRoot, env: o.env };
   }
   const dir = join(o.repoRoot, "tools", "mock-engine");
   const built = join(dir, "dist", "cli.js");
@@ -95,7 +95,7 @@ export function syncCommand(b: Bundle, env: NodeJS.ProcessEnv, exists: (p: strin
 export function bundledEngineCommand(b: Bundle, env: NodeJS.ProcessEnv): LaunchCommand {
   const envDir = join(b.dataDir, "engine-env");
   const py = b.platform === "win32" ? join(envDir, "Scripts", "python.exe") : join(envDir, "bin", "python");
-  return { cmd: py, args: ["-m", "app.main", "--port", "0"], cwd: b.dataDir, env: bundleEnv(b, env) };
+  return { cmd: py, args: ["-m", "app.main", "--port", "auto"], cwd: b.dataDir, env: bundleEnv(b, env) };
 }
 
 /** Stamp of the shipped uv.lock: the environment is rebuilt when it changes. */

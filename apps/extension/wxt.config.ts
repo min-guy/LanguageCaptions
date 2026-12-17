@@ -11,6 +11,10 @@ export default defineConfig({
   manifest: {
     name: "Language Learning App",
     description: "Subtitles, lookups and study tools for the videos you watch. Talks only to your local engine.",
+    // Public key only: it fixes the extension id to likjfggeckcdpcncckocadmigfafcjna wherever the unpacked folder is,
+    // so the app sets up the browser connection (native host) without asking for the id. Keep in step with
+    // EXTENSION_ID in engine/app/native_host and apps/desktop/src/main/native-host.ts.
+    key: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsnRXf6EEWA5CR+CfRoRB0QueS20taqmKLzoLRTjSTjFOUlBeUcp1Duwa0PmwmYcNj2drqg213gEQC6xF9vUwUjSRF4IdCExk9O4q8pB/4WaIdOBnzPAl/ClsTLpQLXF+O30xs/ejnxmERdhgaInNWLrKMlwMaihgrvziL8zloPaNR6Kb9jzTO4di8I1Wx65ZEPB5Ln6kteseFp1JYPjQ6ozMJ+NSLCoD5YbDTLRtnI3gyrUlGylwww2WZzS8F12ojCkd/4HFBM/KWHuoyVMvGkLKdUVj8DLKGbZS3g/3+tRSKfhVPFdH2r2OSz7VDp3P+xV/2gwZ3LTZJM7a8snAPQIDAQAB",
     minimum_chrome_version: "116", // E4: WebSocket traffic keeps the service worker alive since Chrome 116
     permissions: [
       "sidePanel", // E12 side panel host
@@ -26,7 +30,12 @@ export default defineConfig({
       "activeTab", // E1 user-gesture grant for tabCapture on the invoked tab
       "tabs", // tab url/title/windowId for sessions and study layout (E11)
       "alarms", // E4 safety-net wakeups for the service worker
+      "downloads", // host download pages: pick up the finished video file and hand it to the engine
+      "declarativeNetRequest", // block pop-under ad networks; block third-party scripts in the host-download tab
     ],
+    declarative_net_request: {
+      rule_resources: [{ id: "popunder", enabled: true, path: "rules/popunder.json" }],
+    },
     host_permissions: ["<all_urls>", "http://127.0.0.1/*"], // E5 loopback engine
     commands: {
       // Chrome command keys require Ctrl or Alt (plus optional Shift). A bare "F" is not valid, so the study

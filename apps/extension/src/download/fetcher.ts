@@ -1,7 +1,10 @@
 import { classifyPlaylist, isMaster, ivFor, parseMaster, parseMediaPlaylist, type HlsSegment, type MediaPlaylist, type Rendition } from "./hls.js";
 
 /** A playlist kept apart from the video: "a" = the audio, "s0".."s11" = subtitle tracks. */
-export interface IngestTrack { id: string; segments: number; hasInit: boolean; lang?: string; name?: string }
+export interface IngestTrack { id: string; segments: number; hasInit: boolean; lang?: string; name?: string; format?: string }
+
+/** A whole subtitle file the page lists (not an HLS playlist): saved beside the video as it is. */
+export interface SubtitleFile { url: string; lang?: string; name?: string; format: "vtt" | "srt" | "ass" }
 
 export interface IngestDeps {
   fetchText(url: string): Promise<string>;
@@ -16,6 +19,8 @@ export interface IngestDeps {
   started?(ingestId: string, done: number, total: number): void;
   progress?(done: number, total: number): void;
   decrypt?(data: ArrayBuffer, key: ArrayBuffer, iv: Uint8Array): Promise<ArrayBuffer>;
+  /** The page's subtitle files, fetched besides the stream (best effort, like its subtitle playlists). */
+  files?: SubtitleFile[];
 }
 
 const webDecrypt = async (data: ArrayBuffer, key: ArrayBuffer, iv: Uint8Array): Promise<ArrayBuffer> => {
@@ -45,9 +50,26 @@ export async function pickStream(urls: string[], fetchText: (url: string) => Pro
   return i >= 0 ? { url: urls[i]!, kind: kinds[i] as "master" | "media" } : null;
 }
 
+/**
+ * A playlist with neither an end tag nor PLAYLIST-TYPE:VOD may still be a finished video (some hosts leave both
+ * out). A live one grows: fetch it again after one target duration (1–10 s), and only call it live if new
+ * segments appeared or the media sequence moved on. The error says what the playlist held, for diagnosis.
+ */
+export async function finishedPlaylist(d: Pick<IngestDeps, "fetchText">, url: string, text: string, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<MediaPlaylist> {
+  const pl = parseMediaPlaylist(text, url);
+  if (!pl.live) return pl;
+  const target = Number(/#EXT-X-TARGETDURATION:\s*(\d+(?:\.\d+)?)/.exec(text)?.[1] ?? 4);
+  await wait(Math.min(10, Math.max(1, target)) * 1000);
+  const again = parseMediaPlaylist(await retry(() => d.fetchText(url)), url);
+  const seq = (p: MediaPlaylist) => p.segments[0]?.seq ?? -1;
+  if (again.segments.length === pl.segments.length && seq(again) === seq(pl)) return { ...again, live: false };
+  const type = /#EXT-X-PLAYLIST-TYPE:\s*(\w+)/.exec(text)?.[1] ?? "none";
+  console.error(`[CF DIAG] live playlist ${url.split(/[?#]/)[0]!.split("/").slice(-2).join("/")} | segments ${pl.segments.length}→${again.segments.length} | first seq ${seq(pl)}→${seq(again)} | type=${type} | no ENDLIST`);
+  throw new Error(`live streams can't be saved (playlist grew from ${pl.segments.length} to ${again.segments.length} segments, first ${seq(pl)}→${seq(again)}; type=${type}, no end tag)`);
+}
+
 async function mediaPlaylist(d: IngestDeps, url: string): Promise<MediaPlaylist> {
-  const pl = parseMediaPlaylist(await retry(() => d.fetchText(url)), url);
-  if (pl.live) throw new Error("live streams can't be saved");
+  const pl = await finishedPlaylist(d, url, await retry(() => d.fetchText(url)));
   if (!pl.segments.length) throw new Error("empty playlist");
   if (pl.segments.some((s) => s.key && s.key.method !== "AES-128")) throw new Error("SAMPLE-AES/DRM streams can't be saved");
   return pl;
@@ -69,8 +91,7 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
     videoUrl = m.video; audio = m.audio; subs = m.subtitles;
     text = await retry(() => d.fetchText(videoUrl));
   }
-  const pl = parseMediaPlaylist(text, videoUrl);
-  if (pl.live) throw new Error("live streams can't be saved");
+  const pl = await finishedPlaylist(d, videoUrl, text);
   if (!pl.segments.length) throw new Error("empty playlist");
   if (pl.segments.some((s) => s.key && s.key.method !== "AES-128")) throw new Error("SAMPLE-AES/DRM streams can't be saved");
   const parts: { id: string; pl: MediaPlaylist; optional: boolean; info?: Rendition }[] = [{ id: "v", pl, optional: false }];
@@ -79,7 +100,11 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
     const spl = await mediaPlaylist(d, s.url).catch(() => null);
     if (spl) parts.push({ id: `s${i}`, pl: spl, optional: true, info: s });
   }
-  const tracks: IngestTrack[] = parts.slice(1).map((p) => ({ id: p.id, segments: p.pl.segments.length, hasInit: !!p.pl.init, ...(p.info?.lang ? { lang: p.info.lang } : {}), ...(p.info?.name ? { name: p.info.name } : {}) }));
+  const files = (d.files ?? []).slice(0, Math.max(0, 40 - subs.length)).map((f, i) => ({ ...f, id: `s${subs.length + i}` }));
+  const tracks: IngestTrack[] = [
+    ...parts.slice(1).map((p) => ({ id: p.id, segments: p.pl.segments.length, hasInit: !!p.pl.init, ...(p.info?.lang ? { lang: p.info.lang } : {}), ...(p.info?.name ? { name: p.info.name } : {}) })),
+    ...files.map((f) => ({ id: f.id, segments: 1, hasInit: false, format: f.format, ...(f.lang ? { lang: f.lang } : {}), ...(f.name ? { name: f.name } : {}) })),
+  ];
   const keys = new Map<string, Promise<ArrayBuffer>>();
   const keyFor = (uri: string) => { let k = keys.get(uri); if (!k) { k = retry(() => d.fetchBytes(uri)); keys.set(uri, k); } return k; };
   const decrypt = d.decrypt ?? webDecrypt;
@@ -92,14 +117,16 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
   if (ids) {
     for (const p of parts.slice(1)) if (ids[p.id]) p.id = ids[p.id]!;
     for (let i = parts.length - 1; i > 0; i--) if (!Object.values(ids).includes(parts[i]!.id)) parts.splice(i, 1);
+    for (const f of files) f.id = ids[f.id] ?? ""; // "": a language you neither study nor read, not fetched
   }
   // No try/finally abort: whatever reached the engine stays there, so closing the tab or losing the network only
   // pauses the download — begin() on the same page later continues from here.
-  const all: { track: string; i: number; s?: HlsSegment; init?: MediaPlaylist["init"]; optional: boolean }[] = [];
+  const all: { track: string; i: number; s?: HlsSegment; init?: MediaPlaylist["init"]; file?: string; optional: boolean }[] = [];
   for (const p of parts) {
     if (p.pl.init) all.push({ track: p.id, i: -1, init: p.pl.init, optional: p.optional });
     p.pl.segments.forEach((s, i) => all.push({ track: p.id, i, s, optional: p.optional }));
   }
+  for (const f of files) if (f.id) all.push({ track: f.id, i: 0, file: f.url, optional: true });
   const skip = new Set(Object.entries(have).flatMap(([t, idx]) => idx.map((i) => `${t}:${i}`)));
   const work = all.filter((w) => !skip.has(`${w.track}:${w.i}`));
   const failed = new Set<string>();
@@ -111,6 +138,7 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
     try {
       let data: ArrayBuffer;
       if (w.init) { const init = w.init; data = await retry(() => d.fetchBytes(init.url, init.range)); }
+      else if (w.file) { const u = w.file; data = await retry(() => d.fetchBytes(u)); }
       else {
         const s = w.s!;
         data = await retry(() => d.fetchBytes(s.url, s.range));

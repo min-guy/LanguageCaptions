@@ -21,8 +21,12 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     uv = shutil.which("uv")
     cmd = ([uv, "pip", "install", "--python", sys.executable, "-U", "yt-dlp"] if uv
            else [sys.executable, "-m", "pip", "install", "-U", "yt-dlp"])
+    from app.media import ytdlp_lock
+
     ctx.progress(0.1, "Updating yt-dlp")
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600, check=False)
+    with ytdlp_lock.updating():  # not under a running download (its imports would fail mid-swap)
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600,
+                           check=False)
     if r.returncode != 0:
         raise RuntimeError(f"yt-dlp update failed: {r.stderr[-400:]}")
     if ctx.engine is not None:

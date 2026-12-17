@@ -21,7 +21,11 @@ class IngestBegin(BaseModel):
     pageUrl: str | None = None
     mediaId: str | None = None
     title: str | None = None
+    capture: bool = False  # chunks captured from the page's player (MSE), count unknown up front
+    key: str | None = None  # capture: identifies the stream (a resumed capture must be the same one)
+    duration: float | None = None  # capture: the video's length in seconds
     tracks: list[dict[str, Any]] = []  # separate audio ("a") / subtitle ("s0".."s99") playlists
+    player: bool = False  # playlists read from the page's player (hls.js): resumed through the player again
 
 
 class IngestBegun(BaseModel):
@@ -29,6 +33,7 @@ class IngestBegun(BaseModel):
     resumed: bool = False
     received: dict[str, list[int]] = {}  # segments already stored per track (a resumed download skips them)
     tracks: dict[str, str] = {}  # requested track id → the id to upload it under (differs after a resume)
+    covered: list[list[float]] = []  # capture: times (stream clock, seconds) already saved in video and audio
 
 
 class IngestUnfinished(BaseModel):
@@ -38,6 +43,8 @@ class IngestUnfinished(BaseModel):
     mediaId: str
     done: int
     total: int
+    capture: bool = False  # saved from the player: done/total are seconds
+    player: bool = False  # segments listed by the page's player: continued through the player, not the stream URL
 
 
 class IngestUnfinishedList(BaseModel):
@@ -72,9 +79,11 @@ def ingest_begin(body: IngestBegin, request: Request) -> IngestBegun:
     ctx = get_ctx(request)
     iid, _, ids = _call(lambda: ingest.begin(ctx, page_url=body.pageUrl, link_to=body.mediaId,
                                         title=body.title, segments=body.segments, has_init=body.hasInit,
-                                        tracks=body.tracks))
+                                        tracks=body.tracks, capture=body.capture, key=body.key,
+                                        duration=body.duration, player=body.player))
     have = ingest.received(ctx, iid)
-    return IngestBegun(ingestId=iid, resumed=bool(have), received=have, tracks=ids)
+    return IngestBegun(ingestId=iid, resumed=bool(have), received=have, tracks=ids,
+                       covered=ingest.covered(ctx, iid) if body.capture and have else [])
 
 
 @router.get("/downloads/ingest", response_model=IngestUnfinishedList, responses=ERRORS)

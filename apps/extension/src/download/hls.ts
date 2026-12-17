@@ -78,7 +78,8 @@ function range(v: string | undefined, prevEnd: number): { offset: number; length
 }
 
 export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
-  const out: MediaPlaylist = { segments: [], live: !/#EXT-X-ENDLIST/.test(text) };
+  // Finished: an end tag, or declared VOD (some hosts send VOD playlists without the end tag).
+  const out: MediaPlaylist = { segments: [], live: !/#EXT-X-ENDLIST|#EXT-X-PLAYLIST-TYPE:\s*VOD/.test(text) };
   let seq = 0;
   let key: HlsKey | undefined;
   let pendingRange: string | undefined;

@@ -82,8 +82,11 @@ def settings(engine: Any) -> dict[str, Any]:
 
 # -- prompt + parsing -----------------------------------------------------------------------------
 def prompt(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
-           title: str | None = None) -> str:
-    """One request: background (title, earlier lines with translations, later lines), then numbered lines."""
+           title: str | None = None, refs: list[str] | None = None, ref_lang: str | None = None) -> str:
+    """One request: background (title, earlier lines with translations, later lines), then numbered lines.
+
+    With `refs`, every line also carries the same moment's subtitle in a second language (`ref_lang`): two
+    translations of the same dialogue settle what one leaves open (who speaks, politeness, dropped subjects)."""
     bg: list[str] = []
     if title:
         bg.append(f"Title: {title}")
@@ -93,6 +96,16 @@ def prompt(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]
     if after:
         bg.append("Lines that come next:")
         bg += [f"- {s}" for s in after]
+    if refs is not None and ref_lang:
+        numbered = "\n".join(f"{i + 1}. {t}" + (f"\n   [{name(ref_lang)}: {r}]" if r else "")
+                             for i, (t, r) in enumerate(zip(lines, refs, strict=True)))
+        head = "[Background Information]\n" + "\n".join(bg) + "\n\n" if bg else ""
+        return (f"{head}The following {len(lines)} numbered lines are {name(src)} subtitles; under most of them, in "
+                f"brackets, is the {name(ref_lang)} subtitle for the same moment. Both are translations of the same "
+                f"dialogue: use them together to understand what is meant, then write each line in natural, "
+                f"spoken {name(tgt)}, in the speaker's tone, keeping names as they are. Reply with exactly the same "
+                f"numbering, one {name(tgt)} line per number, no brackets, and nothing else.\n\n[Source Text]\n"
+                + numbered)
     numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(lines))
     head = "[Background Information]\n" + "\n".join(bg) + "\n\n" if bg else ""
     return (f"{head}Please translate the following {len(lines)} numbered {name(src)} subtitle lines into "
@@ -122,13 +135,13 @@ class TranslatorError(RuntimeError):
 
 
 def gemini_window(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
-                  title: str | None, key: str, model: str = GEMINI_MODEL) -> list[str]:
+                  title: str | None, key: str, model: str = GEMINI_MODEL, **extra: Any) -> list[str]:
     """Translate one window with Gemini, moving to a backup model when the chosen one is busy."""
-    return gemini_call(lines, src, tgt, before=before, after=after, title=title, key=key, model=model)[0]
+    return gemini_call(lines, src, tgt, before=before, after=after, title=title, key=key, model=model, **extra)[0]
 
 
 def gemini_call(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
-                title: str | None, key: str, model: str = GEMINI_MODEL) -> tuple[list[str], str]:
+                title: str | None, key: str, model: str = GEMINI_MODEL, **extra: Any) -> tuple[list[str], str]:
     """(translations, model that answered). The chosen model gets one retry after a short wait; then each backup
     model is tried once. Errors other than busy / rate limited / unknown model stop at once (bad key, bad request)."""
     models = [model, *(m for m in GEMINI_BACKUPS if m != model)]
@@ -138,7 +151,8 @@ def gemini_call(lines: list[str], src: str, tgt: str, *, before: list[tuple[str,
             if attempt:
                 _sleep(3)
             try:
-                return _gemini_once(lines, src, tgt, before=before, after=after, title=title, key=key, model=m), m
+                return _gemini_once(lines, src, tgt, before=before, after=after, title=title, key=key, model=m,
+                                    **extra), m
             except _GeminiBusy as e:
                 first = first or TranslatorError(str(e))
                 if e.status == 404:
@@ -154,13 +168,13 @@ class _GeminiBusy(TranslatorError):
 
 
 def _gemini_once(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
-                 title: str | None, key: str, model: str) -> list[str]:
+                 title: str | None, key: str, model: str, **extra: Any) -> list[str]:
     """One request to one Gemini model (JSON array reply, one string per line)."""
     from app.net import NetworkUnavailable, get_gateway
 
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt(lines, src, tgt, before=before, after=after,
-                                                                 title=title)}]}],
+                                                                 title=title, **extra)}]}],
         "generationConfig": {
             "temperature": 0.2, "responseMimeType": "application/json",
             "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"},
@@ -193,18 +207,20 @@ def _gemini_once(lines: list[str], src: str, tgt: str, *, before: list[tuple[str
 
 
 def local_window(lines: list[str], src: str, tgt: str, *, before: list[tuple[str, str]], after: list[str],
-                 title: str | None) -> list[str]:
+                 title: str | None, refs: list[str] | None = None, ref_lang: str | None = None) -> list[str]:
     """Translate one window with the local llama.cpp MT model; missing lines are retried one by one."""
     from app.ai import runtime
 
     item = runtime.model_for("mt")
-    msgs = [{"role": "user", "content": prompt(lines, src, tgt, before=before, after=after, title=title)}]
+    msgs = [{"role": "user", "content": prompt(lines, src, tgt, before=before, after=after, title=title,
+                                               refs=refs, ref_lang=ref_lang)}]
     reply = runtime.chat_with(item, msgs, max_tokens=80 * len(lines) + 200, temperature=0.2)
     got = parse_numbered(reply, len(lines))
     for k, g in enumerate(got):
         if g is None:
             single = prompt([lines[k]], src, tgt, before=before + [(lines[j], got[j] or "") for j in range(k)],
-                            after=lines[k + 1:k + 3], title=title)
+                            after=lines[k + 1:k + 3], title=title,
+                            refs=[refs[k]] if refs is not None else None, ref_lang=ref_lang)
             one = parse_numbered(runtime.chat_with(item, [{"role": "user", "content": single}],
                                                    max_tokens=200, temperature=0.2), 1)[0]
             got[k] = one or ""
@@ -247,8 +263,12 @@ def choose(engine: Any) -> tuple[str, Any] | None:
 
 
 def translate_lines(engine: Any, lines: list[str], src: str, tgt: str, *, title: str | None = None,
-                    on_window: Callable[[int, list[str]], None] | None = None) -> tuple[list[str], dict[str, Any]]:
-    """Translate every line (one result per line). Returns (translations, info about providers used)."""
+                    on_window: Callable[[int, list[str]], None] | None = None,
+                    refs: list[str] | None = None, ref_lang: str | None = None) -> tuple[list[str], dict[str, Any]]:
+    """Translate every line (one result per line). Returns (translations, info about providers used).
+
+    `refs` (one per line, "" where there is none) is a second language's subtitle for the same moments, shown to
+    the line translators beside each line; sentence MT (the last fallback) uses the lines alone."""
     from app.ai import runtime
 
     picked = choose(engine)
@@ -269,18 +289,20 @@ def translate_lines(engine: Any, lines: list[str], src: str, tgt: str, *, title:
         chunk = lines[start:start + WINDOW]
         before = [(lines[j], out[j]) for j in range(max(0, start - BEFORE), start)]
         after = lines[start + len(chunk):start + len(chunk) + AFTER]
-        key = ("lines", tag, src, tgt, title, chunk, before, after)
+        ref_chunk = refs[start:start + len(chunk)] if refs is not None else None
+        extra: dict[str, Any] = {"refs": ref_chunk, "ref_lang": ref_lang} if ref_chunk is not None else {}
+        key = ("lines", tag, src, tgt, title, chunk, before, after, *((ref_lang, ref_chunk) if extra else ()))
         cached = cache_get(_ck(key))
         res: list[str] | None = cached if isinstance(cached, list) and len(cached) == len(chunk) else None
         if res is None:
             try:
-                res = primary(chunk, src, tgt, before=before, after=after, title=title)
+                res = primary(chunk, src, tgt, before=before, after=after, title=title, **extra)
             except Exception as e:  # noqa: BLE001
                 info["errors"].append(str(e))
                 log.warning("translator %s failed: %s", provider, e)
                 info["fallbackWindows"] += 1
                 if fallback is not None:
-                    res = fallback(chunk, src, tgt, before=before, after=after, title=title)
+                    res = fallback(chunk, src, tgt, before=before, after=after, title=title, **extra)
                 else:
                     res = runtime.translate(chunk, src, tgt)  # sentence MT, line by line (no context)
             else:

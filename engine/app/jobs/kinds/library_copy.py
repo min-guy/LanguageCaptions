@@ -14,4 +14,5 @@ def handler(payload: dict[str, Any], ctx: Any) -> dict[str, Any]:
     return copy_in(
         ctx.engine, Path(payload["source"]), payload.get("folder"),
         progress=lambda f, m: (ctx.check_cancelled(), ctx.progress(f, m)),
+        move=bool(payload.get("move")),
     )

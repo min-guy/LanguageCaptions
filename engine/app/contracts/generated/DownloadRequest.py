@@ -3,9 +3,19 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Subtitle(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    url: str
+    lang: str | None = None
+    label: str | None = None
+    format: Literal['vtt', 'srt', 'ass'] | None = None
 
 
 class DownloadRequest(BaseModel):
@@ -22,3 +32,11 @@ class DownloadRequest(BaseModel):
     headers: dict[str, str] | None = None
     quality: str | None = None
     mediaId: str | None = None
+    title: str | None = None
+    """
+    The page's title (names the saved file).
+    """
+    subtitles: Annotated[list[Subtitle] | None, Field(max_length=80)] = None
+    """
+    Subtitle files the page lists besides the stream (<track> elements, player data, files the player loaded); the engine saves those in the languages you study or read.
+    """
