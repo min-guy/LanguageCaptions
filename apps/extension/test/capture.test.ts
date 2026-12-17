@@ -97,6 +97,7 @@ describe("driving the player", () => {
     expect(nextStep({ covered: [[0, 40]], buffered: [[0, 40]], t: 10, duration: 1400 })).toEqual({ seek: 38.5, rate: 16 });
     // nothing more buffered: keep playing fast
     expect(nextStep({ covered: [[0, 40]], buffered: [[0, 40]], t: 39, duration: 1400 })).toEqual({ rate: 16 });
+    expect(nextStep({ covered: [[0, 40]], buffered: [[0, 40]], t: 39, duration: Infinity })).toEqual({ rate: 1 });
     // started at 900 s (the site resumed): go back to the start
     expect(nextStep({ covered: [[900, 950]], buffered: [[900, 950]], t: 910, duration: 1400 })).toMatchObject({ seek: 0 });
     // the user seeked away from the gap at 200 s

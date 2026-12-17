@@ -31,7 +31,8 @@ describe("playlists from the page's player (hls.js)", () => {
       `#EXT-X-KEY:METHOD=AES-128,URI="${KEY}",IV=0x00000000000000000000000000000001`, "#EXTINF:2.002,", "https://fernbucket.test/ep/seg-1-f1.webp",
       "#EXT-X-ENDLIST", "",
     ]);
-    expect(mediaPlaylist({ fragments: [{ url: "https://a.test/1.ts", sn: 0, duration: 4, decryptdata: { method: "SAMPLE-AES", uri: KEY } }] })).toBeNull(); // DRM-like: no
+    expect(mediaPlaylist({ fragments: [{ url: "https://a.test/1.ts", sn: 0, duration: 4, decryptdata: { method: "SAMPLE-AES", uri: KEY } }] })).toContain(`#EXT-X-KEY:METHOD=SAMPLE-AES,URI="${KEY}"`);
+    expect(mediaPlaylist({ fragments: [{ url: "https://a.test/1.ts", sn: 0, duration: 4, decryptdata: { method: "SAMPLE-AES", uri: "skd://fairplay" } }] })).toBeNull(); // FairPlay DRM: no
     expect(mediaPlaylist({ fragments: frags("", 2), live: true })).toBeNull();
   });
 
@@ -84,5 +85,14 @@ describe("playlists from the page's player (hls.js)", () => {
       "s00:https://fernbucket.test/subs/en.ass",
       "v0:https://fernbucket.test/ep/seg-0-f1.png#0", "v1:https://fernbucket.test/ep/seg-1-f1.webp#1", "v2:https://fernbucket.test/ep/seg-2-f1.png#2",
     ]);
+  });
+
+  it("includes secondary dub audio tracks when their playlists are loaded", () => {
+    const p = player();
+    p.audioTracks![1]!.details = { fragments: frags("eng/", 2) };
+    const l = playerLists(p, 1) as { master: string; playlists: Record<string, string> };
+    expect(l.master).toContain('NAME="Native",LANGUAGE="jpn",DEFAULT=YES');
+    expect(l.master).toContain('NAME="English",LANGUAGE="eng",DEFAULT=NO');
+    expect(Object.keys(l.playlists)).toHaveLength(3);
   });
 });

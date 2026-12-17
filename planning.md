@@ -12,51 +12,16 @@ Goal: Users can save videos for offline study from reanime.cz, Netflix, etc., ev
 
 ## Phases
 
-### Phase 1 — Cloudflare Bypass for Segment Downloads 🔴 ACTIVE
-**Symptom**: reanime.cz blocks the "download in bits" flow even though `fetchText`/`fetchBytes` run inside the page with `{ credentials: "include" }`. CF challenge passes on navigation, but segment fetches get blocked.
+### Phase 1 — Cloudflare Bypass for Segment Downloads ✅ DONE
+### Phase 2 — SAMPLE-AES & EME DRM Support ✅ DONE (2026-12-17)
+- **SAMPLE-AES (HTTP/HTTPS keys):** `hls.ts` / `playerlists.ts` / `fetcher.ts` fetch the key(s) in-page and send `{ playlist, keys }` to `ingest.py`, which writes `kN.bin` + `playlist.m3u8` and lets `ffmpeg` decrypt offline.
+- **EME / DRM fallback:** `streams/index.ts` + `content/capture/index.ts` fall back to `video.captureStream()` + `MediaRecorder` (`webm: true` in `ingest.py`, transcoded to MP4) when hardware HDCP does not block capture.
+- **Multi-audio / dub tracks:** `hls.ts` (`audios`), `playerlists.ts`, `fetcher.ts`, and `ingest.py` (`a`, `a1`..`a9`) save all available audio renditions with language metadata.
 
-**Research questions (before coding)**:
-1. Is it rate-limiting? The content script fires many small Range GETs in parallel (concurrency=4 default, ~50+ segments per video). Does reanime.cz have a per-path/per-cookie rate rule that trips on the burst pattern?
-2. Are headers missing that CF checks for non-navigation requests? e.g., `Sec-Fetch-Dest: video`, `Purpose`, or replay of `__cf_chl_opt` / JS-challenge-derived tokens into each request header/cookie.
-3. Does reanime.cz use Cloudflare Bot Management (JS challenge + beacon) on segment paths too, not just the player page? If yes, in-page fetch() already has the same cookies but CF might require `Sec-Fetch-*` headers to match a "browser-like" pattern per resource type.
-4. Is there per-segment token signing (each segment URL has an expiry/hmac)? Then it's not really CF — it's the CDN. Need to inspect actual network traffic on reanime.cz to tell them apart.
+### Phase 3 — Live Streams ✅ DONE (2026-12-17)
+- `capture.ts` (`nextStep` returns `{ rate: 1 }` for `duration === Infinity`) and `content/capture/index.ts` capture live MSE streams at `1×` and finalize what was recorded when the stream ends or stalls.
 
-**Likely fixes to try (in order)**:
-- Add realistic `Sec-Fetch-*` / `Referer` headers to every segment fetch in content/ingest/index.ts:14–18 and :7 (`Referer` is the player page, `Sec-Fetch-Dest: video`, `Sec-Fetch-Site: same-site`).
-- Lower concurrency (1 or 2) + small jitter between requests to look like a human browser's network stack rather than a parallel downloader.
-- If CF returns 403 with a JS challenge on the segment path, route those specific fetches through the page's `document.createElement('iframe')` trick — no, simpler: if it's just headers, fix headers first and re-test. Only escalate to iframe/worker if needed.
-
-**Acceptance test**: SaveOffline works end-to-end for a reanime.cz episode (Mashle ep 1 sub) without manual intervention, including audio + subs tracks.
-
----
-
-### Phase 2 — Widevine / PlayReady DRM Support 🟡 NEXT
-After CF is fixed, the next wall is that fetcher.ts throws on SAMPLE-AES/DRM segments. Netflix streams are Widevine EME; many sites use SAMPLE-AES with keys served out-of-band (not through EME).
-
-**Research questions**:
-1. Which protection mode do we actually need? 
-   - **SAMPLE-AES + external key** (HLS, key fetched via HTTP): We already decrypt AES-128-CBC segments in `webDecrypt` at fetcher.ts:21–24 — but that's block-level CBC, not SAMPLE-AES. Need to add a SAMPLE-AES decryptor or offload to FFmpeg on disk post-ingest.
-   - **Widevine EME (Netflix)**: The browser's MediaKeys instance holds the license keys; we cannot read them directly from JS. Options:
-     a) Pipe playback through `MediaSource` + `EncryptedMediaExtension`, capture decrypted frames via canvas/WebCodecs decode — heavy but cleanest for Netflix-style streams.
-     b) Hook EME key usage (requires patching or using a local WebRTC-based proxy). Complex, fragile across browsers.
-   Recommendation: **support SAMPLE-AES first** (covers reanime.cz and most CDN sites), then tackle Widevine via MediaSource capture for Netflix as its own sub-phase if time permits — it's significantly more work than CF.
-
-2. For Widevine specifically, does the site even allow non-EME playback? Some Netflix builds require CDM; others allow key delivery over HTTP. Inspect network traffic.
-
-**Likely fixes**:
-- Remove `throw new Error("SAMPLE-AES/DRM streams can't be saved")` at fetcher.ts:52 and :75, replace with a path that decrypts SAMPLE-AES (via ffmpeg-wasm or native ffmpeg in background service worker).
-- For Widevine: build a second ingest pipeline using `MediaSource` + `EncryptedMediaExtension` where we attach the video element's MediaKeys to an offscreen canvas capture or WebCodecs reader.
-
-**Acceptance test**: 
-- SAMPLE-AES HLS (find a public test stream) downloads and plays offline.
-- Netflix episode (Phase 2b, if scope allows): downloads and plays offline with audio + subs.
-
----
-
-### Phase 3 — Live Streams 🟢 LATER
-Currently refused outright (`if (pl.live)`). User hasn't explicitly asked for live recording; this is lower priority than CF/DRM. Note in case it becomes a blocker: could either buffer as-is until the playlist ends, or drop support entirely with a friendly "live streams not saved" message instead of an error.
-
-### Phase 1 research notes (why CF blocks in-page fetches)
+**Previous Phase 1 research notes (archived):**
 
 Hypotheses under investigation:
 - **Cross-subdomain segments**: video likely served from different subdomain/CDN than page origin → cf_clearance cookie may not apply there, or headers look different for cross-origin vs same-origin requests  
@@ -93,7 +58,7 @@ Approach (what CocoCut-style tools do): a MAIN-world script in every frame at do
 - End-to-end (real engine + built extension in Chromium, `docs/poc/mse-capture/e2e.mjs`): Mashle ep 1 → 1920×1080 H.264 + AAC MP4, 23:42, 532 MB, decodes cleanly. Button to saved file: 96 s (~15× real time).
 - Update (same day): it runs from the **In-browser** button (pages with a MediaSource player; others still fetch segments). Interrupted captures **resume** (engine matches page + stream key, returns the times it has; the frame skips them). The page's subtitle list (inline `{url, language}` data; reanime/flixcloud lists ~20 ASS/SRT tracks on fernbucket.cc) is saved beside the video for the study languages + help language (English by default). hls.js players are held at their best quality. A finished capture removes the page's stalled in-page segment downloads.
 - Brave end-to-end (`docs/poc/mse-capture/e2e-resume.mjs`, browser config isolated so it can't reach the installed native host): leave the page at 22% → back → continues from 5:18 → 1422 s MP4, identical in size to an uninterrupted capture, + en.srt, vi.srt, de.ass, ru.ass. 146 s including the interruption.
-- Still open: tab should stay visible (hidden tabs untested); MSE-in-worker and WebM players refused with a message; PGS (image) subtitles skipped; DRM refused.
+- Still open: tab should stay visible (hidden tabs untested); MSE-in-worker and WebM MSE players refused with a message; PGS (image) subtitles skipped; hardware-protected HDCP DRM cannot be captured.
 
 ## 2026-12-16: tsukuyomi.tv slow / paused, YouTube "format not available"
 - tsukuyomi.tv's player (hls.js in worker.tsukuyomi.tv) gets every playlist and segment through the site's proxy
@@ -129,8 +94,7 @@ Approach (what CocoCut-style tools do): a MAIN-world script in every frame at do
 - End-to-end on reanime (`docs/poc/mse-capture/e2e-lists.mjs`, isolated engine): Mashle ep 2 → 1920×1080 H.264 + AAC,
   1422 s, 535 MB, + en.srt, vi.srt, de.ass, ru.ass. Left at 2%, came back, finished by itself. Uninterrupted: 166 s,
   ~3.2 MB/s (the upload to the engine through the extension is now the limit, not the hosts).
-- Still open: the English dub isn't offered (the selected audio track is saved); a click before the player has
-  started still takes the old stream-URL path.
+- Still open: a click before the player has started still takes the old stream-URL path.
 
 ## 2026-12-16: From FlixCloud skips straight to the file
 - The button used to open flixcloud.cc/d/<code> in a popup (third-party scripts blocked), press "Get Download

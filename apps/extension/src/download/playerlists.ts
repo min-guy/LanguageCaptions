@@ -54,8 +54,9 @@ export function mediaPlaylist(details: HlsDetails | undefined): string | null {
     if (!u || !Number.isFinite(f.duration)) return null;
     const d = f.decryptdata;
     const method = d?.method && d.method !== "NONE" ? d.method : "NONE";
-    if (method !== "NONE" && method !== "AES-128") return null; // SAMPLE-AES / DRM: not saved
-    const k = method === "NONE" ? "#EXT-X-KEY:METHOD=NONE" : `#EXT-X-KEY:METHOD=AES-128,URI="${q(d!.uri ?? "")}"${d!.iv ? `,IV=${hex(d!.iv)}` : ""}`;
+    const sampleAesHttp = method === "SAMPLE-AES" && /^https?:\/\//.test(d?.uri ?? "");
+    if (method !== "NONE" && method !== "AES-128" && !sampleAesHttp) return null; // FairPlay/Widevine DRM: not saved
+    const k = method === "NONE" ? "#EXT-X-KEY:METHOD=NONE" : `#EXT-X-KEY:METHOD=${method},URI="${q(d!.uri ?? "")}"${d!.iv ? `,IV=${hex(d!.iv)}` : ""}`;
     if (k !== key && (key || method !== "NONE")) out.push(k);
     key = k;
     const is = f.initSegment;
@@ -90,16 +91,25 @@ export function playerLists(p: HlsPlayer, best: number): PlayerLists | "wait" | 
   const videoUrl = urlOf(lv, "https://player.lla.invalid/video.m3u8");
   const playlists: Record<string, string> = { [videoUrl]: video };
   const tracks = p.audioTracks ?? [];
-  const at = tracks[p.audioTrack ?? -1] ?? (tracks.length === 1 ? tracks[0] : undefined);
+  const sel = tracks[p.audioTrack ?? -1] ?? (tracks.length === 1 ? tracks[0] : undefined);
+  const withUrl = tracks.filter((t) => t.url);
+  const ordered = sel?.url ? [sel, ...withUrl.filter((t) => t !== sel)] : withUrl;
   const master = ["#EXTM3U"];
   let audioAttr = "";
-  if (at?.url) { // audio kept apart from the video: it has a playlist of its own
-    if (!at.details?.fragments?.length) return "wait";
+  for (const [i, at] of ordered.slice(0, 6).entries()) {
+    if (!at.details?.fragments?.length) {
+      if (i === 0) return "wait";
+      continue; // secondary dub not loaded yet: don't block saving the selected audio
+    }
     const audio = mediaPlaylist(at.details);
-    if (!audio) return null;
-    const audioUrl = urlOf(at, "https://player.lla.invalid/audio.m3u8");
+    if (!audio) {
+      if (i === 0) return null;
+      continue;
+    }
+    const audioUrl = urlOf(at, `https://player.lla.invalid/audio${i || ""}.m3u8`);
     playlists[audioUrl] = audio;
-    master.push(`#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="${q(at.name ?? "audio")}",${at.lang ? `LANGUAGE="${q(at.lang)}",` : ""}DEFAULT=YES,AUTOSELECT=YES,URI="${q(audioUrl)}"`);
+    const isDef = i === 0 ? "YES" : "NO";
+    master.push(`#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="${q(at.name ?? `audio${i || ""}`)}",${at.lang ? `LANGUAGE="${q(at.lang)}",` : ""}DEFAULT=${isDef},AUTOSELECT=${isDef},URI="${q(audioUrl)}"`);
     audioAttr = ',AUDIO="a"';
   }
   master.push(`#EXT-X-STREAM-INF:BANDWIDTH=${Math.round(lv.bitrate ?? 1) || 1}${lv.width && lv.height ? `,RESOLUTION=${lv.width}x${lv.height}` : ""}${audioAttr}`, videoUrl, "");
@@ -112,7 +122,7 @@ export function checkLists(x: unknown): PlayerLists | null {
   if (!l || typeof l.master !== "string" || !l.master.startsWith("#EXTM3U") || l.master.length > MAX_LIST) return null;
   if (!l.playlists || typeof l.playlists !== "object") return null;
   const entries = Object.entries(l.playlists);
-  if (!entries.length || entries.length > 4) return null;
+  if (!entries.length || entries.length > 12) return null;
   for (const [u, t] of entries) if (!/^https?:\/\//.test(u) || typeof t !== "string" || !t.startsWith("#EXTM3U") || t.length > MAX_LIST) return null;
   return { master: l.master, playlists: Object.fromEntries(entries) as Record<string, string> };
 }

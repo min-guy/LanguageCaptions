@@ -1,7 +1,10 @@
-import { classifyPlaylist, isMaster, ivFor, parseMaster, parseMediaPlaylist, type HlsSegment, type MediaPlaylist, type Rendition } from "./hls.js";
+import { buildLocalM3u8, classifyPlaylist, isMaster, isSupportedKey, ivFor, parseMaster, parseMediaPlaylist, type HlsSegment, type MediaPlaylist, type Rendition } from "./hls.js";
+
+/** Local playlist + base64 keys when a track uses SAMPLE-AES (decrypted offline by ffmpeg). */
+export interface SampleAesInfo { playlist: string; keys: Record<string, string> }
 
 /** A playlist kept apart from the video: "a" = the audio, "s0".."s11" = subtitle tracks. */
-export interface IngestTrack { id: string; segments: number; hasInit: boolean; lang?: string; name?: string; format?: string }
+export interface IngestTrack { id: string; segments: number; hasInit: boolean; lang?: string; name?: string; format?: string; sampleAes?: SampleAesInfo }
 
 /** A whole subtitle file the page lists (not an HLS playlist): saved beside the video as it is. */
 export interface SubtitleFile { url: string; lang?: string; name?: string; format: "vtt" | "srt" | "ass" }
@@ -11,7 +14,7 @@ export interface IngestDeps {
   fetchBytes(url: string, range?: { offset: number; length: number }): Promise<ArrayBuffer>;
   /** Starts (or, for the same page and stream, resumes) the engine-side download; `received` lists the segments
    *  the engine already has per track, which are skipped. */
-  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[] }): Promise<string | { ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string> }>;
+  begin(info: { segments: number; hasInit: boolean; tracks?: IngestTrack[]; sampleAes?: SampleAesInfo }): Promise<string | { ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string> }>;
   /** track: "v" (video, the default), "a" or "sN" */
   put(ingestId: string, index: number, data: ArrayBuffer, track?: string): Promise<void>;
   end(ingestId: string, ok: boolean): Promise<{ jobId: string; mediaId: string } | null>;
@@ -71,8 +74,28 @@ export async function finishedPlaylist(d: Pick<IngestDeps, "fetchText">, url: st
 async function mediaPlaylist(d: IngestDeps, url: string): Promise<MediaPlaylist> {
   const pl = await finishedPlaylist(d, url, await retry(() => d.fetchText(url)));
   if (!pl.segments.length) throw new Error("empty playlist");
-  if (pl.segments.some((s) => s.key && s.key.method !== "AES-128")) throw new Error("SAMPLE-AES/DRM streams can't be saved");
+  if (pl.segments.some((s) => !isSupportedKey(s.key))) throw new Error("DRM streams can't be saved");
   return pl;
+}
+
+function bytesToB64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function prepareSampleAes(pl: MediaPlaylist, keyFor: (uri: string) => Promise<ArrayBuffer>): Promise<SampleAesInfo | undefined> {
+  const uris = [...new Set(pl.segments.filter((s) => s.key?.method === "SAMPLE-AES" && s.key.uri).map((s) => s.key!.uri!))];
+  if (!uris.length) return undefined;
+  const keyFiles = new Map<string, string>();
+  const keys: Record<string, string> = {};
+  for (const [i, uri] of uris.entries()) {
+    const name = `k${i}.bin`;
+    keyFiles.set(uri, name);
+    keys[name] = bytesToB64(await keyFor(uri));
+  }
+  return { playlist: buildLocalM3u8(pl, keyFiles), keys };
 }
 
 /**
@@ -84,31 +107,40 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
   let text = await retry(() => d.fetchText(url));
   let videoUrl = url;
   let audio: Rendition | undefined;
+  let extraAudios: Rendition[] = [];
   let subs: Rendition[] = [];
   if (isMaster(text)) {
     const m = parseMaster(text, url);
     if (!m) throw new Error("no playable variant in the master playlist");
-    videoUrl = m.video; audio = m.audio; subs = m.subtitles;
+    videoUrl = m.video; audio = m.audio; extraAudios = (m.audios ?? []).slice(1); subs = m.subtitles;
     text = await retry(() => d.fetchText(videoUrl));
   }
   const pl = await finishedPlaylist(d, videoUrl, text);
   if (!pl.segments.length) throw new Error("empty playlist");
-  if (pl.segments.some((s) => s.key && s.key.method !== "AES-128")) throw new Error("SAMPLE-AES/DRM streams can't be saved");
-  const parts: { id: string; pl: MediaPlaylist; optional: boolean; info?: Rendition }[] = [{ id: "v", pl, optional: false }];
+  if (pl.segments.some((s) => !isSupportedKey(s.key))) throw new Error("DRM streams can't be saved");
+  const parts: { id: string; pl: MediaPlaylist; optional: boolean; info?: Rendition; sampleAes?: SampleAesInfo }[] = [{ id: "v", pl, optional: false }];
   if (audio) parts.push({ id: "a", pl: await mediaPlaylist(d, audio.url), optional: false, info: audio });
+  for (const [i, ea] of extraAudios.entries()) {
+    const apl = await mediaPlaylist(d, ea.url).catch(() => null);
+    if (apl) parts.push({ id: `a${i + 1}`, pl: apl, optional: true, info: ea });
+  }
   for (const [i, s] of subs.entries()) {
     const spl = await mediaPlaylist(d, s.url).catch(() => null);
     if (spl) parts.push({ id: `s${i}`, pl: spl, optional: true, info: s });
   }
   const files = (d.files ?? []).slice(0, Math.max(0, 40 - subs.length)).map((f, i) => ({ ...f, id: `s${subs.length + i}` }));
-  const tracks: IngestTrack[] = [
-    ...parts.slice(1).map((p) => ({ id: p.id, segments: p.pl.segments.length, hasInit: !!p.pl.init, ...(p.info?.lang ? { lang: p.info.lang } : {}), ...(p.info?.name ? { name: p.info.name } : {}) })),
-    ...files.map((f) => ({ id: f.id, segments: 1, hasInit: false, format: f.format, ...(f.lang ? { lang: f.lang } : {}), ...(f.name ? { name: f.name } : {}) })),
-  ];
   const keys = new Map<string, Promise<ArrayBuffer>>();
   const keyFor = (uri: string) => { let k = keys.get(uri); if (!k) { k = retry(() => d.fetchBytes(uri)); keys.set(uri, k); } return k; };
+  const vSampleAes = await prepareSampleAes(pl, keyFor);
+  for (const p of parts.slice(1)) {
+    if (p.id.startsWith("a")) p.sampleAes = await prepareSampleAes(p.pl, keyFor);
+  }
+  const tracks: IngestTrack[] = [
+    ...parts.slice(1).map((p) => ({ id: p.id, segments: p.pl.segments.length, hasInit: !!p.pl.init, ...(p.info?.lang ? { lang: p.info.lang } : {}), ...(p.info?.name ? { name: p.info.name } : {}), ...(p.sampleAes ? { sampleAes: p.sampleAes } : {}) })),
+    ...files.map((f) => ({ id: f.id, segments: 1, hasInit: false, format: f.format, ...(f.lang ? { lang: f.lang } : {}), ...(f.name ? { name: f.name } : {}) })),
+  ];
   const decrypt = d.decrypt ?? webDecrypt;
-  const begun = await d.begin({ segments: pl.segments.length, hasInit: !!pl.init, ...(tracks.length ? { tracks } : {}) });
+  const begun = await d.begin({ segments: pl.segments.length, hasInit: !!pl.init, ...(tracks.length ? { tracks } : {}), ...(vSampleAes ? { sampleAes: vSampleAes } : {}) });
   const id = typeof begun === "string" ? begun : begun.ingestId;
   const have = typeof begun === "string" ? {} : begun.received ?? {};
   // After a resume the engine may file a track under another id (the site's subtitle list changed since): upload
@@ -142,7 +174,7 @@ export async function runIngest(url: string, d: IngestDeps, concurrency = 4): Pr
       else {
         const s = w.s!;
         data = await retry(() => d.fetchBytes(s.url, s.range));
-        if (s.key?.uri) data = await decrypt(data, await keyFor(s.key.uri), ivFor(s.seq, s.key.iv));
+        if (s.key?.method === "AES-128" && s.key.uri) data = await decrypt(data, await keyFor(s.key.uri), ivFor(s.seq, s.key.iv));
       }
       await retry(() => (w.track === "v" ? d.put(id, w.i, data) : d.put(id, w.i, data, w.track)));
     } catch (e) {

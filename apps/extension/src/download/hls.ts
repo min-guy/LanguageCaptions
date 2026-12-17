@@ -1,7 +1,7 @@
 /** 6J strategy 3: minimal HLS playlist parsing for in-frame segment fetching. */
 
 export interface HlsKey { method: "NONE" | "AES-128" | "SAMPLE-AES" | string; uri?: string; iv?: string }
-export interface HlsSegment { url: string; seq: number; key?: HlsKey; range?: { offset: number; length: number } }
+export interface HlsSegment { url: string; seq: number; duration?: number; key?: HlsKey; range?: { offset: number; length: number } }
 export interface MediaPlaylist { init?: { url: string; range?: { offset: number; length: number } }; segments: HlsSegment[]; live: boolean }
 
 const attrs = (s: string): Record<string, string> => {
@@ -27,7 +27,7 @@ export function classifyPlaylist(text: string, base: string): "master" | "media"
 
 /** A separate audio or subtitle playlist (#EXT-X-MEDIA) that goes with the chosen variant. */
 export interface Rendition { url: string; lang?: string; name?: string }
-export interface MasterChoice { video: string; audio?: Rendition; subtitles: Rendition[] }
+export interface MasterChoice { video: string; audio?: Rendition; audios?: Rendition[]; subtitles: Rendition[] }
 
 /** Highest-bandwidth variant (≤ maxHeight when RESOLUTION is given). */
 export function pickVariant(master: string, base: string, maxHeight = 1080): string | null {
@@ -45,11 +45,13 @@ export function parseMaster(master: string, base: string, maxHeight = 1080): Mas
   const media = master.split(/\r?\n/).filter((l) => l.startsWith("#EXT-X-MEDIA:")).map((l) => attrs(l.slice(13)));
   const rend = (a: Record<string, string>): Rendition => ({ url: abs(a.URI!, base), ...(a.LANGUAGE ? { lang: a.LANGUAGE } : {}), ...(a.NAME ? { name: a.NAME } : {}) });
   const group = (type: string, id?: string) => (id ? media.filter((a) => a.TYPE === type && a["GROUP-ID"] === id) : []);
-  const audios = group("AUDIO", v.audio);
-  const audio = audios.find((a) => a.DEFAULT === "YES") ?? audios[0];
+  const audios = group("AUDIO", v.audio).filter((a) => a.URI);
+  const def = audios.find((a) => a.DEFAULT === "YES") ?? audios[0];
+  const ordered = def ? [def, ...audios.filter((a) => a !== def)].slice(0, 6).map(rend) : [];
   return {
     video: v.url,
-    ...(audio?.URI ? { audio: rend(audio) } : {}),
+    ...(ordered[0] ? { audio: ordered[0] } : {}),
+    ...(ordered.length > 1 ? { audios: ordered } : {}),
     subtitles: group("SUBTITLES", v.subtitles).filter((a) => a.URI).slice(0, 12).map(rend),
   };
 }
@@ -83,12 +85,16 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
   let seq = 0;
   let key: HlsKey | undefined;
   let pendingRange: string | undefined;
+  let pendingDur: number | undefined;
   let prevEnd = 0;
   for (const raw of text.split(/\r?\n/)) {
     const l = raw.trim();
     if (!l) continue;
     if (l.startsWith("#EXT-X-MEDIA-SEQUENCE:")) seq = Number(l.slice(22));
-    else if (l.startsWith("#EXT-X-KEY:")) {
+    else if (l.startsWith("#EXTINF:")) {
+      const d = parseFloat(l.slice(8).split(",")[0] ?? "");
+      if (Number.isFinite(d) && d > 0) pendingDur = d;
+    } else if (l.startsWith("#EXT-X-KEY:")) {
       const a = attrs(l.slice(11));
       key = a.METHOD === "NONE" ? undefined : { method: a.METHOD ?? "NONE", ...(a.URI ? { uri: abs(a.URI, base) } : {}), ...(a.IV ? { iv: a.IV } : {}) };
     } else if (l.startsWith("#EXT-X-MAP:")) {
@@ -99,8 +105,9 @@ export function parseMediaPlaylist(text: string, base: string): MediaPlaylist {
     else if (!l.startsWith("#")) {
       const r = range(pendingRange, prevEnd);
       if (r) prevEnd = r.offset + r.length;
-      out.segments.push({ url: abs(l, base), seq: seq++, ...(key ? { key } : {}), ...(r ? { range: r } : {}) });
+      out.segments.push({ url: abs(l, base), seq: seq++, ...(pendingDur !== undefined ? { duration: pendingDur } : {}), ...(key ? { key } : {}), ...(r ? { range: r } : {}) });
       pendingRange = undefined;
+      pendingDur = undefined;
     }
   }
   return out;
@@ -117,4 +124,36 @@ export function ivFor(seq: number, ivHex?: string): Uint8Array {
   let n = seq;
   for (let i = 15; i >= 0 && n > 0; i--) { iv[i] = n & 0xff; n = Math.floor(n / 256); }
   return iv;
+}
+
+/** True when a segment key can be fetched over HTTP(S) and decrypted (AES-128 in JS, or SAMPLE-AES by ffmpeg). */
+export function isSupportedKey(key: HlsKey | undefined): boolean {
+  if (!key || key.method === "NONE") return true;
+  if (key.method === "AES-128") return true;
+  return key.method === "SAMPLE-AES" && /^https?:\/\//.test(key.uri ?? "");
+}
+
+/**
+ * Local VOD playlist for ffmpeg when a track uses SAMPLE-AES: references the downloaded `init.seg`, `kN.bin` key
+ * files and `000000.seg`.. segments in the same directory so ffmpeg can decrypt and remux offline.
+ */
+export function buildLocalM3u8(pl: MediaPlaylist, keyFiles: Map<string, string>): string {
+  const maxDur = Math.ceil(Math.max(4, ...pl.segments.map((s) => s.duration ?? 0)));
+  const firstSeq = pl.segments[0]?.seq ?? 0;
+  const out = ["#EXTM3U", "#EXT-X-VERSION:4", `#EXT-X-TARGETDURATION:${maxDur}`, `#EXT-X-MEDIA-SEQUENCE:${firstSeq}`, "#EXT-X-PLAYLIST-TYPE:VOD"];
+  if (pl.init) out.push('#EXT-X-MAP:URI="init.seg"');
+  let curKey = "";
+  for (const [i, s] of pl.segments.entries()) {
+    let kLine = "#EXT-X-KEY:METHOD=NONE";
+    if (s.key?.method === "SAMPLE-AES" && s.key.uri) {
+      const kf = keyFiles.get(s.key.uri);
+      if (kf) kLine = `#EXT-X-KEY:METHOD=SAMPLE-AES,URI="${kf}"${s.key.iv ? `,IV=${s.key.iv}` : ""}`;
+    }
+    if (kLine !== curKey && (curKey || s.key?.method === "SAMPLE-AES")) out.push(kLine);
+    curKey = kLine;
+    out.push(`#EXTINF:${(s.duration ?? 4).toFixed(3)},`);
+    out.push(`${String(i).padStart(6, "0")}.seg`);
+  }
+  out.push("#EXT-X-ENDLIST", "");
+  return out.join("\n");
 }

@@ -197,3 +197,83 @@ def test_capture_resumes_and_keeps_the_subtitles_you_study(tmp_path: Path, monke
         f = Path(app.state.engine.db.query_one("SELECT local_path FROM media WHERE id=?", (res["mediaId"],))["local_path"])
         assert float(_probe(f)[-1]) == pytest.approx(6, abs=0.3)
         assert sorted(p.name.removeprefix(f.stem) for p in f.parent.glob(f"{f.stem}.*") if p != f) == [".en.srt", ".ja.ass"]
+
+
+def test_sample_aes_ingest_writes_playlist_and_passes_to_ffmpeg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """SAMPLE-AES tracks write local key + playlist files and pass the playlist to ffmpeg."""
+    import subprocess
+
+    from app.media import ingest
+
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        bad = client.post("/api/v1/downloads/ingest", json={
+            "segments": 1, "sampleAes": {"playlist": "#EXTM3U\n", "keys": {"../evil": "AAAA"}},
+        })
+        assert bad.status_code == 422
+
+        pl = "#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI=\"k0.bin\"\n#EXTINF:4.000,\n000000.seg\n#EXT-X-ENDLIST\n"
+        key_b64 = base64.b64encode(b"0123456789abcdef").decode()
+        beg = client.post("/api/v1/downloads/ingest", json={
+            "segments": 1, "sampleAes": {"playlist": pl, "keys": {"k0.bin": key_b64}},
+        })
+        assert beg.status_code == 200, beg.text
+        iid = beg.json()["ingestId"]
+        ingest.put(app.state.engine, iid, 0, b"segbytes")
+
+        seen: list[list[str]] = []
+
+        def fake_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+            seen.append(cmd)
+            out_path = Path(cmd[-1])
+            out_path.write_bytes(b"\x00" * 2048)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        monkeypatch.setattr(subprocess, "run", fake_run)
+        out = tmp_path / "out.mp4"
+        ingest.assemble(app.state.engine, iid, out, lambda *_a: None)
+        assert len(seen) == 1
+        assert "-allowed_extensions" in seen[0] and "-extension_picky" in seen[0]
+        assert any(a.endswith("playlist.m3u8") for a in seen[0])
+        assert out.exists()
+
+
+def test_multi_audio_and_webm_capture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Extra audio tracks (a1) and WebM captures (captureStream fallback) assemble cleanly."""
+    import subprocess
+
+    from app.media import ingest
+
+    monkeypatch.setenv("LLA_LIBRARY_DIR", str(tmp_path / "lib"))
+    client, app = make_test_client(tmp_path / "data")
+    with client:
+        beg = client.post("/api/v1/downloads/ingest", json={
+            "segments": 1,
+            "tracks": [{"id": "a", "segments": 1, "lang": "ja"}, {"id": "a1", "segments": 1, "lang": "en"}],
+        })
+        assert beg.status_code == 200, beg.text
+        iid = beg.json()["ingestId"]
+        ingest.put(app.state.engine, iid, 0, b"v")
+        ingest.put(app.state.engine, iid, 0, b"a0", track="a")
+        ingest.put(app.state.engine, iid, 0, b"a1", track="a1")
+
+        seen: list[list[str]] = []
+
+        def fake_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+            seen.append(cmd)
+            Path(cmd[-1]).write_bytes(b"\x00" * 2048)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        monkeypatch.setattr(subprocess, "run", fake_run)
+        ingest.assemble(app.state.engine, iid, tmp_path / "multi.mp4", lambda *_a: None)
+        assert "1:a:0" in seen[0] and "2:a:0" in seen[0]
+        assert "language=ja" in seen[0] and "language=en" in seen[0]
+
+        wb = client.post("/api/v1/downloads/ingest", json={"segments": 0, "capture": True, "webm": True})
+        assert wb.status_code == 200, wb.text
+        wiid = wb.json()["ingestId"]
+        ingest.put(app.state.engine, wiid, 0, b"webm0")
+        seen.clear()
+        ingest.assemble(app.state.engine, wiid, tmp_path / "drm.mp4", lambda *_a: None)
+        assert any(a.endswith("stream.webm") for a in seen[0]) and "libx264" in seen[0]

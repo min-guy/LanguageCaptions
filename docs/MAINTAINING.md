@@ -352,17 +352,19 @@ live streams while they are live.
 
 **Segment-by-segment downloads** (strategy `ingest`, `apps/extension/src/download/` + `engine/app/media/ingest.py`).
 The extension reads the HLS master playlist (`parseMaster()`), picks the best variant ≤1080p and also the
-playlists the site keeps separate: the audio rendition of that variant (`#EXT-X-MEDIA TYPE=AUDIO`, the DEFAULT
-one; without it the file would be silent) and its WebVTT subtitle renditions (up to 12). It fetches every segment
-in the page (AES-128 decrypted there) and uploads it with a track id: `v` video, `a` audio, `s0`… subtitles
+playlists the site keeps separate: the audio renditions of that variant (`#EXT-X-MEDIA TYPE=AUDIO`, `a` for the
+default/selected track and `a1`..`a5` for additional dubs) and its WebVTT subtitle renditions (up to 12). It fetches
+every segment in the page (`AES-128` decrypted there; `SAMPLE-AES` with HTTP/HTTPS keys passed as a local playlist +
+keys for `ffmpeg` to decrypt offline) and uploads it with a track id: `v` video, `a`/`a1`… audio, `s0`… subtitles
 (`POST /downloads/ingest/{id}/segments/{n}?track=`). The engine joins each track, muxes video + audio into one MP4
 and writes complete subtitle tracks next to it as `<file>.<lang>.vtt` (`merge_webvtt()`: applies each segment's
 `X-TIMESTAMP-MAP`, drops cues repeated across segments), which the library then imports as subtitle tracks.
-Video and audio must be complete; a subtitle track that failed is simply left out. Subtitle tracks follow the
-same language rule as above (`_wanted_langs()`): `begin()` gives other languages no track id, so they are never
-fetched. Which playlist to fetch is decided in the page (`stream.pick` → `pickStream()`): the master playlist
-when there is one, never a subtitle playlist. DASH and DRM streams are not
-fetched this way (DASH goes through yt-dlp; DRM can't be saved).
+Video and primary audio must be complete; secondary dubs and subtitle tracks that failed are simply left out.
+Subtitle tracks follow the same language rule as above (`_wanted_langs()`): `begin()` gives other languages no
+track id, so they are never fetched. Which playlist to fetch is decided in the page (`stream.pick` → `pickStream()`):
+the master playlist when there is one, never a subtitle playlist. DASH goes through yt-dlp; MSE capture
+(`content/capture/`) handles opaque/live MSE streams and falls back to `captureStream()` + `MediaRecorder` (`webm`)
+on EME/DRM pages unless blocked by hardware HDCP.
 
 Segments are fetched 4 at a time as fast as the site allows; playback only has to start so the extension sees
 the playlist. **Resuming:** what reached the engine stays in `<library>/.downloading/.ingest/<id>/` (finished videos are moved to the library's top folder, named after the title) (no abort on

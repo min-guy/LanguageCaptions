@@ -268,18 +268,18 @@ export function setup({ router, engine }: BackgroundContext): void {
     for (const [token, r] of runs) {
       if (r.tabId === d.tabId && r.frameId === d.frameId && r.capture === "reloading") {
         r.capture = "running";
-        void router.handle(env("capture.start", { token }, { kind: "frame", tabId: d.tabId, frameId: d.frameId }), { kind: "background" }).catch(() => undefined);
+        void router.handle(env("capture.start", { token, ...(drm.has(d.tabId) ? { drm: true } : {}) }, { kind: "frame", tabId: d.tabId, frameId: d.frameId }), { kind: "background" }).catch(() => undefined);
       }
     }
   });
   /** Reload the player's frame with the recorder armed, then let the frame drive the player and upload. */
   const startCapture = async (tabId: number, opts: { mediaId?: string; title?: string }): Promise<IngestResult> => {
-    if (drm.has(tabId)) return { ok: false, error: "This video is DRM-protected; it can't be saved." };
     const frames = [...(mseFrames.get(tabId) ?? new Map<number, number>()).entries()].sort((a, b) => b[1] - a[1]);
-    if (!frames.length) return { ok: false, error: "No player seen on this page yet — start the video, then save it." };
+    const isDrm = drm.has(tabId);
+    if (!frames.length && !isDrm) return { ok: false, error: "No player seen on this page yet — start the video, then save it." };
     await dropStale(tabId);
     if ([...runs.values()].some((r) => r.tabId === tabId)) return { ok: false, error: "This page is already being saved." };
-    const frameId = frames[0]![0];
+    const frameId = frames[0]?.[0] ?? 0;
     const tab = await chrome.tabs.get(tabId).catch(() => undefined);
     const title = opts.title ?? tab?.title;
     const token = newCapture(tabId, frameId, "reloading", { ...(opts.mediaId ? { mediaId: opts.mediaId } : {}), ...(title ? { title } : {}), pageUrl: tab?.url ?? "" });
@@ -366,8 +366,8 @@ export function setup({ router, engine }: BackgroundContext): void {
       } catch { /* the engine refused: save it in the page */ }
     }
     // A page whose player uses a MediaSource is saved from the player (works whatever the site does to its
-    // stream URLs); otherwise the stream's segments are fetched in the page.
-    if ((mseFrames.get(p.tabId)?.size ?? 0) === 0) return startRun(p.tabId, opts);
+    // stream URLs); otherwise the stream's segments are fetched in the page (or captureStream on DRM).
+    if ((mseFrames.get(p.tabId)?.size ?? 0) === 0) return drm.has(p.tabId) ? startCapture(p.tabId, opts) : startRun(p.tabId, opts);
     // An in-page segment download that resumed by itself (it may never finish: sites like this one hand the
     // segments out only to their player) makes way for the capture.
     for (const [token, r] of runs) if (r.tabId === p.tabId && !r.capture && !r.player) { runs.delete(token); r.resolve(stoppedResult(r, "Replaced by saving from the player.")); }
@@ -376,11 +376,11 @@ export function setup({ router, engine }: BackgroundContext): void {
   router.on("ingest.begin", async (m, from) => {
     const r = runFor(m, from); const c = client();
     if (!r || !c) return { ok: false, error: r ? "engine offline" : "forbidden" };
-    const p = m.payload as { segments: number; hasInit: boolean; tracks?: unknown[]; key?: unknown; duration?: unknown };
+    const p = m.payload as { segments: number; hasInit: boolean; tracks?: unknown[]; key?: unknown; duration?: unknown; sampleAes?: unknown; webm?: unknown };
     // a capture says which stream it is (key) and how long, so a stopped one can be matched and continued
-    const capture = r?.capture ? { capture: true, ...(typeof p.key === "string" ? { key: p.key.slice(0, 300) } : {}), ...(typeof p.duration === "number" && Number.isFinite(p.duration) ? { duration: p.duration } : {}) } : {};
+    const capture = r?.capture ? { capture: true, ...(p.webm ? { webm: true } : {}), ...(typeof p.key === "string" ? { key: p.key.slice(0, 300) } : {}), ...(typeof p.duration === "number" && Number.isFinite(p.duration) ? { duration: p.duration } : {}) } : {};
     try {
-      const res = await c.request<{ ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string>; covered?: number[][] }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...capture, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 41) } : {}), ...(r.player ? { player: true } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
+      const res = await c.request<{ ingestId: string; received?: Record<string, number[]>; tracks?: Record<string, string>; covered?: number[][] }>("POST", "/downloads/ingest", { body: { segments: p.segments, hasInit: p.hasInit, ...capture, ...(Array.isArray(p.tracks) ? { tracks: p.tracks.slice(0, 41) } : {}), ...(p.sampleAes ? { sampleAes: p.sampleAes } : {}), ...(r.player ? { player: true } : {}), pageUrl: r.pageUrl, ...(r.mediaId ? { mediaId: r.mediaId } : {}), ...(r.title ? { title: r.title } : {}) } });
       r.ingestId = res.ingestId;
       return { ok: true, ingestId: res.ingestId, ...(res.received ? { received: res.received } : {}), ...(res.tracks ? { tracks: res.tracks } : {}), ...(res.covered?.length ? { covered: res.covered } : {}) };
     } catch (e) { return { ok: false, error: (e as Error).message }; }

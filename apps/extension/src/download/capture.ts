@@ -227,6 +227,7 @@ export interface Step { seek?: number; rate: number; done?: boolean }
  * and, once past a gap (the start was skipped, the user seeked), to go back to it.
  */
 export function nextStep(s: { covered: Ranges; buffered: Ranges; t: number; duration: number }): Step {
+  if (s.duration === Infinity) return { rate: 1 };
   const gap = firstGap(s.covered, s.duration);
   if (gap === null) return { rate: 1, done: true };
   const here = s.buffered.find(([a, b]) => a - 0.3 <= s.t && s.t <= b + 0.3);

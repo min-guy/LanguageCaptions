@@ -22,7 +22,7 @@ MAX_SEGMENT = 64 * 1024 * 1024
 MAX_SEGMENTS = 20_000
 _BOXES = (b"ftyp", b"styp", b"moof", b"moov", b"sidx")
 KEEP_UNFINISHED_DAYS = 14
-_TRACK = re.compile(r"^(v|a|s\d{1,2})$")  # v = video (the main playlist), a = separate audio, sN = subtitles
+_TRACK = re.compile(r"^(v|a\d?|s\d{1,2})$")  # v = video, a/a1..a9 = audio tracks, sN = subtitles
 
 
 def strip_prefix(data: bytes) -> bytes:
@@ -58,10 +58,33 @@ def _dir(engine: Any, ingest_id: str) -> Path:
     return d
 
 
+def _write_sample_aes(track_dir: Path, sa: dict[str, Any]) -> None:
+    """Write a local VOD playlist + key files for a SAMPLE-AES track so ffmpeg can decrypt it offline."""
+    import base64
+
+    pl = sa.get("playlist")
+    keys = sa.get("keys")
+    if not isinstance(pl, str) or not pl.lstrip().startswith("#EXTM3U") or len(pl) > 4 * 1024 * 1024:
+        raise ValueError("bad sampleAes playlist")
+    if not isinstance(keys, dict) or len(keys) > 64:
+        raise ValueError("bad sampleAes keys")
+    track_dir.mkdir(parents=True, exist_ok=True)
+    for name, b64 in keys.items():
+        if not isinstance(name, str) or not re.fullmatch(r"k\d+\.bin", name) or not isinstance(b64, str):
+            raise ValueError(f"bad sampleAes key {name!r}")
+        raw = base64.b64decode(b64, validate=True)
+        if not 0 < len(raw) <= 64:
+            raise ValueError(f"bad sampleAes key length for {name!r}")
+        (track_dir / name).write_bytes(raw)
+    (track_dir / "playlist.m3u8").write_text(pl, encoding="utf-8")
+
+
 def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str | None, segments: int,
           has_init: bool, tracks: list[dict[str, Any]] | None = None,
           capture: bool = False, key: str | None = None,
-          duration: float | None = None, player: bool = False) -> tuple[str, str, dict[str, str]]:
+          duration: float | None = None, player: bool = False,
+          sample_aes: dict[str, Any] | None = None,
+          webm: bool = False) -> tuple[str, str, dict[str, str]]:
     """Start an in-frame download, or continue the unfinished one of the same page and stream.
 
     `segments`/`has_init` describe the video playlist (track "v"). `tracks` adds the playlists the site keeps
@@ -84,11 +107,12 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
 
     if capture:
         return _begin_capture(engine, page_url=page_url, link_to=link_to, title=title, tracks=tracks or [],
-                              key=key, duration=duration)
+                              key=key, duration=duration, webm=webm)
 
     if not 0 < segments <= MAX_SEGMENTS:
         raise ValueError("segment count out of range")
     extra: dict[str, dict[str, Any]] = {}
+    track_sa: dict[str, dict[str, Any]] = {}
     for t in tracks or []:
         tid = str(t.get("id") or "")
         if not _TRACK.match(tid) or tid == "v" or tid in extra or not 0 < int(t.get("segments") or 0) <= MAX_SEGMENTS:
@@ -99,6 +123,11 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
             if not tid.startswith("s") or t["format"] not in ("vtt", "srt", "ass") or extra[tid]["segments"] != 1:
                 raise ValueError(f"bad subtitle file track {tid!r}")
             extra[tid]["format"] = t["format"]
+        if isinstance(t.get("sampleAes"), dict):
+            if not tid.startswith("a"):
+                raise ValueError(f"sampleAes only supported on video/audio, not {tid!r}")
+            extra[tid]["sampleAes"] = True
+            track_sa[tid] = t["sampleAes"]
     # Same rule as every other download: subtitles in the languages you study or read, or of unknown language.
     # The rest get no id, so the extension never fetches them.
     wanted = set(_wanted_langs(engine))
@@ -120,15 +149,24 @@ def begin(engine: Any, *, page_url: str | None, link_to: str | None, title: str 
     media_id = url_media_id((page_url or ingest_id) + "#ingest")
     d = _root(engine) / ingest_id
     d.mkdir()
+    try:
+        if sample_aes is not None:
+            _write_sample_aes(d, sample_aes)
+        for tid, sa in track_sa.items():
+            _write_sample_aes(d / tid, sa)
+    except Exception:
+        shutil.rmtree(d, ignore_errors=True)
+        raise
     (d / "meta.json").write_text(json.dumps({"segments": segments, "init": has_init, "mediaId": media_id,
                                              "linkTo": link_to, "pageUrl": page_url, "title": title,
-                                             "tracks": extra, **({"player": True} if player else {})}))
+                                             "tracks": extra, **({"player": True} if player else {}),
+                                             **({"sampleAes": True} if sample_aes is not None else {})}))
     return ingest_id, media_id, {k: k for k in extra}
 
 
 def _begin_capture(engine: Any, *, page_url: str | None, link_to: str | None, title: str | None,
                    tracks: list[dict[str, Any]], key: str | None,
-                   duration: float | None) -> tuple[str, str, dict[str, str]]:
+                   duration: float | None, webm: bool = False) -> tuple[str, str, dict[str, str]]:
     from app.media.downloads import _wanted_langs, norm_lang, url_media_id
 
     extra: dict[str, dict[str, Any]] = {}
@@ -163,7 +201,8 @@ def _begin_capture(engine: Any, *, page_url: str | None, link_to: str | None, ti
     d.mkdir()
     (d / "meta.json").write_text(json.dumps({"segments": 0, "init": False, "capture": True, "key": key,
                                              "duration": duration, "mediaId": media_id, "linkTo": link_to,
-                                             "pageUrl": page_url, "title": title, "tracks": extra}))
+                                             "pageUrl": page_url, "title": title, "tracks": extra,
+                                             **({"webm": True} if webm else {})}))
     return ingest_id, media_id, {k: k for k in extra}
 
 
@@ -204,10 +243,10 @@ def _merge_subtitles(d: Path, meta: dict[str, Any], requested: dict[str, dict[st
     add the new ones under unused ids. Tracks no longer offered stay: if they are complete they're still saved."""
     have: dict[str, dict[str, Any]] = dict(meta.get("tracks") or {})
     ident = lambda t: (t.get("lang"), t.get("name"), t["segments"], t["init"])
-    mapping: dict[str, str] = {"a": "a"} if "a" in requested else {}
+    mapping: dict[str, str] = {k: k for k in requested if k.startswith("a")}
     taken: set[str] = set()
     for rid, t in requested.items():
-        if rid == "a":
+        if rid.startswith("a"):
             continue
         same = next((k for k, v in have.items() if k.startswith("s") and k not in taken and ident(v) == ident(t)),
                     None)
@@ -451,22 +490,42 @@ def _subtitles(meta: dict[str, Any], d: Path, out: Path) -> list[Path]:
 def assemble(engine: Any, ingest_id: str, out: Path, progress: Any) -> Path:
     """Join the segments and remux them into an MP4 (adding the separate audio track and subtitle sidecars when
     the site keeps them apart)."""
+    from app.media.downloads import norm_lang
     from app.media.transcode import ffmpeg_bin
 
     d = _dir(engine, ingest_id)
     meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
     if meta.get("capture"):
         return _assemble_capture(d, meta, out, progress)
-    video = _join(d, d / "stream.raw", progress, 0.0, 0.4)
-    inputs = ["-i", str(video)]
+    if meta.get("sampleAes") and (d / "playlist.m3u8").is_file():
+        inputs = ["-allowed_extensions", "ALL", "-extension_picky", "0", "-i", str(d / "playlist.m3u8")]
+    else:
+        video = _join(d, d / "stream.raw", progress, 0.0, 0.4)
+        inputs = ["-i", str(video)]
     maps = ["-map", "0:v:0?", "-map", "0:a:0?"]
-    if "a" in (meta.get("tracks") or {}):
-        audio = _join(d / "a", d / "audio.raw", progress, 0.4, 0.6)
-        inputs += ["-i", str(audio)]
-        maps = ["-map", "0:v:0", "-map", "1:a:0"]
+    meta_args: list[str] = []
+    audio_ids = sorted((k for k in (meta.get("tracks") or {}) if k.startswith("a")),
+                       key=lambda x: (0 if x == "a" else int(x[1:])))
+    kept_audios: list[tuple[str, dict[str, Any]]] = []
+    for idx, aid in enumerate(audio_ids):
+        ameta = (meta.get("tracks") or {})[aid]
+        if aid != "a" and _gaps(ameta, d / aid):
+            continue
+        if ameta.get("sampleAes") and (d / aid / "playlist.m3u8").is_file():
+            inputs += ["-allowed_extensions", "ALL", "-extension_picky", "0", "-i", str(d / aid / "playlist.m3u8")]
+        else:
+            audio = _join(d / aid, d / f"audio_{aid}.raw", progress, 0.4, 0.6)
+            inputs += ["-i", str(audio)]
+        kept_audios.append((aid, ameta))
+    if kept_audios:
+        maps = ["-map", "0:v:0", *[m for i in range(len(kept_audios)) for m in ("-map", f"{i + 1}:a:0")]]
+        for i, (_aid, ameta) in enumerate(kept_audios):
+            lang = norm_lang(ameta.get("lang")) or norm_lang(ameta.get("name"))
+            if lang:
+                meta_args += [f"-metadata:s:a:{i}", f"language={lang}"]
     progress(0.65, "Remuxing")
     r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error", *inputs, *maps,
-                        "-c", "copy", "-bsf:a", "aac_adtstoasc", "-movflags", "+faststart", str(out)],
+                        "-c", "copy", "-bsf:a", "aac_adtstoasc", *meta_args, "-movflags", "+faststart", str(out)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600, check=False)
     if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
         out.unlink(missing_ok=True)
@@ -484,6 +543,24 @@ def _assemble_capture(d: Path, meta: dict[str, Any], out: Path, progress: Any) -
 
     from app.media import fmp4
     from app.media.transcode import ffmpeg_bin
+
+    if meta.get("webm"):
+        raw = d / "stream.webm"
+        with raw.open("wb") as fh:
+            for p in sorted(d.glob("[0-9]*.seg")):
+                fh.write(p.read_bytes())
+        progress(0.55, "Converting captured video")
+        r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-i", str(raw),
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac",
+                            "-movflags", "+faststart", str(out)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6 * 3600,
+                           check=False)
+        if r.returncode != 0 or not out.exists() or out.stat().st_size < 1024:
+            out.unlink(missing_ok=True)
+            raise RuntimeError(f"mux failed: {r.stderr[-300:]}")
+        _capture_subtitles(meta, d, out)
+        shutil.rmtree(d, ignore_errors=True)
+        return out
 
     log = logging.getLogger("lla.downloads")
     tracks = [tid for tid, _ in _capture_dirs(d, meta)]

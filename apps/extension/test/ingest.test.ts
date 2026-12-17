@@ -56,6 +56,10 @@ v/720.m3u8`;
     expect(parseMaster(master, "https://s.test/m/master.m3u8")).toEqual({
       video: "https://s.test/m/v/720.m3u8",
       audio: { url: "https://s.test/m/a/ja.m3u8", lang: "ja", name: "日本語" },
+      audios: [
+        { url: "https://s.test/m/a/ja.m3u8", lang: "ja", name: "日本語" },
+        { url: "https://s.test/m/a/en.m3u8", lang: "en", name: "English" },
+      ],
       subtitles: [{ url: "https://s.test/m/s/ja.m3u8", lang: "jpn", name: "日本語" }, { url: "https://s.test/m/s/en.m3u8", lang: "en", name: "English" }],
     });
     // audio muxed into the variant (rendition without URI): nothing separate to fetch
@@ -73,10 +77,12 @@ v/720.m3u8`;
     });
     expect(began).toEqual({ segments: 3, hasInit: false, tracks: [
       { id: "a", segments: 3, hasInit: false, lang: "ja", name: "日本語" },
+      { id: "a1", segments: 3, hasInit: false, lang: "en", name: "English" },
       { id: "s0", segments: 2, hasInit: false, lang: "jpn", name: "日本語" },
       { id: "s1", segments: 2, hasInit: false, lang: "en", name: "English" }] });
     expect(puts.filter((p) => p.startsWith("v:")).length).toBe(3);
     expect(puts.filter((p) => p.startsWith("a:")).length).toBe(3);
+    expect(puts.filter((p) => p.startsWith("a1:")).length).toBe(3);
     expect(puts.filter((p) => p.startsWith("s0:")).length).toBe(2);
     expect(puts.filter((p) => p.startsWith("s1:")).length).toBeLessThan(2); // failed (429): left out, video still saved
   });
@@ -154,8 +160,26 @@ v.m3u8`;
       await expect(finishedPlaylist({ fetchText: async () => pl(1, 3) }, "https://s.test/p.m3u8", pl(0, 3), now)).rejects.toThrow("live streams can't be saved (playlist grew from 3 to 3 segments, first 0→1; type=none, no end tag)");
     } finally { console.error = orig; }
   });
-  it("refuses SAMPLE-AES", async () => {
+  it("passes SAMPLE-AES (HTTP key) to the engine for offline decryption, and refuses FairPlay/CENC DRM", async () => {
     const base = { fetchBytes: async () => new ArrayBuffer(1), begin: async () => "x", put: async () => {}, end: async () => null };
-    await expect(runIngest("https://s.test/p.m3u8", { ...base, fetchText: async () => '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="k"\n#EXTINF:4,\na.ts\n#EXT-X-ENDLIST' })).rejects.toThrow(/SAMPLE-AES/);
+    await expect(runIngest("https://s.test/p.m3u8", { ...base, fetchText: async () => '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://fairplay"\n#EXTINF:4,\na.ts\n#EXT-X-ENDLIST' })).rejects.toThrow(/DRM streams can't be saved/);
+    await expect(runIngest("https://s.test/p.m3u8", { ...base, fetchText: async () => '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES-CTR,URI="https://s.test/k"\n#EXTINF:4,\na.ts\n#EXT-X-ENDLIST' })).rejects.toThrow(/DRM streams can't be saved/);
+
+    let began: Record<string, unknown> | undefined;
+    const puts: string[] = [];
+    const r = await runIngest("https://s.test/p.m3u8", {
+      fetchText: async () => '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="https://s.test/k.bin",IV=0x01\n#EXTINF:5.5,\na.ts\n#EXT-X-ENDLIST',
+      fetchBytes: async (u) => new TextEncoder().encode(u.endsWith("k.bin") ? "0123456789abcdef" : "tsbytes").buffer,
+      begin: async (info) => { began = info as unknown as Record<string, unknown>; return "ing"; },
+      put: async (_id, i, d) => { puts.push(`${i}:${new TextDecoder().decode(d)}`); },
+      end: async () => ({ jobId: "j", mediaId: "m" }),
+      decrypt: async () => { throw new Error("must not AES-128 decrypt SAMPLE-AES in JS"); },
+    });
+    expect(r).toEqual({ jobId: "j", mediaId: "m" });
+    expect(puts).toEqual(["0:tsbytes"]);
+    expect(began?.sampleAes).toEqual({
+      keys: { "k0.bin": btoa("0123456789abcdef") },
+      playlist: '#EXTM3U\n#EXT-X-VERSION:4\n#EXT-X-TARGETDURATION:6\n#EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="k0.bin",IV=0x01\n#EXTINF:5.500,\n000000.seg\n#EXT-X-ENDLIST\n',
+    });
   });
 });

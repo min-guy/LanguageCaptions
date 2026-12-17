@@ -11,8 +11,6 @@ and local LLMs run through `llama-server`). Everything else in `PRODUCTION_PLAN.
 | 8D More backends | vLLM/ExLlamaV2, ROCm, Apple Metal. Needs other hardware. |
 | 8A DRM site adapters | Viki/Netflix-specific adapters. The generic part (thumbnail instead of a screenshot, download disabled) is done. |
 
-Live streams and SAMPLE-AES (DRM) streams are refused by the in-browser download on purpose.
-
 ## Built but not verified on real sites or hardware
 
 - **Browser extension in Brave:** nothing has been tried on live sites (YouTube, Bilibili, ARD/ZDF, niconico, Rutube, unofficial embed hosts). These are the Phase 5/6 exit checks.

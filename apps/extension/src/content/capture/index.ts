@@ -71,14 +71,15 @@ export default function captureModule(ctx: ContentContext): void {
     }
     run?.on(m);
   });
-  const start = (token: string) => {
+  const start = (token: string, drm?: boolean) => {
     if (run) return;
+    if (drm) { run = { on: () => undefined }; startDrmCapture(token, ctx); return; }
     run = capture(ctx, token, () => subtitlesOf(document, loaded));
     cmd("arm");
   };
   ctx.onMessage((type, payload) => {
     if (type === "capture.reload") { setTimeout(() => location.reload(), 50); return { ok: true }; }
-    if (type === "capture.start") { start((payload as { token: string }).token); return { ok: true }; }
+    if (type === "capture.start") { const p = payload as { token: string; drm?: boolean }; start(p.token, p.drm); return { ok: true }; }
     return undefined;
   });
 }
@@ -121,15 +122,18 @@ function capture(ctx: ContentContext, token: string, subtitles: () => PageSubtit
     try { v.pause(); v.playbackRate = 1; if (before) { v.muted = before.muted; v.volume = before.volume; } } catch { /* gone */ }
   };
 
-  const begin = async (): Promise<string> => {
-    const bad = buffers.find((b) => !savable(b.mime));
-    if (bad) throw new Error(`This player sends ${bad.mime.split(";")[0]}; only MP4 streams can be saved from the player.`);
-    const audio = buffers.some((b) => /^audio\//i.test(b.mime)) && buffers.some((b) => !/^audio\//i.test(b.mime));
+  const begin = async (webm = false): Promise<string> => {
+    if (!webm) {
+      const bad = buffers.find((b) => !savable(b.mime));
+      if (bad) throw new Error(`This player sends ${bad.mime.split(";")[0]}; only MP4 streams can be saved from the player.`);
+    }
+    const audio = !webm && buffers.some((b) => /^audio\//i.test(b.mime)) && buffers.some((b) => !/^audio\//i.test(b.mime));
     const d = await durationKnown;
     const subs = subtitles();
-    const video = buffers.find((b) => !/^audio\//i.test(b.mime))?.mime ?? "";
+    const video = webm ? "video/webm" : (buffers.find((b) => !/^audio\//i.test(b.mime))?.mime ?? "");
     const tracks = [...(audio ? [{ id: "a", segments: 0 }] : []), ...subs.map((s, i) => ({ id: `s${i}`, segments: 1, lang: s.lang, name: s.label, format: s.format }))];
-    const b = (await ctx.send("ingest.begin", { token, capture: true, segments: 0, hasInit: false, key: `${video}|${Math.round(d)}`, duration: d, tracks })) as Begun | undefined;
+    const key = d === Infinity ? `${video}|live` : `${video}|${Math.round(d)}`;
+    const b = (await ctx.send("ingest.begin", { token, capture: true, segments: 0, hasInit: false, key, duration: d === Infinity ? 0 : d, tracks, ...(webm ? { webm: true } : {}) })) as Begun | undefined;
     if (!b?.ok || !b.ingestId) throw new Error(b?.error ?? "engine unavailable");
     for (const [t, have] of Object.entries(b.received ?? {})) if (t in index) index[t] = Math.max(index[t]!, ...have.map((i) => i + 1));
     if (b.covered?.length) saved = b.covered;
@@ -222,12 +226,11 @@ function capture(ctx: ContentContext, token: string, subtitles: () => PageSubtit
       }
       if (!v.muted) v.muted = true; // players restore their own mute setting: keep it silent while capturing
       const d = v.duration;
-      if (!Number.isFinite(d) || d <= 0) {
-        if (d === Infinity && Date.now() - startedAt > 15_000) fail("This is a live stream; live streams can't be saved.");
+      if ((Number.isNaN(d) || d <= 0) && d !== Infinity) {
         if (v.paused) void v.play().catch(() => undefined);
         return;
       }
-      if (known !== null && Math.abs(d - known) > 2) {
+      if (known !== null && (d === Infinity) !== (known === Infinity) || (known !== null && Number.isFinite(d) && Math.abs(d - known) > 2)) {
         fail("The player started another video. Saved so far is kept; open the first video's page again to continue.", true);
         return;
       }
@@ -238,6 +241,19 @@ function capture(ctx: ContentContext, token: string, subtitles: () => PageSubtit
       covered = addRanges(covered, ranges(v.buffered));
       if (seconds(covered) > had + 0.5) grewAt = Date.now();
       if (!chunks && seconds(covered) > 30) { fail("This player hands the video over in a way that can't be captured (from a worker)."); return; }
+      if (d === Infinity) {
+        const sec = Math.round(seconds(covered));
+        if (sec !== lastPct) { lastPct = sec; void ctx.send("ingest.progress", { token, done: sec, total: 0, capture: true }); }
+        if (v.ended && chunks > 0) { await finish(); return; }
+        if (Date.now() - grewAt > STALL_MS) {
+          if (chunks > 0) await finish();
+          else fail("The live stream stopped sending data.");
+          return;
+        }
+        if (v.playbackRate !== 1) v.playbackRate = 1;
+        if (v.paused) void v.play().catch(() => undefined);
+        return;
+      }
       const pct = Math.floor((100 * Math.min(seconds(covered), d)) / d);
       if (pct !== lastPct) { lastPct = pct; void ctx.send("ingest.progress", { token, done: Math.min(Math.round(seconds(covered)), Math.floor(d)), total: Math.ceil(d), capture: true }); }
       const step = nextStep({ covered, buffered: ranges(v.buffered), t: v.currentTime, duration: d });
@@ -260,4 +276,82 @@ function capture(ctx: ContentContext, token: string, subtitles: () => PageSubtit
   for (const e of ["progress", "timeupdate", "seeked", "ended"]) document.addEventListener(e, onMedia, true);
 
   return { on };
+}
+
+/** EME/DRM fallback: records the decoded <video> via captureStream() + MediaRecorder into WebM chunks. */
+function startDrmCapture(token: string, ctx: ContentContext): void {
+  let over = false;
+  let mr: MediaRecorder | null = null;
+  let v: HTMLVideoElement | null = null;
+  let before: { muted: boolean; volume: number } | null = null;
+  let queue = Promise.resolve();
+  let idx = 0;
+  let bytes = 0;
+  let ingestId: string | null = null;
+  const startedAt = Date.now();
+  const cleanup = () => {
+    clearInterval(timer);
+    try { if (mr && mr.state !== "inactive") mr.stop(); } catch { /* ignore */ }
+    if (v && before) { try { v.pause(); v.muted = before.muted; v.volume = before.volume; } catch { /* ignore */ } }
+  };
+  const fail = (error: string) => {
+    if (over) return;
+    over = true;
+    cleanup();
+    void ctx.send("ingest.done", { token, ok: false, error });
+  };
+  const finish = () => {
+    if (over) return;
+    over = true;
+    cleanup();
+    void queue.then(async () => {
+      if (!ingestId || bytes === 0) throw new Error("This DRM stream is hardware-protected and can't be captured.");
+      const r = (await ctx.send("ingest.end", { token, ingestId, ok: true })) as { jobId: string; mediaId: string } | null;
+      if (!r) throw new Error("The engine refused the saved video.");
+      await ctx.send("ingest.done", { token, ok: true, ...r });
+    }).catch((e: Error) => void ctx.send("ingest.done", { token, ok: false, error: e.message }));
+  };
+  const timer = setInterval(() => {
+    if (over) return;
+    v ??= mainVideo(document);
+    if (!v) { if (Date.now() - startedAt > 30_000) fail("No video player was found in this frame."); return; }
+    if (!before) { before = { muted: v.muted, volume: v.volume }; v.muted = true; }
+    if (!mr) {
+      const cs = (v as HTMLVideoElement & { captureStream?: () => MediaStream }).captureStream;
+      if (typeof cs !== "function") { fail("Browser does not support captureStream() for DRM capture."); return; }
+      try {
+        const stream = cs.call(v);
+        const mime = ["video/webm;codecs=vp8,opus", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) ?? "video/webm";
+        mr = new MediaRecorder(stream, { mimeType: mime });
+        mr.ondataavailable = (ev) => {
+          if (!ev.data || ev.data.size === 0) return;
+          bytes += ev.data.size;
+          const blob = ev.data;
+          queue = queue.then(async () => {
+            if (!ingestId) {
+              const d = Number.isFinite(v!.duration) ? v!.duration : 0;
+              const b = (await ctx.send("ingest.begin", { token, capture: true, webm: true, segments: 0, hasInit: false, key: `drm|${Math.round(d)}`, duration: d, tracks: [] })) as Begun | undefined;
+              if (!b?.ok || !b.ingestId) throw new Error(b?.error ?? "engine unavailable");
+              ingestId = b.ingestId;
+            }
+            const buf = await blob.arrayBuffer();
+            const r = (await ctx.send("ingest.segment", { token, ingestId, index: idx++, track: "v", dataB64: toBase64(buf) })) as { ok: boolean; error?: string };
+            if (!r?.ok) throw new Error(r?.error ?? "segment upload failed");
+          }).catch((e: Error) => fail(e.message));
+        };
+        mr.onstop = () => { if (!over) finish(); };
+        mr.start(1000);
+      } catch {
+        fail("This DRM stream is hardware-protected and can't be captured.");
+        return;
+      }
+    }
+    if (v.paused) void v.play().catch(() => undefined);
+    const d = v.duration;
+    if (Number.isFinite(d) && d > 0) {
+      void ctx.send("ingest.progress", { token, done: Math.round(v.currentTime), total: Math.ceil(d), capture: true });
+      if (v.ended || v.currentTime >= d - 0.3) finish();
+    } else if (v.ended) finish();
+    if (bytes === 0 && Date.now() - startedAt > 15_000) fail("This DRM stream is hardware-protected and can't be captured.");
+  }, 500);
 }

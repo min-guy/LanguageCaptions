@@ -26,6 +26,8 @@ class IngestBegin(BaseModel):
     duration: float | None = None  # capture: the video's length in seconds
     tracks: list[dict[str, Any]] = []  # separate audio ("a") / subtitle ("s0".."s99") playlists
     player: bool = False  # playlists read from the page's player (hls.js): resumed through the player again
+    sampleAes: dict[str, Any] | None = None  # local m3u8 + base64 keys for SAMPLE-AES video track
+    webm: bool = False  # capture: MediaRecorder WebM chunks (e.g. captureStream fallback on EME/DRM)
 
 
 class IngestBegun(BaseModel):
@@ -80,7 +82,8 @@ def ingest_begin(body: IngestBegin, request: Request) -> IngestBegun:
     iid, _, ids = _call(lambda: ingest.begin(ctx, page_url=body.pageUrl, link_to=body.mediaId,
                                         title=body.title, segments=body.segments, has_init=body.hasInit,
                                         tracks=body.tracks, capture=body.capture, key=body.key,
-                                        duration=body.duration, player=body.player))
+                                        duration=body.duration, player=body.player, sample_aes=body.sampleAes,
+                                        webm=body.webm))
     have = ingest.received(ctx, iid)
     return IngestBegun(ingestId=iid, resumed=bool(have), received=have, tracks=ids,
                        covered=ingest.covered(ctx, iid) if body.capture and have else [])
